@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>執行緒同步與原子操作 | XNERV JOURNAL</title>
+<meta name="description" content="volatile volatile使得程式碼每次在讀寫volatile變數時都需要從記憶體讀寫，而不能使用暫存器中快取的值。並且也禁止編譯器對volatible做編譯最佳化。volatile本身並不是用於執行緒同步，也不保證原子讀寫（例如volatile a++這種需要幾個指令才能完成的操作）。volati…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/thread-synchronization-and-atomic-operation/","zh-TW":"/zh-tw/thread-synchronization-and-atomic-operation/","en":"/en/thread-synchronization-and-atomic-operation/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/thread-synchronization-and-atomic-operation/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/thread-synchronization-and-atomic-operation/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/thread-synchronization-and-atomic-operation/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/thread-synchronization-and-atomic-operation/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="執行緒同步與原子操作">
+<meta property="og:description" content="volatile volatile使得程式碼每次在讀寫volatile變數時都需要從記憶體讀寫，而不能使用暫存器中快取的值。並且也禁止編譯器對volatible做編譯最佳化。volatile本身並不是用於執行緒同步，也不保證原子讀寫（例如volatile a++這種需要幾個指令才能完成的操作）。volati…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/thread-synchronization-and-atomic-operation/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2019-09-25T08:25:00-07:00">
+<meta property="article:tag" content="原創">
+<meta property="article:tag" content="作業系統">
+<meta property="article:tag" content="執行緒同步">
+<meta property="article:tag" content="原子操作">
+<meta property="article:tag" content="volatile">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <span class="nav-lang" role="group" aria-label="語言"><a href="/thread-synchronization-and-atomic-operation/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/thread-synchronization-and-atomic-operation/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-right">
+  <p class="post-kicker"><a href="/zh-tw/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">作業系統</a><span class="sep" aria-hidden="true">·</span>No. 09</p>
+  <h1 class="post-title">執行緒同步與原子操作</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2019-09-25T08:25:00-07:00">2019 年 9 月 25 日</time><span>約 5 分鐘</span><span>1,074 字</span><span>276 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%88%9B/">原創</a></li>
+      <li><a href="/zh-tw/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">作業系統</a></li>
+      <li><a href="/zh-tw/tags/%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5/">執行緒同步</a></li>
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%AD%90%E6%93%8D%E4%BD%9C/">原子操作</a></li>
+      <li><a href="/zh-tw/tags/volatile/">volatile</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#volatile"><span class="toc-text">volatile</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%B4%E7%95%8C%E5%8C%BA%E5%9D%97%EF%BC%88Critical-section%EF%BC%89"><span class="toc-text">臨界區塊（Critical section）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E5%B1%8F%E9%9A%9C%EF%BC%88Memory-barrier%EF%BC%89"><span class="toc-text">記憶體屏障（Memory barrier）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9D%A1%E4%BB%B6%E5%8F%98%E9%87%8F%EF%BC%88Condition-Variable%EF%BC%89"><span class="toc-text">條件變數（Condition Variable）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Atomic"><span class="toc-text">Atomic</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="volatile"><a class="header-anchor" href="#volatile"></a>volatile</h2>
+<ul>
+<li>volatile使得程式碼每次在讀寫volatile變數時都需要從記憶體讀寫，而不能使用暫存器中快取的值。並且也禁止編譯器對volatible做編譯最佳化。volatile本身並不是用於執行緒同步，也不保證原子讀寫（例如volatile a++這種需要幾個指令才能完成的操作）。volatile主要用於access to memory mapped devices和variables in signal handlers and between setjmp and longjmp。C++標準禁止編譯器reorder同一個執行緒內的volatile變數的讀寫，但不同執行緒則沒有限制。non-volatile變數則有可能發生reorder（<a href="https://sites.google.com/site/kjellhedstrom2/stay-away-from-volatile-in-threaded-code">Stay away from Volatile in threaded code?</a>）。</li>
+<li>而根據<a href="https://blog.csdn.net/dm_vincent/article/details/79604716">為什麼volatile++不是原子性的？</a>中的說法，volatile的讀操作後會插入LoadLoad和LoadStore屏障，避免volatile讀操作與後面的普通讀寫發生reorder。而volatile的寫操作前會插入StoreLoad和StoreStore屏障，避免volatile寫操作與後面的普通讀寫發生reorder（我不太確定這種說法的正確性，畢竟在wikipedia<a href="https://en.wikipedia.org/wiki/Volatile_(computer_programming)">volatile (computer programming)</a>中並沒有提到volatile會插入記憶體屏障，或者只有Java等語言才會這樣做？）。</li>
+<li><a href="https://zh.wikipedia.org/wiki/%E5%86%85%E5%AD%98%E5%B1%8F%E9%9A%9C">記憶體屏障</a>中有提到
+<blockquote>
+<p>C與C++語言中，volatile關鍵字意圖允許記憶體對映的I/O操作。這要求編譯器對此的資料讀寫按照程式中的先後順序執行，不能對volatile記憶體的讀寫重排序。因此關鍵字volatile並不保證是一個記憶體屏障。[4]<br>
+對於Visual Studio 2003，編譯器保證對volatile的操作是有序的，但是不能保證處理器的亂序執行。因此，可以使用InterlockedCompareExchange或InterlockedExchange函式。<br>
+對於Visual Studio 2005及以後版本，編譯器對volatile變數的讀操作使用acquire semantics，對寫操作使用release semantics。</p>
+</blockquote>
+</li>
+</ul>
+<span id="more"></span>
+<ul>
+<li>volatile跟const一樣屬於變數修飾符，因此也和const一樣必須弄清楚修飾的是指標還是變數自身（或者甚至是第幾級指標）。例如<code>uchar * volatile reg;</code>說明指標reg本身是volatile的，而<code>volatile uchar *reg;</code>說明*reg（也就是reg指向的變數）是volatile的。而且volatile也可以和const同時使用。</li>
+<li><a href="https://blog.csdn.net/hanchaoman/article/details/41116251">volatile陷阱</a>一文中有提到幾種volatile的陷阱和誤用。</li>
+<li><a href="https://mcuoneclipse.com/2013/08/14/volatile-can-be-harmful/">“Volatile” can be harmful…</a>中提到可以將函式引數標記為volatile避免編譯器最佳化，從而便於debug。</li>
+</ul>
+<h2 id="临界区块（Critical-section）"><a class="header-anchor" href="#临界区块（Critical-section）"></a>臨界區塊（Critical section）</h2>
+<ul>
+<li>Windows的<a href="https://zh.wikipedia.org/wiki/%E8%87%A8%E7%95%8C%E5%8D%80%E6%AE%B5">CRITICAL_SECTION</a>首先會在使用者態自旋嘗試幾次獲取鎖，如果最終還是失敗的話就會核心模式等待。</li>
+</ul>
+<h2 id="内存屏障（Memory-barrier）"><a class="header-anchor" href="#内存屏障（Memory-barrier）"></a>記憶體屏障（Memory barrier）</h2>
+<ul>
+<li>首先要明白的一點，reorder不僅可以發生在編譯時，也可以發生在執行時。CPU流水線也可以重排某些指令順序。所以即使是同一段編譯好的程式，不同的CPU核心也可能執行不同的指令順序。（<a href="http://jpbempel.blogspot.com/2013/05/volatile-and-memory-barriers.html">Volatile and memory barriers</a>）</li>
+<li>根據<a href="https://en.wikipedia.org/wiki/Memory_barrier">Memory barrier</a>，如果只有單個CPU，即使發生reorder也不會有什麼問題，問題都是發生在多個執行緒之間。而且記憶體屏障只在執行時生效？？？而編譯時需要用volatile？並且這篇wiki也提到volatile並不能阻止volatile變數和non-volatile變數的reorder。本質上，C/C++標準中volatile是通過控制編譯器而實現的（雖然編譯器實現有可能引入記憶體屏障來實現volatile），而記憶體屏障是通過特殊CPU指令實現的）。</li>
+<li><a href="https://stackoverflow.com/questions/1787450/how-do-i-understand-read-memory-barriers-and-volatile">How do I Understand Read Memory Barriers and Volatile</a>中將對記憶體的操作比喻成有一個queue（因為CPU比記憶體快），所以Acquire操作就是flush all read requests in the queue（實際上並不是flush，而只是加一個標記，所以叫做記憶體屏障），而Release操作就是flush all write requests in the queue。因此在Acquire(lfence)之前的read requests一定會完成在Acquire之前，而Release(sfence)之前的write requests一定會完成在Release之後。類似於“半透膜”的效果。（那也就是說Acquire是LoadLoad屏障，而Release是WriteWrite屏障？）而full barrier (or full fence, mfence)就是禁止在此之前的所有read/write操作被reorder到本操作之後。</li>
+<li>而C++11中的Acquire和Release定義則與上面的回答不同。C++11中的Acquire是LoadLoad+StoreLoad，Release是LoadStore+StoreStore。結合<a href="https://twistoy.com/post/cpp11-memory-model">C++11記憶體模型</a>，<a href="https://www.jianshu.com/p/a26763dd9b0e">記憶體屏障與記憶體模型</a>，<a href="http://lday.me/2017/12/02/0018_cpp_atomic_summary/">C++記憶體屏障（記憶體順序）總結</a>，<a href="https://en.cppreference.com/w/cpp/atomic/memory_order#Release-Acquire_ordering">std::memory_order</a>等文章，6中記憶體屏障級別的區別是：
+<blockquote>
+<p>（建議仔細再閱讀最後一篇文章。不太明白的是，當論及other thread acquire/release the same atomic時，是指程式碼上有acquire/release操作的執行緒，還是指在某一個時刻瞬間進行了acquire/release的執行緒？就目前看來前者的可能性更大一些）</p>
+</blockquote>
+</li>
+</ul>
+<h2 id="条件变量（Condition-Variable）"><a class="header-anchor" href="#条件变量（Condition-Variable）"></a>條件變數（Condition Variable）</h2>
+<ul>
+<li>C++11的條件變數跟win32的Event有一個區別，就是必須在wait之後signal，否則就必須結合預測條件（從而檢查是否在wait之前已經signal）。<a href="https://www.modernescpp.com/index.php/c-core-guidelines-be-aware-of-the-traps-of-condition-variables">C++ Core Guidelines: Be Aware of the Traps of Condition Variables</a></li>
+</ul>
+<h2 id="Atomic"><a class="header-anchor" href="#Atomic"></a>Atomic</h2>
+<ul>
+<li><a href="https://stackoverflow.com/questions/19900524/does-the-c-11-standard-guarantees-that-stdatomic-is-implemented-as-a-lock">Does the C++ 11 standard guarantees that std::atomic&lt;&gt; is implemented as a lock-free operation?</a>，C++11不保證std::atomic<T>是lock-free的，而是由資料型別長度等因素決定的，可以用std::atomic<T>::is_lock_free()來判斷該型別是否lock-free。</li>
+<li><a href="https://stackoverflow.com/questions/25740388/what-is-the-difference-between-explicit-atomic-load-store-and-usual-operator-an">What is the difference between explicit atomic load/store and usual operator= and operator T?</a>，兩者是相等的，後者使用預設的memory_order_seq_cst級別記憶體屏障。</li>
+</ul>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/thread-synchronization-and-atomic-operation/">https://xnerv.wang/zh-tw/thread-synchronization-and-atomic-operation/</a></p>
+</div>
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#volatile"><span class="toc-text">volatile</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%B4%E7%95%8C%E5%8C%BA%E5%9D%97%EF%BC%88Critical-section%EF%BC%89"><span class="toc-text">臨界區塊（Critical section）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E5%B1%8F%E9%9A%9C%EF%BC%88Memory-barrier%EF%BC%89"><span class="toc-text">記憶體屏障（Memory barrier）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9D%A1%E4%BB%B6%E5%8F%98%E9%87%8F%EF%BC%88Condition-Variable%EF%BC%89"><span class="toc-text">條件變數（Condition Variable）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Atomic"><span class="toc-text">Atomic</span></a></li></ol></nav>
+  </aside>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/summary-of-distributed-theory-and-architecture/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 08</span>
+      <span class="post-nav-title">分散式理論及架構的一些整理</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/tcp-model-knowledge-summary/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 10</span>
+      <span class="post-nav-title">TCP模型知識點總結</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分散式理論及架構的一些整理 | XNERV JOURNAL</title>
+<meta name="description" content="CAP理論及BASE理論 分散式系統的CAP理論 一個分散式系統最多隻能同時滿足一致性（Consistency）、可用性（Availability）和分割槽容錯性（Partition tolerance）這三項中的兩項。 麻省理工學院的Seth Gilbert和Nancy Lynch從理論上證明了CA…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/summary-of-distributed-theory-and-architecture/","zh-TW":"/zh-tw/summary-of-distributed-theory-and-architecture/","en":"/en/summary-of-distributed-theory-and-architecture/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/summary-of-distributed-theory-and-architecture/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/summary-of-distributed-theory-and-architecture/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="分散式理論及架構的一些整理">
+<meta property="og:description" content="CAP理論及BASE理論 分散式系統的CAP理論 一個分散式系統最多隻能同時滿足一致性（Consistency）、可用性（Availability）和分割槽容錯性（Partition tolerance）這三項中的兩項。 麻省理工學院的Seth Gilbert和Nancy Lynch從理論上證明了CA…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/summary-of-distributed-theory-and-architecture/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="http://www.hollischuang.com/wp-content/uploads/2015/12/cap.jpg">
+<meta property="article:published_time" content="2017-11-26T15:19:00-08:00">
+<meta property="article:tag" content="原創">
+<meta property="article:tag" content="分散式及儲存">
+<meta property="article:tag" content="2PC">
+<meta property="article:tag" content="3PC">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <span class="nav-lang" role="group" aria-label="語言"><a href="/summary-of-distributed-theory-and-architecture/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/summary-of-distributed-theory-and-architecture/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-right">
+  <p class="post-kicker"><a href="/zh-tw/categories/%E5%88%86%E5%B8%83%E5%BC%8F%E5%8F%8A%E5%AD%98%E5%82%A8/">分散式及儲存</a><span class="sep" aria-hidden="true">·</span>No. 08</p>
+  <h1 class="post-title">分散式理論及架構的一些整理</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2017-11-26T15:19:00-08:00">2017 年 11 月 26 日</time><span>約 7 分鐘</span><span>1,985 字</span><span>163 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%88%9B/">原創</a></li>
+      <li><a href="/zh-tw/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E5%8F%8A%E5%AD%98%E5%82%A8/">分散式及儲存</a></li>
+      <li><a href="/zh-tw/tags/2PC/">2PC</a></li>
+      <li><a href="/zh-tw/tags/3PC/">3PC</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#CAP%E7%90%86%E8%AE%BA%E5%8F%8ABASE%E7%90%86%E8%AE%BA"><span class="toc-text">CAP理論及BASE理論</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84CAP%E7%90%86%E8%AE%BA"><span class="toc-text">分散式系統的CAP理論</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84BASE%E7%90%86%E8%AE%BA"><span class="toc-text">分散式系統的BASE理論</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1%E3%80%81%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4%E5%8D%8F%E8%AE%AE%E3%80%81%E4%B8%89%E9%98%B6%E6%8F%90%E4%BA%A4%E5%8D%8F%E8%AE%AE"><span class="toc-text">關於分散式事務、兩階段提交協議、三階提交協議</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%842PC%E5%92%8C3PC"><span class="toc-text">深入理解分散式系統的2PC和3PC</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#XA%E4%BA%8B%E5%8A%A1"><span class="toc-text">XA事務</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98"><span class="toc-text">拜占庭將軍問題</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E6%BA%90%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F"><span class="toc-text">開源分散式系統</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#HBase"><span class="toc-text"></span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%9E%90%E5%85%A8%E7%90%83%E7%BA%A7%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93Google-Spanner"><span class="toc-text">解析全球級分散式資料庫Google Spanner</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OceanBase"><span class="toc-text">OceanBase</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TFS%EF%BC%88Taobao-FileSystem%EF%BC%89"><span class="toc-text">TFS（Taobao !FileSystem）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Tair"><span class="toc-text">Tair</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#tair%E7%9A%84%E6%80%BB%E4%BD%93%E7%BB%93%E6%9E%84"><span class="toc-text">tair的總體結構</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#tair%E7%9A%84%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E7%AE%97%E6%B3%95"><span class="toc-text">tair的負載均衡演算法</span></a></li></ol></li></ol></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="CAP理论及BASE理论"><a class="header-anchor" href="#CAP理论及BASE理论"></a>CAP理論及BASE理論</h2>
+<p><img src="http://www.hollischuang.com/wp-content/uploads/2015/12/cap.jpg" alt="分散式系統的CAP理論"></p>
+<h3 id="分布式系统的CAP理论"><a class="header-anchor" href="#分布式系统的CAP理论"></a><a href="http://www.hollischuang.com/archives/666">分散式系統的CAP理論</a></h3>
+<blockquote>
+<p>一個分散式系統最多隻能同時滿足一致性（Consistency）、可用性（Availability）和分割槽容錯性（Partition tolerance）這三項中的兩項。<br>
+<a href="http://www.glassbeam.com/sites/all/themes/glassbeam/images/blog/10.1.1.67.6951.pdf">麻省理工學院的Seth Gilbert和Nancy Lynch從理論上證明了CAP</a></p>
+</blockquote>
+<span id="more"></span>
+<h3 id="分布式系统的BASE理论"><a class="header-anchor" href="#分布式系统的BASE理论"></a><a href="http://www.hollischuang.com/archives/672">分散式系統的BASE理論</a></h3>
+<blockquote>
+<p>eBay的架構師Dan Pritchett源於對大規模分散式系統的實踐總結，在ACM上發表文章提出BASE理論，BASE理論是對CAP理論的延伸，核心思想是即使無法做到強一致性（Strong Consistency，CAP的一致性就是強一致性），但應用可以採用適合的方式達到最終一致性（Eventual Consitency）。</p>
+<blockquote>
+<p>BASE是指基本可用（Basically Available）、軟狀態（ Soft State）、最終一致性（ Eventual Consistency）。</p>
+<ul>
+<li>基本可用（Basically Available）<br>
+基本可用是指分散式系統在出現故障的時候，允許損失部分可用性，即保證核心可用。<br>
+電商大促時，為了應對訪問量激增，部分使用者可能會被引導到降級頁面，服務層也可能只提供降級服務。這就是損失部分可用性的體現。</li>
+<li>軟狀態（ Soft State）<br>
+軟狀態是指允許系統存在中間狀態，而該中間狀態不會影響系統整體可用性。分散式儲存中一般一份資料至少會有三個副本，允許不同節點間副本同步的延時就是軟狀態的體現。mysql replication的非同步複製也是一種體現。</li>
+<li>最終一致性（ Eventual Consistency）<br>
+最終一致性是指系統中的所有資料副本經過一定時間後，最終能夠達到一致的狀態。弱一致性和強一致性相反，最終一致性是弱一致性的一種特殊情況。</li>
+</ul>
+</blockquote>
+</blockquote>
+<p>兩階段提交主要保證了分散式事務的原子性：即所有結點要麼全做要麼全不做。<br>
+一個協調者，多個參與者。協調者收集參與者的投票，全通過就commit，否則abort。<br>
+將提交分成兩階段進行的目的很明確，就是儘可能晚地提交事務，讓事務在提交前儘可能地完成所有能完成的工作，這樣，最後的提交階段將是一個耗時極短的微小操作，這種操作在一個分散式系統中失敗的機率是非常小的，也就是所謂的“網路通訊危險期”非常的短暫，這是兩階段提交確保分散式事務原子性的關鍵所在。（唯一理論上兩階段提交出現問題的情況是當協調者發出提交指令後當機並出現磁碟故障等永久性錯誤，導致事務不可追蹤和恢復）。<br>
+（注意，二階段提交相對的就是一階段提交，就是普通的本地事務模式）</p>
+<h3 id="关于分布式事务、两阶段提交协议、三阶提交协议"><a class="header-anchor" href="#关于分布式事务、两阶段提交协议、三阶提交协议"></a><a href="http://www.hollischuang.com/archives/681">關於分散式事務、兩階段提交協議、三階提交協議</a></h3>
+<blockquote>
+<p>無論是二階段提交還是三階段提交都無法徹底解決分散式的一致性問題。Google Chubby的作者Mike Burrows說過， there is only one consensus protocol, and that’s Paxos” – all other approaches are just broken versions of Paxos. 意即世上只有一種一致性演算法，那就是Paxos，所有其他一致性演算法都是Paxos演算法的不完整版。<br>
+3PC在2PC的基礎上，加上了第一個CanCommit階段。在第三個doCommit階段，如果超時會自動commit，其它階段超時會自動rollback。</p>
+</blockquote>
+<h4 id="深入理解分布式系统的2PC和3PC"><a class="header-anchor" href="#深入理解分布式系统的2PC和3PC"></a><a href="http://www.hollischuang.com/archives/1580">深入理解分散式系統的2PC和3PC</a></h4>
+<blockquote>
+<p>2PC協議中，如果出現協調者和參與者都掛了的情況，有可能導致資料不一致。（這個應該指的是一個參加者節點在一段很短的時間內處於資料不一致狀態，這也是不允許的，即使之後能夠逐步恢復）<br>
+簡單概括一下就是，如果掛掉的那臺機器已經執行了commit，那麼協調者可以從所有未掛掉的參與者的狀態中分析出來，並執行commit。如果掛掉的那個參與者執行了rollback，那麼協調者和其他的參與者執行的肯定也是rollback操作。<br>
+所以，再多引入一個階段之後，3PC解決了2PC中存在的那種由於協調者和參與者同時掛掉有可能導致的資料一致性問題。<br>
+3PC存在的問題<br>
+在doCommit階段，如果參與者無法及時接收到來自協調者的doCommit或者rebort請求時，會在等待超時之後，會繼續進行事務的提交。<br>
+所以，由於網路原因，協調者傳送的abort響應沒有及時被參與者接收到，那麼參與者在等待超時之後執行了commit操作。這樣就和其他接到abort命令並執行回滾的參與者之間存在資料不一致的情況。</p>
+</blockquote>
+<h4 id="XA事务"><a class="header-anchor" href="#XA事务"></a>XA事務</h4>
+<p>MySQL的XA事務，估計就是對XA事務的支援。這樣如果有一個XA事務管理器，就可以在MySQL和其它支援XA事務的資料庫如SQL Server之間，進行分散式事務處理了。</p>
+<blockquote>
+<p>X/Open 組織（即現在的 Open Group ）定義了分散式事務處理模型。 X/Open DTP 模型（ 1994 ）包括應用程式（ AP ）、事務管理器（ TM ）、資源管理器（ RM ）、通訊資源管理器（ CRM ）四部分。一般，常見的事務管理器（ TM ）是交易中介軟體，常見的資源管理器（ RM ）是資料庫，常見的通訊資源管理器（ CRM ）是訊息中介軟體。    通常把一個數據庫內部的事務處理，如對多個表的操作，作為本地事務看待。資料庫的事務處理物件是本地事務，而分散式事務處理的物件是全域性事務。<br>
+XA 就是 X/Open DTP 定義的交易中介軟體與資料庫之間的介面規範（即介面函式），交易中介軟體用它來通知資料庫事務的開始、結束以及提交、回滾等。 XA 介面函式由資料庫廠商提供。</p>
+</blockquote>
+<h2 id="拜占庭将军问题"><a class="header-anchor" href="#拜占庭将军问题"></a><a href="https://zh.wikipedia.org/wiki/%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98">拜占庭將軍問題</a></h2>
+<p>拜占庭將軍問題（Byzantine Generals Problem），是由萊斯利蘭伯特提出的點對點通訊中的基本問題。 在分散式計算上，不同的計算機透過訊息交換，嘗試達成共識；但有時候，系統上協調計算機（Coordinator / Commander）或成員計算機 （Member / Lieutanent）可能因系統錯誤並交換錯的訊息，導致影響最終的系統一致性。拜占庭將軍問題就根據錯誤計算機的數量，尋找可能的解決辦法 ，這無法找到一個絕對的答案，但只可以用來驗證一個機制的有效程度）。</p>
+<h2 id="开源分布式系统"><a class="header-anchor" href="#开源分布式系统"></a>開源分散式系統</h2>
+<h3 id="HBase"><a class="header-anchor" href="#HBase"></a><img src="http://img.blog.csdn.net/20130508221106201" alt="HBase"></h3>
+<p>HBase可以看作對應Google BigTable的開源實現。HBase不同於一般的關聯式資料庫，它是一個適合於非結構化資料儲存的資料庫。另一個不同的是HBase基於列的而不是基於行的模式。</p>
+<h3 id="解析全球级分布式数据库Google-Spanner"><a class="header-anchor" href="#解析全球级分布式数据库Google-Spanner"></a><a href="http://www.csdn.net/article/2012-09-19/2810132-google-spanner-next-database-datacenter">解析全球級分散式資料庫Google Spanner</a></h3>
+<h3 id="OceanBase"><a class="header-anchor" href="#OceanBase"></a><a href="http://blog.csdn.net/expleeve/article/details/8484213">OceanBase</a></h3>
+<p><img src="http://img.my.csdn.net/uploads/201301/09/1357697101_4690.jpg" alt="OceanBase"></p>
+<p>一個高效能的分散式表格系統，提供類似BigTable的效能和擴充套件性，但表格中儲存的是強型別的資料，比如integer, string， datetime等。 它使用C++編寫，運行於64位Linux環境下。生產環境下需要使用多臺機器搭建OceanBase叢集以提供高可用和高效能，但是你也完全可以使用一臺機器執行OceanBase。</p>
+<h3 id="TFS（Taobao-FileSystem）"><a class="header-anchor" href="#TFS（Taobao-FileSystem）"></a><a href="http://code.taobao.org/p/tfs/wiki/intro/">TFS（Taobao !FileSystem）</a></h3>
+<p>淘寶針對海量非結構化資料儲存設計的分散式系統，構築在普通的Linux機器叢集上，可為外部提供高可靠和高併發的儲存訪問。高可擴充套件、高可用、高效能、面向網際網路服務。</p>
+<h3 id="Tair"><a class="header-anchor" href="#Tair"></a><a href="http://tair.taobao.org/">Tair</a></h3>
+<blockquote>
+<p>Tair是一個高效能，分散式，可擴充套件，高可靠的key/value結構儲存系統。</p>
+</blockquote>
+<h4 id="tair的总体结构"><a class="header-anchor" href="#tair的总体结构"></a>tair的總體結構</h4>
+<blockquote>
+<p><img src="https://www.lvtao.net/content/uploadfile/201312/3bdf79391dc2ddf5c52a67d08d87ad3720131225075456.jpg" alt="tair的總體結構"></p>
+</blockquote>
+<h4 id="tair的负载均衡算法"><a class="header-anchor" href="#tair的负载均衡算法"></a>tair的負載均衡演算法</h4>
+<p><img src="https://www.lvtao.net/content/uploadfile/201312/2a4ba3d47c43013ec31257aee3be666d20131225075456.jpg" alt="tair的負載均衡演算法"></p>
+<blockquote>
+<p>tair的分佈採用的是一致性雜湊演算法，對於所有的key，分到Q個桶中，桶是負載均衡和資料遷移的基本單位。config server 根據一定的策略把每個桶指派到不同的data server上。因為資料按照key做hash演算法，所以可以認為每個桶中的資料基本是平衡的。保證了桶分佈的均衡性，就保證了資料分佈的均衡性。</p>
+</blockquote>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/summary-of-distributed-theory-and-architecture/">https://xnerv.wang/zh-tw/summary-of-distributed-theory-and-architecture/</a></p>
+</div>
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#CAP%E7%90%86%E8%AE%BA%E5%8F%8ABASE%E7%90%86%E8%AE%BA"><span class="toc-text">CAP理論及BASE理論</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84CAP%E7%90%86%E8%AE%BA"><span class="toc-text">分散式系統的CAP理論</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84BASE%E7%90%86%E8%AE%BA"><span class="toc-text">分散式系統的BASE理論</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1%E3%80%81%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4%E5%8D%8F%E8%AE%AE%E3%80%81%E4%B8%89%E9%98%B6%E6%8F%90%E4%BA%A4%E5%8D%8F%E8%AE%AE"><span class="toc-text">關於分散式事務、兩階段提交協議、三階提交協議</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%842PC%E5%92%8C3PC"><span class="toc-text">深入理解分散式系統的2PC和3PC</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#XA%E4%BA%8B%E5%8A%A1"><span class="toc-text">XA事務</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98"><span class="toc-text">拜占庭將軍問題</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E6%BA%90%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F"><span class="toc-text">開源分散式系統</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#HBase"><span class="toc-text"></span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%9E%90%E5%85%A8%E7%90%83%E7%BA%A7%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93Google-Spanner"><span class="toc-text">解析全球級分散式資料庫Google Spanner</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OceanBase"><span class="toc-text">OceanBase</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TFS%EF%BC%88Taobao-FileSystem%EF%BC%89"><span class="toc-text">TFS（Taobao !FileSystem）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Tair"><span class="toc-text">Tair</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#tair%E7%9A%84%E6%80%BB%E4%BD%93%E7%BB%93%E6%9E%84"><span class="toc-text">tair的總體結構</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#tair%E7%9A%84%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E7%AE%97%E6%B3%95"><span class="toc-text">tair的負載均衡演算法</span></a></li></ol></li></ol></li></ol></nav>
+  </aside>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/some-knowledge-points-learned-in-university/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 07</span>
+      <span class="post-nav-title">一些大學常用演算法及知識點的回顧</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/thread-synchronization-and-atomic-operation/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 09</span>
+      <span class="post-nav-title">執行緒同步與原子操作</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

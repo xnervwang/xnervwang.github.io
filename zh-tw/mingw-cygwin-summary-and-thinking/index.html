@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>關於MinGW和Cygwin的一些個人總結和推測 | XNERV JOURNAL</title>
+<meta name="description" content="本文主要是對MinGW和Cygwin相關的一些名詞的研究和推測，以求澄清一些似乎而非的概念，並記錄當前已經弄清楚的一些問題，以及還需要進一步調研的一些細節。所有調研都基於Windows平臺。 關於MinGW和Cygwin的關係 網上大部分博文複製貼上的文章都是討論MinGW和Cygwin的區別和優劣…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/mingw-cygwin-summary-and-thinking/","zh-TW":"/zh-tw/mingw-cygwin-summary-and-thinking/","en":"/en/mingw-cygwin-summary-and-thinking/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/mingw-cygwin-summary-and-thinking/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/mingw-cygwin-summary-and-thinking/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/mingw-cygwin-summary-and-thinking/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/mingw-cygwin-summary-and-thinking/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="關於MinGW和Cygwin的一些個人總結和推測">
+<meta property="og:description" content="本文主要是對MinGW和Cygwin相關的一些名詞的研究和推測，以求澄清一些似乎而非的概念，並記錄當前已經弄清楚的一些問題，以及還需要進一步調研的一些細節。所有調研都基於Windows平臺。 關於MinGW和Cygwin的關係 網上大部分博文複製貼上的文章都是討論MinGW和Cygwin的區別和優劣…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/mingw-cygwin-summary-and-thinking/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://xnerv.wang/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png">
+<meta property="article:published_time" content="2019-12-25T15:40:00-08:00">
+<meta property="article:tag" content="原創">
+<meta property="article:tag" content="MinGW">
+<meta property="article:tag" content="編譯器">
+<meta property="article:tag" content="Cygwin">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <span class="nav-lang" role="group" aria-label="語言"><a href="/mingw-cygwin-summary-and-thinking/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/mingw-cygwin-summary-and-thinking/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-right">
+  <p class="post-kicker"><a href="/zh-tw/categories/%E7%BC%96%E8%AF%91%E5%99%A8/">編譯器</a><span class="sep" aria-hidden="true">·</span>No. 12</p>
+  <h1 class="post-title">關於MinGW和Cygwin的一些個人總結和推測</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2019-12-25T15:40:00-08:00">2019 年 12 月 25 日</time><span>約 6 分鐘</span><span>1,357 字</span><span>279 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%88%9B/">原創</a></li>
+      <li><a href="/zh-tw/tags/MinGW/">MinGW</a></li>
+      <li><a href="/zh-tw/tags/%E7%BC%96%E8%AF%91%E5%99%A8/">編譯器</a></li>
+      <li><a href="/zh-tw/tags/Cygwin/">Cygwin</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E4%BA%8EMinGW%E5%92%8CCygwin%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">關於MinGW和Cygwin的關係</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MinGW%E5%92%8CMinGW-w64"><span class="toc-text">MinGW和MinGW-w64</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MSYS"><span class="toc-text">MSYS</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MSYS2"><span class="toc-text">MSYS2</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><p>本文主要是對MinGW和Cygwin相關的一些名詞的研究和推測，以求澄清一些似乎而非的概念，並記錄當前已經弄清楚的一些問題，以及還需要進一步調研的一些細節。所有調研都基於Windows平臺。</p>
+<h2 id="关于MinGW和Cygwin的关系"><a class="header-anchor" href="#关于MinGW和Cygwin的关系"></a>關於MinGW和Cygwin的關係</h2>
+<p>網上大部分博文複製貼上的文章都是討論MinGW和Cygwin的區別和優劣。而我主要是分析兩者的聯絡，以及一些需要同時用到MinGW和Cygwin的交叉編譯場景。</p>
+<p>從<a href="https://en.wikipedia.org/wiki/MinGW">MinGW的維基百科</a>上看，Cygwin是提供一個模擬的POSIX層（cygwin1.dll）。我推測Cygwin也提供了一系列基於Cygwin的編譯工具，在將需要移植的Linux程式碼在Cygwin上重新編譯後，可以獲得可以在Windows上直接執行的exe，而這個exe呼叫的還是POSIX風格的API，只不過這些API由cygwin1.dll提供模擬實現。而MinGW也提供了一系列編譯工具，但MinGW-GCC是在編譯時將程式碼中的POSIX API呼叫直接修改為對應的Windows API呼叫，從而不需要一個額外的dll轉換層。這可能是通過修改某些系統庫標頭檔案做到的。需要額外提到的是，gcc的這種在編譯時直接修改呼叫的API的行為不僅不少見，而且非常常見，在64位Linux上編譯C++程式時，例如呼叫open這個函式，實際上在gcc編譯後，呼叫的是libc中的open64函式，這個可以通過objdump匯出外部依賴符號表來確認。另外就是，MinGW並不提供某些難以用Windows API實現的POSIX API，例如fork()，mmap()和ioctl()。</p>
+<span id="more"></span>
+<h2 id="MinGW和MinGW-w64"><a class="header-anchor" href="#MinGW和MinGW-w64"></a>MinGW和MinGW-w64</h2>
+<p>MinGW（mingw32）據說更新太慢程式碼太老，因此另一幫人就新搞了一個MinGW-w64，據說老的MinGW不支援編譯64位程式。不知道是不是這就意味著可以完全放棄掉MinGW而直接採用MinGW-x64？</p>
+<p>在安裝MinGW時需要選擇執行緒模型：posix或win32。從<a href="https://stackoverflow.com/questions/17242516/mingw-w64-threads-posix-vs-win32">mingw-w64 threads: posix vs win32</a>看來，win32是在C++11之前MinGW-GCC搞的一套基於win32 threads模型的多執行緒庫，而posix則是基於libwinpthreads，支援C++11的一些新的標頭檔案。有另外一個單獨的GitHub專案<a href="https://github.com/meganz/mingw-std-threads">mingw-std-threads</a>可以讓win32模型也支援這些C++11標頭檔案。</p>
+<p>MinGW-w64可以安裝在Windows上，可以安裝在Linux上，甚至可以安裝在Cygwin裡（<a href="https://cygwin.com/install.html">而CygWin看起來只能安裝在Windows中</a>）。MinGW（mingw32）好像有另外一個相關專案<a href="http://www.mingw.org/wiki/linuxcrossmingw">MinGW cross compiling environment</a>提供Linux安裝，但感覺專案不是很活躍。並且從這篇<a href="https://mxe.cc/#history">更新日誌</a>來看，似乎作者已經放棄更新並轉向MinGW-w64。</p>
+<h2 id="MSYS"><a class="header-anchor" href="#MSYS"></a>MSYS</h2>
+<p>根據<a href="http://www.mingw.org/wiki/msys">MinGW官網對於MSYS的描述</a>，MSYS是對MinGW的補充，提供了bash，make， gawk和grep等GNU工具來輔助編譯。從網上可以找到的一些MinGW編譯入門文章來看，完全可以在Windows cmd環境中呼叫MinGW的gcc命令列去編譯基於MinGW的Windows程式，並不是一定需要在bash環境中進行，但是像bash指令碼這種應該還是需要bash環境的。另外據說<a href="https://github.com/msys2/msys2/wiki/History">MSYS是從Cygwin派生出來的分支</a>，本來我推測像MSYS中的gcc應該是執行在cygwin1.dll或者類似名字的dll模擬層上。但是檢查了gcc的dll依賴關係：<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png" alt=""></p>
+<p>發現MinGW上的gcc最終似乎是直接依賴於Windows的dlls，並沒有類似cygwin1.dll的東西。這種有點奇怪了，難道這個gcc是通過Cygwin上的MinGW-GCC用自舉（bootstrapping）的方式創建出來的？找到關於MinGW-x64有關自舉編譯的一篇文章<a href="https://sourceforge.net/p/mingw-w64/wiki2/Native%20Win64%20compiler/">Creating a native Win64 compiler</a>，我懷疑MinGW是不是也是用的類似的自舉編譯gcc。</p>
+<p>但是再看bash的話，bash.exe卻還是依賴於msys1.0.dll以及其它一些msys開頭的dlls。猜測這些dlls應該就是類似於cygwin1.dll的模擬層。MinGW和MSYS是通過同一個安裝程式來安裝，推測由於gcc.exe屬於MinGW，而bash.exe屬於MSYS，而只有MSYS的工具才需要依賴msys相關的dlls。檢查安裝路徑後果然發現，gcc.exe是在<code>C:\MinGW\bin</code>下面，而bash.exe是在<code>C:\MinGW\msys\1.0\bin</code>下面，印證了我的想法。<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-bash-dep.png" alt=""></p>
+<p>此外結合<a href="https://zh.wikipedia.org/wiki/MinGW">MinGW的中文維基百科</a>和我自己的MinGW-w64安裝經歷，選擇i686工具鏈時可以從DWARF和SJLJ這兩種異常實現機制中二選一，而選擇x86_64時需要從SEH和SJLJ中二選一。</p>
+<h2 id="MSYS2"><a class="header-anchor" href="#MSYS2"></a>MSYS2</h2>
+<p>回過頭來再看看MSYS2。MSYS2似乎是配套MinGW-w64出現的，提供三種配置的模式：msys2，mingw64（使用mingw-w64 x86_64 toolchain工具鏈）和mingw32（使用mingw-w64 i686 toolchain工具鏈）。個人推測msys2模式編譯出來的程式需要依賴msys2.0.dll，就像Cygwin下編譯出來的程式一樣。據說MSYS2相對於Cygwin的最大區別是移植了包管理工具Pacman。據說三種模式的主要區別是在$PATH中的搜尋優先順序不同，msys2只使用<code>/usr/local/bin</code>和<code>/usr/bin</code>下的工具，mingw64優先使用<code>/mingw64/bin</code>下的工具，mingw32優先使用<code>/mingw32/bin</code>下的工具。</p>
+<p>類似於MinGW和MSYS，安裝MSYS2的時候也會自動安裝MinGW-w64。而且看起來在x64平臺上是mingw64和mingw32會同時被安裝。</p>
+<p>我首先單獨安裝了MinGW-w64，看起來其中的gcc等工具也是直接依賴於Windows的dlls，並沒有一箇中間層dll。並且在安裝的時候需要選擇是用x86_64工具鏈還是i686工具鏈，以及異常的處理方式。這麼看來安裝MSYS2的話就可以同時擁有兩種工具鏈了。安裝MSYS2時並沒有要求選擇異常處理機制和所使用的執行緒庫，根據<a href="https://sourceforge.net/p/mingw-w64/discussion/723797/thread/ef7d51a4/">What's the difference between Mingw-builds and Mingw packages in Msys2</a>這個帖子中的討論，看起來</p>
+<blockquote>
+<p>MSYS2 only provides posix thread model, dwarf for i686, seh for x86_64</p>
+</blockquote>
+<p>使用Pacman直接安裝的gcc依賴於msys2系列的dlls。我估計這就類似於在Cygwin上直接安裝gcc，會依賴於cygwin1.dll。如果要安裝只依賴於Windows native dlls的gcc，應該安裝mingw版本的gcc。<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/msys2-usr-gcc-dep.png" alt=""></p>
+<p>安裝mingw-w64-i686-toolchain和mingw-w64-x86_64-toolchain則分別會在<code>mingw32\bin</code>和<code>mingw64\bin</code>目錄下產生gcc.exe，並且只依賴於Windows dlls和libwinpthread-1.dll，看來這個就是MinGW-w64版本的gcc，可以生成不依賴於任何dll的Windows程式。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/mingw-cygwin-summary-and-thinking/">https://xnerv.wang/zh-tw/mingw-cygwin-summary-and-thinking/</a></p>
+</div>
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E4%BA%8EMinGW%E5%92%8CCygwin%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">關於MinGW和Cygwin的關係</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MinGW%E5%92%8CMinGW-w64"><span class="toc-text">MinGW和MinGW-w64</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MSYS"><span class="toc-text">MSYS</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MSYS2"><span class="toc-text">MSYS2</span></a></li></ol></nav>
+  </aside>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/compile-windows-seafile-client/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 11</span>
+      <span class="post-nav-title">編譯Windows版的Seafile客戶端</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/why-docker-has-ability-to-run-different-linux-distribution/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 13</span>
+      <span class="post-nav-title">為什麼Docker能執行不同的Linux發行版？</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

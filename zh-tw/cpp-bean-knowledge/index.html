@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一些基礎的C++豆知識 | XNERV JOURNAL</title>
+<meta name="description" content="基礎語法 由於C++的列舉不像C#中的列舉，其列舉型別名並不是識別符號的一部分，因此經常可能發生命名衝突的問題，解決的方法有四個：在列舉元素名稱前加限定字首（如enum EnumFruit { EnumFruit_apple = 1 };），將列舉型別放在一個同名的名稱空間中，或將列舉作為類的巢狀型別…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/cpp-bean-knowledge/","zh-TW":"/zh-tw/cpp-bean-knowledge/","en":"/en/cpp-bean-knowledge/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/cpp-bean-knowledge/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/cpp-bean-knowledge/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/cpp-bean-knowledge/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/cpp-bean-knowledge/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一些基礎的C++豆知識">
+<meta property="og:description" content="基礎語法 由於C++的列舉不像C#中的列舉，其列舉型別名並不是識別符號的一部分，因此經常可能發生命名衝突的問題，解決的方法有四個：在列舉元素名稱前加限定字首（如enum EnumFruit { EnumFruit_apple = 1 };），將列舉型別放在一個同名的名稱空間中，或將列舉作為類的巢狀型別…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/cpp-bean-knowledge/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2017-07-23T16:34:00-07:00">
+<meta property="article:tag" content="程式語言">
+<meta property="article:tag" content="原創">
+<meta property="article:tag" content="C++">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <span class="nav-lang" role="group" aria-label="語言"><a href="/cpp-bean-knowledge/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/cpp-bean-knowledge/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-right">
+  <p class="post-kicker"><a href="/zh-tw/categories/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/">程式語言</a><span class="sep" aria-hidden="true">·</span>No. 02</p>
+  <h1 class="post-title">一些基礎的C++豆知識</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2017-07-23T16:34:00-07:00">2017 年 7 月 23 日</time><span>約 32 分鐘</span><span>7,032 字</span><span>1,614 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/">程式語言</a></li>
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%88%9B/">原創</a></li>
+      <li><a href="/zh-tw/tags/C/">C++</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95"><span class="toc-text">基礎語法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%8D%E7%A7%BB"><span class="toc-text">位移</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%98%E9%87%8F"><span class="toc-text">變數</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%98%E9%87%8F%E4%BF%AE%E9%A5%B0%E5%85%B3%E9%94%AE%E5%AD%97"><span class="toc-text">變數修飾關鍵字</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%AE%E7%82%B9%E6%95%B0"><span class="toc-text">浮點數</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E7%BB%84"><span class="toc-text">陣列</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#new-delete-malloc-free"><span class="toc-text">new&#x2F;delete&#x2F;malloc&#x2F;free</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#cookie%E4%BF%A1%E6%81%AF"><span class="toc-text">cookie資訊</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8C%87%E9%92%88"><span class="toc-text">指標</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%BD%E6%95%B0"><span class="toc-text">函式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E8%81%94%E5%87%BD%E6%95%B0"><span class="toc-text">行內函數</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0"><span class="toc-text">建構函式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%90%E5%91%98%E5%87%BD%E6%95%B0%E9%9A%90%E8%97%8F"><span class="toc-text">成員函式隱藏</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%93%91%E5%85%83%E5%87%BD%E6%95%B0"><span class="toc-text">啞元函式</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%93%E5%87%BD%E6%95%B0"><span class="toc-text">庫函式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#C-%E7%9A%844%E7%A7%8Dcast%E6%93%8D%E4%BD%9C"><span class="toc-text">C++的4種cast操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#sizeof"><span class="toc-text">sizeof</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#typedef"><span class="toc-text">typedef</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#cdecl%E5%92%8Cstdcall"><span class="toc-text">cdecl和stdcall</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E6%80%81%E3%80%81%E7%BB%A7%E6%89%BF"><span class="toc-text">多型、繼承</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E6%9D%BF"><span class="toc-text">模板</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%BD%E6%95%B0%E6%A8%A1%E6%9D%BF%E7%9A%84%E5%81%8F%E7%89%B9%E5%8C%96"><span class="toc-text">函式模板的偏特化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#C-traits"><span class="toc-text">C++ traits</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#STL"><span class="toc-text">STL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E5%99%A8%E4%BC%98%E5%8C%96"><span class="toc-text">編譯器最佳化</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="基础语法"><a class="header-anchor" href="#基础语法"></a>基礎語法</h2>
+<ul>
+<li>由於C++的列舉不像C#中的列舉，其列舉型別名並不是識別符號的一部分，因此經常可能發生命名衝突的問題，解決的方法有四個：在列舉元素名稱前加限定字首（如enum EnumFruit { EnumFruit_apple = 1 };），將列舉型別放在一個同名的名稱空間中，或將列舉作為類的巢狀型別，或者使用C++11的enum class（<a href="https://stackoverflow.com/questions/14041711/whats-an-enum-class-and-why-should-i-care?noredirect=1&amp;lq=1">What's an enum class and why should I care?</a>）。</li>
+<li>struct和class的預設類繼承方式都是private，這與struct的成員預設繼承方式是public是不同的。</li>
+<li><code>#include_next &lt;filename.h&gt;</code>，include位於搜尋路徑中位於當前檔案之後的檔案filename.h。</li>
+<li>在vc中，inlucde的路徑的反斜槓不需要轉義，如<code>#include &quot;..\..\..\Global\Data\GlobalPreferencesMgr.h&quot;</code>。</li>
+<li>對於namespace中的函式或class的前置宣告，必須同樣也包括在相同的namespace中，而不能用class ::std::A這種寫法。（<a href="https://stackoverflow.com/questions/2059665/why-cant-i-forward-declare-a-class-in-a-namespace-like-this">Why can't I forward-declare a class in a namespace like this?</a>）</li>
+<li>沒有<code>&amp;&amp;=</code>，只有<code>&amp;=</code>。</li>
+<li>（-1 || 0） == 1，請想想為什麼。</li>
+</ul>
+<span id="more"></span>
+<h3 id="位移"><a class="header-anchor" href="#位移"></a>位移</h3>
+<ul>
+<li>在C語言中，涉及位移的運算子有2個，&gt;&gt;表示右移，&lt;&lt;則表示左移。<br>
+而彙編指令中，SHL和SHR表示邏輯左移和邏輯右移，SAR和SAL表示算術左移和算術右移。<br>
+其中，邏輯左移和算術左移都是暫存器二進位制位整體向左移動，並在右邊補0。<br>
+而右移則不同，邏輯右移是整體向右移，並在左邊補0，而算術左移則是根據原符號位的值補與其相同的值。</li>
+<li>那麼如何在C語言中分別實現邏輯和算術位移呢？根據C標準，如果在位移運算子左邊的變數是有符號數，如int,char,short等，編譯產生的彙編指令是算術位移指令，如果該變數是無符號數，如unsigned int,unsigned char等，編譯產生的彙編指令則是邏輯位移指令。</li>
+<li>雖然intel平臺上都是little-endian位元組序，如果看作左邊是低端地址右邊是高階地址，則左移似乎丟棄低端bits。其實，對於C語言，在移位邏輯上要看作是big-endian，例如0x1001，左邊是高位，左移是丟棄高位bits。</li>
+</ul>
+<h2 id="变量"><a class="header-anchor" href="#变量"></a>變數</h2>
+<ul>
+<li>
+<p>如果反碼範圍是-127~127，則0有00000000和10000000兩種表示方法。補碼由於負數是在反碼的基礎上+1，因此-128佔用了10000000，因此補碼的負數能多表示一個。</p>
+</li>
+<li>
+<p>64位系統vc的long仍然只有4 bytes，64位gcc則是8 bytes。主要是由於64位Linux用的是LP64位資料模型，而64位Windows用的是LLP64位資料模型。（<a href="https://stackoverflow.com/questions/384502/what-is-the-bit-size-of-long-on-64-bit-windows">What is the bit size of long on 64-bit Windows?</a>）</p>
+</li>
+<li>
+<p>注意1.f也是一種合法的寫法，與1.0f是等價的。（<a href="https://stackoverflow.com/questions/15048165/what-is-the-difference-between-1-0f-and-1-f">What is the difference between “1.0f” and “1.f”?</a>）</p>
+</li>
+<li>
+<p>當一個struct定義了建構函式，或者用新的C++11語法直接賦予成員預設值後（<a href="https://stackoverflow.com/questions/27352021/c11-member-initializer-list-vs-in-class-initializer">C++11 member initializer list vs in-class initializer?</a>），就不能用new A{1, 2, &quot;a&quot;}這樣的“集合初始化”語法了，必須提供建構函式。（<a href="https://stackoverflow.com/questions/16983539/why-can-i-not-brace-initialize-a-struct-derived-from-another-struct">Why can I not brace initialize a struct derived from another struct?</a>）</p>
+</li>
+<li>
+<p>全域性變數可以用函式進行初始化，但注意static成員的初始化順序不一定是按照定義的順序進行的。（<a href="https://stackoverflow.com/questions/6337426/may-i-initialize-a-global-variable-with-the-result-of-a-function-call">May I initialize a global variable with the result of a function call?</a>）</p>
+</li>
+<li>
+<p>字面常量（literal constant）根據平臺的不同，有可能儲存在text段，也可能儲存在data段或其它地方，但具有static生命週期。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">char *b;</span><br><span class="line">&#123;</span><br><span class="line">  char *a = &quot;abc&quot;;</span><br><span class="line">  b = a;</span><br><span class="line">&#125;</span><br><span class="line">// b仍然是有效指针</span><br></pre></td></tr></table></figure>
+</li>
+<li>
+<p>string類採用了Copy-On-Write，將str b賦值給str a之後，如果a不修改，則a和b其實用的是同樣的char*記憶體。所以這也是一個警示，string的c_str()地址是可能變化的，不應該去依賴這個地址。</p>
+</li>
+<li>
+<p>string本身是沒有encoding的，取決於輸入的字串的encoding（<a href="https://stackoverflow.com/questions/1010783/what-encoding-does-stdstring-c-str-use">What encoding does std::string.c_str() use?</a>）。而字串encoding一般由</p>
+</li>
+<li>
+<p><a href="http://stackoverflow.com/questions/32872465/const-char-value-lifetime">const char * value lifetime</a></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">const char **p = nullptr;</span><br><span class="line"></span><br><span class="line">&#123;</span><br><span class="line">    const char *t = &quot;test&quot;;</span><br><span class="line">    p = &amp;t;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">cout &lt;&lt; *p;</span><br></pre></td></tr></table></figure>
+</li>
+</ul>
+<p>&quot;test&quot;是字面常量，和global或static變數具有類似的生命週期。</p>
+<h3 id="变量修饰关键字"><a class="header-anchor" href="#变量修饰关键字"></a>變數修飾關鍵字</h3>
+<ul>
+<li>const是限制指標還是限制指向的變數，關鍵看const是在星號*的左邊還是右邊。。如<code>const int *cptr</code>和<code>int const *cptr</code>是限制int，說明指向的是一個常亮。<code>int *const cptr</code>是一個常量指標，不能再指向其它int變數。（更簡單直觀的看法是，看const的右邊是什麼，<code>*cptr</code>是原變數本身，而cptr是指標）</li>
+<li><code>const int *</code>指標不能賦值給<code>int *</code>指標，因為一個是指向const int型別，一個是指向int型別。而<code>int * const</code>指標可以賦值給<code>int *</code>指標，因為兩者都是指向int變數，指向同類型變數的指標之間的相互賦值，是不受指標本身是否為const的影響的。</li>
+<li>對於<code>func(const char*)</code>，正如上面一條所說的，可以將char*實參傳遞過來。但是對於<code>fun(const char*&amp; p)</code>這種加了引用的函式，不能將<code>char*</code>的指標傳給它，而必須傳<code>const char*</code>指標，因為引用必須引用相同的型別，一個<code>const char*</code>的引用不能去引用一個<code>char*</code>的變數。</li>
+<li>auto這個關鍵字用於宣告變數的生存期為自動，即將不在任何類、結構、列舉、聯合和函式中定義的變數視為全域性變數，而在函式中定義的變數視為區域性變數。它是儲存型別識別符號，表明變數（自動）具有本地範圍。塊範圍的變數宣告（如for迴圈體內的變數宣告）預設為auto儲存型別。</li>
+<li>mutable關鍵是為了針對const而提出來的關鍵字。extern關鍵字則是針對static（C語言）提出來的關鍵字。register關鍵字是針對volatile提出來的關鍵字。<a href="https://blog.csdn.net/hanchaoman/article/details/41116251">volatile與const一樣需要弄清楚修飾的是變數本身還是指標，以及哪一級的指標</a>。</li>
+<li>const int &amp;a =100是正確的，但去掉const就是錯誤的。</li>
+</ul>
+<h3 id="浮点数"><a class="header-anchor" href="#浮点数"></a>浮點數</h3>
+<ul>
+<li>浮點數是不能用 unsigned來規範的。unsigned 的意思就是把記憶體中的資料第一位也用來表示資料，而不用於表示符號位。而浮點數規定記憶體中資料的第一位必須是符號位（<a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">Double-precision floating-point format</a>）。因此兩者之間是互相矛盾的，這也就是為什麼浮點數不會有unsigned型別。在某些編譯器下unsigned float 和 unsigned double會被自動轉換成unsigned int型別，而不報錯。這時sizeof(unsigned float)和sizeof(unsigned double)的值是4。</li>
+<li>定點數的優點是很簡單，大部分運算實現起來和整數一樣或者略有變化，但是缺點則是表示範圍，而且在表示很小的數的時候，大部分位都是0，精度很差，不能充分運用儲存單元。浮點數就是設計來克服這個缺點的，它相當於一個定點數加上一個階碼，階碼錶示將這個定點數的小數點移動若干位。由於可以用階碼移動小數點，因此稱為浮點數。（<a href="https://zhihu.com/question/19848808/answer/120393769">為什麼叫浮點數?</a>）</li>
+<li>型別float和double通過==,&gt;,&lt;等比較不會引起編譯錯誤，但是非常可能得到錯誤的結果。這是因為它們的記憶體分佈不同，不可以直接比較。正確的方法是轉換為同一型別後比較兩者差值，如果結果小於規定的小值，則視為相等。</li>
+</ul>
+<h3 id="数组"><a class="header-anchor" href="#数组"></a>陣列</h3>
+<ul>
+<li>對於陣列char buff[] = &quot;hello&quot;，將buff 和 &amp;buff 用指標形式輸出，結果是一樣的。（<a href="https://stackoverflow.com/questions/7707190/address-of-array-difference-between-having-an-ampersand-and-no-ampersand">Address of array - difference between having an ampersand and no ampersand</a>）</li>
+<li><a href="https://stackoverflow.com/questions/201101/how-to-initialize-all-members-of-an-array-to-the-same-value">How to initialize all members of an array to the same value?</a><br>
+int array[100] = {0};可以將100個元素都設定成0，但int array[100] = {-1};只能將第一個元素設定成-1，聲譽99個元素則設定成0。</li>
+<li>不能將一個char[100]的實參傳給一個char*&amp;的形參，因為對於引用，必須是型別嚴格相同的。char[100]跟char*雖然可以相互轉換，但編譯時型別並不相同。可以將形參改成int (&amp;arr)[100]這樣。</li>
+<li><code>char * arr[n] = { &quot;aaa&quot;, &quot;bbb&quot; }</code>是對的，是char<em>的陣列，每一個char</em>指向一個字串常量。而<code>char ** arr = { &quot;aaa&quot;, &quot;bbb&quot; }</code>是語法錯誤的，這是指向char*陣列的二維指標，所以必須先<code>arr = new char*[n]</code>。</li>
+<li>當陣列定義時沒有指定大小，當初始化採用列表初始化了，那麼陣列的大小由初始化時列表元素個數決定。如果明確指定了陣列大小，當在初始化時指定的元素個數超過這個大小就會產生錯誤。如果初始化時指定的的元素個數比陣列大小少，剩下的元素都回被初始化為0。字元陣列可以方便地採用字串直接初始化。因此，<code>int a[10] = {0}</code>這種寫法，其實本來是將第一個元素置為0，但後續所有元素都會被預設置為0。</li>
+</ul>
+<h2 id="new-delete-malloc-free"><a class="header-anchor" href="#new-delete-malloc-free"></a>new/delete/malloc/free</h2>
+<ul>
+<li><a href="https://kelvinh.github.io/blog/2014/04/19/research-on-operator-new-and-delete/">深入探究C++的new/delete運算子</a><br>
+new/new[]呼叫的是operator new/new[]，前者是C++關鍵字，而後者其實就是（全域性或class內的）運算子過載。所謂的placement new其實就是operator new/new[]的過載版本，我們也可以自定義提供了更多引數的placement new版本如operator(size_t size, P2, P3, P4)，然後通過new(P2, P3, P4)這樣的語法進行呼叫。</li>
+<li>calloc返回的是一個數組，而malloc返回的是一個物件。calloc的效率一般是比較低的。calloc相當於malloc後再加memset。關於realloc，原來的指標會被Free，申請可能不成功，會返回NULL。新增區域內的初始值則不確定。alloca是在棧(stack)上申請空間，用完馬上就釋放。某些系統在函式已被呼叫後不能增加棧幀長度，於是也就不能支援alloca函式。</li>
+</ul>
+<h3 id="cookie信息"><a class="header-anchor" href="#cookie信息"></a>cookie資訊</h3>
+<ul>
+<li>當我們使用 operator new 為一個自定義型別物件分配記憶體時，實際上我們得到的記憶體要比實際物件的記憶體大一些，這些記憶體除了要儲存物件資料外，還需要記錄這片記憶體的大小，此方法稱為 cookie。這一點上的實現依據不同的編譯器不同。（例如 MFC 選擇在所分配記憶體的頭部儲存物件實際資料，而後面的部分儲存邊界標誌和記憶體大小資訊。g++ 則採用在所分配記憶體的頭4個位元組儲存相關資訊，而後面的記憶體儲存物件實際資料。）當我們使用 delete operator 進行記憶體釋放操作時，delete operator 就可以根據這些資訊正確的釋放指標所指向的記憶體塊。</li>
+<li>以上論述的是對於單個物件的記憶體分配/釋放，當我們為陣列分配/釋放記憶體時，雖然我們仍然使用 new operator 和 delete operator，但是其內部行為卻有不同：new operator 呼叫了operator new 的陣列版的兄弟－ operator new[]，而後針對每一個數組成員呼叫建構函式。而 delete operator 先對每一個數組成員呼叫解構函式，而後呼叫 operator delete[] 來釋放記憶體。需要注意的是，當我們建立或釋放由自定義資料型別所構成的陣列時，編譯器為了能夠標識出在 operator delete[] 中所需釋放的記憶體塊的大小，也使用了編譯器相關的 cookie 技術。</li>
+<li>根據Inside The C++ Object Model上所言，現在的編譯器大多使用兩種方法， 一種是cookie, 一個記錄分配空間大小的記憶體小塊繫結在分配記憶體的地址頭部。二是使用表來對分配了的指標進行管理，每一個分配了空間的指標都在表中對應著分配空間的大小。</li>
+</ul>
+<h2 id="指针"><a class="header-anchor" href="#指针"></a>指標</h2>
+<ul>
+<li>ANSI規定不能對void<em>指標做++/+=等操作，但GNU將void</em>的這些操作當作和char*一樣。（<a href="https://stackoverflow.com/questions/6449935/increment-void-pointer-by-one-byte-by-two">Increment void pointer by one byte? by two?</a>）</li>
+<li>定義指向public成員函式的指標變數的一般形式為<code>数据类型名 (类名::*指针变量名)(参数表列)</code>。使指標變數指向一個公用成員函式的一般形式為<code>指针变量名=&amp;类名::成员函数名</code>。對於普通函式，函式名本身加不加&amp;都能表示函式指標，但是成員函式則必須加&amp;才能取地址。</li>
+<li>在C語言裡，一個指標可以指向一個函式。這個指標也有兩個屬性，但一個是函式的入口地址，另一個是函式的返值型別。但是C裡面函式指標的形參列表可以不寫出（obsolescent），而C++中則強制要求寫出。（<a href="https://stackoverflow.com/questions/20835534/function-pointer-without-arguments-types">Function pointer without arguments types?</a>）</li>
+</ul>
+<h2 id="函数"><a class="header-anchor" href="#函数"></a>函式</h2>
+<ul>
+<li>
+<p>預設值可以是全域性變數、全域性常量，甚至是一個函式。但不可以是區域性變數。因為預設引數的呼叫是在編譯時確定的，而區域性變數位置與預設值在編譯時無法確定。</p>
+</li>
+<li>
+<p>當一個stack上的陣列如char arr[5]作為引數傳遞給一個函式void func(char* p)或void func(char p[5])時，就降級為一個指標，sizeof只能取到指標本身的大小。要記得sizeof是一個編譯器的行為，對於函式而言，有可能被多處呼叫到，傳遞來不同大小的陣列，因此不可能在編譯器完成sizeof。（<a href="https://stackoverflow.com/questions/2950332/why-does-a-c-array-have-a-wrong-sizeof-value-when-its-passed-to-a-function">Why does a C-Array have a wrong sizeof() value when it's passed to a function?</a>）如果要保留陣列型別，則要宣告函式為void func(char (&amp;a)[5])。（<a href="https://stackoverflow.com/questions/1328223/when-a-function-has-a-specific-size-array-parameter-why-is-it-replaced-with-a-p">When a function has a specific-size array parameter, why is it replaced with a pointer?</a>）</p>
+</li>
+<li>
+<p>陣列的長度與引數宣告無關。因此，下列三個宣告是等價的：</p>
+<pre><code><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">void putValues(int*);</span><br><span class="line">void putValues(int[]);</span><br><span class="line">void putValues(int[10]);</span><br></pre></td></tr></table></figure>
+</code></pre>
+</li>
+</ul>
+<p>陣列長度不是引數型別的一部分。函式不知道傳遞給它的陣列的實際長度，編譯器也不知道，當編譯器對實參型別進行引數型別檢查時，並不檢查陣列的長度。</p>
+<ul>
+<li>一個返回void的函式，可以在內部return另一個返回void的函式。</li>
+<li>引數預設值可以寫在函式宣告處，也可以寫在函式定義處，但是不能兩處同時寫，即使兩處寫的預設值是一樣的。但是不同的cpp在宣告一個外部函式時，應該可以使用不同的函式引數預設值宣告，雖然在同一個cpp中不能看見有兩次同一個函式的宣告，即使是同樣的預設值。這說明，無論是函式的宣告還是定義，無論預設值是否相同，同一個函式的預設值定義不能出現兩次。</li>
+<li>string, char*引數都可以用字串常量作為預設值，說明一個類A的物件，並且支援型別B到A的隱式轉換，就可以用B的一個例項b作為引數預設值。（<a href="https://stackoverflow.com/questions/12121645/how-to-set-default-parameter-as-class-object-in-c">How to set default parameter as class object in c++?</a>）</li>
+<li><a href="http://bbs.csdn.net/topics/300003660">如何定義一個函式指標，指向一個帶有預設值引數的函式?</a><br>
+結論是做不到，只能用類似functor或者std::function等來<a href="https://zh.wikipedia.org/wiki/%E6%9F%AF%E9%87%8C%E5%8C%96">科裡化</a>其中的一個或部分引數值。</li>
+<li>普通的函式不需要通過&amp;來取地址，但是成員方法取地址則必須加上&amp;。（<a href="https://stackoverflow.com/questions/18312186/if-ampersands-arent-needed-for-function-pointers-why-does-boostbind-require">If ampersands aren't needed for function pointers, why does boost::bind require one?</a>）</li>
+</ul>
+<h3 id="内联函数"><a class="header-anchor" href="#内联函数"></a>行內函數</h3>
+<ul>
+<li>inline關鍵字更主要的含義是允許一個函式在不同的編譯單元（cpp）同時存在實現，這和在h檔案的class定義中直接實現一個方法，而不是將方法的實現放到cpp中，本質上是樣的。至於是否會用內聯程式碼代替函式呼叫，則是由編譯器自身決定的。（<a href="https://stackoverflow.com/questions/1809679/difference-between-implementing-a-class-inside-a-h-file-or-in-a-cpp-file">Difference between implementing a class inside a .h file or in a .cpp file</a>）</li>
+<li>在cpp中定義inline函式（即使在標頭檔案中再次用inline聲明瞭這個函式），對於其它的cpp而言是沒有inline效果的。因為對於編譯器而言，每個cpp都是獨立的編譯單元，因此一個cpp是不能inline另一個cpp中定義實現的inline函式的。（<a href="https://stackoverflow.com/questions/3992980/c-inline-member-function-in-cpp-file">C++ inline member function in .cpp file</a>）</li>
+</ul>
+<h3 id="构造函数"><a class="header-anchor" href="#构造函数"></a>建構函式</h3>
+<ul>
+<li>
+<p>explicit關鍵字用於取消建構函式的隱式轉換，對有多個引數的建構函式使用explicit是個語法錯誤。即用explict修飾的建構函式有且只能有一個引數。</p>
+</li>
+<li>
+<p>在建構函式裡呼叫另一個建構函式的關鍵是讓第二個建構函式在第一次分配好的記憶體上執行，而不是分配新的記憶體，這個可以用標準庫的placement new做到。</p>
+<pre><code>  <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">A</span>()</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">new</span>(<span class="keyword">this</span>)<span class="built_in">A</span>(<span class="number">11</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+</code></pre>
+</li>
+</ul>
+<p>注： 若建構函式呼叫自身，則會出現無限遞迴呼叫。</p>
+<ul>
+<li>成員初始化列表不能對基類成員變數賦值，而應該通過呼叫基類的建構函式達成目標。</li>
+<li>C++初始化類成員時，是按照宣告的順序初始化的，而不是按照出現在初始化列表中的順序。（<a href="https://stackoverflow.com/a/4037283/2258530">Order of execution in constructor initialization list</a>）</li>
+<li>刪除一個強轉成void*的物件指標，會釋放記憶體，但不會呼叫其解構函式。<a href="https://stackoverflow.com/questions/941832/is-it-safe-to-delete-a-void-pointer">Is it safe to delete a void pointer?</a></li>
+<li>不要在有虛表的類的建構函式和解構函式中呼叫虛擬函式，會呼叫到基類的函式。（[Calling virtual functions inside constructors(<a href="https://stackoverflow.com/questions/962132/calling-virtual-functions-inside-constructors">https://stackoverflow.com/questions/962132/calling-virtual-functions-inside-constructors</a>)]，<a href="https://stackoverflow.com/questions/962132/calling-virtual-functions-inside-constructors">https://stackoverflow.com/questions/962132/calling-virtual-functions-inside-constructors</a>）</li>
+<li><a href="http://stackoverflow.com/questions/3899223/what-is-a-non-trivial-constructor-in-c">What is a non-trivial constructor in C++?</a><br>
+也就是說，trivial建構函式即沒有定義建構函式。但沒有自定義任何建構函式（包括複製建構函式）時，應該會由編譯器自動生成trivial建構函式（其實就是什麼都不做，進行物件的複製賦值時，直接進行memory copy）。如果只定義了一個帶引數的建構函式的話，則不會再生成預設的建構函式。
+<blockquote>
+<p>If you define a constructor yourself, it is considered non-trivial, even if it doesn't do anything, so a trivial constructor must be implicitly defined by the compiler.<br>
+For a default constructor and destructor being &quot;trivial&quot; means literally &quot;do nothing at all&quot;. For copy-constructor and copy-assignment operator, being &quot;trivial&quot; means literally &quot;be equivalent to simple raw memory copying&quot; (like copy with memcpy).</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="成员函数隐藏"><a class="header-anchor" href="#成员函数隐藏"></a>成員函式隱藏</h3>
+<ul>
+<li><a href="https://stackoverflow.com/questions/11923890/reason-for-c-member-function-hiding">Reason for C++ member function hiding</a><br>
+當編譯器於某一層找到能用（不一定最好，也許需要強制轉換引數型別）的方法時，就不會繼續再向上一層（父類）查詢。不僅僅是類與類之間，巢狀的namespace也存在這個現象。</li>
+</ul>
+<h3 id="哑元函数"><a class="header-anchor" href="#哑元函数"></a>啞元函式</h3>
+<ul>
+<li>C++的啞元引數是指operator ++(int)這種。某個引數如果在子程式或函式中沒有用到，那就被稱為啞元。函式的形參又稱“啞元”，實參又稱“實元”。</li>
+<li>。友元關係不能被繼承。（<a href="https://stackoverflow.com/questions/3561648/why-does-c-not-allow-inherited-friendship">Why does C++ not allow inherited friendship?</a>）</li>
+<li>至少在gcc裡，<code>int a; string b; 1 == 1 ? a : b;</code>這種寫法是可以的，但如果將這個表示式進行cout，就會編譯報錯提示兩邊型別不一直的。（<a href="https://stackoverflow.com/questions/8535226/return-type-of-ternary-conditional-operator">Return type of '?:' (ternary conditional operator)</a>）</li>
+</ul>
+<h2 id="库函数"><a class="header-anchor" href="#库函数"></a>庫函式</h2>
+<ul>
+<li><code>memmove</code>和<code>memcpy</code>的區別，在於前者當<code>src &lt; dest</code>並且兩者區間有重疊時，會改用從後向前複製。memmove函式為什麼要先判斷重疊，而不是直接從尾部向頭部複製？因為當dst的頭部和src的尾部覆蓋時，從尾部開始複製是正確的。但是當dst的尾部和src的頭部覆蓋時，從頭部開始複製才是正確的。所以要區分處理。</li>
+<li><code>memccpy</code>用來複製src所指的記憶體內容前n個位元組到dest所指的地址上。與<code>memcpy</code>不同的是，<code>memccpy</code>如果在src中遇到某個特定值(int c)立即停止複製。</li>
+<li><code>strtok</code>是一個執行緒不安全的函式，因為它使用了靜態分配的空間來儲存被分割的字串位置（C庫還有其它使用了靜態空間的執行緒不安全函式）。運用<code>strtok</code>來判斷ip或者mac的時候務必要先用其他的方法判斷'.'或':'的個數，因為用<code>strtok</code>截斷的話，比如：&quot;192..168.0...8...&quot;這個字串，<code>strtok</code>只會擷取四次，中間的...無論多少都會被當作一個key。而這個函式的執行緒安全版本在linux中是<code>strtok_r</code>，在vc中則是<code>strtok_s</code>。</li>
+<li>sprintf和vsprintf的區別，以及snprintf和vsnprintf的區別，在於後者接收的是va_list，而前者是不變引數列表，後者幾乎不會被直接使用，而是在不定引數的函式內部呼叫，作為一種“轉發”。</li>
+<li><a href="https://stackoverflow.com/questions/1376085/c-safe-to-use-longjmp-and-setjmp">在C++中用longjmp，可能導致解構函式不被呼叫。</a></li>
+<li><a href="http://blog.think-async.com/2010/04/bind-illustrated.html">std::bind是基於functor仿函式實現的</a>，也就是函式物件實現儲存固定的引數值。</li>
+</ul>
+<h2 id="C-的4种cast操作"><a class="header-anchor" href="#C-的4种cast操作"></a>C++的4種cast操作</h2>
+<ul>
+<li>
+<p><code>static_cast/dynamic_cast/reinterpret_cast</code>不能將一個<code>const T*</code>轉為<code>T*</code>，當然如果是將<code>const T</code>轉化<code>T</code>是可以的。只有<code>const_cast</code>能將<code>const T*</code>轉為<code>T*</code>。</p>
+</li>
+<li>
+<p><code>reinterpret_cast</code>轉換後的bits是不變的，因此在將double=1.0轉變為int時，顯然<code>reinterpret_cast</code>會得到詭異的結果。</p>
+</li>
+<li>
+<p><code>rtti</code>包括<code>typeid(type_info)</code>和<code>dynamic_cast</code>兩者，都需要虛表的支援。如果是沒有虛擬函式的類，則<code>dynamic_cast</code>就只能從下往上安全轉換了。此外，<code>dynamic_cast</code>只能對指標（引用）操作。<code>static_cast</code>是C++裡面的型別安全轉換，這個轉換不允許將毫無關係的兩個資料型別的指標互相轉化。例如不能把<code>int**</code>轉成<code>void**</code>，因為<code>int*</code>和<code>void*</code>沒有關係，但是可以將<code>int*</code>轉成<code>void*</code>。</p>
+</li>
+<li>
+<p>綜上所述，C風格的強制轉換=<code>static_cast + reinterpret_cast</code>。對於有虛表的類的指標，<code>reinterpret_cast</code>由於不會調整this指標，也不會將vptr指標進行上溯或下溯，因此將會造成不可預期的結果。</p>
+</li>
+<li>
+<p><code>static_cast</code>可以將<code>void*</code>轉換為<code>A*</code>，但是不能量<code>B*</code>轉換為<code>A*</code>。</p>
+</li>
+<li>
+<p><code>bad_cast</code>這個關鍵字和<code>bad_typeid</code>類似，是<code>dynamic_cast</code>轉換失敗時（一般是錯誤地想把基類轉換為子類時，此時轉換結果為空指標），會丟擲的異常。</p>
+</li>
+<li>
+<p><code>const_cast</code>：允許新增或刪除表示式型別的<code>const</code>或<code>volatile</code>關鍵字.</p>
+</li>
+<li>
+<p><code>dynamic_cast</code>：僅適用於多型型別的向下轉換，被轉換的型別必須是一個指向含有虛擬函式的類型別的指標，否則會編譯錯誤。</p>
+</li>
+<li>
+<p><code>reinterpret_cast</code>：從位的角度來看待一個物件，從而允許將一個東西看成是完全不同的另一個東西，最強的一種轉換。這個運算子能夠在非相關的型別之間轉換。操作結果只是簡單的從一個指標到別的指標的值的二進位制複製。在型別之間指向的內容不做任何型別的檢查和轉換。例如將一個double轉化為int，<code>reinterpret_cast</code>僅僅複製bits，導致轉化的值無意義。而<code>static_cast</code>就能得到正確的退一法值。</p>
+</li>
+<li>
+<p>只有<a href="https://stackoverflow.com/questions/27309604/do-constant-and-reinterpret-cast-happen-at-compile-time">dynamic_cast是執行期行為</a>，其它三種cast都是編譯器行為。</p>
+</li>
+<li>
+<p><a href="http://stackoverflow.com/questions/18359780/how-is-dynamic-cast-implemented">How is dynamic_cast implemented</a><br>
+<code>dynamic_cast</code> can know this by keeping this knowledge around.<br>
+When the compiler generates code it keeps around the data about the class hierarchies in some sort of table that <code>dynamic_cast</code> can look up later. That table can be attached to the vtable pointer for easy lookup by the <code>dynamic_cast</code> implementation. The data neeeded for <code>typeid</code> for those classes can also be stored along with those.</p>
+</li>
+<li>
+<p><a href="https://stackoverflow.com/questions/20798214/how-dynamic-cast-works-internally">How dynamic_cast works internally?</a><br>
+Formally, of course, it's implementation defined, but in practice, there will be an additional pointer in the vtable, which points to a description of the object, probably as a DAG of objects which contain pointers to the various children (derived classes) and information regarding their type (a pointer to a  type_info, perhaps).</p>
+<blockquote>
+<p>The compiler then generates code which walks the different paths in the graph until it either finds the targeted type, or has visited all of the nodes. If it finds the targeted type, the node will also contain the necessary information as to how to convert the pointer.</p>
+<p>One additional point occurs to me. Even if the generated code finds a match, it may have to continue navigating in order to ensure that it isn't ambiguous.</p>
+</blockquote>
+</li>
+<li>
+<p>dynamic_cast失敗時，<a href="https://stackoverflow.com/questions/41213505/when-does-dynamic-cast-return-0-and-when-throws-exception-cpp?rq=1">有時是返回null，有時是丟擲異常</a>。原因在於C++沒有null reference，所以只能throw exception。</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Base* b1 = <span class="keyword">new</span> Derived;</span><br><span class="line">Derived* pd1 = <span class="built_in">dynamic_cast</span>&lt;Derived *&gt;(b1);  <span class="comment">// fails: returns &#x27;NULL&#x27;</span></span><br><span class="line">Derived d1 = <span class="built_in">dynamic_cast</span>&lt;Derived &amp;*&gt;(b1);  <span class="comment">// fails: exception thrown</span></span><br></pre></td></tr></table></figure>
+<ul>
+<li><a href="https://stackoverflow.com/questions/10151834/why-cant-i-static-cast-between-char-and-unsigned-char">Why can't I static_cast between char * and unsigned char *?</a><br>
+不同的兩種型別的指標相互之間不能用static_cast轉換，而必須用reinterprete_cast。而普通指標和void*之間則可以用static_cast相互轉換。</li>
+</ul>
+</li>
+</ul>
+<h2 id="sizeof"><a class="header-anchor" href="#sizeof"></a>sizeof</h2>
+<ul>
+<li><a href="http://blog.csdn.net/freefalcon/article/details/54839">sizeof，終極無惑（上）</a></li>
+</ul>
+<blockquote>
+<p>sizeof有三種語法形式，如下：</p>
+<ol>
+<li>sizeof( object ); // sizeof( 物件 );</li>
+<li>sizeof( type_name ); // sizeof( 型別 );</li>
+<li>sizeof object; // sizeof 物件;</li>
+<li>size_t sz = sizeof( foo() ); // foo() 的返回值型別為char，所以sz = sizeof( char )，foo()並不會被呼叫。但是foo不能返回為void。<br>
+c99標準支援對VLA取sizeof。</li>
+</ol>
+</blockquote>
+<ul>
+<li><a href="http://www.spongeliu.com/218.html">結構體的sizeof到底多大？</a></li>
+</ul>
+<blockquote>
+<p>在VC中規定， 結構體變數的首地址能夠被其最寬基本型別成員的大小所整除；而在gcc中規定對齊模數最大隻能是4，也就是說，即使結構體中有double型別，對齊模數還是4。</p>
+</blockquote>
+<ul>
+<li>
+<p>sizeof也是運算子，雖然不能被過載。<br>
+不能過載的運算子只有5個（<a href="https://www.quora.com/Which-operator-cannot-be-overloaded-in-C++-and-why">Which operator cannot be overloaded in C++ and why?</a>）：</p>
+<pre><code>  - (成员访问运算符)
+  .*  (成员指针访问运算符)
+  ::  (域运算符)
+  sizeof  (长度运算符)
+  ?:  (条件运算符）
+</code></pre>
+</li>
+<li>
+<p><a href="http://www.spongeliu.com/260.html">為什麼C++中空類和空結構體大小為1？</a></p>
+</li>
+</ul>
+<blockquote>
+<p>這是因為，C++標準中規定，“no object shall have the same address in memory as any other variable” ，就是任何不同的物件不能擁有相同的記憶體地址。 如果空類大小為0，若我們宣告一個這個類的物件陣列，那麼陣列中的每個物件都擁有了相同的地址，這顯然是違背標準的。<br>
+基本上所有的指標運算都依賴於sizeof T。</p>
+</blockquote>
+<h2 id="typedef"><a class="header-anchor" href="#typedef"></a>typedef</h2>
+<ul>
+<li>typdef定義的struct/class如何前置宣告？</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="class"><span class="keyword">struct</span> <span class="title">my_time_t</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line"><span class="type">int</span> hour, minute, second;</span><br><span class="line">&#125; MY_TIME;</span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">my_time_t</span>;</span></span><br><span class="line"><span class="keyword">typedef</span> <span class="class"><span class="keyword">struct</span> <span class="title">my_time_t</span> <span class="title">MY_TIME</span>;</span></span><br><span class="line"><span class="type">void</span> <span class="title function_">func</span><span class="params">(MY_TIME* mt)</span> &#123;&#125;</span><br></pre></td></tr></table></figure>
+<p>其實typedef作為一種類似宏的宣告，在沒有include標頭檔案的情況下要想使用只能重新typedef。</p>
+<ul>
+<li><code>#define</code>沒有作用域的限制，只要是之前預定義過的宏，在以後的程式中都可以使用。而typedef有自己的作用域。（<a href="https://stackoverflow.com/questions/2427739/please-explain-syntax-rules-and-scope-for-typedef">Please explain syntax rules and scope for “typedef”</a>）</li>
+<li>typedef會影響模板引數T的匹配嗎？對於func(int, int32_t)和func(int, int)，會優先匹配哪個？實驗發現編譯錯誤：func重定義。一個int實參不能傳給unsigned&amp;的形參，但typedef可以。以上都表明typedef有點類似define。但是，ifdef/ifndef不能檢查typedef。</li>
+<li><code>typedef register int FAST_COUNTER;</code>，這種寫法是錯誤的，編譯通不過。問題出在你不能在宣告中有多個儲存類關鍵字（storage class specifier）。因為符號typedef已經佔據了儲存類關鍵字的位置， typedef宣告中不能用register（或任何其它儲存類關鍵字如static）。此外，由於儲存類關鍵字本身並不是型別type的一部分，因此不允許其出現在typedef語句中也是合理的。（<a href="https://stackoverflow.com/questions/2218435/why-typedef-can-not-be-used-with-static">Why typedef can not be used with static?</a>）</li>
+<li><code>typedef struct tagNode *pNode; struct tagNode  { };</code>，在這個例子中，你用typedef給一個還未完全宣告的型別起新名字。C語言編譯器支援這種做法。</li>
+<li><code>typedef struct tagNode { } *pNode;</code>，定義了一種新的型別pNode，等於一個結構體指標型別。</li>
+<li><code>typedef char *pStr1; #define pStr2 char *; pStr2 s3, s4;  pStr2 s3, s4;</code>，在上述的變數定義中，s1、s2、s3都被定義為<code>char *</code>，而s4則定義成了<code>char</code>，不是我們所預期的指標變數，根本原因就在於#define只是簡單的字串替換而typedef則是為一個型別起新名字。</li>
+<li>typedef也有一個特別的長處：它符合範圍規則（scope），使用typedef定義的變數型別其作用範圍限制在所定義的函式或者檔案內（取決於此變數定義的位置），而巨集定義則沒有這種特性。但typedef定義的型別不能用#ifdef 、#ifndef去檢測。</li>
+<li>typedef是一個語句，後面要加分號；。而define是預處理宏，不能加分號。</li>
+<li><code>typedef char Line[81];</code>，<code>定义了一种新的类型Line，等于char[81]，不能错误地写作``typedef char[81] Line;</code>。此外，最好用<code>typedef struct Line { char line[81]; } Line;</code></li>
+<li><code>typedef char * pstr;</code>，定義了一種新的型別pstr，等於<code>char*</code>。按照順序，<code>const pstr</code>被解釋為<code>char * const</code>（一個指向 char 的常量指標），而不是<code>const char *</code>（指向常量 char 的指標）。這個問題很容易解決：<code>typedef const char * cpstr;</code>。</li>
+</ul>
+<h2 id="cdecl和stdcall"><a class="header-anchor" href="#cdecl和stdcall"></a>cdecl和stdcall</h2>
+<p>實際上<code>__cdecl</code>和<code>__stdcall</code>函式引數都是從右到左入棧，它們的區別在於由誰來清棧，<code>__cdecl</code>由外部呼叫函式清棧，而<code>__stdcall</code>由被呼叫函式本身清棧， 顯然對於可變引數的函式，函式本身沒法知道外部函式呼叫它時傳了多少引數（也許有人說例如printf，分析format string不就可以知道傳了哪些引數了，但實際上，caller在呼叫printf時，可以額外多傳一些沒有用到的引數啊），所以沒法支援被呼叫函式本身清棧（<code>__stdcall</code>）， 所以可變引數只能用__cdecll。<br>
+另外還要理解函式引數傳遞過程中堆疊是如何生長和變化的，從堆疊低地址到高地址，依次儲存 被呼叫函式區域性變數，上一函式堆疊楨基址，函式返回地址，引數1， 引數2， 引數3....</p>
+<h2 id="多态、继承"><a class="header-anchor" href="#多态、继承"></a>多型、繼承</h2>
+<ul>
+<li>C++的派生類在重寫virtual函式時，訪問修飾符可以和基類不同，但是要注意派生類中對基類方法的過載將會導致罕見的<a href="http://www.cplusplus.com/forum/general/35681/">“隱藏”問題</a>，<a href="https://stackoverflow.com/questions/19736281/what-are-the-differences-between-overriding-virtual-functions-and-hiding-non-vir">無論這個函式是不是虛擬函式</a>。</li>
+<li>過載方法（包括運算子過載）時是可以改變返回值型別的，因為返回值型別不是函式簽名的一部分。</li>
+<li>當有虛擬函式時，應該把解構函式宣告為虛解構函式，否則通過基類指標釋放派生類物件時，有可能會存在記憶體洩漏（object的空間本身應該無論如何是可以釋放掉的，只是基類的解構函式由於沒有被呼叫，可能會洩露基類物件本身擁有的一些其它記憶體或資源）。</li>
+<li>三種繼承方式下基類的私有成員對派生類都不可見，而公共成員和保護成員對派生類的方法而言都可以訪問。三者的區別是，公共繼承時基類的公共成員和保護成員對派生類而言仍然是公共成員和保護成員，私有繼承時基類的公共成員和保護成員都成為派生類的私有成員，保護繼承時基類的公共成員和保護成員都成為派生類的保護成員（而對於外界，無論是哪種繼承方式，保護成員和私有成員都是不可見的）。</li>
+<li>在protected和private繼承時，基類指標不能指向派生類物件。簡單的說這兩種繼承方式並不是所謂的is-a關係。詳細一點講,用了這兩種繼承方式後,子類物件中的繼承方法都是在main中不能訪問的，如果允許基類指標指向子類物件,就會出錯了。當然你也可以用(Base*)進行強制轉化。</li>
+<li>C++的預設繼承方式是private繼承。</li>
+</ul>
+<h2 id="模板"><a class="header-anchor" href="#模板"></a>模板</h2>
+<h3 id="函数模板的偏特化"><a class="header-anchor" href="#函数模板的偏特化"></a>函式模板的偏特化</h3>
+<p>嚴格的來說，函式模板並不支援偏特化，但由於可以對函式進行過載，所以可以達到類似於類别範本偏特化的效果。<br>
+<code>template &lt;class T&gt; void f(T);  (a)</code><br>
+根據過載規則，對（a）進行過載<br>
+<code>template &lt; class T&gt; void f(T*);  (b)</code><br>
+如果將（a）稱為基模板，那麼（b）稱為對基模板（a）的過載，而非對（a）的偏特化。C++的標準委員會仍在對下一個版本中是否允許函式模板的偏特化進行討論。</p>
+<h3 id="C-traits"><a class="header-anchor" href="#C-traits"></a>C++ traits</h3>
+<p>C++ traits是利用模板特化編譯器來完成一定功能的技巧，本質是“利用型別固有的特性，判斷型別是否具有特定的特性”，例如簡單的例子（利用偏特化）：</p>
+  <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">is_void</span></span><br><span class="line">&#123; <span class="type">static</span> <span class="type">const</span> <span class="type">bool</span> value = <span class="literal">false</span>; &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;&gt;</span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">is_void</span>&lt;<span class="type">void</span>&gt;</span><br><span class="line">&#123; <span class="type">static</span> <span class="type">const</span> <span class="type">bool</span> value = <span class="literal">true</span>; &#125;</span><br></pre></td></tr></table></figure>
+<h2 id="STL"><a class="header-anchor" href="#STL"></a>STL</h2>
+<ul>
+<li>C++語言中的<code>std::remove(vec.begin(), vec.end(), 5);</code>並非是刪除容器裡變所有值等於5的數，而是用類似LeetCode中的<a href="https://leetcode.com/problems/remove-element/">27. Remove Element</a>的演算法，將後面的元素向前複製移動。因此vector的長度並不會改變，需要和<code>erase</code>方法結合使用：<code>vec.erase(std::remove(vec.begin(), vec.end(), 5), vec.end());</code>。</li>
+<li>vector為了防止大量分配連續記憶體的開銷，保持一塊預設的尺寸的記憶體，clear只是清資料了，未清記憶體，因為vector的capacity容量未變化，系統維護一個的預設值。有什麼方法可以釋放掉vector中佔用的全部記憶體呢？根據<a href="https://stackoverflow.com/questions/10464992/c-delete-vector-objects-free-memory">StackOverflow上的方法</a>，可以用<code>vector&lt; T &gt; vtTemp; veTemp.swap(vt);</code>。</li>
+<li>multimap/multiset不支援下標運算，可能是因為<a href="https://stackoverflow.com/questions/27837132/why-is-there-no-operator-for-stdmultimap">[]運算子可能有多個元素匹配</a>。</li>
+<li>const map不支援下標操作，根據<a href="https://stackoverflow.com/questions/5134614/c-const-map-element-access">StackOverflow的說法</a>，[]運算子在key不存在時會插入新的元素，不符合const的語境。</li>
+<li>stl的deque,queue,stack,heap：deque和vector、list一樣是一種基礎資料結構。然後stack，queue，priority_queue則是可以使用某個基礎資料機構作為底層儲存的二級資料結構。而heap本身不能持有資料儲存，只能將某個基礎資料結構物件作為託管的資料儲存。</li>
+<li>STL的模板引數T型別也可以帶const修飾符。</li>
+<li>STL中有bitset這種資料結構。</li>
+</ul>
+<h2 id="编译器优化"><a class="header-anchor" href="#编译器优化"></a>編譯器最佳化</h2>
+<ul>
+<li><a href="http://stackoverflow.com/questions/7570152/object-returned-from-function-and-copy-constructor">Object returned from function and copy constructor</a></li>
+</ul>
+<blockquote>
+<p>That is called <a href="https://en.wikipedia.org/wiki/Return_value_optimization">Named Return Value Optimization and copy elision</a>, and basically means that the compiler has figured out that the copy can be avoided by carefully placing the temporary and the object in the same memory location.<br>
+By default there would be three objects in that piece of code, temp inside fun, the return value and ob inside main, and as many as two copies, but by carefully placing temp in the same memory location as the returned object inside fun and placing ob in the same memory address the two copies can be optimized away.<br>
+Ref to <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-nrvo.html">Value semantics: NRVO</a>, and <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-copy-elision.html">Value semantics: Copy elision</a>.</p>
+</blockquote>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/cpp-bean-knowledge/">https://xnerv.wang/zh-tw/cpp-bean-knowledge/</a></p>
+</div>
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95"><span class="toc-text">基礎語法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%8D%E7%A7%BB"><span class="toc-text">位移</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%98%E9%87%8F"><span class="toc-text">變數</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%98%E9%87%8F%E4%BF%AE%E9%A5%B0%E5%85%B3%E9%94%AE%E5%AD%97"><span class="toc-text">變數修飾關鍵字</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%AE%E7%82%B9%E6%95%B0"><span class="toc-text">浮點數</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E7%BB%84"><span class="toc-text">陣列</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#new-delete-malloc-free"><span class="toc-text">new&#x2F;delete&#x2F;malloc&#x2F;free</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#cookie%E4%BF%A1%E6%81%AF"><span class="toc-text">cookie資訊</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8C%87%E9%92%88"><span class="toc-text">指標</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%BD%E6%95%B0"><span class="toc-text">函式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E8%81%94%E5%87%BD%E6%95%B0"><span class="toc-text">行內函數</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0"><span class="toc-text">建構函式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%90%E5%91%98%E5%87%BD%E6%95%B0%E9%9A%90%E8%97%8F"><span class="toc-text">成員函式隱藏</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%93%91%E5%85%83%E5%87%BD%E6%95%B0"><span class="toc-text">啞元函式</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%93%E5%87%BD%E6%95%B0"><span class="toc-text">庫函式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#C-%E7%9A%844%E7%A7%8Dcast%E6%93%8D%E4%BD%9C"><span class="toc-text">C++的4種cast操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#sizeof"><span class="toc-text">sizeof</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#typedef"><span class="toc-text">typedef</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#cdecl%E5%92%8Cstdcall"><span class="toc-text">cdecl和stdcall</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E6%80%81%E3%80%81%E7%BB%A7%E6%89%BF"><span class="toc-text">多型、繼承</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E6%9D%BF"><span class="toc-text">模板</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%BD%E6%95%B0%E6%A8%A1%E6%9D%BF%E7%9A%84%E5%81%8F%E7%89%B9%E5%8C%96"><span class="toc-text">函式模板的偏特化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#C-traits"><span class="toc-text">C++ traits</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#STL"><span class="toc-text">STL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E5%99%A8%E4%BC%98%E5%8C%96"><span class="toc-text">編譯器最佳化</span></a></li></ol></nav>
+  </aside>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/everything-you-never-wanted-to-know-about-dlls/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 01</span>
+      <span class="post-nav-title">Everything You Never Wanted To Know About DLLs（轉載）</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/iocp-usage-and-inside/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 03</span>
+      <span class="post-nav-title">IOCP的使用和技術內幕</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

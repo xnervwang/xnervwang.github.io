@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP模型知識點總結 | XNERV JOURNAL</title>
+<meta name="description" content="協議格式 IPv4 IP首部中的校驗和只覆蓋IP的首部，不覆蓋IP資料包中的任何資料。 IP層會丟棄傳輸中損壞的資料包，但是不產生錯誤訊息，由上層去檢測和重傳。但是如果發生了分片，IP層應該能保證原子性。 在IP層下面的每一種資料鏈路層都有自己的幀格式，其中包括幀格式中的資料欄位的最大長度，即最大傳…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/tcp-model-knowledge-summary/","zh-TW":"/zh-tw/tcp-model-knowledge-summary/","en":"/en/tcp-model-knowledge-summary/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/tcp-model-knowledge-summary/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/tcp-model-knowledge-summary/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/tcp-model-knowledge-summary/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/tcp-model-knowledge-summary/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TCP模型知識點總結">
+<meta property="og:description" content="協議格式 IPv4 IP首部中的校驗和只覆蓋IP的首部，不覆蓋IP資料包中的任何資料。 IP層會丟棄傳輸中損壞的資料包，但是不產生錯誤訊息，由上層去檢測和重傳。但是如果發生了分片，IP層應該能保證原子性。 在IP層下面的每一種資料鏈路層都有自己的幀格式，其中包括幀格式中的資料欄位的最大長度，即最大傳…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/tcp-model-knowledge-summary/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://xnerv.wang/assets/tcp-model-knowledge-summary/ipv4.jpg">
+<meta property="article:published_time" content="2019-11-16T17:02:00-08:00">
+<meta property="article:tag" content="原創">
+<meta property="article:tag" content="網路協議">
+<meta property="article:tag" content="TCP">
+<meta property="article:tag" content="IP">
+<meta property="article:tag" content="UDP">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <span class="nav-lang" role="group" aria-label="語言"><a href="/tcp-model-knowledge-summary/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/tcp-model-knowledge-summary/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-right">
+  <p class="post-kicker"><a href="/zh-tw/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">網路協議</a><span class="sep" aria-hidden="true">·</span>No. 10</p>
+  <h1 class="post-title">TCP模型知識點總結</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2019-11-16T17:02:00-08:00">2019 年 11 月 16 日</time><span>約 19 分鐘</span><span>5,041 字</span><span>534 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%88%9B/">原創</a></li>
+      <li><a href="/zh-tw/tags/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">網路協議</a></li>
+      <li><a href="/zh-tw/tags/TCP/">TCP</a></li>
+      <li><a href="/zh-tw/tags/IP/">IP</a></li>
+      <li><a href="/zh-tw/tags/UDP/">UDP</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%8F%E8%AE%AE%E6%A0%BC%E5%BC%8F"><span class="toc-text">協議格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#IPv4"><span class="toc-text">IPv4</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#IPv6"><span class="toc-text">IPv6</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#IPv6%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-text">IPv6的區別</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TCP%E5%A4%B4"><span class="toc-text">TCP頭</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#UDP"><span class="toc-text">UDP</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#RST"><span class="toc-text">RST</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%A6%E5%A4%96%E6%95%B0%E6%8D%AESO-OOBINLINE"><span class="toc-text">帶外資料SO_OOBINLINE</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%BA%9BTCP%E5%8F%82%E6%95%B0"><span class="toc-text">一些TCP引數</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-max-syn-backlog"><span class="toc-text">tcp_max_syn_backlog</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-tw-recycle-%EF%BC%9ABOOLEAN"><span class="toc-text">tcp_tw_recycle ：BOOLEAN</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-tw-reuse%EF%BC%9ABOOLEAN"><span class="toc-text">tcp_tw_reuse：BOOLEAN</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-max-orphans-%EF%BC%9AINTEGER"><span class="toc-text">tcp_max_orphans ：INTEGER</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-abort-on-overflow-%EF%BC%9ABOOLEAN"><span class="toc-text">tcp_abort_on_overflow ：BOOLEAN</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TCP-NODELAY"><span class="toc-text">TCP_NODELAY</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SO-LINGER"><span class="toc-text">SO_LINGER</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SO-REUSEADDR-SO-REUSEPORT"><span class="toc-text">SO_REUSEADDR &#x2F; SO_REUSEPORT</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SO-KEEPALIVE"><span class="toc-text">SO_KEEPALIVE</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TCP%E5%8D%8F%E8%AE%AE"><span class="toc-text">TCP協議</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B"><span class="toc-text">四次揮手</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#TIME-WAIT%EF%BC%88%E6%B6%89%E5%8F%8A%E4%B8%BB%E5%8A%A8%E6%96%AD%E5%BC%80%E8%BF%9E%E6%8E%A5%E4%B8%80%E6%96%B9%EF%BC%89"><span class="toc-text">TIME_WAIT（涉及主動斷開連線一方）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#CLOSE-WAIT%EF%BC%88%E6%B6%89%E5%8F%8A%E8%A2%AB%E5%8A%A8%E6%96%AD%E5%BC%80%E8%BF%9E%E6%8E%A5%E4%B8%80%E6%96%B9%EF%BC%89"><span class="toc-text">CLOSE_WAIT（涉及被動斷開連線一方）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6"><span class="toc-text">擁塞控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E9%87%8D%E4%BC%A0%E5%92%8C%E5%BF%AB%E6%81%A2%E5%A4%8D"><span class="toc-text">快重傳和快恢復</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9A%8F%E6%9C%BA%E6%97%A9%E6%9C%9F%E6%A3%80%E6%B5%8BRED"><span class="toc-text">隨機早期檢測RED</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#msl%E3%80%81ttl%E5%8F%8Artt%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-text">msl、ttl及rtt的區別</span></a></li></ol></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="协议格式"><a class="header-anchor" href="#协议格式"></a>協議格式</h2>
+<h3 id="IPv4"><a class="header-anchor" href="#IPv4"></a><a href="http://blog.csdn.net/ce123_zhouwei/article/details/17453033">IPv4</a></h3>
+<p><img src="/assets/tcp-model-knowledge-summary/ipv4.jpg" alt="IPv4頭"><br>
+IP首部中的校驗和只覆蓋IP的首部，不覆蓋IP資料包中的任何資料。<br>
+IP層會丟棄傳輸中損壞的資料包，但是不產生錯誤訊息，由上層去檢測和重傳。但是如果發生了分片，IP層應該能保證原子性。<br>
+在IP層下面的每一種資料鏈路層都有自己的幀格式，其中包括幀格式中的資料欄位的最大長度，即最大傳送單元 MTU (Maximum Transfer Unit)。當一個數據報封裝成鏈路層的幀時，此資料包的總長度（即首部加上資料部分）最好不能超過下面的資料鏈路層的MTU值，否則要分片。<br>
+增加首部的可變部分是為了增加IP資料包的功能，但這同時也使得IP資料包的首部長度成為可變的。這就增加了每一個路由器處理資料包的開銷，實際上這些選項很少被使用。新的IP版本IPv6就將IP資料包的首部長度做成固定的。<br>
+IP包中只有首部檢驗和，由TCP和UDP報文各自包含自身的資料校驗和。</p>
+<span id="more"></span>
+<h3 id="IPv6"><a class="header-anchor" href="#IPv6"></a>IPv6</h3>
+<p><img src="/assets/tcp-model-knowledge-summary/ipv6.png" alt="IPv6頭"></p>
+<h4 id="IPv6的区别"><a class="header-anchor" href="#IPv6的区别"></a>IPv6的區別</h4>
+<ul>
+<li>
+<p>首部長度<br>
+首部長度可變，IPv4首部的選項欄位允許IP首部被擴充套件，由此導致資料包首部長度可變，故不能預先確定資料欄位從何開始，同時也使路由器處理一個IP資料包所需時間差異很大(有的要處理選項，有的不需要)。基於此，IPv6採用固定40位元組長度的報頭長度(稱基本報頭)。IPv6如何實現IPv4選項欄位類似的功能，答案是擴充套件報頭，並由IPv6基本報頭的下一個首部指向擴充套件報頭(如果有的話)。路由器不處理擴充套件報頭，提升了路由器處理效率。</p>
+</li>
+<li>
+<p>分片/重組<br>
+IPv6，分片與重組只能在源與目的地上執行，不允許在中間路由器進行。分片與重組是個耗時的操作，將該功能從路由器轉移到端系統，大大加快了網路中的IP轉發速率。那，如果路由器收到IPv6資料包太大而不能轉發到出鏈路上怎麼辦？該路由器丟棄該包，並向傳送發發回一個&quot;分組太大&quot;的ICMP差錯報文，於是傳送發使用較小長度的IP資料包重發資料。</p>
+</li>
+<li>
+<p>首部檢查和<br>
+IPv4中由於TTL的遞減，所以每經過一個路由器都需要重新計算校驗和，導致路由器處理速度的低下。加之，傳輸層和鏈路層協議執行了檢驗操作，網路傳輸可靠性提升，所以IPv6不進行首部檢查和，從而更快速處理IP分組。（但在網路傳輸的過程中，鏈路層packet是可能損壞的，考慮到廠商裝置的多樣性和高負載。所以TCP校驗應該是關鍵，如果發現checksum不對，TCP可以要求對方重傳丟失的內容。）</p>
+</li>
+</ul>
+<h3 id="TCP头"><a class="header-anchor" href="#TCP头"></a>TCP頭</h3>
+<p><img src="/assets/tcp-model-knowledge-summary/tcp.jpg" alt="TCP頭"><br>
+校驗和是針對header和data計算出來的。TCP和UDP計算校驗和時，都要加上一個12位元組的偽首部。偽首部共有12位元組，包含如下資訊：源IP地址、目的IP地址、保留位元組(置0)、傳輸層協議號(TCP是6)、TCP報文長度(報頭+資料)。偽首部是為了增加TCP校驗和的檢錯能力：如檢查TCP報文是否收錯了(目的IP地址)、傳輸層協議是否選對了(傳輸層協議號)等。<br>
+TCP和UDP的報文都沒有一個欄位可以表明自身長度，這個長度是由IP包中的總長度來記錄的。</p>
+<p><a href="http://blog.csdn.net/wilsonpeng3/article/details/12869233">TCP報文段首部格式詳解</a></p>
+<blockquote>
+<ul>
+<li>TCP首部長度：由於TCP首部包含一個長度可變的選項部分，所以需要這麼一個值來指定這個TCP報文段到底有多長。或者可以這麼理解：就是表示TCP報文段中資料部分在整個TCP報文段中的位置。該欄位的單位是32位字，即：4個位元組。</li>
+<li>選項部分：其最大長度可根據TCP首部長度進行推算。TCP首部長度用4位表示，那麼選項部分最長為：(2^4-1)*4-20=40位元組（但要全零填充為4位元組的整數倍）。</li>
+<li>選項部分的應用：
+<ol>
+<li>MSS最大報文段長度(Maxium Segment Size)：指明資料欄位的最大長度，資料欄位的長度加上TCP首部的長度才等於整個TCP報文段的長度。MSS值指示自己期望對方傳送TCP報文段時那個資料欄位的長度。通訊雙方可以有不同的MSS值。如果未填寫，預設採用536位元組。MSS只出現在SYN報文中。即：MSS出現在SYN=1的報文段中。</li>
+<li>視窗擴大選項(Windows Scaling)：由於TCP首部的視窗大小欄位長度是16位，所以其表示的最大數是65535。但是隨著時延和頻寬比較大的通訊產生（如衛星通訊），需要更大的視窗來滿足效能和吞吐率，所以產生了這個視窗擴大選項。</li>
+<li>SACK選擇確認項(Selective Acknowledgements)：用來確保只重傳缺少的報文段，而不是重傳所有報文段。比如主機A傳送報文段1、2、3，而主機B僅收到報文段1、3。那麼此時就需要使用SACK選項來告訴傳送方只發送丟失的資料。那麼又如何指明丟失了哪些報文段呢？使用SACK需要兩個功能位元組。一個表示要使用SACK選項，另一個指明這個選項佔用多少位元組。描述丟失的報文段2，是通過描述它的左右邊界報文段1、3來完成的。而這個1、3實際上是表示序列號，所以描述一個丟失的報文段需要64位即8個位元組的空間。那麼可以推算整個選項欄位最多描述(40-2)/8=4個丟失的報文段。</li>
+<li>時間戳選項（Timestamps）：可以用來計算RTT(往返時間)，傳送方傳送TCP報文時，把當前的時間值放入時間戳欄位，接收方收到後傳送確認報文時，把這個時間戳欄位的值複製到確認報文中，當傳送方收到確認報文後即可計算出RTT。也可以用來防止迴繞序號PAWS，也可以說可以用來區分相同序列號的不同報文。因為序列號用32為表示，每2^32個序列號就會產生迴繞，那麼使用時間戳欄位就很容易區分相同序列號的不同報文。</li>
+<li>NOP(NO-Operation)：它要求選項部分中的每種選項長度必須是4位元組的倍數，不足的則用NOP填充。同時也可以用來分割不同的選項欄位。如視窗擴大選項和SACK之間用NOP隔開。</li>
+</ol>
+</li>
+</ul>
+</blockquote>
+<h3 id="UDP"><a class="header-anchor" href="#UDP"></a>UDP</h3>
+<p><a href="http://blog.csdn.net/wypblog/article/details/7494458">linux網路程式設計之：UDP資料包格式</a><br>
+<img src="/assets/tcp-model-knowledge-summary/udp.jpg" alt="UCP頭"></p>
+<blockquote>
+<p>UDP資料包格式有首部和資料兩個部分。首部很簡單，共8位元組。包括：</p>
+<ul>
+<li>源埠（Source Port）：2位元組，源埠號。</li>
+<li>目的埠（Destination Port ）：2位元組，目的埠號。</li>
+<li>長度（Length）：2位元組，UDP使用者資料報的總長度，以位元組為單位。</li>
+<li>檢驗和（Checksum）：2位元組，用於校驗UDP資料包的數字段和包含UDP資料包首部的“偽首部”。其校驗方法同IP分組首部中的首部校驗和。</li>
+</ul>
+<p>偽首部，又稱為偽包頭（Pseudo Header）：是指在TCP的分段或UDP的資料包格式中，在資料包首部前面增加源IP地址、目的IP地址、IP分組的協議欄位、TCP或UDP資料包的總長度等共12位元組，所構成的擴充套件首部結構。此偽首部是一個臨時的結構，它既不向上也不向下傳遞，僅僅只是為了保證可以校驗套接字的正確性。</p>
+</blockquote>
+<p>UDP的校驗和是可選的，如果校驗碼為 0 ,意味著傳送者末產生校驗碼。這表示對於資料段不使用校驗,因為 IP 只是對 IP 首部進行校驗。</p>
+<h4 id="RST"><a class="header-anchor" href="#RST"></a>RST</h4>
+<p>產生復位的一種常見情況是當連線請求到達時，目的埠沒有程序正在監聽。對於UDP，當一個數據報到達目的埠時，該埠沒在使用，它將產生一個ICMP埠不可達的資訊。而TCP則使用復位/重置連線。<br>
+RST報文段不會導致另一端產生任何響應，另一端根本不進行確認。收到RST的一方將終止該連線，並通知應用層連線復位。</p>
+<h4 id="带外数据SO-OOBINLINE"><a class="header-anchor" href="#带外数据SO-OOBINLINE"></a><a href="http://blog.csdn.net/ordeder/article/details/43243425">帶外資料SO_OOBINLINE</a></h4>
+<p>其實就是一個指標指向正常資料中的一個位元組的後一個位元組位置。<br>
+<a href="http://blog.chinaunix.net/uid-1728743-id-4945690.html">別用TCP的緊急資料</a>提到帶外資料已經不建議使用。同時提到帶外資料可以用於控制意圖，這樣就不用像FTP一樣得單獨開一個控制連線了。<br>
+TCP的緊急指標，一般都不建議使用，而且不同的TCP/IP實現，也不同，一般說如果你有緊急資料寧願再建立一個新的TCP/IP連線傳送資料，讓對方緊急處理。但是，雖然sendUrgentData的引數data是int型別，但只有這個int型別的低位元組被髮送，其它的三個位元組被忽略。<br>
+接收端如何處理這個資料存在一些模糊。有的平臺和API把它和平常資料分開處理，然後大多數解決方案是把它放到普通資料佇列，讓應用自己去從佇列中獲取處理。</p>
+<h2 id="一些TCP参数"><a class="header-anchor" href="#一些TCP参数"></a>一些TCP引數</h2>
+<h3 id="tcp-max-syn-backlog"><a class="header-anchor" href="#tcp-max-syn-backlog"></a>tcp_max_syn_backlog</h3>
+<p><a href="https://yq.aliyun.com/articles/4252?&amp;utm_campaign=sys&amp;utm_medium=market&amp;utm_source=edm_email&amp;msctype=email&amp;mscmsgid=111616021800142609">Linux TCP佇列相關引數的總結</a></p>
+<blockquote>
+<p>建立連線涉及兩個佇列：<br>
+半連線佇列，儲存SYN_RECV狀態的連線。佇列長度由net.ipv4.tcp_max_syn_backlog設定。<br>
+accept佇列，儲存ESTABLISHED狀態的連線。佇列長度為min(net.core.somaxconn, backlog)。其中backlog是我們建立ServerSocket(intport, int backlog)時指定的引數，最終會傳遞給listen方法。</p>
+</blockquote>
+<p><a href="http://www.cnxct.com/something-about-phpfpm-s-backlog/">TCP SOCKET中backlog引數的用途是什麼？</a><br>
+在linux 2.2以前，backlog大小包括了半連線狀態和全連線狀態兩種佇列大小。linux 2.2以後，分離為兩個backlog來分別限制半連線SYN_RCVD狀態的未完成連線佇列大小跟全連線ESTABLISHED狀態的已完成連線佇列大小。網際網路上常見的TCP SYN FLOOD惡意DOS攻擊方式就是用/proc/sys/net/ipv4/tcp_max_syn_backlog來控制的。<br>
+在使用listen函式時，核心會根據傳入引數的backlog跟系統配置引數/proc/sys/net/core/somaxconn中，二者取最小值，作為“ESTABLISHED狀態之後，完成TCP連線，等待服務程式ACCEPT”的佇列大小。在kernel 2.4.25之前，是寫死在程式碼常量SOMAXCONN，預設值是128。在kernel 2.4.25之後，在配置檔案/proc/sys/net/core/somaxconn (即 /etc/sysctl.conf 之類 )中可以修改。<br>
+<img src="http://img2.cnxct.com/2015/06/tcp-sync-queue-and-accept-queue-small-1024x747.jpg" alt="tcp-sync-queue-and-accept-queue"></p>
+<p><a href="http://veithen.github.io/2014/01/01/how-tcp-backlog-works-in-linux.html">How TCP backlog works in Linux</a><br>
+backlog為0 時在linux上表明允許不受限制的連線數，這是一個缺陷，因為它可能會導致SYN Flooding(拒絕服務型攻擊。</p>
+<h3 id="tcp-tw-recycle-：BOOLEAN"><a class="header-anchor" href="#tcp-tw-recycle-：BOOLEAN"></a>tcp_tw_recycle ：BOOLEAN</h3>
+<p>預設值是0。<br>
+開啟快速 TIME-WAIT sockets 回收。除非得到技術專家的建議或要求﹐請不要隨意修改這個值。(做NAT的時候，建議開啟它)。</p>
+<h3 id="tcp-tw-reuse：BOOLEAN"><a class="header-anchor" href="#tcp-tw-reuse：BOOLEAN"></a>tcp_tw_reuse：BOOLEAN</h3>
+<p>預設值是0。<br>
+該檔案表示是否允許重新應用處於TIME-WAIT狀態的socket用於新的TCP連線(這個對快速重啟動某些服務,而啟動後提示埠已經被使用的情形非常有幫助)。</p>
+<h3 id="tcp-max-orphans-：INTEGER"><a class="header-anchor" href="#tcp-max-orphans-：INTEGER"></a>tcp_max_orphans ：INTEGER</h3>
+<p>預設值是8192。<br>
+系統所能處理不屬於任何程序的TCP sockets最大數量。假如超過這個數量﹐那麼不屬於任何程序的連線會被立即reset，並同時顯示警告資訊。之所以要設定這個限制﹐純粹為了抵禦那些簡單的 DoS 攻擊﹐千萬不要依賴這個或是人為的降低這個限制(這個值Redhat AS版本中設定為32768，但是很多防火牆修改的時候,，議該值修改為2000)。</p>
+<h3 id="tcp-abort-on-overflow-：BOOLEAN"><a class="header-anchor" href="#tcp-abort-on-overflow-：BOOLEAN"></a>tcp_abort_on_overflow ：BOOLEAN</h3>
+<p>預設值是0。<br>
+當守護程序太忙而不能接受新的連線，就向對方傳送reset訊息，預設值是false。這意味著當溢位的原因是因為一個偶然的猝發，那麼連線將恢復狀態。只有在你確信守護程序真的不能完成連線請求時才打開該選項，該選項會影響客戶的使用。(對待已經滿載的sendmail，apache這類服務的時候，這個可以很快讓客戶端終止連線，可以給予服務程式處理已有連線的緩衝機會,所以很多防火牆上推薦開啟它)。</p>
+<h3 id="TCP-NODELAY"><a class="header-anchor" href="#TCP-NODELAY"></a>TCP_NODELAY</h3>
+<p><a href="https://www.cnblogs.com/god-of-death/p/7154481.html">神秘的40毫秒延遲與TCP_NODELAY</a></p>
+<blockquote>
+<p>Nagle’s Algorithm 是為了提高頻寬利用率設計的演算法，其做法是合併小的TCP 包為一個，避免了過多的小報文的 TCP 頭所浪費的頻寬。如果開啟了這個演算法 （預設），則協議棧會累積資料直到以下兩個條件之一滿足的時候才真正傳送出 去：</p>
+<ul>
+<li>積累的資料量到達最大的 TCP Segment Size。</li>
+<li>收到了一個 Ack。<br>
+TCP Delayed Acknoledgement 也是為了類似的目的被設計出來的，它的作用就是延遲 Ack 包的傳送，使得協議棧有機會合並多個 Ack，提高網路效能。<br>
+如果一個 TCP 連線的一端啟用了 Nagle‘s Algorithm，而另一端啟用了 TCP Delayed Ack，而傳送的資料包又比較小，則可能會出現這樣的情況：傳送端在等待接收端對上一個packet 的 Ack 才傳送當前的 packet，而接收端則正好延遲了 此 Ack 的傳送，那麼這個正要被髮送的 packet 就會同樣被延遲。當然 Delayed Ack 是有個超時機制的，而預設的超時正好就是 40ms。<br>
+現代的 TCP/IP 協議棧實現，預設幾乎都啟用了這兩個功能，你可能會想，按我上面的說法，當協議報文很小的時候，豈不每次都會觸發這個延遲問題？事實不是那樣的。僅當協議的互動是傳送端連續傳送兩個 packet，然後立刻 read 的時候才會出現問題。</li>
+</ul>
+</blockquote>
+<p>Nagle演算法主要是避免傳送小的資料包，要求TCP連線上最多隻能有一個未被確認的小分組，在該分組的確認到達之前不能傳送其他的小分組。相反，TCP收集這些少量的小分組，並在確認到來時以一個分組的方式發出去。</p>
+<h3 id="SO-LINGER"><a class="header-anchor" href="#SO-LINGER"></a>SO_LINGER</h3>
+<p>設定函式close()關閉TCP連線時的行為。預設close()的行為是，如果有資料殘留在socket傳送緩衝區中則系統將繼續傳送這些資料給對方，等待被確認，然後返回。SO_LINGER選項用來改變此預設設定。使用如下結構：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">struct linger &#123;</span><br><span class="line">     int l_onoff; /* 0 = off, nozero = on */</span><br><span class="line">     int l_linger; /* linger time */</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>l_onoff</th>
+<th>l_linger</th>
+<th>closesocket行為</th>
+<th>傳送佇列</th>
+<th>底層行為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零</td>
+<td>忽略</td>
+<td>立即返回。</td>
+<td>保持直至傳送完成。</td>
+<td>系統接管套接字並保證將資料傳送至對端。</td>
+</tr>
+<tr>
+<td>非零</td>
+<td>零</td>
+<td>立即返回。</td>
+<td>立即放棄。</td>
+<td>直接傳送RST包，自身立即復位，不用經過2MSL狀態。對端收到復位錯誤號。</td>
+</tr>
+<tr>
+<td>非零</td>
+<td>非零</td>
+<td>阻塞直到l_linger時間超時或資料傳送完成。(套接字必須設定為阻塞)</td>
+<td>在超時時間段內保持嘗試傳送，若超時則立即放棄。</td>
+<td>超時則同第二種情況，若傳送完成則皆大歡喜。</td>
+</tr>
+</tbody>
+</table>
+<p>第二種設定主要是為了避免主動斷開連線方進入TIME_WAIT狀態。丟失緩衝區中未丟失資料只是一種副作用。</p>
+<h3 id="SO-REUSEADDR-SO-REUSEPORT"><a class="header-anchor" href="#SO-REUSEADDR-SO-REUSEPORT"></a>SO_REUSEADDR / SO_REUSEPORT</h3>
+<p><a href="http://blog.csdn.net/yaokai_assultmaster/article/details/68951150">淺析套接字中SO_REUSEPORT和SO_REUSEADDR的區別</a></p>
+<h3 id="SO-KEEPALIVE"><a class="header-anchor" href="#SO-KEEPALIVE"></a><a href="http://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html">SO_KEEPALIVE</a></h3>
+<p>貌似是由發起連線方（客戶端）主動發給服務端的，就是一個data size為0的packet，伺服器收到這個packet也會回覆一個同樣data size為0的packet表明連線仍存活。</p>
+<p><strong>SO_KEEPALIVE和心跳執行緒</strong><br>
+SO_KEEPALIVE是系統底層的機制，用於系統維護每一個tcp連線的。<br>
+心跳執行緒屬於應用層，主要用於終端和伺服器連線的檢查。<br>
+即使SO_KEEPALIVE檢測到連線正常，但並不能保證終端和伺服器連線的正常。有一種情況，伺服器程序死了，但它和客戶端的tcp連線還連著（該連線由系統維護的）。<br>
+這就是SO_KEEPALIVE不能取代心跳執行緒的原因吧。</p>
+<h2 id="TCP协议"><a class="header-anchor" href="#TCP协议"></a>TCP協議</h2>
+<p><img src="http://coolshell.cn//wp-content/uploads/2009/09/tcp1.jpg" alt="TCP狀態轉換圖"></p>
+<h3 id="四次挥手"><a class="header-anchor" href="#四次挥手"></a>四次揮手</h3>
+<p><img src="http://dl.iteye.com/upload/attachment/0077/3159/734c7efd-3d62-3946-a234-acdddff3b507.jpg" alt="四次揮手狀態轉換圖"><br>
+其實也可以看成兩次過程，任何一方傳送FIN表明自己不會再發送資料。</p>
+<h4 id="TIME-WAIT（涉及主动断开连接一方）"><a class="header-anchor" href="#TIME-WAIT（涉及主动断开连接一方）"></a>TIME_WAIT（涉及主動斷開連線一方）</h4>
+<p>TCP協議在關閉連線的四次握手過程中，<strong>最終的ACK</strong> 是由 <strong>主動關閉連線</strong> 的一端（後面統稱A端）發出的，如果這個ACK丟失，對方（後面統稱B端）將重發出最終的FIN，因此A端必須維護狀態資訊（TIME_WAIT）允許它重發最終的ACK。如果A端不維持TIME_WAIT狀態，而是處於CLOSED 狀態，那麼A端將響應RST分節，B端收到後將此分節解釋成一個錯誤（在java中會丟擲connection reset的SocketException)。<br>
+因而，要實現TCP全雙工連線的正常終止，必須處理終止過程中四個分節任何一個分節的丟失情況，主動關閉連線的A端必須維持TIME_WAIT狀態。<br>
+主動關閉的一方要負責處於TIME_WAIT狀態中。MSL就是maximum segment lifetime(最大分節生命期），這是一個IP資料包能在網際網路上生存的最長時間，超過這個時間IP資料包將在網路中消失 。MSL在RFC 1122上建議是2分鐘，而源自berkeley的TCP實現傳統上使用30秒。Windows使用的是2分鐘，而Linux則是30秒。</p>
+<h4 id="CLOSE-WAIT（涉及被动断开连接一方）"><a class="header-anchor" href="#CLOSE-WAIT（涉及被动断开连接一方）"></a>CLOSE_WAIT（涉及被動斷開連線一方）</h4>
+<p>在被動關閉連線情況下，在已經接收到FIN，但是還沒有傳送自己的FIN的時刻，連線處於CLOSE_WAIT狀態。<br>
+出現大量CLOSE_WAIT的現象，主要原因是某種情況下對方關閉socket連結，但是我方忙與讀或者寫，沒有關閉連線。程式碼需要判斷socket，一旦讀到0，斷開連線，read返回負，檢查一下errno，如果不是AGAIN，就斷開連線。</p>
+<p><a href="http://blog.csdn.net/shootyou/article/details/6622226">伺服器TIME_WAIT和CLOSE_WAIT詳解和解決辦法</a></p>
+<h3 id="拥塞控制"><a class="header-anchor" href="#拥塞控制"></a>擁塞控制</h3>
+<p><img src="http://img.blog.csdn.net/20130801220438375?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="擁塞避免演算法"></p>
+<p>當cwnd&lt;ssthresh時，使用慢開始演算法。<br>
+當cwnd&gt;ssthresh時，改用擁塞避免演算法。<br>
+當cwnd=ssthresh時，慢開始與擁塞避免演算法任意。</p>
+<h3 id="快重传和快恢复"><a class="header-anchor" href="#快重传和快恢复"></a>快重傳和快恢復</h3>
+<p>快重傳要求接收方在收到一個失序的報文段後就立即發出重複確認（為的是使傳送方及早知道有報文段沒有到達對方）而不要等到自己傳送資料時捎帶確認。快重傳演算法規定，傳送方只要一連收到三個重複確認就應當立即重傳對方尚未收到的報文段，而不必繼續等待設定的重傳計時器時間到期。</p>
+<p>快重傳配合使用的還有快恢復演算法，有以下兩個要點:</p>
+<ol>
+<li>當傳送方連續收到三個重複確認時，就執行“乘法減小”演算法，把ssthresh門限減半。但是接下去並不執行慢開始演算法。</li>
+<li>考慮到如果網路出現擁塞的話就不會收到好幾個重複的確認，所以傳送方現在認為網路可能沒有出現擁塞。所以此時不執行慢開始演算法，而是將cwnd設定為ssthresh的大小，然後執行擁塞避免演算法。如下圖：</li>
+</ol>
+<p><img src="http://img.blog.csdn.net/20130801220556750?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="快重傳的示意圖"></p>
+<h3 id="随机早期检测RED"><a class="header-anchor" href="#随机早期检测RED"></a><a href="http://blog.csdn.net/sicofield/article/details/9708383">隨機早期檢測RED</a></h3>
+<p>若發生路由器的尾部丟棄，可能影響到很多條TCP連線，結果就是這許多的TCP連線在同一時間進入慢開始狀態。這在術語中稱為全域性同步。全域性同步會使得網路的通訊量突然下降很多，而在網路恢復正常之後，其通訊量又突然增大很多。<br>
+為避免發生網路中的全域性同步現象，路由器採用隨機早期檢測(RED:randomearly detection)。</p>
+<h3 id="msl、ttl及rtt的区别"><a class="header-anchor" href="#msl、ttl及rtt的区别"></a>msl、ttl及rtt的區別</h3>
+<ol>
+<li>MSL 是Maximum Segment Lifetime英文的縮寫，中文可以譯為“報文最大生存時間”，他是任何報文在網路上存在的最長時間，超過這個時間報文將被丟棄。例如RIP協議用經過的最大路由節點數作為MSL。</li>
+<li>IP頭中有一個TTL域，TTL是 time to live的縮寫，中文可以譯為“生存時間”，這個生存時間是由源主機設定初始值但不是存的具體時間，而是儲存了一個ip資料包可以經過的最大路由數，每經 過一個處理他的路由器此值就減1，當此值為0則資料包將被丟棄，同時傳送ICMP報文通知源主機。RFC 793中規定MSL為2分鐘，實際應用中常用的是30秒，1分鐘和2分鐘等。<br>
+TTL與MSL是有關係的但不是簡單的相等的關係，MSL要大於等於TTL。</li>
+<li>RTT是客戶到伺服器往返所花時間（round-trip time，簡稱RTT），TCP含有動態估算RTT的演算法。TCP還持續估算一個給定連線的RTT，這是因為RTT受網路傳輸擁塞程式的變化而變化。</li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/tcp-model-knowledge-summary/">https://xnerv.wang/zh-tw/tcp-model-knowledge-summary/</a></p>
+</div>
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%8F%E8%AE%AE%E6%A0%BC%E5%BC%8F"><span class="toc-text">協議格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#IPv4"><span class="toc-text">IPv4</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#IPv6"><span class="toc-text">IPv6</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#IPv6%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-text">IPv6的區別</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TCP%E5%A4%B4"><span class="toc-text">TCP頭</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#UDP"><span class="toc-text">UDP</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#RST"><span class="toc-text">RST</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%A6%E5%A4%96%E6%95%B0%E6%8D%AESO-OOBINLINE"><span class="toc-text">帶外資料SO_OOBINLINE</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%BA%9BTCP%E5%8F%82%E6%95%B0"><span class="toc-text">一些TCP引數</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-max-syn-backlog"><span class="toc-text">tcp_max_syn_backlog</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-tw-recycle-%EF%BC%9ABOOLEAN"><span class="toc-text">tcp_tw_recycle ：BOOLEAN</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-tw-reuse%EF%BC%9ABOOLEAN"><span class="toc-text">tcp_tw_reuse：BOOLEAN</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-max-orphans-%EF%BC%9AINTEGER"><span class="toc-text">tcp_max_orphans ：INTEGER</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#tcp-abort-on-overflow-%EF%BC%9ABOOLEAN"><span class="toc-text">tcp_abort_on_overflow ：BOOLEAN</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TCP-NODELAY"><span class="toc-text">TCP_NODELAY</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SO-LINGER"><span class="toc-text">SO_LINGER</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SO-REUSEADDR-SO-REUSEPORT"><span class="toc-text">SO_REUSEADDR &#x2F; SO_REUSEPORT</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SO-KEEPALIVE"><span class="toc-text">SO_KEEPALIVE</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TCP%E5%8D%8F%E8%AE%AE"><span class="toc-text">TCP協議</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B"><span class="toc-text">四次揮手</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#TIME-WAIT%EF%BC%88%E6%B6%89%E5%8F%8A%E4%B8%BB%E5%8A%A8%E6%96%AD%E5%BC%80%E8%BF%9E%E6%8E%A5%E4%B8%80%E6%96%B9%EF%BC%89"><span class="toc-text">TIME_WAIT（涉及主動斷開連線一方）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#CLOSE-WAIT%EF%BC%88%E6%B6%89%E5%8F%8A%E8%A2%AB%E5%8A%A8%E6%96%AD%E5%BC%80%E8%BF%9E%E6%8E%A5%E4%B8%80%E6%96%B9%EF%BC%89"><span class="toc-text">CLOSE_WAIT（涉及被動斷開連線一方）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6"><span class="toc-text">擁塞控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E9%87%8D%E4%BC%A0%E5%92%8C%E5%BF%AB%E6%81%A2%E5%A4%8D"><span class="toc-text">快重傳和快恢復</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9A%8F%E6%9C%BA%E6%97%A9%E6%9C%9F%E6%A3%80%E6%B5%8BRED"><span class="toc-text">隨機早期檢測RED</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#msl%E3%80%81ttl%E5%8F%8Artt%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-text">msl、ttl及rtt的區別</span></a></li></ol></li></ol></nav>
+  </aside>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/thread-synchronization-and-atomic-operation/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 09</span>
+      <span class="post-nav-title">執行緒同步與原子操作</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/compile-windows-seafile-client/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 11</span>
+      <span class="post-nav-title">編譯Windows版的Seafile客戶端</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

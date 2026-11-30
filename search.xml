@@ -99,42 +99,288 @@
       </tags>
   </entry>
   <entry>
-    <title>BOA&#39;s autopay can randomly cancel itself without warning</title>
-    <url>/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/</url>
-    <content><![CDATA[<p>If you use a Bank of America (BOA, BofA) credit card, it's important to be aware of widespread issues with their autopay system. While autopay is supposed to make payments easier, my experience - and that of many others - suggests that BOA's autopay can unexpectedly cancel itself without any notification, leading to missed payments and credit score damage. Setting up a monthly reminder to check your autopay status might help avoid surprises.</p>
+    <title>编译Windows版的Seafile客户端</title>
+    <url>/compile-windows-seafile-client/</url>
+    <content><![CDATA[<p>Seafile是国内少有的做的还不错的开源产品之一。相信很多朋友都经历过几年前的各大云盘厂商大战然后纷纷衰落的这个过程。金山快盘应该是我用过的个人觉得最好的一款云盘了，和Windows GUI的集成也非常完美。可惜现如今各大云盘不是停止运营了就是今非昔比了。因此与其每天提心吊胆地担心自己宝贵的“资源”是不是会被某度网盘封杀，作为码农的我们何不自己动手来搭建一个私有云盘。Seafile的UI是基于Qt，考虑到可移植性和跨平台兼容性，虽然不能像金山快盘那样拥有一些Windows上的特效，例如在托盘上查看当前在上传/下载哪些文件，以及上传/下载的进度。但优势是多平台，在Linux、安卓，iOS上都有相应的客户端。</p>
+<p>Seafile官网只提供了Linux版本客户端的编译方法，并没有提供Windows版本的步骤。搜索了官方论坛，虽然有不少人提问问过，但是官方并没有给出回答。只能说国内的开源的文档还需要进一步完善，遮遮掩掩不算是真正的开源。<a href="http://www.ilovecpp.com/2018/06/25/seafile-compile/">搭建seafile windows客户端的交叉编译环境</a>这篇文章给出了一种基于MinGW在Fedora上交叉编译Windows版本Seafile的方法。我曾尝试过在Ubuntu 18.04上重复这个步骤，但是因为一些packages的原因没能成功。不同的Linux发行版之间的package有一些区别。我也曾尝试过在Windows上的MinGW上交叉编译，但有一些packages死活找不到在Windows MinGW上对应的版本，而且编译时也有一些错误（Windows上的MinGW好像是跑在Cygwin上面的，也就是说Cygwin上的packages可能不全或者跟Fedora上有一些不同）。最终由于时间关系，我放弃了去弄清楚其中的原因，而是采用在Ubuntu上用docker安装Fedora镜像这种类似作弊的方法来重现这篇文章中的步骤。</p>
 <span id="more"></span>
-<p>I had autopay set up from my Chase checking account to my BOA credit card for four years without any issues. Then, in November 2024, I was surprised to find a $15.70 late payment on my account. After investigating, I discovered that BOA had silently removed my autopay setting without sending any email or alert. This caused my credit score to drop by over 100 points, making it impossible for me to get a car loan as planned.</p>
-<p>During that time, I was dealing with personal matters and hadn't checked my BOA account for about 50 days. Since I had autopay set up, I wasn't worried about my payments. It wasn't until I logged in much later that I noticed the issue. Had I checked sooner, I could have caught the problem earlier, but I never expected my autopay to simply disappear.</p>
-<p>I contacted BOA customer service, and they initially admitted it was a system issue. However, they later refused to fix my credit report. I then escalated my complaint to the Better Business Bureau (BBB) and the Consumer Financial Protection Bureau (CFPB), but BOA still did not correct the issue.</p>
-<p>Eventually, after reaching out to BOA's executive team, I learned the real reason:</p>
-<blockquote>
-<p>When a BOA checking account is closed, all autopay settings under the customer's name are automatically deleted, even if the autopay was linked to a non-BOA account like Chase.</p>
-</blockquote>
-<p>I never received any notice about this policy, and BOA did not alert me when my autopay was canceled. Their response was essentially:</p>
-<blockquote>
-<p>&quot;Even though it was our system's issue, it's still your responsibility to check your autopay every month.&quot;</p>
-</blockquote>
-<p>This experience has made me more cautious with BOA's autopay system. I strongly recommend setting up a recurring reminder to manually verify your BOA autopay status every month, even if it has been working fine for years. You never know when it might cancel itself for some absurd, unexplained reason.</p>
-<p>If you're interested, many others have shared similar experiences:</p>
+<p>基于<a href="http://www.ilovecpp.com/2018/06/25/seafile-compile/">搭建seafile windows客户端的交叉编译环境</a>这篇文章，我写了一些脚本来自动化整个编译流程以及打包流程，这些脚本我都放到了GitHub上：<a href="https://github.com/xnervwang/SeafileClientBuildTools">xnervwang/SeafileClientBuildTools</a>。脚本分成两种，一种是在Host环境（例如我的Ubuntu）上执行的，一种是在docker实例中执行的。先介绍一下各个脚本的作用：</p>
 <ul>
-<li><a href="https://www.reddit.com/r/CreditCards/comments/1be8ja1/boa_didnt_take_out_autopay_and_didnt_tell_me_now/">BOA didn't process autopay, didn't notify me, and now I have a 30-day late payment</a></li>
-<li><a href="https://www.reddit.com/r/personalfinance/comments/wrns8v/bank_of_america_cancels_autopay_without_telling/">BOA canceled my autopay without telling me – my credit score took a hit</a></li>
-<li><a href="https://www.reddit.com/r/CreditCards/comments/w1rh7g/bank_of_america_such_a_headache_for_autopay_of/">BOA's autopay setup is an absolute nightmare</a></li>
-<li><a href="https://www.reddit.com/r/CRedit/comments/1g6i386/trusted_bofa_autopay_and_now_i_have_a_late_fee/">I trusted BOA's autopay and now I have a late fee</a></li>
-<li><a href="https://www.reddit.com/r/CreditCards/comments/1fn8icm/bank_of_america_automatic_pay_is_a_joke/">BOA's autopay system is a joke</a></li>
-<li><a href="https://www.uscardforum.com/t/topic/280896">Another BOA autopay victim</a></li>
+<li>
+<p><code>InitDockerVerification.sh</code>：这个脚本是在Host环境中执行的。会根据<code>Dockerfile</code>创建相应的Fedora docker image，并且在当前的Host目录创建三个文件夹：build, ms-build, ms-build64，分别用于存放编译出来的Linux版本的Seafile客户端，32位Windows客户端，64位Windows客户端。build, ms-build, ms-build64这三个目录会通过docker volume映射到docker实例内，从而便于docker实例和Host共享目录。</p>
+</li>
+<li>
+<p><code>Dockerfile</code>：<code>InitDockerVerification.sh</code>在创建docker image时会使用该文件。这个<code>Dockerfile</code>指定docker镜像在创建时，会git clone我的git repo <a href="https://github.com/xnervwang/SeafileClientBuildTools">xnervwang/SeafileClientBuildTools</a>，然后运行其中的<code>InstallDevPackagesFedora.sh</code>安装编译所需要的一些packages。然后基于该docker镜像创建的docker实例会自动执行<code>DockerEntry.sh</code>。</p>
+</li>
+<li>
+<p><code>RunDockerVerification.sh</code>：创建docker实例并启动。</p>
+</li>
+<li>
+<p><code>DockerEntry.sh</code>：这个脚本被docker实例在启动时执行，会先更新本地的git repo，然后执行<code>OneKey.sh</code>。<code>OneKey.sh</code>会编译Linux版本的Seafile客户端，32位Windows客户端，64位Windows客户端。然后调用<code>ResolveDllDeps.py</code>这个脚本分别对三种客户端进行打包，打包后的产物分别位于build, ms-build, ms-build64这三个目录内。</p>
+</li>
+<li>
+<p><code>ResolveDllDeps.py</code>：这是我写的一个比较有意思的脚本。可以自动递归分析binary所依赖的所有.so动态链接库文件，然后将这些.so文件都复制到打包目录中，从而便于发布。需要注意的是编译出来的Seafile客户端还依赖于qt5/plugins/imageformats和qt5/plugins/platforms这两个插件目录，但是我的这个脚本却无法从Seafile客户端的可执行文件推导出这样的依赖关系。我推测可能这两个插件目录中的插件是通过dlopen的方式动态加载的，因此不能通过静态分析获得依赖关系。所以我将这连个目录中的.so也加入到了第一级的binary列表中。</p>
+</li>
+<li>
+<p><code>Makefile</code>：这个是在docker实例中，在<code>DockerEntry.sh</code>执行编译时所使用的的Makefile。</p>
+</li>
+<li>
+<p><code>Toolchain-cross-linux.i686.cmake/Toolchain-cross-linux.x86_64.cmake</code>：MinGW编译工具所使用的配置文件，分别用于32位/64位Windows客户端。</p>
+</li>
+<li>
+<p><code>DropDockerVerification.sh</code>：删除docker实例和相关的生成目录。</p>
+</li>
 </ul>
-<p><em>With the Consumer Financial Protection Bureau (CFPB) being dismantled by the federal government, consumer protections are becoming weaker, making it even more important for customers to stay vigilant with their banking services.</em></p>
+<p>因此，基本的使用方法就是，首先基于<a href="https://docs.docker.com/install/linux/docker-ce/ubuntu/">docker官方文档</a>安装docker环境，然后git clone我的git repo，然后先执行<code>InitDockerVerification.sh</code>环境，然后以后就可以每次通过执行<code>RunDockerVerification.sh</code>来获取编译后的客户端，分别位于Host机器的build, ms-build, ms-build64这三个目录内。</p>
 <hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/">https://xnerv.wang/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/compile-windows-seafile-client/">https://xnerv.wang/compile-windows-seafile-client/</a></p>
 ]]></content>
       <categories>
-        <category>美国生活</category>
+        <category>分布式及存储</category>
       </categories>
       <tags>
-        <tag>American Life</tag>
-        <tag>Bank</tag>
-        <tag>Original</tag>
+        <tag>原创</tag>
+        <tag>分布式及存储</tag>
+        <tag>Seafile</tag>
+        <tag>MinGW</tag>
+        <tag>Docker</tag>
+        <tag>Windows</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>IOCP的使用和技术内幕</title>
+    <url>/iocp-usage-and-inside/</url>
+    <content><![CDATA[<h2 id="IOCP-wiki"><a class="header-anchor" href="#IOCP-wiki"></a><a href="https://zh.wikipedia.org/wiki/IOCP">IOCP wiki</a></h2>
+<blockquote>
+<p>使用CreateIoCompletionPort函数创建IOCP，还可以把socket或文件句柄与IOCP关联起来。<br>
+一个线程，第一次调用GetQueuedCompletionStatus函数时，该线程变为关联了该IOCP的线程，直道下述三种情形之一发生：</p>
+<ul>
+<li>该线程退出；</li>
+<li>该线程调用GetQueuedCompletionStatus函数关联到其他的IOCP；</li>
+<li>该IOCP被关闭。</li>
+</ul>
+<p>即，一个线程在任何时刻最多关联一个IOCP。</p>
+<span id="more"></span>
+<p>线程调用GetQueuedCompletionStatus函数等待放入IOCP的I/O完成包（completion packet）。IOCP拥有一个线程池。阻塞在IOCP上的线程按照后进先出（LIFO）顺序被释放（这是为了减少线程切换的代价）；而一个线程的完成包按照先进先出（FIFO）顺序从IOCP的队列中取走。IOCP有一个最大允许并发的线程数量上限，在CreateIoCompletionPort函数中制定，每次I/O完成包在从队列取走前检查关联与该IOCP且正在并发执行的线程数量是否达到该限。因其他原因（如调用SuspendThread函数）而挂起的线程不算作正在执行的线程。CompletionKey(完成键)一般作为“单句柄数据”的结构体（PER_HANDLE_DATA），用来标识是哪个设备的I/O完成操作己经完成。IO重叠结构（Overlapped）一般作为“单IO数据”的结构体（PER_IO_DATA），该结构体的第1个成员为OVERLAPPED结构体，用来标识是设备的具体哪个操作。</p>
+<p>线程可以用PostQueuedCompletionStatus函数在IOCP上放置一个完成包。</p>
+<p>IOCP不能跨进程使用。</p>
+<p>关闭IOCP之前，必须先关闭关联在该IOCP之上的所有File Handle或socket。</p>
+</blockquote>
+<h3 id="内部结构"><a class="header-anchor" href="#内部结构"></a>内部结构</h3>
+<blockquote>
+<p>Windows中利用CreateIoCompletionPort命令创建完成端口对象时， 操作系统内部为该对象自动创建了5个数据结构，分别是：</p>
+<ul>
+<li>设备列表（Device List）： 每当调用CreateIoCompletionPort函数时，操作系统会将该设备句柄添加到设备列表中；每当调用CloseHandle关闭了某个设备句柄时，系统会将该设句柄从设备列表中删除</li>
+<li>IO完成请求队列（I/O Completion Queue-FIFO）：当I/O请求操作完成时，或者调用了PostQueuedCompeltionStatus函数时，操作系统会将I/O请求完成包添加到I/O完成队列中。当操作系统从完成端口对象的等待线程队列中取出一个工作线程时，操作系统会同时从I/O完成队列中取出一个元素（I/O请求完成包。<br>
+等待线程队列（WaitingThread List-LIFO）：当线程中调用GetQueuedCompletionStatus函数时，操作系统会将该线程压入到等待* 线程队列中。为了减少线程切换，该队列是LIFO。当I/O完成队列非空，且工作线程并未超出总的并发数时，系统从等待线程队列中取出线程，该线程从自身代码的GetQueuedCompletoinStatus函数调用处返回并继续运行。</li>
+<li>释放线程队列（Released Thread List）：当操作系统从等待线程队列中激活了一个工作线程时，或者挂起的线程重新被激活时，该线程被压入释放线程队列中，也即这个队列的线程处于运行状态。这个队列中的线程有两个出队列的机会：一是当线程重新调用GetQueuedCompeltionStatus函数时，线程被添加到等待线程队列中；二是当线程调用其他函数使得线程挂起时，该线程被添加到挂起线程队列中。</li>
+<li>暂停线程队列（Paused Thread List）：释放线程队列中的线程被挂起的时候，线程被压入到挂起线程队列中；当挂起的线程重新被唤醒时，从挂起线程队列中取出放入到释放线程队列。</li>
+</ul>
+</blockquote>
+<h2 id="IOCP-浅析"><a class="header-anchor" href="#IOCP-浅析"></a><a href="https://www.ibm.com/developerworks/cn/java/j-lo-iocp/">IOCP 浅析</a></h2>
+<h3 id="IOCP-实现的基本步骤"><a class="header-anchor" href="#IOCP-实现的基本步骤"></a>IOCP 实现的基本步骤</h3>
+<blockquote>
+<p>那么 IOCP 完成端口模型又是怎样实现的呢？首先我们创建一个完成端口 CreateIOCompletionPort，然后再创建一个或多个工作线程，并指定它们到这个完成端口上去读取数据。再将远程连接的套接字句柄关联到这个完成端口。工作线程调用 getQueuedCompletionStatus 方法在关联到这个完成端口上的所有套接字上等待 I/O 的完成，再判断完成了什么类型的 I/O，然后接着发出 WSASend 和 WSARecv，并继续下一次循环阻塞在 getQueuedCompletionStatus。<br>
+具体的说，一个完成端口大概的处理流程包括：</p>
+<ol>
+<li>创建一个完成端口；</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="type">Port</span> <span class="variable">port</span> <span class="operator">=</span> createIoCompletionPort(INVALID_HANDLE_VALUE, <span class="number">0</span>, <span class="number">0</span>, fixedThreadCount());</span><br></pre></td></tr></table></figure>
+<ol start="2">
+<li>创建一个线程 ThreadA；</li>
+<li>ThreadA 线程循环调用 GetQueuedCompletionStatus 方法来得到 I/O 操作结果，这个方法是一个阻塞方法；</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="code"><pre><span class="line">While(<span class="literal">true</span>)&#123;</span><br><span class="line"> getQueuedCompletionStatus(port, ioResult);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<ol start="4">
+<li>主线程循环调用 accept 等待客户端连接上来；</li>
+<li>主线程 accept 返回新连接建立以后，把这个新的套接字句柄用 CreateIoCompletionPort 关联到完成端口，然后发出一个异步的 Read 或者 Write 调用，因为是异步函数，Read/Write 会马上返回，实际的发送或者接收数据的操作由操作系统去做。</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> (handle != <span class="number">0L</span>) &#123;</span><br><span class="line">	 createIoCompletionPort(handle, port, key, <span class="number">0</span>);</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
+<ol start="6">
+<li>主线程继续下一次循环，阻塞在 accept 这里等待客户端连接。</li>
+<li>操作系统完成 Read 或者 Write 的操作，把结果发到完成端口。</li>
+<li>ThreadA 线程里的 GetQueuedCompletionStatus() 马上返回，并从完成端口取得刚完成的 Read/Write 的结果。</li>
+<li>在 ThreadA 线程里对这些数据进行处理 ( 如果处理过程很耗时，需要新开线程处理 )，然后接着发出 Read/Write，并继续下一次循环阻塞在 GetQueuedCompletionStatus() 这里。</li>
+</ol>
+</blockquote>
+<h2 id="更多参考"><a class="header-anchor" href="#更多参考"></a>更多参考</h2>
+<p>《Windows.Internals.Part.2.6th.Edition》 - CHAPTER 8: I/O System - I/O Completion Ports</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/iocp-usage-and-inside/">https://xnerv.wang/iocp-usage-and-inside/</a></p>
+]]></content>
+      <categories>
+        <category>Windows</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>Windows</tag>
+        <tag>Windows Internals</tag>
+        <tag>IOCP</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Linux进程、内核及文件系统总结</title>
+    <url>/linux-process-kernel-and-file-system-summary/</url>
+    <content><![CDATA[<h2 id="fork"><a class="header-anchor" href="#fork"></a>fork</h2>
+<p><a href="http://www.ahlinux.com/start/kernel/10313.html">关于linux进程间的close-on-exec机制</a></p>
+<blockquote>
+<p>一般我们会调用exec执行另一个程序，此时会用全新的程序替换子进程的正文，数据，堆和栈等。此时保存文件描述符的变量当然也不存在 了，我们就无法关闭无用的文件描述符了。所以通常我们会fork子进程后在子进程中直接执行close关掉无用的文件描述符，然后再执行exec。<br>
+但是在复杂系统中，有时我们fork子进程时已经不知道打开了多少个文件描述符（包括socket句柄等），这此时进行逐一清理确实有很大难 度。我们期望的是能在fork子进程前打开某个文件句柄时就指定好：“这个句柄我在fork子进程后执行exec时就关闭”。其实时有这样的方法的：即所 谓 的 close-on-exec。<br>
+回到我们的应用场景中来，只要我们在创建socket的时候加上 SOCK_CLOEXEC标志，就能够达到我们要求的效果，在fork子进程中执行exec的时候，会清理掉父进程创建的socket。</p>
+</blockquote>
+<span id="more"></span>
+<p><a href="http://stackoverflow.com/questions/395877/are-child-processes-created-with-fork-automatically-killed-when-the-parent-is">Are child processes created with fork() automatically killed when the parent is killed?</a></p>
+<blockquote>
+<p>No. If the parent is killed, children become children of the init process (that has the process id 1 and is launched as the first user process by the kernel).<br>
+The init process checks periodically for new children, and kills them if they have exited (thus freeing resources that are allocated by their return value).</p>
+</blockquote>
+<p><a href="http://stackoverflow.com/questions/284325/how-to-make-child-process-die-after-parent-exits">How to make child process die after parent exits?</a></p>
+<blockquote>
+<p>Child can ask kernel to deliver SIGHUP (or other signal) when parent dies by specifying option PR_SET_PDEATHSIG in prctl() syscall like this:<br>
+prctl(PR_SET_PDEATHSIG, SIGHUP);<br>
+See man 2 prctl for details.</p>
+</blockquote>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-cn-nohup/">Linux 技巧：让进程在后台可靠运行的几种方法</a></p>
+<h2 id="线程实现"><a class="header-anchor" href="#线程实现"></a>线程实现</h2>
+<h3 id="LinuxThreads的不足"><a class="header-anchor" href="#LinuxThreads的不足"></a>LinuxThreads的不足</h3>
+<blockquote>
+<p>按照POSIX定义，同一进程的所有线程应该共享一个进程id和父进程id，这在目前的&quot;一对一&quot;模型下是无法实现的。<br>
+由于异步信号是内核以进程为单位分发的，而LinuxThreads的每个线程对内核来说都是一个进程，且没有实现&quot;线程组&quot;，因此，某些语义不符合POSIX标准，比如没有实现向进程中所有线程发送信号，README对此作了说明。<br>
+LinuxThreads将每个进程的线程最大数目定义为1024，但实际上这个数值还受到整个系统的总进程数限制，这又是由于线程其实是核心进程。<br>
+管理线程容易成为瓶颈，这是这种结构的通病；同时，管理线程又负责用户线程的清理工作，因此，尽管管理线程已经屏蔽了大部分的信号，但一旦管理线程死亡，用户线程就不得不手工清理了，而且用户线程并不知道管理线程的状态，之后的线程创建等请求将无人处理。<br>
+LinuxThreads中的线程同步很大程度上是建立在信号基础上的，这种通过内核复杂的信号处理机制的同步方式，效率一直是个问题。</p>
+</blockquote>
+<h3 id="其他的线程实现机制"><a class="header-anchor" href="#其他的线程实现机制"></a>其他的线程实现机制</h3>
+<blockquote>
+<p>LinuxThreads的问题，特别是兼容性上的问题，严重阻碍了Linux上的跨平台应用（如Apache）采用多线程设计，从而使得Linux上的线程应用一直保持在比较低的水平。在Linux社区中，已经有很多人在为改进线程性能而努力，其中既包括用户级线程库，也包括核心级和用户级配合改进的线程库。目前最为人看好的有两个项目，一个是RedHat公司牵头研发的NPTL（Native Posix Thread Library），另一个则是IBM投资开发的NGPT（Next Generation Posix Threading），二者都是围绕完全兼容POSIX 1003.1c，同时在核内和核外做工作以而实现多对多线程模型。这两种模型都在一定程度上弥补了LinuxThreads的缺点，且都是重起炉灶全新设计的。</p>
+</blockquote>
+<p><a href="http://www.ibm.com/developerworks/cn/linux/l-threading.html">Linux 线程模型的比较：LinuxThreads 和 NPTL</a></p>
+<blockquote>
+<p>LinuxThreads 的限制已经在 NPTL 以及 LinuxThreads 后期的一些版本中得到了克服。例如，最新的 LinuxThreads 实现使用了线程注册来定位线程本地数据；例如在 Intel® 处理器上，它就使用了 %fs 和 %gs 段寄存器来定位访问线程本地数据所使用的虚拟地址。尽管这个结果展示了 LinuxThreads 所采纳的一些修改的改进结果，但是它在更高负载和压力测试中，依然存在很多问题，因为它过分地依赖于一个管理线程，使用它来进行信号处理等操作。<br>
+您应该记住，在使用 LinuxThreads 构建库时，需要使用 -D_REENTRANT 编译时标志。这使得库线程是安全的。<br>
+最后，也许是最重要的事情，请记住 LinuxThreads 项目的创建者已经不再积极更新它了，他们认为 NPTL 会取代 LinuxThreads。<br>
+LinuxThreads 的缺点并不意味着 NPTL 就没有错误。作为一个面向 SMP 的设计，NPTL 也有一些缺点。我曾经看到过在最近的 Red Hat 内核上出现过这样的问题：一个简单线程在单处理器的机器上运行良好，但在 SMP 机器上却挂起了。我相信在 Linux 上还有更多工作要做才能使它具有更好的可伸缩性，从而满足高端应用程序的需求。</p>
+</blockquote>
+<h2 id="SIGNAL"><a class="header-anchor" href="#SIGNAL"></a>SIGNAL</h2>
+<p><a href="http://programmergamer.blogspot.jp/2013/05/clarification-on-sigint-sigterm-sigkill.html">Clarification on SIGKILL, SIGTERM, SIGINT, SIGQUIT, SIGSTP and SIGHUP</a></p>
+<blockquote>
+<ul>
+<li>SIGKILL: kill -9</li>
+<li>SIGTERM: kill</li>
+<li>SIGINT: Ctrl+C (The difference between SIGINT and SIGTERM is that the former can be sent from a terminal as input characters.)</li>
+<li>SIGQUIT Ctrl+\ (generates a core dump of the process and also cleans up resources held up by a process.)</li>
+<li>SIGSTP Ctrl+Z (Suspends a process. The process can be resumed by sending a SIGCONT signal.)</li>
+<li>SIGHUP Ctrl+D (Hangs up a process when the controlling terminal is disconnected.)</li>
+</ul>
+</blockquote>
+<p><a href="http://www.spongeliu.com/165.html">Linux内核信号处理机制介绍</a></p>
+<blockquote>
+<p>如果想要进程捕获某个信号，然后作出相应的处理，就需要注册信号处理函数。同中断类似，内核也为每个进程准备了一个信号向量表,信号向量表中记录着每个信号所对应的处理机制，默认情况下是调用默认处理机制。当进程为某个信号注册了信号处理程序后，发生该信号时，内核就会调用注册的函数。<br>
+信号是异步的，一个进程不可能等待信号的到来，也不知道信号会到来，那么，进程是如何发现和接受信号呢？实际上，信号的接收不是由用户进程来完成的，而是由内核代理。当一个进程P2向另一个进程P1发送信号后，内核接受到信号，并将其放在P1的信号队列当中。当P1再次陷入内核态时，会检查信号队列，并根据相应的信号调取相应的信号处理函数。</p>
+</blockquote>
+<h2 id="内核态与用户态"><a class="header-anchor" href="#内核态与用户态"></a><a href="http://jakielong.iteye.com/blog/771663">内核态与用户态</a></h2>
+<blockquote>
+<p>Intel x86架构的CPU来说一共有0~3四个特权级，0级最高，3级最低，硬件上在执行每条指令时都会对指令所具有的特权级做相应的检查，相关的概念有CPL、DPL和RPL<br>
+用户态切换到内核态的3种方式：系统调用、异常、外围设备的中断。其中系统调用可以认为是用户进程主动发起的，异常和外围设备中断则是被动的。<br>
+从触发方式上看，可以认为存在前述3种不同的类型，但是从最终实际完成由用户态到内核态的切换操作上来说，涉及的关键步骤是完全一致的，没有任何区别，都相当于执行了一个中断响应的过程，因为系统调用实际上最终是中断机制实现的，而异常和中断的处理机制基本上也是一致的。</p>
+<p>涉及到由用户态切换到内核态的步骤主要包括：</p>
+<ol>
+<li>从当前进程的描述符中提取其内核栈的ss0及esp0信息。</li>
+<li>使用ss0和esp0指向的内核栈将当前进程的cs,eip,eflags,ss,esp信息保存起来，这个过程也完成了由用户栈到内核栈的切换过程，同时保存了被暂停执行的程序的下一条指令。</li>
+<li>将先前由中断向量检索得到的中断处理程序的cs,eip信息装入相应的寄存器，开始执行中断处理程序，这时就转到了内核态的程序执行了。</li>
+</ol>
+<p>内核态程序执行完毕时如果要从内核态返回用户态，可以通过执行指令iret来完成，指令iret会将先前压栈的进入内核态前的cs,eip,eflags,ss,esp信息从栈里弹出，加载到各个对应的寄存器中，重新开始执行用户态的程序。</p>
+<p>处理器总处于以下状态中的一种：</p>
+<ol>
+<li>内核态，运行于进程上下文，内核代表进程运行于内核空间；</li>
+<li>内核态，运行于中断上下文，内核代表硬件运行于内核空间；</li>
+<li>用户态，运行于用户空间。</li>
+</ol>
+</blockquote>
+<h2 id="系统调用"><a class="header-anchor" href="#系统调用"></a>系统调用</h2>
+<p>strace常用来跟踪进程执行时的系统调用和所接收的信号。 在Linux世界，进程不能直接访问硬件设备，当进程需要访问硬件设备(比如读取磁盘文件，接收网络数据等等)时，必须由用户态模式切换至内核态模式，通过系统调用访问硬件设备。strace可以跟踪到一个进程产生的系统调用,包括参数，返回值，执行消耗的时间。<br>
+GDB则主要依赖一个系统函数ptrace。<br>
+Windows上的替代物则是WinDbg的Logger.exe和wt调试命令，以及Process Monitor则工具。</p>
+<h2 id="中断及IO调度"><a class="header-anchor" href="#中断及IO调度"></a>中断及IO调度</h2>
+<p><a href="http://blog.csdn.net/zqixiao_09/article/details/50876866">Linux 设备驱动开发 —— Tasklets 机制浅析</a></p>
+<blockquote>
+<p>tasklet是I/O驱动程序中实现可延迟函数的首选方法。</p>
+</blockquote>
+<p><a href="http://blog.chinaunix.net/uid-27177626-id-3438994.html">中断处理程序&amp;中断服务例程</a><br>
+<img src="http://blog.chinaunix.net/attachment/201212/13/27177626_1355390534Khaa.png" alt=""></p>
+<p><a href="https://stackoverflow.com/questions/13341870/signals-and-interrupts-a-comparison">Signals and interrupts a comparison</a></p>
+<blockquote>
+<p>Interrupts can be viewed as a mean of communication between the CPU and the OS kernel. Signals can be viewed as a mean of communication between the OS kernel and OS processes.<br>
+Interrupts may be initiated by the CPU (exceptions - e.g.: divide by zero, page fault), devices (hardware interrupts - e.g: input available), or by a CPU instruction (traps - e.g: syscalls, breakpoints). They are eventually managed by the CPU, which &quot;interrupts&quot; the current task, and invokes an OS-kernel provided ISR/interrupt handler.<br>
+Signals may be initiated by the OS kernel (e.g: SIGFPE, SIGSEGV, SIGIO), or by a process(kill()). They are eventually managed by the OS kernel, which delivers them to the target thread/process, invoking either a generic action (ignore, terminate, terminate and dump core) or a process-provided signal handler.<br>
+Hardware interrupts can also generate signals, like a keyboard interrupt generates SIGINT. Thus interrupts and signals are closely tied to each other.</p>
+</blockquote>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/kernel/interrupt/">Linux 2.4.x内核软中断机制</a></p>
+<p><a href="http://blog.csdn.net/zhangskd/article/details/21992933">硬中断、软中断</a></p>
+<blockquote>
+<p>中断：通常被定义成一个事件，该事件改变处理器执行的指令顺序。这样的事件与cpu芯片外部电路产生的电信号相对应。<br>
+中断的产生：每个能够发出中断请求的硬件设备控制器都有一条称为IRQ的输出线（中断线）。所有的IRQ线都与一个中断控制器的输入引脚相连，中断控制器与cpu的intr引脚相连。<br>
+中断向量：每个中断由0-255之间的一个8位数来标识。称为中断向量。<br>
+中断描述符表：IDT是一个系统表，它与每一个中断或者异常向量相联系，每一个向量在表中有相应的中断处理程 序的入口地址。cpu的idtr寄存器执行IDT表的物理基地址。<br>
+硬中断是由硬件产生的，比如，像磁盘，网卡，键盘，时钟等。每个设备或设备集都有它自己的IRQ（中断请求）。基于IRQ，CPU可以将相应的请求分发到对应的硬件驱动上（注：硬件驱动通常是内核中的一个子程序，而不是一个独立的进程）。<br>
+中断的硬件处理：在内核被init进程初始化后，cpu运行在保护模式下。当执行一条指令后，sc和eip这对寄存器包含了下一条将要执行的指令的逻辑地址。在执行这条指令之前，cpu控制单元会检查在运行前一条指令时是否发生了一个中断。如果发生了，cpu控制单元处理中断。<br>
+中断与信号的区别：软中断通常是硬中断服务程序对内核的中断。信号则是由内核或者其他进程对某个进程的中断。<br>
+硬中断可以直接中断CPU。它会引起内核中相关的代码被触发。对于那些需要花费一些时间去处理的进程，中断代码本身也可以被其他的硬中断中断。<br>
+对于时钟中断，内核调度代码会将当前正在运行的进程挂起，从而让其他的进程来运行。它的存在是为了让调度代码（或称为调度器）可以调度多任务。<br>
+软中断的处理非常像硬中断。然而，它们仅仅是由当前正在运行的进程所产生的。<br>
+软中断并不会直接中断CPU。也只有当前正在运行的代码（或进程）才会产生软中断。这种中断是一种需要内核为正在运行的进程去做一些事情（通常为I/O）的请求。有一个特殊的软中断是Yield调用，它的作用是请求内核调度器去查看是否有一些其他的进程可以运行。<br>
+int n - 触发软中断n。相应的中断处理函数的地址为：中断向量表地址 + 4 * n。软件中断处理程序是由操作系统提供的为保证系统异步执行的机制。如在linux下由用户态向内核态转换需要调用0x80软件中断。软中断是实现系统API函数调用的手段。<br>
+中断嵌套：Linux下硬中断是可以嵌套的，但是没有优先级的概念，也就是说任何一个新的中断都可以打断正在执行的中断，但同种中断除外。软中断不能嵌套，但相同类型的软中断可以在不同CPU上并行执行。</p>
+</blockquote>
+<h2 id="文件系统"><a class="header-anchor" href="#文件系统"></a>文件系统</h2>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/">Linux 文件系统剖析</a><br>
+<img src="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/figure1.gif" alt="Linux 文件系统组件的体系结构"></p>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-virtual-filesystem-switch/">Linux 虚拟系统文件交换器剖析</a></p>
+<p><a href="http://blog.chinaunix.net/uid-7828352-id-3233062.html">linux文件系统中superblock,inode,dentry及file的关系</a></p>
+<blockquote>
+<p>需要注意的几点如下所示：</p>
+<ol>
+<li>进程每打开一个文件，就会有一个file结构与之对应。同一个进程可以多次打开同一个文件而得到多个不同的file结构，file结构描述被打开文件的属性，如文件的当前偏移量等信息。</li>
+<li>两个不同的file结构可以对应同一个dentry结构。进程多次打开同一个文件时，对应的只有一个dentry结构。Dentry结构存储目录项和对应文件（inode）的信息。</li>
+<li>在存储介质中，每个文件对应唯一的inode结点，但是每个文件又可以有多个文件名。即可以通过不同的文件名访问同一个文件。这里多个文件名对应一个文件的关系在数据结构中表示就是dentry和inode的关系。</li>
+<li>Inode中不存储文件的名字，它只存储节点号；而dentry则保存有名字和与其对应的节点号，所以就可以通过不同的dentry访问同一个inode。</li>
+<li>不同的dentry则是同个文件链接（ln命令）来实现的。</li>
+</ol>
+</blockquote>
+<p><a href="https://superuser.com/questions/303040/how-do-file-permissions-apply-to-symlinks">How do file permissions apply to symlinks?</a><br>
+macos不考虑，一般的linux在chmod符号链接时其实作用于指向的文件本身，但chmod在有些情况下是会跳过涉及符号链接的情况的。</p>
+<p><a href="https://unix.stackexchange.com/questions/12769/symbolic-link-permissions">Symbolic link permissions</a><br>
+权限是记录在inode上的，符号链接最终指向的也是同一个inode。</p>
+<p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">EXT2 文件系统</a></p>
+<blockquote>
+<p>我们将 inode 与 block 区块用图解来说明一下，如下图所示，文件系统先格式化出 inode 与 block 的区块，假设某一个文件的属性与权限数据是放置到 inode 4 号(下图较小方格内)，而这个 inode 记录了文件数据的实际放置点为 2, 7, 13, 15 这四个 block 号码，此时我们的操作系统就能够据此来排列磁盘的阅读顺序，可以一口气将四个 block 内容读出来！ 那么数据的读取就如同下图中的箭头所指定的模样了。<br>
+<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="inode/block 数据存取示意图"></p>
+<p>这种数据存取的方法我们称为索引式文件系统(indexed allocation)。那有没有其他的惯用文件系统可以比较一下啊？ 有的，那就是我们惯用的闪盘(闪存)，闪盘使用的文件系统一般为 FAT 格式。FAT 这种格式的文件系统并没有 inode 存在，所以 FAT 没有办法将这个文件的所有 block 在一开始就读取出来。每个 block 号码都记录在前一个 block 当中， 他的读取方式有点像底下这样：<br>
+<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="FAT文件系统数据存取示意图"><br>
+上图中我们假设文件的数据依序写入1-&gt;7-&gt;4-&gt;15号这四个 block 号码中， 但这个文件系统没有办法一口气就知道四个 block 的号码，他得要一个一个的将 block 读出后，才会知道下一个 block 在何处。 如果同一个文件数据写入的 block 分散的太过厉害时，则我们的磁盘读取头将无法在磁盘转一圈就读到所有的数据， 因此磁盘就会多转好几圈才能完整的读取到这个文件的内容！</p>
+<p>常常会听到所谓的『碎片整理』吧？ 需要碎片整理的原因就是文件写入的 block 太过于离散了，此时文件读取的效能将会变的很差所致。 这个时候可以透过碎片整理将同一个文件所属的 blocks 汇整在一起，这样数据的读取会比较容易啊！ 想当然尔，FAT 的文件系统需要经常的碎片整理一下，那么 Ext2 是否需要磁盘重整呢？</p>
+<p>由于 Ext2 是索引式文件系统，基本上不太需要常常进行碎片整理的。但是如果文件系统使用太久， 常常删除/编辑/新增文件时，那么还是可能会造成文件数据太过于离散的问题，此时或许会需要进行重整一下的。</p>
+</blockquote>
+<p><a href="http://blog.csdn.net/cywosp/article/details/38965239">每天进步一点点——Linux中的文件描述符与打开文件之间的关系</a><br>
+<img src="http://img.blog.csdn.net/20140831224917875?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvY3l3b3Nw/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt=""></p>
+<p>SUID(Set UID)是让执行一个可执行程序的process拥有owner的权限，如passwd程序修改/etc/passwd文件。<br>
+SGID(Set GID)可以设置在目录上，也可以设置在文件上。设置在目录上是强制本目录下新建的（一级）文件和（一级）目录的group自动变为该目录的group。而设置在文件上，则是让执行一个可执行程序的process拥有该目录group的权限。<br>
+SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目录只有owner和root可以删除。</p>
+<p>Linux的chattr和lsattr可以达到和NTFS权限一样复杂的功能。</p>
+<p>The difference between fsync() and fdatasync() is that the later does not necessarily update the meta-data associated with a file – such as the “last modified” date – but only the file data.</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">https://xnerv.wang/linux-process-kernel-and-file-system-summary/</a></p>
+]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>Linux</tag>
+        <tag>信号</tag>
+        <tag>中断</tag>
+        <tag>内核态与用户态</tag>
+        <tag>文件系统</tag>
       </tags>
   </entry>
   <entry>
@@ -473,123 +719,45 @@ Ref to <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-nrvo.
       </tags>
   </entry>
   <entry>
-    <title>编译Windows版的Seafile客户端</title>
-    <url>/compile-windows-seafile-client/</url>
-    <content><![CDATA[<p>Seafile是国内少有的做的还不错的开源产品之一。相信很多朋友都经历过几年前的各大云盘厂商大战然后纷纷衰落的这个过程。金山快盘应该是我用过的个人觉得最好的一款云盘了，和Windows GUI的集成也非常完美。可惜现如今各大云盘不是停止运营了就是今非昔比了。因此与其每天提心吊胆地担心自己宝贵的“资源”是不是会被某度网盘封杀，作为码农的我们何不自己动手来搭建一个私有云盘。Seafile的UI是基于Qt，考虑到可移植性和跨平台兼容性，虽然不能像金山快盘那样拥有一些Windows上的特效，例如在托盘上查看当前在上传/下载哪些文件，以及上传/下载的进度。但优势是多平台，在Linux、安卓，iOS上都有相应的客户端。</p>
-<p>Seafile官网只提供了Linux版本客户端的编译方法，并没有提供Windows版本的步骤。搜索了官方论坛，虽然有不少人提问问过，但是官方并没有给出回答。只能说国内的开源的文档还需要进一步完善，遮遮掩掩不算是真正的开源。<a href="http://www.ilovecpp.com/2018/06/25/seafile-compile/">搭建seafile windows客户端的交叉编译环境</a>这篇文章给出了一种基于MinGW在Fedora上交叉编译Windows版本Seafile的方法。我曾尝试过在Ubuntu 18.04上重复这个步骤，但是因为一些packages的原因没能成功。不同的Linux发行版之间的package有一些区别。我也曾尝试过在Windows上的MinGW上交叉编译，但有一些packages死活找不到在Windows MinGW上对应的版本，而且编译时也有一些错误（Windows上的MinGW好像是跑在Cygwin上面的，也就是说Cygwin上的packages可能不全或者跟Fedora上有一些不同）。最终由于时间关系，我放弃了去弄清楚其中的原因，而是采用在Ubuntu上用docker安装Fedora镜像这种类似作弊的方法来重现这篇文章中的步骤。</p>
+    <title>关于MinGW和Cygwin的一些个人总结和推测</title>
+    <url>/mingw-cygwin-summary-and-thinking/</url>
+    <content><![CDATA[<p>本文主要是对MinGW和Cygwin相关的一些名词的研究和推测，以求澄清一些似乎而非的概念，并记录当前已经弄清楚的一些问题，以及还需要进一步调研的一些细节。所有调研都基于Windows平台。</p>
+<h2 id="关于MinGW和Cygwin的关系"><a class="header-anchor" href="#关于MinGW和Cygwin的关系"></a>关于MinGW和Cygwin的关系</h2>
+<p>网上大部分博文复制粘贴的文章都是讨论MinGW和Cygwin的区别和优劣。而我主要是分析两者的联系，以及一些需要同时用到MinGW和Cygwin的交叉编译场景。</p>
+<p>从<a href="https://en.wikipedia.org/wiki/MinGW">MinGW的维基百科</a>上看，Cygwin是提供一个模拟的POSIX层（cygwin1.dll）。我推测Cygwin也提供了一系列基于Cygwin的编译工具，在将需要移植的Linux代码在Cygwin上重新编译后，可以获得可以在Windows上直接运行的exe，而这个exe调用的还是POSIX风格的API，只不过这些API由cygwin1.dll提供模拟实现。而MinGW也提供了一系列编译工具，但MinGW-GCC是在编译时将代码中的POSIX API调用直接修改为对应的Windows API调用，从而不需要一个额外的dll转换层。这可能是通过修改某些系统库头文件做到的。需要额外提到的是，gcc的这种在编译时直接修改调用的API的行为不仅不少见，而且非常常见，在64位Linux上编译C++程序时，例如调用open这个函数，实际上在gcc编译后，调用的是libc中的open64函数，这个可以通过objdump导出外部依赖符号表来确认。另外就是，MinGW并不提供某些难以用Windows API实现的POSIX API，例如fork()，mmap()和ioctl()。</p>
 <span id="more"></span>
-<p>基于<a href="http://www.ilovecpp.com/2018/06/25/seafile-compile/">搭建seafile windows客户端的交叉编译环境</a>这篇文章，我写了一些脚本来自动化整个编译流程以及打包流程，这些脚本我都放到了GitHub上：<a href="https://github.com/xnervwang/SeafileClientBuildTools">xnervwang/SeafileClientBuildTools</a>。脚本分成两种，一种是在Host环境（例如我的Ubuntu）上执行的，一种是在docker实例中执行的。先介绍一下各个脚本的作用：</p>
-<ul>
-<li>
-<p><code>InitDockerVerification.sh</code>：这个脚本是在Host环境中执行的。会根据<code>Dockerfile</code>创建相应的Fedora docker image，并且在当前的Host目录创建三个文件夹：build, ms-build, ms-build64，分别用于存放编译出来的Linux版本的Seafile客户端，32位Windows客户端，64位Windows客户端。build, ms-build, ms-build64这三个目录会通过docker volume映射到docker实例内，从而便于docker实例和Host共享目录。</p>
-</li>
-<li>
-<p><code>Dockerfile</code>：<code>InitDockerVerification.sh</code>在创建docker image时会使用该文件。这个<code>Dockerfile</code>指定docker镜像在创建时，会git clone我的git repo <a href="https://github.com/xnervwang/SeafileClientBuildTools">xnervwang/SeafileClientBuildTools</a>，然后运行其中的<code>InstallDevPackagesFedora.sh</code>安装编译所需要的一些packages。然后基于该docker镜像创建的docker实例会自动执行<code>DockerEntry.sh</code>。</p>
-</li>
-<li>
-<p><code>RunDockerVerification.sh</code>：创建docker实例并启动。</p>
-</li>
-<li>
-<p><code>DockerEntry.sh</code>：这个脚本被docker实例在启动时执行，会先更新本地的git repo，然后执行<code>OneKey.sh</code>。<code>OneKey.sh</code>会编译Linux版本的Seafile客户端，32位Windows客户端，64位Windows客户端。然后调用<code>ResolveDllDeps.py</code>这个脚本分别对三种客户端进行打包，打包后的产物分别位于build, ms-build, ms-build64这三个目录内。</p>
-</li>
-<li>
-<p><code>ResolveDllDeps.py</code>：这是我写的一个比较有意思的脚本。可以自动递归分析binary所依赖的所有.so动态链接库文件，然后将这些.so文件都复制到打包目录中，从而便于发布。需要注意的是编译出来的Seafile客户端还依赖于qt5/plugins/imageformats和qt5/plugins/platforms这两个插件目录，但是我的这个脚本却无法从Seafile客户端的可执行文件推导出这样的依赖关系。我推测可能这两个插件目录中的插件是通过dlopen的方式动态加载的，因此不能通过静态分析获得依赖关系。所以我将这连个目录中的.so也加入到了第一级的binary列表中。</p>
-</li>
-<li>
-<p><code>Makefile</code>：这个是在docker实例中，在<code>DockerEntry.sh</code>执行编译时所使用的的Makefile。</p>
-</li>
-<li>
-<p><code>Toolchain-cross-linux.i686.cmake/Toolchain-cross-linux.x86_64.cmake</code>：MinGW编译工具所使用的配置文件，分别用于32位/64位Windows客户端。</p>
-</li>
-<li>
-<p><code>DropDockerVerification.sh</code>：删除docker实例和相关的生成目录。</p>
-</li>
-</ul>
-<p>因此，基本的使用方法就是，首先基于<a href="https://docs.docker.com/install/linux/docker-ce/ubuntu/">docker官方文档</a>安装docker环境，然后git clone我的git repo，然后先执行<code>InitDockerVerification.sh</code>环境，然后以后就可以每次通过执行<code>RunDockerVerification.sh</code>来获取编译后的客户端，分别位于Host机器的build, ms-build, ms-build64这三个目录内。</p>
+<h2 id="MinGW和MinGW-w64"><a class="header-anchor" href="#MinGW和MinGW-w64"></a>MinGW和MinGW-w64</h2>
+<p>MinGW（mingw32）据说更新太慢代码太老，因此另一帮人就新搞了一个MinGW-w64，据说老的MinGW不支持编译64位程序。不知道是不是这就意味着可以完全放弃掉MinGW而直接采用MinGW-x64？</p>
+<p>在安装MinGW时需要选择线程模型：posix或win32。从<a href="https://stackoverflow.com/questions/17242516/mingw-w64-threads-posix-vs-win32">mingw-w64 threads: posix vs win32</a>看来，win32是在C++11之前MinGW-GCC搞的一套基于win32 threads模型的多线程库，而posix则是基于libwinpthreads，支持C++11的一些新的头文件。有另外一个单独的GitHub项目<a href="https://github.com/meganz/mingw-std-threads">mingw-std-threads</a>可以让win32模型也支持这些C++11头文件。</p>
+<p>MinGW-w64可以安装在Windows上，可以安装在Linux上，甚至可以安装在Cygwin里（<a href="https://cygwin.com/install.html">而CygWin看起来只能安装在Windows中</a>）。MinGW（mingw32）好像有另外一个相关项目<a href="http://www.mingw.org/wiki/linuxcrossmingw">MinGW cross compiling environment</a>提供Linux安装，但感觉项目不是很活跃。并且从这篇<a href="https://mxe.cc/#history">更新日志</a>来看，似乎作者已经放弃更新并转向MinGW-w64。</p>
+<h2 id="MSYS"><a class="header-anchor" href="#MSYS"></a>MSYS</h2>
+<p>根据<a href="http://www.mingw.org/wiki/msys">MinGW官网对于MSYS的描述</a>，MSYS是对MinGW的补充，提供了bash，make， gawk和grep等GNU工具来辅助编译。从网上可以找到的一些MinGW编译入门文章来看，完全可以在Windows cmd环境中调用MinGW的gcc命令行去编译基于MinGW的Windows程序，并不是一定需要在bash环境中进行，但是像bash脚本这种应该还是需要bash环境的。另外据说<a href="https://github.com/msys2/msys2/wiki/History">MSYS是从Cygwin派生出来的分支</a>，本来我推测像MSYS中的gcc应该是运行在cygwin1.dll或者类似名字的dll模拟层上。但是检查了gcc的dll依赖关系：<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png" alt=""></p>
+<p>发现MinGW上的gcc最终似乎是直接依赖于Windows的dlls，并没有类似cygwin1.dll的东西。这种有点奇怪了，难道这个gcc是通过Cygwin上的MinGW-GCC用自举（bootstrapping）的方式创建出来的？找到关于MinGW-x64有关自举编译的一篇文章<a href="https://sourceforge.net/p/mingw-w64/wiki2/Native%20Win64%20compiler/">Creating a native Win64 compiler</a>，我怀疑MinGW是不是也是用的类似的自举编译gcc。</p>
+<p>但是再看bash的话，bash.exe却还是依赖于msys1.0.dll以及其它一些msys开头的dlls。猜测这些dlls应该就是类似于cygwin1.dll的模拟层。MinGW和MSYS是通过同一个安装程序来安装，推测由于gcc.exe属于MinGW，而bash.exe属于MSYS，而只有MSYS的工具才需要依赖msys相关的dlls。检查安装路径后果然发现，gcc.exe是在<code>C:\MinGW\bin</code>下面，而bash.exe是在<code>C:\MinGW\msys\1.0\bin</code>下面，印证了我的想法。<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-bash-dep.png" alt=""></p>
+<p>此外结合<a href="https://zh.wikipedia.org/wiki/MinGW">MinGW的中文维基百科</a>和我自己的MinGW-w64安装经历，选择i686工具链时可以从DWARF和SJLJ这两种异常实现机制中二选一，而选择x86_64时需要从SEH和SJLJ中二选一。</p>
+<h2 id="MSYS2"><a class="header-anchor" href="#MSYS2"></a>MSYS2</h2>
+<p>回过头来再看看MSYS2。MSYS2似乎是配套MinGW-w64出现的，提供三种配置的模式：msys2，mingw64（使用mingw-w64 x86_64 toolchain工具链）和mingw32（使用mingw-w64 i686 toolchain工具链）。个人推测msys2模式编译出来的程序需要依赖msys2.0.dll，就像Cygwin下编译出来的程序一样。据说MSYS2相对于Cygwin的最大区别是移植了包管理工具Pacman。据说三种模式的主要区别是在$PATH中的搜索优先顺序不同，msys2只使用<code>/usr/local/bin</code>和<code>/usr/bin</code>下的工具，mingw64优先使用<code>/mingw64/bin</code>下的工具，mingw32优先使用<code>/mingw32/bin</code>下的工具。</p>
+<p>类似于MinGW和MSYS，安装MSYS2的时候也会自动安装MinGW-w64。而且看起来在x64平台上是mingw64和mingw32会同时被安装。</p>
+<p>我首先单独安装了MinGW-w64，看起来其中的gcc等工具也是直接依赖于Windows的dlls，并没有一个中间层dll。并且在安装的时候需要选择是用x86_64工具链还是i686工具链，以及异常的处理方式。这么看来安装MSYS2的话就可以同时拥有两种工具链了。安装MSYS2时并没有要求选择异常处理机制和所使用的线程库，根据<a href="https://sourceforge.net/p/mingw-w64/discussion/723797/thread/ef7d51a4/">What's the difference between Mingw-builds and Mingw packages in Msys2</a>这个帖子中的讨论，看起来</p>
+<blockquote>
+<p>MSYS2 only provides posix thread model, dwarf for i686, seh for x86_64</p>
+</blockquote>
+<p>使用Pacman直接安装的gcc依赖于msys2系列的dlls。我估计这就类似于在Cygwin上直接安装gcc，会依赖于cygwin1.dll。如果要安装只依赖于Windows native dlls的gcc，应该安装mingw版本的gcc。<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/msys2-usr-gcc-dep.png" alt=""></p>
+<p>安装mingw-w64-i686-toolchain和mingw-w64-x86_64-toolchain则分别会在<code>mingw32\bin</code>和<code>mingw64\bin</code>目录下产生gcc.exe，并且只依赖于Windows dlls和libwinpthread-1.dll，看来这个就是MinGW-w64版本的gcc，可以生成不依赖于任何dll的Windows程序。</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/compile-windows-seafile-client/">https://xnerv.wang/compile-windows-seafile-client/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/mingw-cygwin-summary-and-thinking/">https://xnerv.wang/mingw-cygwin-summary-and-thinking/</a></p>
 ]]></content>
       <categories>
-        <category>分布式及存储</category>
+        <category>编译器</category>
       </categories>
       <tags>
         <tag>原创</tag>
-        <tag>分布式及存储</tag>
-        <tag>Seafile</tag>
         <tag>MinGW</tag>
-        <tag>Docker</tag>
-        <tag>Windows</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>IOCP的使用和技术内幕</title>
-    <url>/iocp-usage-and-inside/</url>
-    <content><![CDATA[<h2 id="IOCP-wiki"><a class="header-anchor" href="#IOCP-wiki"></a><a href="https://zh.wikipedia.org/wiki/IOCP">IOCP wiki</a></h2>
-<blockquote>
-<p>使用CreateIoCompletionPort函数创建IOCP，还可以把socket或文件句柄与IOCP关联起来。<br>
-一个线程，第一次调用GetQueuedCompletionStatus函数时，该线程变为关联了该IOCP的线程，直道下述三种情形之一发生：</p>
-<ul>
-<li>该线程退出；</li>
-<li>该线程调用GetQueuedCompletionStatus函数关联到其他的IOCP；</li>
-<li>该IOCP被关闭。</li>
-</ul>
-<p>即，一个线程在任何时刻最多关联一个IOCP。</p>
-<span id="more"></span>
-<p>线程调用GetQueuedCompletionStatus函数等待放入IOCP的I/O完成包（completion packet）。IOCP拥有一个线程池。阻塞在IOCP上的线程按照后进先出（LIFO）顺序被释放（这是为了减少线程切换的代价）；而一个线程的完成包按照先进先出（FIFO）顺序从IOCP的队列中取走。IOCP有一个最大允许并发的线程数量上限，在CreateIoCompletionPort函数中制定，每次I/O完成包在从队列取走前检查关联与该IOCP且正在并发执行的线程数量是否达到该限。因其他原因（如调用SuspendThread函数）而挂起的线程不算作正在执行的线程。CompletionKey(完成键)一般作为“单句柄数据”的结构体（PER_HANDLE_DATA），用来标识是哪个设备的I/O完成操作己经完成。IO重叠结构（Overlapped）一般作为“单IO数据”的结构体（PER_IO_DATA），该结构体的第1个成员为OVERLAPPED结构体，用来标识是设备的具体哪个操作。</p>
-<p>线程可以用PostQueuedCompletionStatus函数在IOCP上放置一个完成包。</p>
-<p>IOCP不能跨进程使用。</p>
-<p>关闭IOCP之前，必须先关闭关联在该IOCP之上的所有File Handle或socket。</p>
-</blockquote>
-<h3 id="内部结构"><a class="header-anchor" href="#内部结构"></a>内部结构</h3>
-<blockquote>
-<p>Windows中利用CreateIoCompletionPort命令创建完成端口对象时， 操作系统内部为该对象自动创建了5个数据结构，分别是：</p>
-<ul>
-<li>设备列表（Device List）： 每当调用CreateIoCompletionPort函数时，操作系统会将该设备句柄添加到设备列表中；每当调用CloseHandle关闭了某个设备句柄时，系统会将该设句柄从设备列表中删除</li>
-<li>IO完成请求队列（I/O Completion Queue-FIFO）：当I/O请求操作完成时，或者调用了PostQueuedCompeltionStatus函数时，操作系统会将I/O请求完成包添加到I/O完成队列中。当操作系统从完成端口对象的等待线程队列中取出一个工作线程时，操作系统会同时从I/O完成队列中取出一个元素（I/O请求完成包。<br>
-等待线程队列（WaitingThread List-LIFO）：当线程中调用GetQueuedCompletionStatus函数时，操作系统会将该线程压入到等待* 线程队列中。为了减少线程切换，该队列是LIFO。当I/O完成队列非空，且工作线程并未超出总的并发数时，系统从等待线程队列中取出线程，该线程从自身代码的GetQueuedCompletoinStatus函数调用处返回并继续运行。</li>
-<li>释放线程队列（Released Thread List）：当操作系统从等待线程队列中激活了一个工作线程时，或者挂起的线程重新被激活时，该线程被压入释放线程队列中，也即这个队列的线程处于运行状态。这个队列中的线程有两个出队列的机会：一是当线程重新调用GetQueuedCompeltionStatus函数时，线程被添加到等待线程队列中；二是当线程调用其他函数使得线程挂起时，该线程被添加到挂起线程队列中。</li>
-<li>暂停线程队列（Paused Thread List）：释放线程队列中的线程被挂起的时候，线程被压入到挂起线程队列中；当挂起的线程重新被唤醒时，从挂起线程队列中取出放入到释放线程队列。</li>
-</ul>
-</blockquote>
-<h2 id="IOCP-浅析"><a class="header-anchor" href="#IOCP-浅析"></a><a href="https://www.ibm.com/developerworks/cn/java/j-lo-iocp/">IOCP 浅析</a></h2>
-<h3 id="IOCP-实现的基本步骤"><a class="header-anchor" href="#IOCP-实现的基本步骤"></a>IOCP 实现的基本步骤</h3>
-<blockquote>
-<p>那么 IOCP 完成端口模型又是怎样实现的呢？首先我们创建一个完成端口 CreateIOCompletionPort，然后再创建一个或多个工作线程，并指定它们到这个完成端口上去读取数据。再将远程连接的套接字句柄关联到这个完成端口。工作线程调用 getQueuedCompletionStatus 方法在关联到这个完成端口上的所有套接字上等待 I/O 的完成，再判断完成了什么类型的 I/O，然后接着发出 WSASend 和 WSARecv，并继续下一次循环阻塞在 getQueuedCompletionStatus。<br>
-具体的说，一个完成端口大概的处理流程包括：</p>
-<ol>
-<li>创建一个完成端口；</li>
-</ol>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="type">Port</span> <span class="variable">port</span> <span class="operator">=</span> createIoCompletionPort(INVALID_HANDLE_VALUE, <span class="number">0</span>, <span class="number">0</span>, fixedThreadCount());</span><br></pre></td></tr></table></figure>
-<ol start="2">
-<li>创建一个线程 ThreadA；</li>
-<li>ThreadA 线程循环调用 GetQueuedCompletionStatus 方法来得到 I/O 操作结果，这个方法是一个阻塞方法；</li>
-</ol>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line">While(<span class="literal">true</span>)&#123;</span><br><span class="line"> getQueuedCompletionStatus(port, ioResult);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<ol start="4">
-<li>主线程循环调用 accept 等待客户端连接上来；</li>
-<li>主线程 accept 返回新连接建立以后，把这个新的套接字句柄用 CreateIoCompletionPort 关联到完成端口，然后发出一个异步的 Read 或者 Write 调用，因为是异步函数，Read/Write 会马上返回，实际的发送或者接收数据的操作由操作系统去做。</li>
-</ol>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> (handle != <span class="number">0L</span>) &#123;</span><br><span class="line">	 createIoCompletionPort(handle, port, key, <span class="number">0</span>);</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
-<ol start="6">
-<li>主线程继续下一次循环，阻塞在 accept 这里等待客户端连接。</li>
-<li>操作系统完成 Read 或者 Write 的操作，把结果发到完成端口。</li>
-<li>ThreadA 线程里的 GetQueuedCompletionStatus() 马上返回，并从完成端口取得刚完成的 Read/Write 的结果。</li>
-<li>在 ThreadA 线程里对这些数据进行处理 ( 如果处理过程很耗时，需要新开线程处理 )，然后接着发出 Read/Write，并继续下一次循环阻塞在 GetQueuedCompletionStatus() 这里。</li>
-</ol>
-</blockquote>
-<h2 id="更多参考"><a class="header-anchor" href="#更多参考"></a>更多参考</h2>
-<p>《Windows.Internals.Part.2.6th.Edition》 - CHAPTER 8: I/O System - I/O Completion Ports</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/iocp-usage-and-inside/">https://xnerv.wang/iocp-usage-and-inside/</a></p>
-]]></content>
-      <categories>
-        <category>Windows</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>Windows</tag>
-        <tag>Windows Internals</tag>
-        <tag>IOCP</tag>
+        <tag>编译器</tag>
+        <tag>Cygwin</tag>
       </tags>
   </entry>
   <entry>
@@ -747,171 +915,6 @@ Ref to <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-nrvo.
       </tags>
   </entry>
   <entry>
-    <title>Linux进程、内核及文件系统总结</title>
-    <url>/linux-process-kernel-and-file-system-summary/</url>
-    <content><![CDATA[<h2 id="fork"><a class="header-anchor" href="#fork"></a>fork</h2>
-<p><a href="http://www.ahlinux.com/start/kernel/10313.html">关于linux进程间的close-on-exec机制</a></p>
-<blockquote>
-<p>一般我们会调用exec执行另一个程序，此时会用全新的程序替换子进程的正文，数据，堆和栈等。此时保存文件描述符的变量当然也不存在 了，我们就无法关闭无用的文件描述符了。所以通常我们会fork子进程后在子进程中直接执行close关掉无用的文件描述符，然后再执行exec。<br>
-但是在复杂系统中，有时我们fork子进程时已经不知道打开了多少个文件描述符（包括socket句柄等），这此时进行逐一清理确实有很大难 度。我们期望的是能在fork子进程前打开某个文件句柄时就指定好：“这个句柄我在fork子进程后执行exec时就关闭”。其实时有这样的方法的：即所 谓 的 close-on-exec。<br>
-回到我们的应用场景中来，只要我们在创建socket的时候加上 SOCK_CLOEXEC标志，就能够达到我们要求的效果，在fork子进程中执行exec的时候，会清理掉父进程创建的socket。</p>
-</blockquote>
-<span id="more"></span>
-<p><a href="http://stackoverflow.com/questions/395877/are-child-processes-created-with-fork-automatically-killed-when-the-parent-is">Are child processes created with fork() automatically killed when the parent is killed?</a></p>
-<blockquote>
-<p>No. If the parent is killed, children become children of the init process (that has the process id 1 and is launched as the first user process by the kernel).<br>
-The init process checks periodically for new children, and kills them if they have exited (thus freeing resources that are allocated by their return value).</p>
-</blockquote>
-<p><a href="http://stackoverflow.com/questions/284325/how-to-make-child-process-die-after-parent-exits">How to make child process die after parent exits?</a></p>
-<blockquote>
-<p>Child can ask kernel to deliver SIGHUP (or other signal) when parent dies by specifying option PR_SET_PDEATHSIG in prctl() syscall like this:<br>
-prctl(PR_SET_PDEATHSIG, SIGHUP);<br>
-See man 2 prctl for details.</p>
-</blockquote>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-cn-nohup/">Linux 技巧：让进程在后台可靠运行的几种方法</a></p>
-<h2 id="线程实现"><a class="header-anchor" href="#线程实现"></a>线程实现</h2>
-<h3 id="LinuxThreads的不足"><a class="header-anchor" href="#LinuxThreads的不足"></a>LinuxThreads的不足</h3>
-<blockquote>
-<p>按照POSIX定义，同一进程的所有线程应该共享一个进程id和父进程id，这在目前的&quot;一对一&quot;模型下是无法实现的。<br>
-由于异步信号是内核以进程为单位分发的，而LinuxThreads的每个线程对内核来说都是一个进程，且没有实现&quot;线程组&quot;，因此，某些语义不符合POSIX标准，比如没有实现向进程中所有线程发送信号，README对此作了说明。<br>
-LinuxThreads将每个进程的线程最大数目定义为1024，但实际上这个数值还受到整个系统的总进程数限制，这又是由于线程其实是核心进程。<br>
-管理线程容易成为瓶颈，这是这种结构的通病；同时，管理线程又负责用户线程的清理工作，因此，尽管管理线程已经屏蔽了大部分的信号，但一旦管理线程死亡，用户线程就不得不手工清理了，而且用户线程并不知道管理线程的状态，之后的线程创建等请求将无人处理。<br>
-LinuxThreads中的线程同步很大程度上是建立在信号基础上的，这种通过内核复杂的信号处理机制的同步方式，效率一直是个问题。</p>
-</blockquote>
-<h3 id="其他的线程实现机制"><a class="header-anchor" href="#其他的线程实现机制"></a>其他的线程实现机制</h3>
-<blockquote>
-<p>LinuxThreads的问题，特别是兼容性上的问题，严重阻碍了Linux上的跨平台应用（如Apache）采用多线程设计，从而使得Linux上的线程应用一直保持在比较低的水平。在Linux社区中，已经有很多人在为改进线程性能而努力，其中既包括用户级线程库，也包括核心级和用户级配合改进的线程库。目前最为人看好的有两个项目，一个是RedHat公司牵头研发的NPTL（Native Posix Thread Library），另一个则是IBM投资开发的NGPT（Next Generation Posix Threading），二者都是围绕完全兼容POSIX 1003.1c，同时在核内和核外做工作以而实现多对多线程模型。这两种模型都在一定程度上弥补了LinuxThreads的缺点，且都是重起炉灶全新设计的。</p>
-</blockquote>
-<p><a href="http://www.ibm.com/developerworks/cn/linux/l-threading.html">Linux 线程模型的比较：LinuxThreads 和 NPTL</a></p>
-<blockquote>
-<p>LinuxThreads 的限制已经在 NPTL 以及 LinuxThreads 后期的一些版本中得到了克服。例如，最新的 LinuxThreads 实现使用了线程注册来定位线程本地数据；例如在 Intel® 处理器上，它就使用了 %fs 和 %gs 段寄存器来定位访问线程本地数据所使用的虚拟地址。尽管这个结果展示了 LinuxThreads 所采纳的一些修改的改进结果，但是它在更高负载和压力测试中，依然存在很多问题，因为它过分地依赖于一个管理线程，使用它来进行信号处理等操作。<br>
-您应该记住，在使用 LinuxThreads 构建库时，需要使用 -D_REENTRANT 编译时标志。这使得库线程是安全的。<br>
-最后，也许是最重要的事情，请记住 LinuxThreads 项目的创建者已经不再积极更新它了，他们认为 NPTL 会取代 LinuxThreads。<br>
-LinuxThreads 的缺点并不意味着 NPTL 就没有错误。作为一个面向 SMP 的设计，NPTL 也有一些缺点。我曾经看到过在最近的 Red Hat 内核上出现过这样的问题：一个简单线程在单处理器的机器上运行良好，但在 SMP 机器上却挂起了。我相信在 Linux 上还有更多工作要做才能使它具有更好的可伸缩性，从而满足高端应用程序的需求。</p>
-</blockquote>
-<h2 id="SIGNAL"><a class="header-anchor" href="#SIGNAL"></a>SIGNAL</h2>
-<p><a href="http://programmergamer.blogspot.jp/2013/05/clarification-on-sigint-sigterm-sigkill.html">Clarification on SIGKILL, SIGTERM, SIGINT, SIGQUIT, SIGSTP and SIGHUP</a></p>
-<blockquote>
-<ul>
-<li>SIGKILL: kill -9</li>
-<li>SIGTERM: kill</li>
-<li>SIGINT: Ctrl+C (The difference between SIGINT and SIGTERM is that the former can be sent from a terminal as input characters.)</li>
-<li>SIGQUIT Ctrl+\ (generates a core dump of the process and also cleans up resources held up by a process.)</li>
-<li>SIGSTP Ctrl+Z (Suspends a process. The process can be resumed by sending a SIGCONT signal.)</li>
-<li>SIGHUP Ctrl+D (Hangs up a process when the controlling terminal is disconnected.)</li>
-</ul>
-</blockquote>
-<p><a href="http://www.spongeliu.com/165.html">Linux内核信号处理机制介绍</a></p>
-<blockquote>
-<p>如果想要进程捕获某个信号，然后作出相应的处理，就需要注册信号处理函数。同中断类似，内核也为每个进程准备了一个信号向量表,信号向量表中记录着每个信号所对应的处理机制，默认情况下是调用默认处理机制。当进程为某个信号注册了信号处理程序后，发生该信号时，内核就会调用注册的函数。<br>
-信号是异步的，一个进程不可能等待信号的到来，也不知道信号会到来，那么，进程是如何发现和接受信号呢？实际上，信号的接收不是由用户进程来完成的，而是由内核代理。当一个进程P2向另一个进程P1发送信号后，内核接受到信号，并将其放在P1的信号队列当中。当P1再次陷入内核态时，会检查信号队列，并根据相应的信号调取相应的信号处理函数。</p>
-</blockquote>
-<h2 id="内核态与用户态"><a class="header-anchor" href="#内核态与用户态"></a><a href="http://jakielong.iteye.com/blog/771663">内核态与用户态</a></h2>
-<blockquote>
-<p>Intel x86架构的CPU来说一共有0~3四个特权级，0级最高，3级最低，硬件上在执行每条指令时都会对指令所具有的特权级做相应的检查，相关的概念有CPL、DPL和RPL<br>
-用户态切换到内核态的3种方式：系统调用、异常、外围设备的中断。其中系统调用可以认为是用户进程主动发起的，异常和外围设备中断则是被动的。<br>
-从触发方式上看，可以认为存在前述3种不同的类型，但是从最终实际完成由用户态到内核态的切换操作上来说，涉及的关键步骤是完全一致的，没有任何区别，都相当于执行了一个中断响应的过程，因为系统调用实际上最终是中断机制实现的，而异常和中断的处理机制基本上也是一致的。</p>
-<p>涉及到由用户态切换到内核态的步骤主要包括：</p>
-<ol>
-<li>从当前进程的描述符中提取其内核栈的ss0及esp0信息。</li>
-<li>使用ss0和esp0指向的内核栈将当前进程的cs,eip,eflags,ss,esp信息保存起来，这个过程也完成了由用户栈到内核栈的切换过程，同时保存了被暂停执行的程序的下一条指令。</li>
-<li>将先前由中断向量检索得到的中断处理程序的cs,eip信息装入相应的寄存器，开始执行中断处理程序，这时就转到了内核态的程序执行了。</li>
-</ol>
-<p>内核态程序执行完毕时如果要从内核态返回用户态，可以通过执行指令iret来完成，指令iret会将先前压栈的进入内核态前的cs,eip,eflags,ss,esp信息从栈里弹出，加载到各个对应的寄存器中，重新开始执行用户态的程序。</p>
-<p>处理器总处于以下状态中的一种：</p>
-<ol>
-<li>内核态，运行于进程上下文，内核代表进程运行于内核空间；</li>
-<li>内核态，运行于中断上下文，内核代表硬件运行于内核空间；</li>
-<li>用户态，运行于用户空间。</li>
-</ol>
-</blockquote>
-<h2 id="系统调用"><a class="header-anchor" href="#系统调用"></a>系统调用</h2>
-<p>strace常用来跟踪进程执行时的系统调用和所接收的信号。 在Linux世界，进程不能直接访问硬件设备，当进程需要访问硬件设备(比如读取磁盘文件，接收网络数据等等)时，必须由用户态模式切换至内核态模式，通过系统调用访问硬件设备。strace可以跟踪到一个进程产生的系统调用,包括参数，返回值，执行消耗的时间。<br>
-GDB则主要依赖一个系统函数ptrace。<br>
-Windows上的替代物则是WinDbg的Logger.exe和wt调试命令，以及Process Monitor则工具。</p>
-<h2 id="中断及IO调度"><a class="header-anchor" href="#中断及IO调度"></a>中断及IO调度</h2>
-<p><a href="http://blog.csdn.net/zqixiao_09/article/details/50876866">Linux 设备驱动开发 —— Tasklets 机制浅析</a></p>
-<blockquote>
-<p>tasklet是I/O驱动程序中实现可延迟函数的首选方法。</p>
-</blockquote>
-<p><a href="http://blog.chinaunix.net/uid-27177626-id-3438994.html">中断处理程序&amp;中断服务例程</a><br>
-<img src="http://blog.chinaunix.net/attachment/201212/13/27177626_1355390534Khaa.png" alt=""></p>
-<p><a href="https://stackoverflow.com/questions/13341870/signals-and-interrupts-a-comparison">Signals and interrupts a comparison</a></p>
-<blockquote>
-<p>Interrupts can be viewed as a mean of communication between the CPU and the OS kernel. Signals can be viewed as a mean of communication between the OS kernel and OS processes.<br>
-Interrupts may be initiated by the CPU (exceptions - e.g.: divide by zero, page fault), devices (hardware interrupts - e.g: input available), or by a CPU instruction (traps - e.g: syscalls, breakpoints). They are eventually managed by the CPU, which &quot;interrupts&quot; the current task, and invokes an OS-kernel provided ISR/interrupt handler.<br>
-Signals may be initiated by the OS kernel (e.g: SIGFPE, SIGSEGV, SIGIO), or by a process(kill()). They are eventually managed by the OS kernel, which delivers them to the target thread/process, invoking either a generic action (ignore, terminate, terminate and dump core) or a process-provided signal handler.<br>
-Hardware interrupts can also generate signals, like a keyboard interrupt generates SIGINT. Thus interrupts and signals are closely tied to each other.</p>
-</blockquote>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/kernel/interrupt/">Linux 2.4.x内核软中断机制</a></p>
-<p><a href="http://blog.csdn.net/zhangskd/article/details/21992933">硬中断、软中断</a></p>
-<blockquote>
-<p>中断：通常被定义成一个事件，该事件改变处理器执行的指令顺序。这样的事件与cpu芯片外部电路产生的电信号相对应。<br>
-中断的产生：每个能够发出中断请求的硬件设备控制器都有一条称为IRQ的输出线（中断线）。所有的IRQ线都与一个中断控制器的输入引脚相连，中断控制器与cpu的intr引脚相连。<br>
-中断向量：每个中断由0-255之间的一个8位数来标识。称为中断向量。<br>
-中断描述符表：IDT是一个系统表，它与每一个中断或者异常向量相联系，每一个向量在表中有相应的中断处理程 序的入口地址。cpu的idtr寄存器执行IDT表的物理基地址。<br>
-硬中断是由硬件产生的，比如，像磁盘，网卡，键盘，时钟等。每个设备或设备集都有它自己的IRQ（中断请求）。基于IRQ，CPU可以将相应的请求分发到对应的硬件驱动上（注：硬件驱动通常是内核中的一个子程序，而不是一个独立的进程）。<br>
-中断的硬件处理：在内核被init进程初始化后，cpu运行在保护模式下。当执行一条指令后，sc和eip这对寄存器包含了下一条将要执行的指令的逻辑地址。在执行这条指令之前，cpu控制单元会检查在运行前一条指令时是否发生了一个中断。如果发生了，cpu控制单元处理中断。<br>
-中断与信号的区别：软中断通常是硬中断服务程序对内核的中断。信号则是由内核或者其他进程对某个进程的中断。<br>
-硬中断可以直接中断CPU。它会引起内核中相关的代码被触发。对于那些需要花费一些时间去处理的进程，中断代码本身也可以被其他的硬中断中断。<br>
-对于时钟中断，内核调度代码会将当前正在运行的进程挂起，从而让其他的进程来运行。它的存在是为了让调度代码（或称为调度器）可以调度多任务。<br>
-软中断的处理非常像硬中断。然而，它们仅仅是由当前正在运行的进程所产生的。<br>
-软中断并不会直接中断CPU。也只有当前正在运行的代码（或进程）才会产生软中断。这种中断是一种需要内核为正在运行的进程去做一些事情（通常为I/O）的请求。有一个特殊的软中断是Yield调用，它的作用是请求内核调度器去查看是否有一些其他的进程可以运行。<br>
-int n - 触发软中断n。相应的中断处理函数的地址为：中断向量表地址 + 4 * n。软件中断处理程序是由操作系统提供的为保证系统异步执行的机制。如在linux下由用户态向内核态转换需要调用0x80软件中断。软中断是实现系统API函数调用的手段。<br>
-中断嵌套：Linux下硬中断是可以嵌套的，但是没有优先级的概念，也就是说任何一个新的中断都可以打断正在执行的中断，但同种中断除外。软中断不能嵌套，但相同类型的软中断可以在不同CPU上并行执行。</p>
-</blockquote>
-<h2 id="文件系统"><a class="header-anchor" href="#文件系统"></a>文件系统</h2>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/">Linux 文件系统剖析</a><br>
-<img src="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/figure1.gif" alt="Linux 文件系统组件的体系结构"></p>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-virtual-filesystem-switch/">Linux 虚拟系统文件交换器剖析</a></p>
-<p><a href="http://blog.chinaunix.net/uid-7828352-id-3233062.html">linux文件系统中superblock,inode,dentry及file的关系</a></p>
-<blockquote>
-<p>需要注意的几点如下所示：</p>
-<ol>
-<li>进程每打开一个文件，就会有一个file结构与之对应。同一个进程可以多次打开同一个文件而得到多个不同的file结构，file结构描述被打开文件的属性，如文件的当前偏移量等信息。</li>
-<li>两个不同的file结构可以对应同一个dentry结构。进程多次打开同一个文件时，对应的只有一个dentry结构。Dentry结构存储目录项和对应文件（inode）的信息。</li>
-<li>在存储介质中，每个文件对应唯一的inode结点，但是每个文件又可以有多个文件名。即可以通过不同的文件名访问同一个文件。这里多个文件名对应一个文件的关系在数据结构中表示就是dentry和inode的关系。</li>
-<li>Inode中不存储文件的名字，它只存储节点号；而dentry则保存有名字和与其对应的节点号，所以就可以通过不同的dentry访问同一个inode。</li>
-<li>不同的dentry则是同个文件链接（ln命令）来实现的。</li>
-</ol>
-</blockquote>
-<p><a href="https://superuser.com/questions/303040/how-do-file-permissions-apply-to-symlinks">How do file permissions apply to symlinks?</a><br>
-macos不考虑，一般的linux在chmod符号链接时其实作用于指向的文件本身，但chmod在有些情况下是会跳过涉及符号链接的情况的。</p>
-<p><a href="https://unix.stackexchange.com/questions/12769/symbolic-link-permissions">Symbolic link permissions</a><br>
-权限是记录在inode上的，符号链接最终指向的也是同一个inode。</p>
-<p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">EXT2 文件系统</a></p>
-<blockquote>
-<p>我们将 inode 与 block 区块用图解来说明一下，如下图所示，文件系统先格式化出 inode 与 block 的区块，假设某一个文件的属性与权限数据是放置到 inode 4 号(下图较小方格内)，而这个 inode 记录了文件数据的实际放置点为 2, 7, 13, 15 这四个 block 号码，此时我们的操作系统就能够据此来排列磁盘的阅读顺序，可以一口气将四个 block 内容读出来！ 那么数据的读取就如同下图中的箭头所指定的模样了。<br>
-<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="inode/block 数据存取示意图"></p>
-<p>这种数据存取的方法我们称为索引式文件系统(indexed allocation)。那有没有其他的惯用文件系统可以比较一下啊？ 有的，那就是我们惯用的闪盘(闪存)，闪盘使用的文件系统一般为 FAT 格式。FAT 这种格式的文件系统并没有 inode 存在，所以 FAT 没有办法将这个文件的所有 block 在一开始就读取出来。每个 block 号码都记录在前一个 block 当中， 他的读取方式有点像底下这样：<br>
-<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="FAT文件系统数据存取示意图"><br>
-上图中我们假设文件的数据依序写入1-&gt;7-&gt;4-&gt;15号这四个 block 号码中， 但这个文件系统没有办法一口气就知道四个 block 的号码，他得要一个一个的将 block 读出后，才会知道下一个 block 在何处。 如果同一个文件数据写入的 block 分散的太过厉害时，则我们的磁盘读取头将无法在磁盘转一圈就读到所有的数据， 因此磁盘就会多转好几圈才能完整的读取到这个文件的内容！</p>
-<p>常常会听到所谓的『碎片整理』吧？ 需要碎片整理的原因就是文件写入的 block 太过于离散了，此时文件读取的效能将会变的很差所致。 这个时候可以透过碎片整理将同一个文件所属的 blocks 汇整在一起，这样数据的读取会比较容易啊！ 想当然尔，FAT 的文件系统需要经常的碎片整理一下，那么 Ext2 是否需要磁盘重整呢？</p>
-<p>由于 Ext2 是索引式文件系统，基本上不太需要常常进行碎片整理的。但是如果文件系统使用太久， 常常删除/编辑/新增文件时，那么还是可能会造成文件数据太过于离散的问题，此时或许会需要进行重整一下的。</p>
-</blockquote>
-<p><a href="http://blog.csdn.net/cywosp/article/details/38965239">每天进步一点点——Linux中的文件描述符与打开文件之间的关系</a><br>
-<img src="http://img.blog.csdn.net/20140831224917875?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvY3l3b3Nw/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt=""></p>
-<p>SUID(Set UID)是让执行一个可执行程序的process拥有owner的权限，如passwd程序修改/etc/passwd文件。<br>
-SGID(Set GID)可以设置在目录上，也可以设置在文件上。设置在目录上是强制本目录下新建的（一级）文件和（一级）目录的group自动变为该目录的group。而设置在文件上，则是让执行一个可执行程序的process拥有该目录group的权限。<br>
-SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目录只有owner和root可以删除。</p>
-<p>Linux的chattr和lsattr可以达到和NTFS权限一样复杂的功能。</p>
-<p>The difference between fsync() and fdatasync() is that the later does not necessarily update the meta-data associated with a file – such as the “last modified” date – but only the file data.</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">https://xnerv.wang/linux-process-kernel-and-file-system-summary/</a></p>
-]]></content>
-      <categories>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>Linux</tag>
-        <tag>信号</tag>
-        <tag>中断</tag>
-        <tag>内核态与用户态</tag>
-        <tag>文件系统</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>关于DLL的一些你不会想要知道的知识</title>
     <url>/everything-you-never-wanted-to-know-about-dlls-cn/</url>
     <content><![CDATA[<p>英文版本 <strong><a href="/everything-you-never-wanted-to-know-about-dlls/">Everything You Never Wanted To Know About DLLs</a></strong>.</p>
@@ -1021,283 +1024,6 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
         <tag>Windows</tag>
         <tag>DLL</tag>
         <tag>译文</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>关于MinGW和Cygwin的一些个人总结和推测</title>
-    <url>/mingw-cygwin-summary-and-thinking/</url>
-    <content><![CDATA[<p>本文主要是对MinGW和Cygwin相关的一些名词的研究和推测，以求澄清一些似乎而非的概念，并记录当前已经弄清楚的一些问题，以及还需要进一步调研的一些细节。所有调研都基于Windows平台。</p>
-<h2 id="关于MinGW和Cygwin的关系"><a class="header-anchor" href="#关于MinGW和Cygwin的关系"></a>关于MinGW和Cygwin的关系</h2>
-<p>网上大部分博文复制粘贴的文章都是讨论MinGW和Cygwin的区别和优劣。而我主要是分析两者的联系，以及一些需要同时用到MinGW和Cygwin的交叉编译场景。</p>
-<p>从<a href="https://en.wikipedia.org/wiki/MinGW">MinGW的维基百科</a>上看，Cygwin是提供一个模拟的POSIX层（cygwin1.dll）。我推测Cygwin也提供了一系列基于Cygwin的编译工具，在将需要移植的Linux代码在Cygwin上重新编译后，可以获得可以在Windows上直接运行的exe，而这个exe调用的还是POSIX风格的API，只不过这些API由cygwin1.dll提供模拟实现。而MinGW也提供了一系列编译工具，但MinGW-GCC是在编译时将代码中的POSIX API调用直接修改为对应的Windows API调用，从而不需要一个额外的dll转换层。这可能是通过修改某些系统库头文件做到的。需要额外提到的是，gcc的这种在编译时直接修改调用的API的行为不仅不少见，而且非常常见，在64位Linux上编译C++程序时，例如调用open这个函数，实际上在gcc编译后，调用的是libc中的open64函数，这个可以通过objdump导出外部依赖符号表来确认。另外就是，MinGW并不提供某些难以用Windows API实现的POSIX API，例如fork()，mmap()和ioctl()。</p>
-<span id="more"></span>
-<h2 id="MinGW和MinGW-w64"><a class="header-anchor" href="#MinGW和MinGW-w64"></a>MinGW和MinGW-w64</h2>
-<p>MinGW（mingw32）据说更新太慢代码太老，因此另一帮人就新搞了一个MinGW-w64，据说老的MinGW不支持编译64位程序。不知道是不是这就意味着可以完全放弃掉MinGW而直接采用MinGW-x64？</p>
-<p>在安装MinGW时需要选择线程模型：posix或win32。从<a href="https://stackoverflow.com/questions/17242516/mingw-w64-threads-posix-vs-win32">mingw-w64 threads: posix vs win32</a>看来，win32是在C++11之前MinGW-GCC搞的一套基于win32 threads模型的多线程库，而posix则是基于libwinpthreads，支持C++11的一些新的头文件。有另外一个单独的GitHub项目<a href="https://github.com/meganz/mingw-std-threads">mingw-std-threads</a>可以让win32模型也支持这些C++11头文件。</p>
-<p>MinGW-w64可以安装在Windows上，可以安装在Linux上，甚至可以安装在Cygwin里（<a href="https://cygwin.com/install.html">而CygWin看起来只能安装在Windows中</a>）。MinGW（mingw32）好像有另外一个相关项目<a href="http://www.mingw.org/wiki/linuxcrossmingw">MinGW cross compiling environment</a>提供Linux安装，但感觉项目不是很活跃。并且从这篇<a href="https://mxe.cc/#history">更新日志</a>来看，似乎作者已经放弃更新并转向MinGW-w64。</p>
-<h2 id="MSYS"><a class="header-anchor" href="#MSYS"></a>MSYS</h2>
-<p>根据<a href="http://www.mingw.org/wiki/msys">MinGW官网对于MSYS的描述</a>，MSYS是对MinGW的补充，提供了bash，make， gawk和grep等GNU工具来辅助编译。从网上可以找到的一些MinGW编译入门文章来看，完全可以在Windows cmd环境中调用MinGW的gcc命令行去编译基于MinGW的Windows程序，并不是一定需要在bash环境中进行，但是像bash脚本这种应该还是需要bash环境的。另外据说<a href="https://github.com/msys2/msys2/wiki/History">MSYS是从Cygwin派生出来的分支</a>，本来我推测像MSYS中的gcc应该是运行在cygwin1.dll或者类似名字的dll模拟层上。但是检查了gcc的dll依赖关系：<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png" alt=""></p>
-<p>发现MinGW上的gcc最终似乎是直接依赖于Windows的dlls，并没有类似cygwin1.dll的东西。这种有点奇怪了，难道这个gcc是通过Cygwin上的MinGW-GCC用自举（bootstrapping）的方式创建出来的？找到关于MinGW-x64有关自举编译的一篇文章<a href="https://sourceforge.net/p/mingw-w64/wiki2/Native%20Win64%20compiler/">Creating a native Win64 compiler</a>，我怀疑MinGW是不是也是用的类似的自举编译gcc。</p>
-<p>但是再看bash的话，bash.exe却还是依赖于msys1.0.dll以及其它一些msys开头的dlls。猜测这些dlls应该就是类似于cygwin1.dll的模拟层。MinGW和MSYS是通过同一个安装程序来安装，推测由于gcc.exe属于MinGW，而bash.exe属于MSYS，而只有MSYS的工具才需要依赖msys相关的dlls。检查安装路径后果然发现，gcc.exe是在<code>C:\MinGW\bin</code>下面，而bash.exe是在<code>C:\MinGW\msys\1.0\bin</code>下面，印证了我的想法。<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-bash-dep.png" alt=""></p>
-<p>此外结合<a href="https://zh.wikipedia.org/wiki/MinGW">MinGW的中文维基百科</a>和我自己的MinGW-w64安装经历，选择i686工具链时可以从DWARF和SJLJ这两种异常实现机制中二选一，而选择x86_64时需要从SEH和SJLJ中二选一。</p>
-<h2 id="MSYS2"><a class="header-anchor" href="#MSYS2"></a>MSYS2</h2>
-<p>回过头来再看看MSYS2。MSYS2似乎是配套MinGW-w64出现的，提供三种配置的模式：msys2，mingw64（使用mingw-w64 x86_64 toolchain工具链）和mingw32（使用mingw-w64 i686 toolchain工具链）。个人推测msys2模式编译出来的程序需要依赖msys2.0.dll，就像Cygwin下编译出来的程序一样。据说MSYS2相对于Cygwin的最大区别是移植了包管理工具Pacman。据说三种模式的主要区别是在$PATH中的搜索优先顺序不同，msys2只使用<code>/usr/local/bin</code>和<code>/usr/bin</code>下的工具，mingw64优先使用<code>/mingw64/bin</code>下的工具，mingw32优先使用<code>/mingw32/bin</code>下的工具。</p>
-<p>类似于MinGW和MSYS，安装MSYS2的时候也会自动安装MinGW-w64。而且看起来在x64平台上是mingw64和mingw32会同时被安装。</p>
-<p>我首先单独安装了MinGW-w64，看起来其中的gcc等工具也是直接依赖于Windows的dlls，并没有一个中间层dll。并且在安装的时候需要选择是用x86_64工具链还是i686工具链，以及异常的处理方式。这么看来安装MSYS2的话就可以同时拥有两种工具链了。安装MSYS2时并没有要求选择异常处理机制和所使用的线程库，根据<a href="https://sourceforge.net/p/mingw-w64/discussion/723797/thread/ef7d51a4/">What's the difference between Mingw-builds and Mingw packages in Msys2</a>这个帖子中的讨论，看起来</p>
-<blockquote>
-<p>MSYS2 only provides posix thread model, dwarf for i686, seh for x86_64</p>
-</blockquote>
-<p>使用Pacman直接安装的gcc依赖于msys2系列的dlls。我估计这就类似于在Cygwin上直接安装gcc，会依赖于cygwin1.dll。如果要安装只依赖于Windows native dlls的gcc，应该安装mingw版本的gcc。<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/msys2-usr-gcc-dep.png" alt=""></p>
-<p>安装mingw-w64-i686-toolchain和mingw-w64-x86_64-toolchain则分别会在<code>mingw32\bin</code>和<code>mingw64\bin</code>目录下产生gcc.exe，并且只依赖于Windows dlls和libwinpthread-1.dll，看来这个就是MinGW-w64版本的gcc，可以生成不依赖于任何dll的Windows程序。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/mingw-cygwin-summary-and-thinking/">https://xnerv.wang/mingw-cygwin-summary-and-thinking/</a></p>
-]]></content>
-      <categories>
-        <category>编译器</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>MinGW</tag>
-        <tag>编译器</tag>
-        <tag>Cygwin</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>TCP模型知识点总结</title>
-    <url>/tcp-model-knowledge-summary/</url>
-    <content><![CDATA[<h2 id="协议格式"><a class="header-anchor" href="#协议格式"></a>协议格式</h2>
-<h3 id="IPv4"><a class="header-anchor" href="#IPv4"></a><a href="http://blog.csdn.net/ce123_zhouwei/article/details/17453033">IPv4</a></h3>
-<p><img src="/assets/tcp-model-knowledge-summary/ipv4.jpg" alt="IPv4头"><br>
-IP首部中的校验和只覆盖IP的首部，不覆盖IP数据报中的任何数据。<br>
-IP层会丢弃传输中损坏的数据报，但是不产生错误消息，由上层去检测和重传。但是如果发生了分片，IP层应该能保证原子性。<br>
-在IP层下面的每一种数据链路层都有自己的帧格式，其中包括帧格式中的数据字段的最大长度，即最大传送单元 MTU (Maximum Transfer Unit)。当一个数据报封装成链路层的帧时，此数据报的总长度（即首部加上数据部分）最好不能超过下面的数据链路层的MTU值，否则要分片。<br>
-增加首部的可变部分是为了增加IP数据报的功能，但这同时也使得IP数据报的首部长度成为可变的。这就增加了每一个路由器处理数据报的开销，实际上这些选项很少被使用。新的IP版本IPv6就将IP数据报的首部长度做成固定的。<br>
-IP包中只有首部检验和，由TCP和UDP报文各自包含自身的数据校验和。</p>
-<span id="more"></span>
-<h3 id="IPv6"><a class="header-anchor" href="#IPv6"></a>IPv6</h3>
-<p><img src="/assets/tcp-model-knowledge-summary/ipv6.png" alt="IPv6头"></p>
-<h4 id="IPv6的区别"><a class="header-anchor" href="#IPv6的区别"></a>IPv6的区别</h4>
-<ul>
-<li>
-<p>首部长度<br>
-首部长度可变，IPv4首部的选项字段允许IP首部被扩展，由此导致数据报首部长度可变，故不能预先确定数据字段从何开始，同时也使路由器处理一个IP数据报所需时间差异很大(有的要处理选项，有的不需要)。基于此，IPv6采用固定40字节长度的报头长度(称基本报头)。IPv6如何实现IPv4选项字段类似的功能，答案是扩展报头，并由IPv6基本报头的下一个首部指向扩展报头(如果有的话)。路由器不处理扩展报头，提升了路由器处理效率。</p>
-</li>
-<li>
-<p>分片/重组<br>
-IPv6，分片与重组只能在源与目的地上执行，不允许在中间路由器进行。分片与重组是个耗时的操作，将该功能从路由器转移到端系统，大大加快了网络中的IP转发速率。那，如果路由器收到IPv6数据报太大而不能转发到出链路上怎么办？该路由器丢弃该包，并向发送发发回一个&quot;分组太大&quot;的ICMP差错报文，于是发送发使用较小长度的IP数据报重发数据。</p>
-</li>
-<li>
-<p>首部检查和<br>
-IPv4中由于TTL的递减，所以每经过一个路由器都需要重新计算校验和，导致路由器处理速度的低下。加之，传输层和链路层协议执行了检验操作，网络传输可靠性提升，所以IPv6不进行首部检查和，从而更快速处理IP分组。（但在网络传输的过程中，链路层packet是可能损坏的，考虑到厂商设备的多样性和高负载。所以TCP校验应该是关键，如果发现checksum不对，TCP可以要求对方重传丢失的内容。）</p>
-</li>
-</ul>
-<h3 id="TCP头"><a class="header-anchor" href="#TCP头"></a>TCP头</h3>
-<p><img src="/assets/tcp-model-knowledge-summary/tcp.jpg" alt="TCP头"><br>
-校验和是针对header和data计算出来的。TCP和UDP计算校验和时，都要加上一个12字节的伪首部。伪首部共有12字节，包含如下信息：源IP地址、目的IP地址、保留字节(置0)、传输层协议号(TCP是6)、TCP报文长度(报头+数据)。伪首部是为了增加TCP校验和的检错能力：如检查TCP报文是否收错了(目的IP地址)、传输层协议是否选对了(传输层协议号)等。<br>
-TCP和UDP的报文都没有一个字段可以表明自身长度，这个长度是由IP包中的总长度来记录的。</p>
-<p><a href="http://blog.csdn.net/wilsonpeng3/article/details/12869233">TCP报文段首部格式详解</a></p>
-<blockquote>
-<ul>
-<li>TCP首部长度：由于TCP首部包含一个长度可变的选项部分，所以需要这么一个值来指定这个TCP报文段到底有多长。或者可以这么理解：就是表示TCP报文段中数据部分在整个TCP报文段中的位置。该字段的单位是32位字，即：4个字节。</li>
-<li>选项部分：其最大长度可根据TCP首部长度进行推算。TCP首部长度用4位表示，那么选项部分最长为：(2^4-1)*4-20=40字节（但要全零填充为4字节的整数倍）。</li>
-<li>选项部分的应用：
-<ol>
-<li>MSS最大报文段长度(Maxium Segment Size)：指明数据字段的最大长度，数据字段的长度加上TCP首部的长度才等于整个TCP报文段的长度。MSS值指示自己期望对方发送TCP报文段时那个数据字段的长度。通信双方可以有不同的MSS值。如果未填写，默认采用536字节。MSS只出现在SYN报文中。即：MSS出现在SYN=1的报文段中。</li>
-<li>窗口扩大选项(Windows Scaling)：由于TCP首部的窗口大小字段长度是16位，所以其表示的最大数是65535。但是随着时延和带宽比较大的通信产生（如卫星通信），需要更大的窗口来满足性能和吞吐率，所以产生了这个窗口扩大选项。</li>
-<li>SACK选择确认项(Selective Acknowledgements)：用来确保只重传缺少的报文段，而不是重传所有报文段。比如主机A发送报文段1、2、3，而主机B仅收到报文段1、3。那么此时就需要使用SACK选项来告诉发送方只发送丢失的数据。那么又如何指明丢失了哪些报文段呢？使用SACK需要两个功能字节。一个表示要使用SACK选项，另一个指明这个选项占用多少字节。描述丢失的报文段2，是通过描述它的左右边界报文段1、3来完成的。而这个1、3实际上是表示序列号，所以描述一个丢失的报文段需要64位即8个字节的空间。那么可以推算整个选项字段最多描述(40-2)/8=4个丢失的报文段。</li>
-<li>时间戳选项（Timestamps）：可以用来计算RTT(往返时间)，发送方发送TCP报文时，把当前的时间值放入时间戳字段，接收方收到后发送确认报文时，把这个时间戳字段的值复制到确认报文中，当发送方收到确认报文后即可计算出RTT。也可以用来防止回绕序号PAWS，也可以说可以用来区分相同序列号的不同报文。因为序列号用32为表示，每2^32个序列号就会产生回绕，那么使用时间戳字段就很容易区分相同序列号的不同报文。</li>
-<li>NOP(NO-Operation)：它要求选项部分中的每种选项长度必须是4字节的倍数，不足的则用NOP填充。同时也可以用来分割不同的选项字段。如窗口扩大选项和SACK之间用NOP隔开。</li>
-</ol>
-</li>
-</ul>
-</blockquote>
-<h3 id="UDP"><a class="header-anchor" href="#UDP"></a>UDP</h3>
-<p><a href="http://blog.csdn.net/wypblog/article/details/7494458">linux网络编程之：UDP数据包格式</a><br>
-<img src="/assets/tcp-model-knowledge-summary/udp.jpg" alt="UCP头"></p>
-<blockquote>
-<p>UDP数据报格式有首部和数据两个部分。首部很简单，共8字节。包括：</p>
-<ul>
-<li>源端口（Source Port）：2字节，源端口号。</li>
-<li>目的端口（Destination Port ）：2字节，目的端口号。</li>
-<li>长度（Length）：2字节，UDP用户数据报的总长度，以字节为单位。</li>
-<li>检验和（Checksum）：2字节，用于校验UDP数据报的数字段和包含UDP数据报首部的“伪首部”。其校验方法同IP分组首部中的首部校验和。</li>
-</ul>
-<p>伪首部，又称为伪包头（Pseudo Header）：是指在TCP的分段或UDP的数据报格式中，在数据报首部前面增加源IP地址、目的IP地址、IP分组的协议字段、TCP或UDP数据报的总长度等共12字节，所构成的扩展首部结构。此伪首部是一个临时的结构，它既不向上也不向下传递，仅仅只是为了保证可以校验套接字的正确性。</p>
-</blockquote>
-<p>UDP的校验和是可选的，如果校验码为 0 ,意味着发送者末产生校验码。这表示对于数据段不使用校验,因为 IP 只是对 IP 首部进行校验。</p>
-<h4 id="RST"><a class="header-anchor" href="#RST"></a>RST</h4>
-<p>产生复位的一种常见情况是当连接请求到达时，目的端口没有进程正在监听。对于UDP，当一个数据报到达目的端口时，该端口没在使用，它将产生一个ICMP端口不可达的信息。而TCP则使用复位/重置连接。<br>
-RST报文段不会导致另一端产生任何响应，另一端根本不进行确认。收到RST的一方将终止该连接，并通知应用层连接复位。</p>
-<h4 id="带外数据SO-OOBINLINE"><a class="header-anchor" href="#带外数据SO-OOBINLINE"></a><a href="http://blog.csdn.net/ordeder/article/details/43243425">带外数据SO_OOBINLINE</a></h4>
-<p>其实就是一个指针指向正常数据中的一个字节的后一个字节位置。<br>
-<a href="http://blog.chinaunix.net/uid-1728743-id-4945690.html">别用TCP的紧急数据</a>提到带外数据已经不建议使用。同时提到带外数据可以用于控制意图，这样就不用像FTP一样得单独开一个控制连接了。<br>
-TCP的紧急指针，一般都不建议使用，而且不同的TCP/IP实现，也不同，一般说如果你有紧急数据宁愿再建立一个新的TCP/IP连接发送数据，让对方紧急处理。但是，虽然sendUrgentData的参数data是int类型，但只有这个int类型的低字节被发送，其它的三个字节被忽略。<br>
-接收端如何处理这个数据存在一些模糊。有的平台和API把它和平常数据分开处理，然后大多数解决方案是把它放到普通数据队列，让应用自己去从队列中获取处理。</p>
-<h2 id="一些TCP参数"><a class="header-anchor" href="#一些TCP参数"></a>一些TCP参数</h2>
-<h3 id="tcp-max-syn-backlog"><a class="header-anchor" href="#tcp-max-syn-backlog"></a>tcp_max_syn_backlog</h3>
-<p><a href="https://yq.aliyun.com/articles/4252?&amp;utm_campaign=sys&amp;utm_medium=market&amp;utm_source=edm_email&amp;msctype=email&amp;mscmsgid=111616021800142609">Linux TCP队列相关参数的总结</a></p>
-<blockquote>
-<p>建立连接涉及两个队列：<br>
-半连接队列，保存SYN_RECV状态的连接。队列长度由net.ipv4.tcp_max_syn_backlog设置。<br>
-accept队列，保存ESTABLISHED状态的连接。队列长度为min(net.core.somaxconn, backlog)。其中backlog是我们创建ServerSocket(intport, int backlog)时指定的参数，最终会传递给listen方法。</p>
-</blockquote>
-<p><a href="http://www.cnxct.com/something-about-phpfpm-s-backlog/">TCP SOCKET中backlog参数的用途是什么？</a><br>
-在linux 2.2以前，backlog大小包括了半连接状态和全连接状态两种队列大小。linux 2.2以后，分离为两个backlog来分别限制半连接SYN_RCVD状态的未完成连接队列大小跟全连接ESTABLISHED状态的已完成连接队列大小。互联网上常见的TCP SYN FLOOD恶意DOS攻击方式就是用/proc/sys/net/ipv4/tcp_max_syn_backlog来控制的。<br>
-在使用listen函数时，内核会根据传入参数的backlog跟系统配置参数/proc/sys/net/core/somaxconn中，二者取最小值，作为“ESTABLISHED状态之后，完成TCP连接，等待服务程序ACCEPT”的队列大小。在kernel 2.4.25之前，是写死在代码常量SOMAXCONN，默认值是128。在kernel 2.4.25之后，在配置文件/proc/sys/net/core/somaxconn (即 /etc/sysctl.conf 之类 )中可以修改。<br>
-<img src="http://img2.cnxct.com/2015/06/tcp-sync-queue-and-accept-queue-small-1024x747.jpg" alt="tcp-sync-queue-and-accept-queue"></p>
-<p><a href="http://veithen.github.io/2014/01/01/how-tcp-backlog-works-in-linux.html">How TCP backlog works in Linux</a><br>
-backlog为0 时在linux上表明允许不受限制的连接数，这是一个缺陷，因为它可能会导致SYN Flooding(拒绝服务型攻击。</p>
-<h3 id="tcp-tw-recycle-：BOOLEAN"><a class="header-anchor" href="#tcp-tw-recycle-：BOOLEAN"></a>tcp_tw_recycle ：BOOLEAN</h3>
-<p>默认值是0。<br>
-打开快速 TIME-WAIT sockets 回收。除非得到技术专家的建议或要求﹐请不要随意修改这个值。(做NAT的时候，建议打开它)。</p>
-<h3 id="tcp-tw-reuse：BOOLEAN"><a class="header-anchor" href="#tcp-tw-reuse：BOOLEAN"></a>tcp_tw_reuse：BOOLEAN</h3>
-<p>默认值是0。<br>
-该文件表示是否允许重新应用处于TIME-WAIT状态的socket用于新的TCP连接(这个对快速重启动某些服务,而启动后提示端口已经被使用的情形非常有帮助)。</p>
-<h3 id="tcp-max-orphans-：INTEGER"><a class="header-anchor" href="#tcp-max-orphans-：INTEGER"></a>tcp_max_orphans ：INTEGER</h3>
-<p>缺省值是8192。<br>
-系统所能处理不属于任何进程的TCP sockets最大数量。假如超过这个数量﹐那么不属于任何进程的连接会被立即reset，并同时显示警告信息。之所以要设定这个限制﹐纯粹为了抵御那些简单的 DoS 攻击﹐千万不要依赖这个或是人为的降低这个限制(这个值Redhat AS版本中设置为32768，但是很多防火墙修改的时候,，议该值修改为2000)。</p>
-<h3 id="tcp-abort-on-overflow-：BOOLEAN"><a class="header-anchor" href="#tcp-abort-on-overflow-：BOOLEAN"></a>tcp_abort_on_overflow ：BOOLEAN</h3>
-<p>缺省值是0。<br>
-当守护进程太忙而不能接受新的连接，就向对方发送reset消息，默认值是false。这意味着当溢出的原因是因为一个偶然的猝发，那么连接将恢复状态。只有在你确信守护进程真的不能完成连接请求时才打开该选项，该选项会影响客户的使用。(对待已经满载的sendmail，apache这类服务的时候，这个可以很快让客户端终止连接，可以给予服务程序处理已有连接的缓冲机会,所以很多防火墙上推荐打开它)。</p>
-<h3 id="TCP-NODELAY"><a class="header-anchor" href="#TCP-NODELAY"></a>TCP_NODELAY</h3>
-<p><a href="https://www.cnblogs.com/god-of-death/p/7154481.html">神秘的40毫秒延迟与TCP_NODELAY</a></p>
-<blockquote>
-<p>Nagle’s Algorithm 是为了提高带宽利用率设计的算法，其做法是合并小的TCP 包为一个，避免了过多的小报文的 TCP 头所浪费的带宽。如果开启了这个算法 （默认），则协议栈会累积数据直到以下两个条件之一满足的时候才真正发送出 去：</p>
-<ul>
-<li>积累的数据量到达最大的 TCP Segment Size。</li>
-<li>收到了一个 Ack。<br>
-TCP Delayed Acknoledgement 也是为了类似的目的被设计出来的，它的作用就是延迟 Ack 包的发送，使得协议栈有机会合并多个 Ack，提高网络性能。<br>
-如果一个 TCP 连接的一端启用了 Nagle‘s Algorithm，而另一端启用了 TCP Delayed Ack，而发送的数据包又比较小，则可能会出现这样的情况：发送端在等待接收端对上一个packet 的 Ack 才发送当前的 packet，而接收端则正好延迟了 此 Ack 的发送，那么这个正要被发送的 packet 就会同样被延迟。当然 Delayed Ack 是有个超时机制的，而默认的超时正好就是 40ms。<br>
-现代的 TCP/IP 协议栈实现，默认几乎都启用了这两个功能，你可能会想，按我上面的说法，当协议报文很小的时候，岂不每次都会触发这个延迟问题？事实不是那样的。仅当协议的交互是发送端连续发送两个 packet，然后立刻 read 的时候才会出现问题。</li>
-</ul>
-</blockquote>
-<p>Nagle算法主要是避免发送小的数据包，要求TCP连接上最多只能有一个未被确认的小分组，在该分组的确认到达之前不能发送其他的小分组。相反，TCP收集这些少量的小分组，并在确认到来时以一个分组的方式发出去。</p>
-<h3 id="SO-LINGER"><a class="header-anchor" href="#SO-LINGER"></a>SO_LINGER</h3>
-<p>设置函数close()关闭TCP连接时的行为。缺省close()的行为是，如果有数据残留在socket发送缓冲区中则系统将继续发送这些数据给对方，等待被确认，然后返回。SO_LINGER选项用来改变此缺省设置。使用如下结构：</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">struct linger &#123;</span><br><span class="line">     int l_onoff; /* 0 = off, nozero = on */</span><br><span class="line">     int l_linger; /* linger time */</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
-<table>
-<thead>
-<tr>
-<th>l_onoff</th>
-<th>l_linger</th>
-<th>closesocket行为</th>
-<th>发送队列</th>
-<th>底层行为</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>零</td>
-<td>忽略</td>
-<td>立即返回。</td>
-<td>保持直至发送完成。</td>
-<td>系统接管套接字并保证将数据发送至对端。</td>
-</tr>
-<tr>
-<td>非零</td>
-<td>零</td>
-<td>立即返回。</td>
-<td>立即放弃。</td>
-<td>直接发送RST包，自身立即复位，不用经过2MSL状态。对端收到复位错误号。</td>
-</tr>
-<tr>
-<td>非零</td>
-<td>非零</td>
-<td>阻塞直到l_linger时间超时或数据发送完成。(套接字必须设置为阻塞)</td>
-<td>在超时时间段内保持尝试发送，若超时则立即放弃。</td>
-<td>超时则同第二种情况，若发送完成则皆大欢喜。</td>
-</tr>
-</tbody>
-</table>
-<p>第二种设置主要是为了避免主动断开连接方进入TIME_WAIT状态。丢失缓冲区中未丢失数据只是一种副作用。</p>
-<h3 id="SO-REUSEADDR-SO-REUSEPORT"><a class="header-anchor" href="#SO-REUSEADDR-SO-REUSEPORT"></a>SO_REUSEADDR / SO_REUSEPORT</h3>
-<p><a href="http://blog.csdn.net/yaokai_assultmaster/article/details/68951150">浅析套接字中SO_REUSEPORT和SO_REUSEADDR的区别</a></p>
-<h3 id="SO-KEEPALIVE"><a class="header-anchor" href="#SO-KEEPALIVE"></a><a href="http://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html">SO_KEEPALIVE</a></h3>
-<p>貌似是由发起连接方（客户端）主动发给服务端的，就是一个data size为0的packet，服务器收到这个packet也会回复一个同样data size为0的packet表明连接仍存活。</p>
-<p><strong>SO_KEEPALIVE和心跳线程</strong><br>
-SO_KEEPALIVE是系统底层的机制，用于系统维护每一个tcp连接的。<br>
-心跳线程属于应用层，主要用于终端和服务器连接的检查。<br>
-即使SO_KEEPALIVE检测到连接正常，但并不能保证终端和服务器连接的正常。有一种情况，服务器进程死了，但它和客户端的tcp连接还连着（该连接由系统维护的）。<br>
-这就是SO_KEEPALIVE不能取代心跳线程的原因吧。</p>
-<h2 id="TCP协议"><a class="header-anchor" href="#TCP协议"></a>TCP协议</h2>
-<p><img src="http://coolshell.cn//wp-content/uploads/2009/09/tcp1.jpg" alt="TCP状态转换图"></p>
-<h3 id="四次挥手"><a class="header-anchor" href="#四次挥手"></a>四次挥手</h3>
-<p><img src="http://dl.iteye.com/upload/attachment/0077/3159/734c7efd-3d62-3946-a234-acdddff3b507.jpg" alt="四次挥手状态转换图"><br>
-其实也可以看成两次过程，任何一方发送FIN表明自己不会再发送数据。</p>
-<h4 id="TIME-WAIT（涉及主动断开连接一方）"><a class="header-anchor" href="#TIME-WAIT（涉及主动断开连接一方）"></a>TIME_WAIT（涉及主动断开连接一方）</h4>
-<p>TCP协议在关闭连接的四次握手过程中，<strong>最终的ACK</strong> 是由 <strong>主动关闭连接</strong> 的一端（后面统称A端）发出的，如果这个ACK丢失，对方（后面统称B端）将重发出最终的FIN，因此A端必须维护状态信息（TIME_WAIT）允许它重发最终的ACK。如果A端不维持TIME_WAIT状态，而是处于CLOSED 状态，那么A端将响应RST分节，B端收到后将此分节解释成一个错误（在java中会抛出connection reset的SocketException)。<br>
-因而，要实现TCP全双工连接的正常终止，必须处理终止过程中四个分节任何一个分节的丢失情况，主动关闭连接的A端必须维持TIME_WAIT状态。<br>
-主动关闭的一方要负责处于TIME_WAIT状态中。MSL就是maximum segment lifetime(最大分节生命期），这是一个IP数据包能在互联网上生存的最长时间，超过这个时间IP数据包将在网络中消失 。MSL在RFC 1122上建议是2分钟，而源自berkeley的TCP实现传统上使用30秒。Windows使用的是2分钟，而Linux则是30秒。</p>
-<h4 id="CLOSE-WAIT（涉及被动断开连接一方）"><a class="header-anchor" href="#CLOSE-WAIT（涉及被动断开连接一方）"></a>CLOSE_WAIT（涉及被动断开连接一方）</h4>
-<p>在被动关闭连接情况下，在已经接收到FIN，但是还没有发送自己的FIN的时刻，连接处于CLOSE_WAIT状态。<br>
-出现大量CLOSE_WAIT的现象，主要原因是某种情况下对方关闭socket链接，但是我方忙与读或者写，没有关闭连接。代码需要判断socket，一旦读到0，断开连接，read返回负，检查一下errno，如果不是AGAIN，就断开连接。</p>
-<p><a href="http://blog.csdn.net/shootyou/article/details/6622226">服务器TIME_WAIT和CLOSE_WAIT详解和解决办法</a></p>
-<h3 id="拥塞控制"><a class="header-anchor" href="#拥塞控制"></a>拥塞控制</h3>
-<p><img src="http://img.blog.csdn.net/20130801220438375?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="拥塞避免算法"></p>
-<p>当cwnd&lt;ssthresh时，使用慢开始算法。<br>
-当cwnd&gt;ssthresh时，改用拥塞避免算法。<br>
-当cwnd=ssthresh时，慢开始与拥塞避免算法任意。</p>
-<h3 id="快重传和快恢复"><a class="header-anchor" href="#快重传和快恢复"></a>快重传和快恢复</h3>
-<p>快重传要求接收方在收到一个失序的报文段后就立即发出重复确认（为的是使发送方及早知道有报文段没有到达对方）而不要等到自己发送数据时捎带确认。快重传算法规定，发送方只要一连收到三个重复确认就应当立即重传对方尚未收到的报文段，而不必继续等待设置的重传计时器时间到期。</p>
-<p>快重传配合使用的还有快恢复算法，有以下两个要点:</p>
-<ol>
-<li>当发送方连续收到三个重复确认时，就执行“乘法减小”算法，把ssthresh门限减半。但是接下去并不执行慢开始算法。</li>
-<li>考虑到如果网络出现拥塞的话就不会收到好几个重复的确认，所以发送方现在认为网络可能没有出现拥塞。所以此时不执行慢开始算法，而是将cwnd设置为ssthresh的大小，然后执行拥塞避免算法。如下图：</li>
-</ol>
-<p><img src="http://img.blog.csdn.net/20130801220556750?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="快重传的示意图"></p>
-<h3 id="随机早期检测RED"><a class="header-anchor" href="#随机早期检测RED"></a><a href="http://blog.csdn.net/sicofield/article/details/9708383">随机早期检测RED</a></h3>
-<p>若发生路由器的尾部丢弃，可能影响到很多条TCP连接，结果就是这许多的TCP连接在同一时间进入慢开始状态。这在术语中称为全局同步。全局同步会使得网络的通信量突然下降很多，而在网络恢复正常之后，其通信量又突然增大很多。<br>
-为避免发生网路中的全局同步现象，路由器采用随机早期检测(RED:randomearly detection)。</p>
-<h3 id="msl、ttl及rtt的区别"><a class="header-anchor" href="#msl、ttl及rtt的区别"></a>msl、ttl及rtt的区别</h3>
-<ol>
-<li>MSL 是Maximum Segment Lifetime英文的缩写，中文可以译为“报文最大生存时间”，他是任何报文在网络上存在的最长时间，超过这个时间报文将被丢弃。例如RIP协议用经过的最大路由节点数作为MSL。</li>
-<li>IP头中有一个TTL域，TTL是 time to live的缩写，中文可以译为“生存时间”，这个生存时间是由源主机设置初始值但不是存的具体时间，而是存储了一个ip数据报可以经过的最大路由数，每经 过一个处理他的路由器此值就减1，当此值为0则数据报将被丢弃，同时发送ICMP报文通知源主机。RFC 793中规定MSL为2分钟，实际应用中常用的是30秒，1分钟和2分钟等。<br>
-TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TTL。</li>
-<li>RTT是客户到服务器往返所花时间（round-trip time，简称RTT），TCP含有动态估算RTT的算法。TCP还持续估算一个给定连接的RTT，这是因为RTT受网络传输拥塞程序的变化而变化。</li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/tcp-model-knowledge-summary/">https://xnerv.wang/tcp-model-knowledge-summary/</a></p>
-]]></content>
-      <categories>
-        <category>网络协议</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>网络协议</tag>
-        <tag>TCP</tag>
-        <tag>IP</tag>
-        <tag>UDP</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>关于Linux X-Window的一些名词深究</title>
-    <url>/linux-xwindow-investigation/</url>
-    <content><![CDATA[<p>一直以来对X-Window、Xrdp、KDE、VNC等词半懂不懂，因此大致地调查了下。这篇文章包括了一些我自己的总结，因此可能有一些地方有不准确之处，敬请谅解。参考了<a href="http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php">http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php</a>。</p>
-<p><strong>X-Window/X Protocol</strong>：在<a href="https://jin-yang.github.io/post/linux-xwindows-introduce.html">XWindow 简介</a>中有比较好的解释，这其实是一套图形接口（协议）。不同于Windows已经将图形接口与操作系统完全融为一体的做法，Linux的图形接口是可选的。而X-Window就是这样的一种图形接口。这个图形接口是属于CS架构的（client/server）。X Server负责画面的绘制和显示，以及接收用户的输入并传到给X Client。X Client负责处理传递过来的用户输入并决定呈现数据，然后由X Server来进行绘制。这与通常的对于CS架构的理解是相反的，与用户直接沟通的其实是X Server。</p>
-<p>X-Window是一种协议，因此还需要具体的实现，例如Xfree86、Xorg，Xming和Xnest。</p>
-<p><strong>X11R6</strong>：X Protocol version 11 Release 6（X协议第11版第六次发行）。</p>
-<span id="more"></span>
-<p><strong>Window Manager（WM）</strong>：个人看法，每一个窗口程序可能就对应一个（或多个？）X Client，而WM就是管理这些窗口移动、窗口大小和重叠显示的管理程序，常见的WM有GNOME、KDE、XFCE。</p>
-<p><strong>远程桌面</strong>：当你从另一台电脑上（主要是Windows）上想要通过图形化界面操作远程Linux时需要用到。常见的图形化远程桌面连接协议是RDP和VNC。Windows远程桌面用的就是RDP。RDP和VNC的区别可以参考<a href="https://blog.csdn.net/Cheese_pop/article/details/102958997">VNC与RDP的区别</a>。VNC主要传图像，适用于瘦客户端。RDP主要传指令，适用于低速网络。此外微软还有一项针对RDP的增强技术RemoteFX。</p>
-<p>常见的VNC服务器软件有vnc4server、TightVNC，RealVNC等。</p>
-<p>常见的VNC客户端有RealVNC Viewer、Ultra VNC等。</p>
-<p>而如果你想用Windows自带的远程桌面连接Linux机器时，就必须用RDP协议了。需要在Linux上装兼容RDP的服务器，例如<a href="https://wiki.archlinux.org/index.php/Xrdp">Xrdp</a>。Xrdp使用Xvnc，X11rdp或xorgxrdp作为后端（<a href="https://blog.csdn.net/Robinsone/article/details/46686531">XRDP与VNC的关系</a>）。如果在Windows Hyper-V中安装Ubuntu等，在登录的时候就需要从几个选项中选择一个后端。根据<a href="https://www.linuxquestions.org/questions/ubuntu-63/what-is-x11rdp-4175556435/">What is x11rdp?</a>和<a href="https://tigervnc.org/doc/Xvnc.html">Xvnc</a>中所提到的，X11rdp和Xvnc都属于X Server，用于显示“虚拟屏幕”，而不是物理屏幕。而<a href="https://wiki.archlinux.org/index.php/Xorg">Xorg</a>中证实了Xorg是X-Window的一种实现，那感觉Xorg和Xvnc等并不是同一个层面上的概念，Xorg包括了X Server和X Client，而Xvnc只是X Server的一种实现。同时Xvnc对于用户而言又是VNC Server。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-xwindow-investigation/">https://xnerv.wang/linux-xwindow-investigation/</a></p>
-]]></content>
-      <categories>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>Linux</tag>
-        <tag>图形界面</tag>
-        <tag>X-Window</tag>
-        <tag>X协议</tag>
-        <tag>远程桌面</tag>
       </tags>
   </entry>
   <entry>
@@ -1542,103 +1268,6 @@ RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两�
       </tags>
   </entry>
   <entry>
-    <title>在美国第一次购买和使用树莓派时遇到的一些问题</title>
-    <url>/the-first-time-to-buy-and-use-raspberry-in-usa/</url>
-    <content><![CDATA[<p>新买了一个Raspberry Pi 4 Model B，第一次使用树莓派，遇到一些问题，记录下来希望对自己和他人所有帮助。</p>
-<h2 id="买什么套装"><a class="header-anchor" href="#买什么套装"></a>买什么套装</h2>
-<p>虽然在我买的时候2GB款的树莓派4B税前价格是35刀，但是亚马逊上是不直接卖板子的，一些要捆绑一些配件像Micro SD卡、电源、散热片、Micro HDMI线啥的。众所周知美国这边的各种线卖的巨贵无比，国内淘宝9块9包邮的线，在这边可能就是20刀不包税。而像CanaKit等可以直接卖板子的网站，则一般需要6到7刀左右的邮费。最后我还是在亚马逊上买了一个包括电源和三块散热片的套装，税前45刀左右。</p>
-<p>树莓派4B的电源线是5V3A Type-C接口，我看了一下现在手机的充电线大多是5V2A这个样子，据说只要别接太多额外负载，手机充电线也是可以的。散热片不确定是否是必须的，我在不接散热片的情况下尽跑翻墙代理程序的时候在45摄氏度左右，但西雅图这边气温比较低，夏天最高温度也就32到34摄氏度左右。如果是在国内温度比较高的地区，建议还是贴散热片比较保险。</p>
-<p>盒子的话淘宝20块就能买个很好的了，美国这边差不多20刀不包税。估计盒子会对散热造成一定负面影响，因此还是建议至少贴散热片。另外我一直在找有没有能装下一个2.5英寸或者3.5英寸硬盘的树莓派盒子，但是淘宝和亚马逊上都没有找到，移动硬盘只能单独放盒子外面，通过USB和树莓派连接在一起了。</p>
-<p>如果是把树莓派作为翻墙代理等服务器用途的话，Micro HDMI不是必须的，我下面会讲到怎么远程初始化树莓派。</p>
-<span id="more"></span>
-<h2 id="没有Micro-HDMI线"><a class="header-anchor" href="#没有Micro-HDMI线"></a>没有Micro HDMI线</h2>
-<p>第一次知道有Micro HDMI接口，所以很显然我没有这种线。电脑大多使用的都是普通大小的HDMI线。在美国买线相当划不来，一根这样的线得一、二十刀。所以我通过网线将树莓派接在路由器上，然后通过远程SSH的方式连接到树莓派上进行配置。</p>
-<p>但是需要注意的是，虽然安装树莓派系统有两种方式（<a href="https://zhuanlan.zhihu.com/p/59027897">如何给树莓派安装操作系统</a>）：<br>
-方式一：将NOOBS写入Micro SD卡<br>
-方式二：直接将操作系统镜像写入Micro SD卡</p>
-<p>但方式一应该是需要将树莓派连接显示器才能操作安装程序的，所以我用的第二种方式，直接将操作系统Raspbian镜像写入Micro SD卡。树莓派上有一个Micro SD卡读卡器，需要将安装了Raspbian的Micro SD卡插入这里。</p>
-<p>此外，树莓派4B的SSH默认是关闭的，在写入镜像完成后，还需要通过电脑在Micro SD里创建一个文件名为SSH的空文件。然后将Micro SD卡插入树莓派卡槽，通电后SSH Server才会启动，这样才能通过SSH Client连接上去。</p>
-<p>然后问题来了，SSH连接的时候如何得知树莓派的IP？如果是自己家，你有路由器的管理密码的话，登录进去找找看所有连接上来的设备，看有没有类似Raspberry名字的设备连接上来。如果没有路由器的管理密码或者想偷懒的话，可以参考<a href="https://blog.wangpengpeng.site/2020/02/28/%E5%A6%82%E4%BD%95%E8%BF%99%E6%B2%A1%E6%9C%89%E6%98%BE%E7%A4%BA%E5%99%A8%E7%9A%84%E6%83%85%E5%86%B5%E4%B8%8B%E8%8E%B7%E5%8F%96%E6%A0%91%E8%8E%93%E6%B4%BEIP%EF%BC%9F/#%E6%9C%80%E5%AE%9E%E9%99%85%E9%83%BD%E5%8A%9E%E6%B3%95">如何这没有显示器的情况下获取树莓派IP？</a>这篇文章，或者用ipscan等局域网内IP扫描工具直接扫描所有IP。</p>
-<h2 id="启用WIFI"><a class="header-anchor" href="#启用WIFI"></a>启用WIFI</h2>
-<p>按照从网上找到的一些教程（例如<a href="https://www.cirmall.com/articles/27944">树莓派4B，3B+和3B，如何配置WiFi和蓝牙</a>），我在执行<code>sudo iwlist wlan0 scan</code>的时候遇到了类似<code>interface doesnt support scanning</code>的错误信息。在执行<code>sudo ifconfig wlan0 up</code>的时候，则遇到了<code>SIOCSIFFLAGS: Operation not possible due to RF-kill</code>的错误信息。据查rfkill是管理WIFI和蓝牙功能的一个软开关，跟控制耗电相关。根据<a href="https://blog.csdn.net/fickyou/article/details/50885824">SIOCSIFFLAGS: Operation not possible due to RF-kill</a>关闭了相关的设置后解决问题。</p>
-<h2 id="通过蓝牙SSH"><a class="header-anchor" href="#通过蓝牙SSH"></a>通过蓝牙SSH</h2>
-<p>参考了一下文章但目前暂时未能解决这个问题，主要的问题是我的笔记本检测不到树莓派的蓝牙信号，虽然我的手机能够检测到树莓派的蓝牙。通过蓝牙SSH并不是刚需，等以后如果我能解决这个问题的时候再补完这一部分。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/">https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/</a></p>
-]]></content>
-      <categories>
-        <category>树莓派</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>树莓派</tag>
-        <tag>Raspberry</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>用VSCode代替Atom作为Markdown编辑器</title>
-    <url>/use-vscode-instead-of-atom-as-markdown/</url>
-    <content><![CDATA[<p>从大学开始我就有做编程笔记的习惯。最开始是写在txt文件中直接放本地硬盘，也因此由于不小心格式化硬盘而丢了一些原始的笔记。后来在云笔记开始兴起之后，使用过几年的为知笔记。再加上为知笔记有直接保存网页的插件，因此我也将浏览器收藏夹中收集的一些技术网页直接保存到了为知笔记中，避免了网页失效而造成的知识丢失（其实现在的技术博客会被套娃式地转载好多次，就算删除原始文章也基本能找到了。。。）。随着积累的没看过的网页越来越多，消耗的速度完全跟不上增长的速度，也慢慢开始总结和消化收集的网页上的知识，记录下要点并标注来源URL，因此开始转向了Markdown。我喜欢上Markdown的另一个原因是我有点很多码农都有的编程洁癖，对于富文本总是想调整好每一处的格式、颜色和字体，因此支持富文本的Word、网络云笔记啥的简直就是我的噩梦，而Markdown则拯救了我这样的强迫症。</p>
-<p>几年前，为了找了一款可以在Windows平台上运行的满意的Markdown编辑器，我曾经试用和对比了能找到的几款Markdown编辑器。</p>
-<span id="more"></span>
-<p>作业部落的Cmd Markdown是当时我接触的完成度最高的Markdown编辑器，插入图片非常方便，各种辅助功能都已经事先做好，不需要自己去做一大堆的配置和安装插件，并且最大的特点是笔记会云同步备份在服务器上。我用过一段时间的Cmd Markdown，但最终还是迁走了。最大的原因是笔记是保存在编辑器的数据文件中，而不是以明文的md文件直接保存在本地。这让我有点不安，哪一天如果这个编辑器出了bug打不开程序，或者这编辑器背后的公司破产，我的数据可能就此付之一炬，而我没有任何办法导出我的文件。</p>
-<p>马克飞翔是印象笔记Evernote的一个Markdown插件。我对马克飞翔的印象是UI做得很好，各种功能也很齐全。然而缺点跟Cmd Markdown是一样的，由于印象笔记的文件也是保存在数据文件中的，无法通过其它文本工具直接编辑。而我更希望将文件直接放在我的硬盘里，可以通过各种文本工具进行编辑。</p>
-<p>我还用过一个叫做Typora的比较有特色的的Markdown编辑器。大多数的Markdown编辑器是将界面一分为二，左边写Markdown源码，右边是最终效果Preview，当然一般左边的编辑栏也会有一些基本的语法高亮。但Typora则是将两个界面整合在了一起，同时可以在源码视图和结果视图中进行切换。老实说这样的做法有利有弊，纯粹看个人喜好。Typora至今应该仍不支持File Tree，也就是说一次只能编辑一个文档，如果要同时编辑多个Markdown文档就需要同时打开多个Typora进程。我至今仍保留安装着Typora，并希望将来有机会能拿出来用用，虽然至今我仍未再次用过。</p>
-<p>再后来，我开始使用github开源的Atom编辑器。有一个叫做Markdown Preview Enhanced的Atom插件，将一些常用的Markdown功能都整合到了一起，我非常喜欢这个插件。Atom应该是我使用时间最长且至今最为满意的Markdown编辑器了，配合各种Atom插件非常顺手，各种Markdown效果也基本满足我的需求。然后我再用Seafile搭建了个人云存储，将Markdown文件放在个人云盘里。</p>
-<p>不知道是不是由于微软收购了github和微软大力推广VSCode的缘故，感觉Atom最近几年的更新已经很少了，而且经常会出现插件加载失败的问题。例如Atom官网论坛上的18年的帖子<a href="https://discuss.atom.io/t/is-atom-dead/55346">Is atom dead?</a>和19年的帖子<a href="https://discuss.atom.io/t/is-atom-dead-again/70550/23">Is atom dead, again?</a>都在讨论这个问题，相信不只是我的个人猜测。</p>
-<p>而最后让我下定决心离开Atom的则是<a href="https://github.com/shd101wyy/markdown-preview-enhanced/issues/1380">Markdown Preview Enhanced not working in Atom 1.47.0 #1380</a>。我最爱的Markdown Preview Enhanced由于Atom的bug而彻底不能使用，但目前看来Atom方面的修复还遥遥无期。</p>
-<p>很久以前我曾尝试过用VSCode写Markdown。当时Markdown Preview Enhanced还不支持VSCode，因此我在整合了一堆Markdown的插件后仍觉得效果不佳，因此放弃。不知道是不是Markdown Preview Enhanced的作者也察觉到了Atom正在走向死亡，因此也开始支持VSCode平台。在试用了最新的VSCode + Markdown Preview Enhanced后，我发现原本在Atom上常用的功能，在VSCode上都能找到，例如：</p>
-<ul>
-<li>Atom上可以用Tree View浏览目录结构，而VSCode自带File Explorer左侧边栏。</li>
-<li>Atom上有Project Manager插件可以在左侧边栏上同时打开多个目录，这样我就可以将多个Markdown目录同时加入进来。而VSCode也支持Workspace的概念，可以将多个目录加入进来。</li>
-<li>VSCode有和Atom类似的file-icons插件，可以在左侧边栏上针对不同类型的文件显示不同的icon便于区分。</li>
-<li>VSCode自带minimap/autosave功能，而Atom上则是通过安装插件实现。</li>
-<li>VSCode可以登录微软账号或github账号同步插件和配置。Atom则是通过安装插件实现，配置保存在指定Gist。但根据我使用了几年的体验，如果有多台电脑同步配置的情况下，经常会出现一些问题，因此我从去年开始屏蔽了Atom上的同步插件。</li>
-<li>但遗憾的是，像Cmd Markdown等编辑器所支持的TOC大纲（就是有一个单独的窗口或者下拉菜单显示各级标题，类似Word的左侧边栏的大纲视图），在VSCode和Atom中都没有相应的插件可以支持，而只是可以在文章中插入TOC链接。我所希望的是有一个插件可以在VSCode的左侧边栏上可以显示TOC大纲，但目前暂未发现有这样的插件。</li>
-</ul>
-<p><strong>2023/08/20</strong><br>
-刚发现不知什么时候开始<a href="https://code.visualstudio.com/docs/languages/markdown#:~:text=Editing%20Markdown-,Document%20outline,-The%20Outline%20view">VSCode已经原生支持显示TOC大纲</a>了。效果如图：<br>
-<img src="https://code.visualstudio.com/assets/docs/languages/Markdown/markdown-outline-view.png" alt=""></p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/use-vscode-instead-of-atom-as-markdown/">https://xnerv.wang/use-vscode-instead-of-atom-as-markdown/</a></p>
-]]></content>
-      <categories>
-        <category>程序员生活</category>
-      </categories>
-      <tags>
-        <tag>程序员生活</tag>
-        <tag>VSCode</tag>
-        <tag>Atom</tag>
-        <tag>Markdown</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>为什么PostgreSQL要使用OS缓存？</title>
-    <url>/why-pg-uses-os-cache/</url>
-    <content><![CDATA[<p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
-<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
-<span id="more"></span>
-<p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
-<p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
-<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
-<p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
-<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
-<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
-<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
-]]></content>
-      <categories>
-        <category>DBMS</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>DBMS</tag>
-        <tag>PostgreSQL</tag>
-        <tag>PG</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>线程同步与原子操作</title>
     <url>/thread-synchronization-and-atomic-operation/</url>
     <content><![CDATA[<h2 id="volatile"><a class="header-anchor" href="#volatile"></a>volatile</h2>
@@ -1695,6 +1324,338 @@ RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两�
         <tag>线程同步</tag>
         <tag>原子操作</tag>
         <tag>volatile</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>在美国第一次购买和使用树莓派时遇到的一些问题</title>
+    <url>/the-first-time-to-buy-and-use-raspberry-in-usa/</url>
+    <content><![CDATA[<p>新买了一个Raspberry Pi 4 Model B，第一次使用树莓派，遇到一些问题，记录下来希望对自己和他人所有帮助。</p>
+<h2 id="买什么套装"><a class="header-anchor" href="#买什么套装"></a>买什么套装</h2>
+<p>虽然在我买的时候2GB款的树莓派4B税前价格是35刀，但是亚马逊上是不直接卖板子的，一些要捆绑一些配件像Micro SD卡、电源、散热片、Micro HDMI线啥的。众所周知美国这边的各种线卖的巨贵无比，国内淘宝9块9包邮的线，在这边可能就是20刀不包税。而像CanaKit等可以直接卖板子的网站，则一般需要6到7刀左右的邮费。最后我还是在亚马逊上买了一个包括电源和三块散热片的套装，税前45刀左右。</p>
+<p>树莓派4B的电源线是5V3A Type-C接口，我看了一下现在手机的充电线大多是5V2A这个样子，据说只要别接太多额外负载，手机充电线也是可以的。散热片不确定是否是必须的，我在不接散热片的情况下尽跑翻墙代理程序的时候在45摄氏度左右，但西雅图这边气温比较低，夏天最高温度也就32到34摄氏度左右。如果是在国内温度比较高的地区，建议还是贴散热片比较保险。</p>
+<p>盒子的话淘宝20块就能买个很好的了，美国这边差不多20刀不包税。估计盒子会对散热造成一定负面影响，因此还是建议至少贴散热片。另外我一直在找有没有能装下一个2.5英寸或者3.5英寸硬盘的树莓派盒子，但是淘宝和亚马逊上都没有找到，移动硬盘只能单独放盒子外面，通过USB和树莓派连接在一起了。</p>
+<p>如果是把树莓派作为翻墙代理等服务器用途的话，Micro HDMI不是必须的，我下面会讲到怎么远程初始化树莓派。</p>
+<span id="more"></span>
+<h2 id="没有Micro-HDMI线"><a class="header-anchor" href="#没有Micro-HDMI线"></a>没有Micro HDMI线</h2>
+<p>第一次知道有Micro HDMI接口，所以很显然我没有这种线。电脑大多使用的都是普通大小的HDMI线。在美国买线相当划不来，一根这样的线得一、二十刀。所以我通过网线将树莓派接在路由器上，然后通过远程SSH的方式连接到树莓派上进行配置。</p>
+<p>但是需要注意的是，虽然安装树莓派系统有两种方式（<a href="https://zhuanlan.zhihu.com/p/59027897">如何给树莓派安装操作系统</a>）：<br>
+方式一：将NOOBS写入Micro SD卡<br>
+方式二：直接将操作系统镜像写入Micro SD卡</p>
+<p>但方式一应该是需要将树莓派连接显示器才能操作安装程序的，所以我用的第二种方式，直接将操作系统Raspbian镜像写入Micro SD卡。树莓派上有一个Micro SD卡读卡器，需要将安装了Raspbian的Micro SD卡插入这里。</p>
+<p>此外，树莓派4B的SSH默认是关闭的，在写入镜像完成后，还需要通过电脑在Micro SD里创建一个文件名为SSH的空文件。然后将Micro SD卡插入树莓派卡槽，通电后SSH Server才会启动，这样才能通过SSH Client连接上去。</p>
+<p>然后问题来了，SSH连接的时候如何得知树莓派的IP？如果是自己家，你有路由器的管理密码的话，登录进去找找看所有连接上来的设备，看有没有类似Raspberry名字的设备连接上来。如果没有路由器的管理密码或者想偷懒的话，可以参考<a href="https://blog.wangpengpeng.site/2020/02/28/%E5%A6%82%E4%BD%95%E8%BF%99%E6%B2%A1%E6%9C%89%E6%98%BE%E7%A4%BA%E5%99%A8%E7%9A%84%E6%83%85%E5%86%B5%E4%B8%8B%E8%8E%B7%E5%8F%96%E6%A0%91%E8%8E%93%E6%B4%BEIP%EF%BC%9F/#%E6%9C%80%E5%AE%9E%E9%99%85%E9%83%BD%E5%8A%9E%E6%B3%95">如何这没有显示器的情况下获取树莓派IP？</a>这篇文章，或者用ipscan等局域网内IP扫描工具直接扫描所有IP。</p>
+<h2 id="启用WIFI"><a class="header-anchor" href="#启用WIFI"></a>启用WIFI</h2>
+<p>按照从网上找到的一些教程（例如<a href="https://www.cirmall.com/articles/27944">树莓派4B，3B+和3B，如何配置WiFi和蓝牙</a>），我在执行<code>sudo iwlist wlan0 scan</code>的时候遇到了类似<code>interface doesnt support scanning</code>的错误信息。在执行<code>sudo ifconfig wlan0 up</code>的时候，则遇到了<code>SIOCSIFFLAGS: Operation not possible due to RF-kill</code>的错误信息。据查rfkill是管理WIFI和蓝牙功能的一个软开关，跟控制耗电相关。根据<a href="https://blog.csdn.net/fickyou/article/details/50885824">SIOCSIFFLAGS: Operation not possible due to RF-kill</a>关闭了相关的设置后解决问题。</p>
+<h2 id="通过蓝牙SSH"><a class="header-anchor" href="#通过蓝牙SSH"></a>通过蓝牙SSH</h2>
+<p>参考了一下文章但目前暂时未能解决这个问题，主要的问题是我的笔记本检测不到树莓派的蓝牙信号，虽然我的手机能够检测到树莓派的蓝牙。通过蓝牙SSH并不是刚需，等以后如果我能解决这个问题的时候再补完这一部分。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/">https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/</a></p>
+]]></content>
+      <categories>
+        <category>树莓派</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>树莓派</tag>
+        <tag>Raspberry</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>TCP模型知识点总结</title>
+    <url>/tcp-model-knowledge-summary/</url>
+    <content><![CDATA[<h2 id="协议格式"><a class="header-anchor" href="#协议格式"></a>协议格式</h2>
+<h3 id="IPv4"><a class="header-anchor" href="#IPv4"></a><a href="http://blog.csdn.net/ce123_zhouwei/article/details/17453033">IPv4</a></h3>
+<p><img src="/assets/tcp-model-knowledge-summary/ipv4.jpg" alt="IPv4头"><br>
+IP首部中的校验和只覆盖IP的首部，不覆盖IP数据报中的任何数据。<br>
+IP层会丢弃传输中损坏的数据报，但是不产生错误消息，由上层去检测和重传。但是如果发生了分片，IP层应该能保证原子性。<br>
+在IP层下面的每一种数据链路层都有自己的帧格式，其中包括帧格式中的数据字段的最大长度，即最大传送单元 MTU (Maximum Transfer Unit)。当一个数据报封装成链路层的帧时，此数据报的总长度（即首部加上数据部分）最好不能超过下面的数据链路层的MTU值，否则要分片。<br>
+增加首部的可变部分是为了增加IP数据报的功能，但这同时也使得IP数据报的首部长度成为可变的。这就增加了每一个路由器处理数据报的开销，实际上这些选项很少被使用。新的IP版本IPv6就将IP数据报的首部长度做成固定的。<br>
+IP包中只有首部检验和，由TCP和UDP报文各自包含自身的数据校验和。</p>
+<span id="more"></span>
+<h3 id="IPv6"><a class="header-anchor" href="#IPv6"></a>IPv6</h3>
+<p><img src="/assets/tcp-model-knowledge-summary/ipv6.png" alt="IPv6头"></p>
+<h4 id="IPv6的区别"><a class="header-anchor" href="#IPv6的区别"></a>IPv6的区别</h4>
+<ul>
+<li>
+<p>首部长度<br>
+首部长度可变，IPv4首部的选项字段允许IP首部被扩展，由此导致数据报首部长度可变，故不能预先确定数据字段从何开始，同时也使路由器处理一个IP数据报所需时间差异很大(有的要处理选项，有的不需要)。基于此，IPv6采用固定40字节长度的报头长度(称基本报头)。IPv6如何实现IPv4选项字段类似的功能，答案是扩展报头，并由IPv6基本报头的下一个首部指向扩展报头(如果有的话)。路由器不处理扩展报头，提升了路由器处理效率。</p>
+</li>
+<li>
+<p>分片/重组<br>
+IPv6，分片与重组只能在源与目的地上执行，不允许在中间路由器进行。分片与重组是个耗时的操作，将该功能从路由器转移到端系统，大大加快了网络中的IP转发速率。那，如果路由器收到IPv6数据报太大而不能转发到出链路上怎么办？该路由器丢弃该包，并向发送发发回一个&quot;分组太大&quot;的ICMP差错报文，于是发送发使用较小长度的IP数据报重发数据。</p>
+</li>
+<li>
+<p>首部检查和<br>
+IPv4中由于TTL的递减，所以每经过一个路由器都需要重新计算校验和，导致路由器处理速度的低下。加之，传输层和链路层协议执行了检验操作，网络传输可靠性提升，所以IPv6不进行首部检查和，从而更快速处理IP分组。（但在网络传输的过程中，链路层packet是可能损坏的，考虑到厂商设备的多样性和高负载。所以TCP校验应该是关键，如果发现checksum不对，TCP可以要求对方重传丢失的内容。）</p>
+</li>
+</ul>
+<h3 id="TCP头"><a class="header-anchor" href="#TCP头"></a>TCP头</h3>
+<p><img src="/assets/tcp-model-knowledge-summary/tcp.jpg" alt="TCP头"><br>
+校验和是针对header和data计算出来的。TCP和UDP计算校验和时，都要加上一个12字节的伪首部。伪首部共有12字节，包含如下信息：源IP地址、目的IP地址、保留字节(置0)、传输层协议号(TCP是6)、TCP报文长度(报头+数据)。伪首部是为了增加TCP校验和的检错能力：如检查TCP报文是否收错了(目的IP地址)、传输层协议是否选对了(传输层协议号)等。<br>
+TCP和UDP的报文都没有一个字段可以表明自身长度，这个长度是由IP包中的总长度来记录的。</p>
+<p><a href="http://blog.csdn.net/wilsonpeng3/article/details/12869233">TCP报文段首部格式详解</a></p>
+<blockquote>
+<ul>
+<li>TCP首部长度：由于TCP首部包含一个长度可变的选项部分，所以需要这么一个值来指定这个TCP报文段到底有多长。或者可以这么理解：就是表示TCP报文段中数据部分在整个TCP报文段中的位置。该字段的单位是32位字，即：4个字节。</li>
+<li>选项部分：其最大长度可根据TCP首部长度进行推算。TCP首部长度用4位表示，那么选项部分最长为：(2^4-1)*4-20=40字节（但要全零填充为4字节的整数倍）。</li>
+<li>选项部分的应用：
+<ol>
+<li>MSS最大报文段长度(Maxium Segment Size)：指明数据字段的最大长度，数据字段的长度加上TCP首部的长度才等于整个TCP报文段的长度。MSS值指示自己期望对方发送TCP报文段时那个数据字段的长度。通信双方可以有不同的MSS值。如果未填写，默认采用536字节。MSS只出现在SYN报文中。即：MSS出现在SYN=1的报文段中。</li>
+<li>窗口扩大选项(Windows Scaling)：由于TCP首部的窗口大小字段长度是16位，所以其表示的最大数是65535。但是随着时延和带宽比较大的通信产生（如卫星通信），需要更大的窗口来满足性能和吞吐率，所以产生了这个窗口扩大选项。</li>
+<li>SACK选择确认项(Selective Acknowledgements)：用来确保只重传缺少的报文段，而不是重传所有报文段。比如主机A发送报文段1、2、3，而主机B仅收到报文段1、3。那么此时就需要使用SACK选项来告诉发送方只发送丢失的数据。那么又如何指明丢失了哪些报文段呢？使用SACK需要两个功能字节。一个表示要使用SACK选项，另一个指明这个选项占用多少字节。描述丢失的报文段2，是通过描述它的左右边界报文段1、3来完成的。而这个1、3实际上是表示序列号，所以描述一个丢失的报文段需要64位即8个字节的空间。那么可以推算整个选项字段最多描述(40-2)/8=4个丢失的报文段。</li>
+<li>时间戳选项（Timestamps）：可以用来计算RTT(往返时间)，发送方发送TCP报文时，把当前的时间值放入时间戳字段，接收方收到后发送确认报文时，把这个时间戳字段的值复制到确认报文中，当发送方收到确认报文后即可计算出RTT。也可以用来防止回绕序号PAWS，也可以说可以用来区分相同序列号的不同报文。因为序列号用32为表示，每2^32个序列号就会产生回绕，那么使用时间戳字段就很容易区分相同序列号的不同报文。</li>
+<li>NOP(NO-Operation)：它要求选项部分中的每种选项长度必须是4字节的倍数，不足的则用NOP填充。同时也可以用来分割不同的选项字段。如窗口扩大选项和SACK之间用NOP隔开。</li>
+</ol>
+</li>
+</ul>
+</blockquote>
+<h3 id="UDP"><a class="header-anchor" href="#UDP"></a>UDP</h3>
+<p><a href="http://blog.csdn.net/wypblog/article/details/7494458">linux网络编程之：UDP数据包格式</a><br>
+<img src="/assets/tcp-model-knowledge-summary/udp.jpg" alt="UCP头"></p>
+<blockquote>
+<p>UDP数据报格式有首部和数据两个部分。首部很简单，共8字节。包括：</p>
+<ul>
+<li>源端口（Source Port）：2字节，源端口号。</li>
+<li>目的端口（Destination Port ）：2字节，目的端口号。</li>
+<li>长度（Length）：2字节，UDP用户数据报的总长度，以字节为单位。</li>
+<li>检验和（Checksum）：2字节，用于校验UDP数据报的数字段和包含UDP数据报首部的“伪首部”。其校验方法同IP分组首部中的首部校验和。</li>
+</ul>
+<p>伪首部，又称为伪包头（Pseudo Header）：是指在TCP的分段或UDP的数据报格式中，在数据报首部前面增加源IP地址、目的IP地址、IP分组的协议字段、TCP或UDP数据报的总长度等共12字节，所构成的扩展首部结构。此伪首部是一个临时的结构，它既不向上也不向下传递，仅仅只是为了保证可以校验套接字的正确性。</p>
+</blockquote>
+<p>UDP的校验和是可选的，如果校验码为 0 ,意味着发送者末产生校验码。这表示对于数据段不使用校验,因为 IP 只是对 IP 首部进行校验。</p>
+<h4 id="RST"><a class="header-anchor" href="#RST"></a>RST</h4>
+<p>产生复位的一种常见情况是当连接请求到达时，目的端口没有进程正在监听。对于UDP，当一个数据报到达目的端口时，该端口没在使用，它将产生一个ICMP端口不可达的信息。而TCP则使用复位/重置连接。<br>
+RST报文段不会导致另一端产生任何响应，另一端根本不进行确认。收到RST的一方将终止该连接，并通知应用层连接复位。</p>
+<h4 id="带外数据SO-OOBINLINE"><a class="header-anchor" href="#带外数据SO-OOBINLINE"></a><a href="http://blog.csdn.net/ordeder/article/details/43243425">带外数据SO_OOBINLINE</a></h4>
+<p>其实就是一个指针指向正常数据中的一个字节的后一个字节位置。<br>
+<a href="http://blog.chinaunix.net/uid-1728743-id-4945690.html">别用TCP的紧急数据</a>提到带外数据已经不建议使用。同时提到带外数据可以用于控制意图，这样就不用像FTP一样得单独开一个控制连接了。<br>
+TCP的紧急指针，一般都不建议使用，而且不同的TCP/IP实现，也不同，一般说如果你有紧急数据宁愿再建立一个新的TCP/IP连接发送数据，让对方紧急处理。但是，虽然sendUrgentData的参数data是int类型，但只有这个int类型的低字节被发送，其它的三个字节被忽略。<br>
+接收端如何处理这个数据存在一些模糊。有的平台和API把它和平常数据分开处理，然后大多数解决方案是把它放到普通数据队列，让应用自己去从队列中获取处理。</p>
+<h2 id="一些TCP参数"><a class="header-anchor" href="#一些TCP参数"></a>一些TCP参数</h2>
+<h3 id="tcp-max-syn-backlog"><a class="header-anchor" href="#tcp-max-syn-backlog"></a>tcp_max_syn_backlog</h3>
+<p><a href="https://yq.aliyun.com/articles/4252?&amp;utm_campaign=sys&amp;utm_medium=market&amp;utm_source=edm_email&amp;msctype=email&amp;mscmsgid=111616021800142609">Linux TCP队列相关参数的总结</a></p>
+<blockquote>
+<p>建立连接涉及两个队列：<br>
+半连接队列，保存SYN_RECV状态的连接。队列长度由net.ipv4.tcp_max_syn_backlog设置。<br>
+accept队列，保存ESTABLISHED状态的连接。队列长度为min(net.core.somaxconn, backlog)。其中backlog是我们创建ServerSocket(intport, int backlog)时指定的参数，最终会传递给listen方法。</p>
+</blockquote>
+<p><a href="http://www.cnxct.com/something-about-phpfpm-s-backlog/">TCP SOCKET中backlog参数的用途是什么？</a><br>
+在linux 2.2以前，backlog大小包括了半连接状态和全连接状态两种队列大小。linux 2.2以后，分离为两个backlog来分别限制半连接SYN_RCVD状态的未完成连接队列大小跟全连接ESTABLISHED状态的已完成连接队列大小。互联网上常见的TCP SYN FLOOD恶意DOS攻击方式就是用/proc/sys/net/ipv4/tcp_max_syn_backlog来控制的。<br>
+在使用listen函数时，内核会根据传入参数的backlog跟系统配置参数/proc/sys/net/core/somaxconn中，二者取最小值，作为“ESTABLISHED状态之后，完成TCP连接，等待服务程序ACCEPT”的队列大小。在kernel 2.4.25之前，是写死在代码常量SOMAXCONN，默认值是128。在kernel 2.4.25之后，在配置文件/proc/sys/net/core/somaxconn (即 /etc/sysctl.conf 之类 )中可以修改。<br>
+<img src="http://img2.cnxct.com/2015/06/tcp-sync-queue-and-accept-queue-small-1024x747.jpg" alt="tcp-sync-queue-and-accept-queue"></p>
+<p><a href="http://veithen.github.io/2014/01/01/how-tcp-backlog-works-in-linux.html">How TCP backlog works in Linux</a><br>
+backlog为0 时在linux上表明允许不受限制的连接数，这是一个缺陷，因为它可能会导致SYN Flooding(拒绝服务型攻击。</p>
+<h3 id="tcp-tw-recycle-：BOOLEAN"><a class="header-anchor" href="#tcp-tw-recycle-：BOOLEAN"></a>tcp_tw_recycle ：BOOLEAN</h3>
+<p>默认值是0。<br>
+打开快速 TIME-WAIT sockets 回收。除非得到技术专家的建议或要求﹐请不要随意修改这个值。(做NAT的时候，建议打开它)。</p>
+<h3 id="tcp-tw-reuse：BOOLEAN"><a class="header-anchor" href="#tcp-tw-reuse：BOOLEAN"></a>tcp_tw_reuse：BOOLEAN</h3>
+<p>默认值是0。<br>
+该文件表示是否允许重新应用处于TIME-WAIT状态的socket用于新的TCP连接(这个对快速重启动某些服务,而启动后提示端口已经被使用的情形非常有帮助)。</p>
+<h3 id="tcp-max-orphans-：INTEGER"><a class="header-anchor" href="#tcp-max-orphans-：INTEGER"></a>tcp_max_orphans ：INTEGER</h3>
+<p>缺省值是8192。<br>
+系统所能处理不属于任何进程的TCP sockets最大数量。假如超过这个数量﹐那么不属于任何进程的连接会被立即reset，并同时显示警告信息。之所以要设定这个限制﹐纯粹为了抵御那些简单的 DoS 攻击﹐千万不要依赖这个或是人为的降低这个限制(这个值Redhat AS版本中设置为32768，但是很多防火墙修改的时候,，议该值修改为2000)。</p>
+<h3 id="tcp-abort-on-overflow-：BOOLEAN"><a class="header-anchor" href="#tcp-abort-on-overflow-：BOOLEAN"></a>tcp_abort_on_overflow ：BOOLEAN</h3>
+<p>缺省值是0。<br>
+当守护进程太忙而不能接受新的连接，就向对方发送reset消息，默认值是false。这意味着当溢出的原因是因为一个偶然的猝发，那么连接将恢复状态。只有在你确信守护进程真的不能完成连接请求时才打开该选项，该选项会影响客户的使用。(对待已经满载的sendmail，apache这类服务的时候，这个可以很快让客户端终止连接，可以给予服务程序处理已有连接的缓冲机会,所以很多防火墙上推荐打开它)。</p>
+<h3 id="TCP-NODELAY"><a class="header-anchor" href="#TCP-NODELAY"></a>TCP_NODELAY</h3>
+<p><a href="https://www.cnblogs.com/god-of-death/p/7154481.html">神秘的40毫秒延迟与TCP_NODELAY</a></p>
+<blockquote>
+<p>Nagle’s Algorithm 是为了提高带宽利用率设计的算法，其做法是合并小的TCP 包为一个，避免了过多的小报文的 TCP 头所浪费的带宽。如果开启了这个算法 （默认），则协议栈会累积数据直到以下两个条件之一满足的时候才真正发送出 去：</p>
+<ul>
+<li>积累的数据量到达最大的 TCP Segment Size。</li>
+<li>收到了一个 Ack。<br>
+TCP Delayed Acknoledgement 也是为了类似的目的被设计出来的，它的作用就是延迟 Ack 包的发送，使得协议栈有机会合并多个 Ack，提高网络性能。<br>
+如果一个 TCP 连接的一端启用了 Nagle‘s Algorithm，而另一端启用了 TCP Delayed Ack，而发送的数据包又比较小，则可能会出现这样的情况：发送端在等待接收端对上一个packet 的 Ack 才发送当前的 packet，而接收端则正好延迟了 此 Ack 的发送，那么这个正要被发送的 packet 就会同样被延迟。当然 Delayed Ack 是有个超时机制的，而默认的超时正好就是 40ms。<br>
+现代的 TCP/IP 协议栈实现，默认几乎都启用了这两个功能，你可能会想，按我上面的说法，当协议报文很小的时候，岂不每次都会触发这个延迟问题？事实不是那样的。仅当协议的交互是发送端连续发送两个 packet，然后立刻 read 的时候才会出现问题。</li>
+</ul>
+</blockquote>
+<p>Nagle算法主要是避免发送小的数据包，要求TCP连接上最多只能有一个未被确认的小分组，在该分组的确认到达之前不能发送其他的小分组。相反，TCP收集这些少量的小分组，并在确认到来时以一个分组的方式发出去。</p>
+<h3 id="SO-LINGER"><a class="header-anchor" href="#SO-LINGER"></a>SO_LINGER</h3>
+<p>设置函数close()关闭TCP连接时的行为。缺省close()的行为是，如果有数据残留在socket发送缓冲区中则系统将继续发送这些数据给对方，等待被确认，然后返回。SO_LINGER选项用来改变此缺省设置。使用如下结构：</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">struct linger &#123;</span><br><span class="line">     int l_onoff; /* 0 = off, nozero = on */</span><br><span class="line">     int l_linger; /* linger time */</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>l_onoff</th>
+<th>l_linger</th>
+<th>closesocket行为</th>
+<th>发送队列</th>
+<th>底层行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零</td>
+<td>忽略</td>
+<td>立即返回。</td>
+<td>保持直至发送完成。</td>
+<td>系统接管套接字并保证将数据发送至对端。</td>
+</tr>
+<tr>
+<td>非零</td>
+<td>零</td>
+<td>立即返回。</td>
+<td>立即放弃。</td>
+<td>直接发送RST包，自身立即复位，不用经过2MSL状态。对端收到复位错误号。</td>
+</tr>
+<tr>
+<td>非零</td>
+<td>非零</td>
+<td>阻塞直到l_linger时间超时或数据发送完成。(套接字必须设置为阻塞)</td>
+<td>在超时时间段内保持尝试发送，若超时则立即放弃。</td>
+<td>超时则同第二种情况，若发送完成则皆大欢喜。</td>
+</tr>
+</tbody>
+</table>
+<p>第二种设置主要是为了避免主动断开连接方进入TIME_WAIT状态。丢失缓冲区中未丢失数据只是一种副作用。</p>
+<h3 id="SO-REUSEADDR-SO-REUSEPORT"><a class="header-anchor" href="#SO-REUSEADDR-SO-REUSEPORT"></a>SO_REUSEADDR / SO_REUSEPORT</h3>
+<p><a href="http://blog.csdn.net/yaokai_assultmaster/article/details/68951150">浅析套接字中SO_REUSEPORT和SO_REUSEADDR的区别</a></p>
+<h3 id="SO-KEEPALIVE"><a class="header-anchor" href="#SO-KEEPALIVE"></a><a href="http://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html">SO_KEEPALIVE</a></h3>
+<p>貌似是由发起连接方（客户端）主动发给服务端的，就是一个data size为0的packet，服务器收到这个packet也会回复一个同样data size为0的packet表明连接仍存活。</p>
+<p><strong>SO_KEEPALIVE和心跳线程</strong><br>
+SO_KEEPALIVE是系统底层的机制，用于系统维护每一个tcp连接的。<br>
+心跳线程属于应用层，主要用于终端和服务器连接的检查。<br>
+即使SO_KEEPALIVE检测到连接正常，但并不能保证终端和服务器连接的正常。有一种情况，服务器进程死了，但它和客户端的tcp连接还连着（该连接由系统维护的）。<br>
+这就是SO_KEEPALIVE不能取代心跳线程的原因吧。</p>
+<h2 id="TCP协议"><a class="header-anchor" href="#TCP协议"></a>TCP协议</h2>
+<p><img src="http://coolshell.cn//wp-content/uploads/2009/09/tcp1.jpg" alt="TCP状态转换图"></p>
+<h3 id="四次挥手"><a class="header-anchor" href="#四次挥手"></a>四次挥手</h3>
+<p><img src="http://dl.iteye.com/upload/attachment/0077/3159/734c7efd-3d62-3946-a234-acdddff3b507.jpg" alt="四次挥手状态转换图"><br>
+其实也可以看成两次过程，任何一方发送FIN表明自己不会再发送数据。</p>
+<h4 id="TIME-WAIT（涉及主动断开连接一方）"><a class="header-anchor" href="#TIME-WAIT（涉及主动断开连接一方）"></a>TIME_WAIT（涉及主动断开连接一方）</h4>
+<p>TCP协议在关闭连接的四次握手过程中，<strong>最终的ACK</strong> 是由 <strong>主动关闭连接</strong> 的一端（后面统称A端）发出的，如果这个ACK丢失，对方（后面统称B端）将重发出最终的FIN，因此A端必须维护状态信息（TIME_WAIT）允许它重发最终的ACK。如果A端不维持TIME_WAIT状态，而是处于CLOSED 状态，那么A端将响应RST分节，B端收到后将此分节解释成一个错误（在java中会抛出connection reset的SocketException)。<br>
+因而，要实现TCP全双工连接的正常终止，必须处理终止过程中四个分节任何一个分节的丢失情况，主动关闭连接的A端必须维持TIME_WAIT状态。<br>
+主动关闭的一方要负责处于TIME_WAIT状态中。MSL就是maximum segment lifetime(最大分节生命期），这是一个IP数据包能在互联网上生存的最长时间，超过这个时间IP数据包将在网络中消失 。MSL在RFC 1122上建议是2分钟，而源自berkeley的TCP实现传统上使用30秒。Windows使用的是2分钟，而Linux则是30秒。</p>
+<h4 id="CLOSE-WAIT（涉及被动断开连接一方）"><a class="header-anchor" href="#CLOSE-WAIT（涉及被动断开连接一方）"></a>CLOSE_WAIT（涉及被动断开连接一方）</h4>
+<p>在被动关闭连接情况下，在已经接收到FIN，但是还没有发送自己的FIN的时刻，连接处于CLOSE_WAIT状态。<br>
+出现大量CLOSE_WAIT的现象，主要原因是某种情况下对方关闭socket链接，但是我方忙与读或者写，没有关闭连接。代码需要判断socket，一旦读到0，断开连接，read返回负，检查一下errno，如果不是AGAIN，就断开连接。</p>
+<p><a href="http://blog.csdn.net/shootyou/article/details/6622226">服务器TIME_WAIT和CLOSE_WAIT详解和解决办法</a></p>
+<h3 id="拥塞控制"><a class="header-anchor" href="#拥塞控制"></a>拥塞控制</h3>
+<p><img src="http://img.blog.csdn.net/20130801220438375?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="拥塞避免算法"></p>
+<p>当cwnd&lt;ssthresh时，使用慢开始算法。<br>
+当cwnd&gt;ssthresh时，改用拥塞避免算法。<br>
+当cwnd=ssthresh时，慢开始与拥塞避免算法任意。</p>
+<h3 id="快重传和快恢复"><a class="header-anchor" href="#快重传和快恢复"></a>快重传和快恢复</h3>
+<p>快重传要求接收方在收到一个失序的报文段后就立即发出重复确认（为的是使发送方及早知道有报文段没有到达对方）而不要等到自己发送数据时捎带确认。快重传算法规定，发送方只要一连收到三个重复确认就应当立即重传对方尚未收到的报文段，而不必继续等待设置的重传计时器时间到期。</p>
+<p>快重传配合使用的还有快恢复算法，有以下两个要点:</p>
+<ol>
+<li>当发送方连续收到三个重复确认时，就执行“乘法减小”算法，把ssthresh门限减半。但是接下去并不执行慢开始算法。</li>
+<li>考虑到如果网络出现拥塞的话就不会收到好几个重复的确认，所以发送方现在认为网络可能没有出现拥塞。所以此时不执行慢开始算法，而是将cwnd设置为ssthresh的大小，然后执行拥塞避免算法。如下图：</li>
+</ol>
+<p><img src="http://img.blog.csdn.net/20130801220556750?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="快重传的示意图"></p>
+<h3 id="随机早期检测RED"><a class="header-anchor" href="#随机早期检测RED"></a><a href="http://blog.csdn.net/sicofield/article/details/9708383">随机早期检测RED</a></h3>
+<p>若发生路由器的尾部丢弃，可能影响到很多条TCP连接，结果就是这许多的TCP连接在同一时间进入慢开始状态。这在术语中称为全局同步。全局同步会使得网络的通信量突然下降很多，而在网络恢复正常之后，其通信量又突然增大很多。<br>
+为避免发生网路中的全局同步现象，路由器采用随机早期检测(RED:randomearly detection)。</p>
+<h3 id="msl、ttl及rtt的区别"><a class="header-anchor" href="#msl、ttl及rtt的区别"></a>msl、ttl及rtt的区别</h3>
+<ol>
+<li>MSL 是Maximum Segment Lifetime英文的缩写，中文可以译为“报文最大生存时间”，他是任何报文在网络上存在的最长时间，超过这个时间报文将被丢弃。例如RIP协议用经过的最大路由节点数作为MSL。</li>
+<li>IP头中有一个TTL域，TTL是 time to live的缩写，中文可以译为“生存时间”，这个生存时间是由源主机设置初始值但不是存的具体时间，而是存储了一个ip数据报可以经过的最大路由数，每经 过一个处理他的路由器此值就减1，当此值为0则数据报将被丢弃，同时发送ICMP报文通知源主机。RFC 793中规定MSL为2分钟，实际应用中常用的是30秒，1分钟和2分钟等。<br>
+TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TTL。</li>
+<li>RTT是客户到服务器往返所花时间（round-trip time，简称RTT），TCP含有动态估算RTT的算法。TCP还持续估算一个给定连接的RTT，这是因为RTT受网络传输拥塞程序的变化而变化。</li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/tcp-model-knowledge-summary/">https://xnerv.wang/tcp-model-knowledge-summary/</a></p>
+]]></content>
+      <categories>
+        <category>网络协议</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>网络协议</tag>
+        <tag>TCP</tag>
+        <tag>IP</tag>
+        <tag>UDP</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>用VSCode代替Atom作为Markdown编辑器</title>
+    <url>/use-vscode-instead-of-atom-as-markdown/</url>
+    <content><![CDATA[<p>从大学开始我就有做编程笔记的习惯。最开始是写在txt文件中直接放本地硬盘，也因此由于不小心格式化硬盘而丢了一些原始的笔记。后来在云笔记开始兴起之后，使用过几年的为知笔记。再加上为知笔记有直接保存网页的插件，因此我也将浏览器收藏夹中收集的一些技术网页直接保存到了为知笔记中，避免了网页失效而造成的知识丢失（其实现在的技术博客会被套娃式地转载好多次，就算删除原始文章也基本能找到了。。。）。随着积累的没看过的网页越来越多，消耗的速度完全跟不上增长的速度，也慢慢开始总结和消化收集的网页上的知识，记录下要点并标注来源URL，因此开始转向了Markdown。我喜欢上Markdown的另一个原因是我有点很多码农都有的编程洁癖，对于富文本总是想调整好每一处的格式、颜色和字体，因此支持富文本的Word、网络云笔记啥的简直就是我的噩梦，而Markdown则拯救了我这样的强迫症。</p>
+<p>几年前，为了找了一款可以在Windows平台上运行的满意的Markdown编辑器，我曾经试用和对比了能找到的几款Markdown编辑器。</p>
+<span id="more"></span>
+<p>作业部落的Cmd Markdown是当时我接触的完成度最高的Markdown编辑器，插入图片非常方便，各种辅助功能都已经事先做好，不需要自己去做一大堆的配置和安装插件，并且最大的特点是笔记会云同步备份在服务器上。我用过一段时间的Cmd Markdown，但最终还是迁走了。最大的原因是笔记是保存在编辑器的数据文件中，而不是以明文的md文件直接保存在本地。这让我有点不安，哪一天如果这个编辑器出了bug打不开程序，或者这编辑器背后的公司破产，我的数据可能就此付之一炬，而我没有任何办法导出我的文件。</p>
+<p>马克飞翔是印象笔记Evernote的一个Markdown插件。我对马克飞翔的印象是UI做得很好，各种功能也很齐全。然而缺点跟Cmd Markdown是一样的，由于印象笔记的文件也是保存在数据文件中的，无法通过其它文本工具直接编辑。而我更希望将文件直接放在我的硬盘里，可以通过各种文本工具进行编辑。</p>
+<p>我还用过一个叫做Typora的比较有特色的的Markdown编辑器。大多数的Markdown编辑器是将界面一分为二，左边写Markdown源码，右边是最终效果Preview，当然一般左边的编辑栏也会有一些基本的语法高亮。但Typora则是将两个界面整合在了一起，同时可以在源码视图和结果视图中进行切换。老实说这样的做法有利有弊，纯粹看个人喜好。Typora至今应该仍不支持File Tree，也就是说一次只能编辑一个文档，如果要同时编辑多个Markdown文档就需要同时打开多个Typora进程。我至今仍保留安装着Typora，并希望将来有机会能拿出来用用，虽然至今我仍未再次用过。</p>
+<p>再后来，我开始使用github开源的Atom编辑器。有一个叫做Markdown Preview Enhanced的Atom插件，将一些常用的Markdown功能都整合到了一起，我非常喜欢这个插件。Atom应该是我使用时间最长且至今最为满意的Markdown编辑器了，配合各种Atom插件非常顺手，各种Markdown效果也基本满足我的需求。然后我再用Seafile搭建了个人云存储，将Markdown文件放在个人云盘里。</p>
+<p>不知道是不是由于微软收购了github和微软大力推广VSCode的缘故，感觉Atom最近几年的更新已经很少了，而且经常会出现插件加载失败的问题。例如Atom官网论坛上的18年的帖子<a href="https://discuss.atom.io/t/is-atom-dead/55346">Is atom dead?</a>和19年的帖子<a href="https://discuss.atom.io/t/is-atom-dead-again/70550/23">Is atom dead, again?</a>都在讨论这个问题，相信不只是我的个人猜测。</p>
+<p>而最后让我下定决心离开Atom的则是<a href="https://github.com/shd101wyy/markdown-preview-enhanced/issues/1380">Markdown Preview Enhanced not working in Atom 1.47.0 #1380</a>。我最爱的Markdown Preview Enhanced由于Atom的bug而彻底不能使用，但目前看来Atom方面的修复还遥遥无期。</p>
+<p>很久以前我曾尝试过用VSCode写Markdown。当时Markdown Preview Enhanced还不支持VSCode，因此我在整合了一堆Markdown的插件后仍觉得效果不佳，因此放弃。不知道是不是Markdown Preview Enhanced的作者也察觉到了Atom正在走向死亡，因此也开始支持VSCode平台。在试用了最新的VSCode + Markdown Preview Enhanced后，我发现原本在Atom上常用的功能，在VSCode上都能找到，例如：</p>
+<ul>
+<li>Atom上可以用Tree View浏览目录结构，而VSCode自带File Explorer左侧边栏。</li>
+<li>Atom上有Project Manager插件可以在左侧边栏上同时打开多个目录，这样我就可以将多个Markdown目录同时加入进来。而VSCode也支持Workspace的概念，可以将多个目录加入进来。</li>
+<li>VSCode有和Atom类似的file-icons插件，可以在左侧边栏上针对不同类型的文件显示不同的icon便于区分。</li>
+<li>VSCode自带minimap/autosave功能，而Atom上则是通过安装插件实现。</li>
+<li>VSCode可以登录微软账号或github账号同步插件和配置。Atom则是通过安装插件实现，配置保存在指定Gist。但根据我使用了几年的体验，如果有多台电脑同步配置的情况下，经常会出现一些问题，因此我从去年开始屏蔽了Atom上的同步插件。</li>
+<li>但遗憾的是，像Cmd Markdown等编辑器所支持的TOC大纲（就是有一个单独的窗口或者下拉菜单显示各级标题，类似Word的左侧边栏的大纲视图），在VSCode和Atom中都没有相应的插件可以支持，而只是可以在文章中插入TOC链接。我所希望的是有一个插件可以在VSCode的左侧边栏上可以显示TOC大纲，但目前暂未发现有这样的插件。</li>
+</ul>
+<p><strong>2023/08/20</strong><br>
+刚发现不知什么时候开始<a href="https://code.visualstudio.com/docs/languages/markdown#:~:text=Editing%20Markdown-,Document%20outline,-The%20Outline%20view">VSCode已经原生支持显示TOC大纲</a>了。效果如图：<br>
+<img src="https://code.visualstudio.com/assets/docs/languages/Markdown/markdown-outline-view.png" alt=""></p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/use-vscode-instead-of-atom-as-markdown/">https://xnerv.wang/use-vscode-instead-of-atom-as-markdown/</a></p>
+]]></content>
+      <categories>
+        <category>程序员生活</category>
+      </categories>
+      <tags>
+        <tag>程序员生活</tag>
+        <tag>VSCode</tag>
+        <tag>Atom</tag>
+        <tag>Markdown</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>关于Linux X-Window的一些名词深究</title>
+    <url>/linux-xwindow-investigation/</url>
+    <content><![CDATA[<p>一直以来对X-Window、Xrdp、KDE、VNC等词半懂不懂，因此大致地调查了下。这篇文章包括了一些我自己的总结，因此可能有一些地方有不准确之处，敬请谅解。参考了<a href="http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php">http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php</a>。</p>
+<p><strong>X-Window/X Protocol</strong>：在<a href="https://jin-yang.github.io/post/linux-xwindows-introduce.html">XWindow 简介</a>中有比较好的解释，这其实是一套图形接口（协议）。不同于Windows已经将图形接口与操作系统完全融为一体的做法，Linux的图形接口是可选的。而X-Window就是这样的一种图形接口。这个图形接口是属于CS架构的（client/server）。X Server负责画面的绘制和显示，以及接收用户的输入并传到给X Client。X Client负责处理传递过来的用户输入并决定呈现数据，然后由X Server来进行绘制。这与通常的对于CS架构的理解是相反的，与用户直接沟通的其实是X Server。</p>
+<p>X-Window是一种协议，因此还需要具体的实现，例如Xfree86、Xorg，Xming和Xnest。</p>
+<p><strong>X11R6</strong>：X Protocol version 11 Release 6（X协议第11版第六次发行）。</p>
+<span id="more"></span>
+<p><strong>Window Manager（WM）</strong>：个人看法，每一个窗口程序可能就对应一个（或多个？）X Client，而WM就是管理这些窗口移动、窗口大小和重叠显示的管理程序，常见的WM有GNOME、KDE、XFCE。</p>
+<p><strong>远程桌面</strong>：当你从另一台电脑上（主要是Windows）上想要通过图形化界面操作远程Linux时需要用到。常见的图形化远程桌面连接协议是RDP和VNC。Windows远程桌面用的就是RDP。RDP和VNC的区别可以参考<a href="https://blog.csdn.net/Cheese_pop/article/details/102958997">VNC与RDP的区别</a>。VNC主要传图像，适用于瘦客户端。RDP主要传指令，适用于低速网络。此外微软还有一项针对RDP的增强技术RemoteFX。</p>
+<p>常见的VNC服务器软件有vnc4server、TightVNC，RealVNC等。</p>
+<p>常见的VNC客户端有RealVNC Viewer、Ultra VNC等。</p>
+<p>而如果你想用Windows自带的远程桌面连接Linux机器时，就必须用RDP协议了。需要在Linux上装兼容RDP的服务器，例如<a href="https://wiki.archlinux.org/index.php/Xrdp">Xrdp</a>。Xrdp使用Xvnc，X11rdp或xorgxrdp作为后端（<a href="https://blog.csdn.net/Robinsone/article/details/46686531">XRDP与VNC的关系</a>）。如果在Windows Hyper-V中安装Ubuntu等，在登录的时候就需要从几个选项中选择一个后端。根据<a href="https://www.linuxquestions.org/questions/ubuntu-63/what-is-x11rdp-4175556435/">What is x11rdp?</a>和<a href="https://tigervnc.org/doc/Xvnc.html">Xvnc</a>中所提到的，X11rdp和Xvnc都属于X Server，用于显示“虚拟屏幕”，而不是物理屏幕。而<a href="https://wiki.archlinux.org/index.php/Xorg">Xorg</a>中证实了Xorg是X-Window的一种实现，那感觉Xorg和Xvnc等并不是同一个层面上的概念，Xorg包括了X Server和X Client，而Xvnc只是X Server的一种实现。同时Xvnc对于用户而言又是VNC Server。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-xwindow-investigation/">https://xnerv.wang/linux-xwindow-investigation/</a></p>
+]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>Linux</tag>
+        <tag>图形界面</tag>
+        <tag>X-Window</tag>
+        <tag>X协议</tag>
+        <tag>远程桌面</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>为什么PostgreSQL要使用OS缓存？</title>
+    <url>/why-pg-uses-os-cache/</url>
+    <content><![CDATA[<p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
+<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
+<span id="more"></span>
+<p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
+<p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
+<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
+<p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
+<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
+<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
+<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
+]]></content>
+      <categories>
+        <category>DBMS</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>DBMS</tag>
+        <tag>PostgreSQL</tag>
+        <tag>PG</tag>
       </tags>
   </entry>
   <entry>

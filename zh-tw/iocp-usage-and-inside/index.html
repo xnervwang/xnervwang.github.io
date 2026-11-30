@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOCP的使用和技術內幕 | XNERV JOURNAL</title>
+<meta name="description" content="IOCP wiki 使用CreateIoCompletionPort函式建立IOCP，還可以把socket或檔案控制代碼與IOCP關聯起來。 一個執行緒，第一次呼叫GetQueuedCompletionStatus函式時，該執行緒變為關聯了該IOCP的執行緒，直道下述三種情形之一發生： 該執行緒退出； 該執行緒調…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/iocp-usage-and-inside/","zh-TW":"/zh-tw/iocp-usage-and-inside/","en":"/en/iocp-usage-and-inside/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/iocp-usage-and-inside/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/iocp-usage-and-inside/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/iocp-usage-and-inside/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/iocp-usage-and-inside/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IOCP的使用和技術內幕">
+<meta property="og:description" content="IOCP wiki 使用CreateIoCompletionPort函式建立IOCP，還可以把socket或檔案控制代碼與IOCP關聯起來。 一個執行緒，第一次呼叫GetQueuedCompletionStatus函式時，該執行緒變為關聯了該IOCP的執行緒，直道下述三種情形之一發生： 該執行緒退出； 該執行緒調…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/iocp-usage-and-inside/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2017-10-22T21:40:00-07:00">
+<meta property="article:tag" content="原創">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="Windows Internals">
+<meta property="article:tag" content="IOCP">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <span class="nav-lang" role="group" aria-label="語言"><a href="/iocp-usage-and-inside/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/iocp-usage-and-inside/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-right">
+  <p class="post-kicker"><a href="/zh-tw/categories/Windows/">Windows</a><span class="sep" aria-hidden="true">·</span>No. 03</p>
+  <h1 class="post-title">IOCP的使用和技術內幕</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2017-10-22T21:40:00-07:00">2017 年 10 月 22 日</time><span>約 5 分鐘</span><span>1,303 字</span><span>158 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%88%9B/">原創</a></li>
+      <li><a href="/zh-tw/tags/Windows/">Windows</a></li>
+      <li><a href="/zh-tw/tags/Windows-Internals/">Windows Internals</a></li>
+      <li><a href="/zh-tw/tags/IOCP/">IOCP</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#IOCP-wiki"><span class="toc-text">IOCP wiki</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E9%83%A8%E7%BB%93%E6%9E%84"><span class="toc-text">內部結構</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IOCP-%E6%B5%85%E6%9E%90"><span class="toc-text">IOCP 淺析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#IOCP-%E5%AE%9E%E7%8E%B0%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%AD%A5%E9%AA%A4"><span class="toc-text">IOCP 實現的基本步驟</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9B%B4%E5%A4%9A%E5%8F%82%E8%80%83"><span class="toc-text">更多參考</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="IOCP-wiki"><a class="header-anchor" href="#IOCP-wiki"></a><a href="https://zh.wikipedia.org/wiki/IOCP">IOCP wiki</a></h2>
+<blockquote>
+<p>使用CreateIoCompletionPort函式建立IOCP，還可以把socket或檔案控制代碼與IOCP關聯起來。<br>
+一個執行緒，第一次呼叫GetQueuedCompletionStatus函式時，該執行緒變為關聯了該IOCP的執行緒，直道下述三種情形之一發生：</p>
+<ul>
+<li>該執行緒退出；</li>
+<li>該執行緒呼叫GetQueuedCompletionStatus函式關聯到其他的IOCP；</li>
+<li>該IOCP被關閉。</li>
+</ul>
+<p>即，一個執行緒在任何時刻最多關聯一個IOCP。</p>
+<span id="more"></span>
+<p>執行緒呼叫GetQueuedCompletionStatus函式等待放入IOCP的I/O完成包（completion packet）。IOCP擁有一個執行緒池。阻塞在IOCP上的執行緒按照後進先出（LIFO）順序被釋放（這是為了減少執行緒切換的代價）；而一個執行緒的完成包按照先進先出（FIFO）順序從IOCP的佇列中取走。IOCP有一個最大允許併發的執行緒數量上限，在CreateIoCompletionPort函式中制定，每次I/O完成包在從佇列取走前檢查關聯與該IOCP且正在併發執行的執行緒數量是否達到該限。因其他原因（如呼叫SuspendThread函式）而掛起的執行緒不算作正在執行的執行緒。CompletionKey(完成鍵)一般作為“單控制代碼資料”的結構體（PER_HANDLE_DATA），用來標識是哪個裝置的I/O完成操作己經完成。IO重疊結構（Overlapped）一般作為“單IO資料”的結構體（PER_IO_DATA），該結構體的第1個成員為OVERLAPPED結構體，用來標識是裝置的具體哪個操作。</p>
+<p>執行緒可以用PostQueuedCompletionStatus函式在IOCP上放置一個完成包。</p>
+<p>IOCP不能跨程序使用。</p>
+<p>關閉IOCP之前，必須先關閉關聯在該IOCP之上的所有File Handle或socket。</p>
+</blockquote>
+<h3 id="内部结构"><a class="header-anchor" href="#内部结构"></a>內部結構</h3>
+<blockquote>
+<p>Windows中利用CreateIoCompletionPort命令建立完成埠物件時， 作業系統內部為該物件自動建立了5個數據結構，分別是：</p>
+<ul>
+<li>裝置列表（Device List）： 每當呼叫CreateIoCompletionPort函式時，作業系統會將該裝置控制代碼新增到裝置列表中；每當呼叫CloseHandle關閉了某個裝置控制代碼時，系統會將該設控制代碼從裝置列表中刪除</li>
+<li>IO完成請求佇列（I/O Completion Queue-FIFO）：當I/O請求操作完成時，或者呼叫了PostQueuedCompeltionStatus函式時，作業系統會將I/O請求完成包新增到I/O完成佇列中。當作業系統從完成埠物件的等待執行緒佇列中取出一個工作執行緒時，作業系統會同時從I/O完成佇列中取出一個元素（I/O請求完成包。<br>
+等待執行緒佇列（WaitingThread List-LIFO）：當執行緒中呼叫GetQueuedCompletionStatus函式時，作業系統會將該執行緒壓入到等待* 執行緒佇列中。為了減少執行緒切換，該佇列是LIFO。當I/O完成佇列非空，且工作執行緒並未超出總的併發數時，系統從等待執行緒佇列中取出執行緒，該執行緒從自身程式碼的GetQueuedCompletoinStatus函式呼叫處返回並繼續執行。</li>
+<li>釋放執行緒佇列（Released Thread List）：當作業系統從等待執行緒佇列中激活了一個工作執行緒時，或者掛起的執行緒重新被啟用時，該執行緒被壓入釋放執行緒佇列中，也即這個佇列的執行緒處於執行狀態。這個佇列中的執行緒有兩個出佇列的機會：一是當執行緒重新呼叫GetQueuedCompeltionStatus函式時，執行緒被新增到等待執行緒佇列中；二是當執行緒呼叫其他函式使得執行緒掛起時，該執行緒被新增到掛起執行緒佇列中。</li>
+<li>暫停執行緒佇列（Paused Thread List）：釋放執行緒佇列中的執行緒被掛起的時候，執行緒被壓入到掛起執行緒佇列中；當掛起的執行緒重新被喚醒時，從掛起執行緒佇列中取出放入到釋放執行緒佇列。</li>
+</ul>
+</blockquote>
+<h2 id="IOCP-浅析"><a class="header-anchor" href="#IOCP-浅析"></a><a href="https://www.ibm.com/developerworks/cn/java/j-lo-iocp/">IOCP 淺析</a></h2>
+<h3 id="IOCP-实现的基本步骤"><a class="header-anchor" href="#IOCP-实现的基本步骤"></a>IOCP 實現的基本步驟</h3>
+<blockquote>
+<p>那麼 IOCP 完成埠模型又是怎樣實現的呢？首先我們建立一個完成埠 CreateIOCompletionPort，然後再建立一個或多個工作執行緒，並指定它們到這個完成埠上去讀取資料。再將遠端連線的套接字控制代碼關聯到這個完成埠。工作執行緒呼叫 getQueuedCompletionStatus 方法在關聯到這個完成埠上的所有套接字上等待 I/O 的完成，再判斷完成了什麼型別的 I/O，然後接著發出 WSASend 和 WSARecv，並繼續下一次迴圈阻塞在 getQueuedCompletionStatus。<br>
+具體的說，一個完成埠大概的處理流程包括：</p>
+<ol>
+<li>建立一個完成埠；</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">Port</span> <span class="variable">port</span> <span class="operator">=</span> createIoCompletionPort(INVALID_HANDLE_VALUE, <span class="number">0</span>, <span class="number">0</span>, fixedThreadCount());</span><br></pre></td></tr></table></figure>
+<ol start="2">
+<li>建立一個執行緒 ThreadA；</li>
+<li>ThreadA 執行緒迴圈呼叫 GetQueuedCompletionStatus 方法來得到 I/O 操作結果，這個方法是一個阻塞方法；</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">While(<span class="literal">true</span>)&#123;</span><br><span class="line"> getQueuedCompletionStatus(port, ioResult);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<ol start="4">
+<li>主執行緒迴圈呼叫 accept 等待客戶端連線上來；</li>
+<li>主執行緒 accept 返回新連線建立以後，把這個新的套接字控制代碼用 CreateIoCompletionPort 關聯到完成埠，然後發出一個非同步的 Read 或者 Write 呼叫，因為是非同步函式，Read/Write 會馬上返回，實際的傳送或者接收資料的操作由作業系統去做。</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (handle != <span class="number">0L</span>) &#123;</span><br><span class="line">	 createIoCompletionPort(handle, port, key, <span class="number">0</span>);</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
+<ol start="6">
+<li>主執行緒繼續下一次迴圈，阻塞在 accept 這裡等待客戶端連線。</li>
+<li>作業系統完成 Read 或者 Write 的操作，把結果發到完成埠。</li>
+<li>ThreadA 執行緒裡的 GetQueuedCompletionStatus() 馬上返回，並從完成埠取得剛完成的 Read/Write 的結果。</li>
+<li>在 ThreadA 執行緒裡對這些資料進行處理 ( 如果處理過程很耗時，需要新開執行緒處理 )，然後接著發出 Read/Write，並繼續下一次迴圈阻塞在 GetQueuedCompletionStatus() 這裡。</li>
+</ol>
+</blockquote>
+<h2 id="更多参考"><a class="header-anchor" href="#更多参考"></a>更多參考</h2>
+<p>《Windows.Internals.Part.2.6th.Edition》 - CHAPTER 8: I/O System - I/O Completion Ports</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/iocp-usage-and-inside/">https://xnerv.wang/zh-tw/iocp-usage-and-inside/</a></p>
+</div>
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#IOCP-wiki"><span class="toc-text">IOCP wiki</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E9%83%A8%E7%BB%93%E6%9E%84"><span class="toc-text">內部結構</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IOCP-%E6%B5%85%E6%9E%90"><span class="toc-text">IOCP 淺析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#IOCP-%E5%AE%9E%E7%8E%B0%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%AD%A5%E9%AA%A4"><span class="toc-text">IOCP 實現的基本步驟</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9B%B4%E5%A4%9A%E5%8F%82%E8%80%83"><span class="toc-text">更多參考</span></a></li></ol></nav>
+  </aside>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/cpp-bean-knowledge/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 02</span>
+      <span class="post-nav-title">一些基礎的C++豆知識</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/everything-you-never-wanted-to-know-about-dlls-cn/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 04</span>
+      <span class="post-nav-title">關於DLL的一些你不會想要知道的知識</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

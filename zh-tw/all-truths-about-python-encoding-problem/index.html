@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>徹底研究Python的編碼問題 | XNERV JOURNAL</title>
+<meta name="description" content="Python的初學者（以及很多熟練工）相信都遇到過下面的執行時錯誤資訊： UnicodeDecodeError: ‘ASCII’ codec can’t decode byte 0xe4 in position 0: ordinal not in range(128) 然後百度一下發現說明這個問題的…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/all-truths-about-python-encoding-problem/","zh-TW":"/zh-tw/all-truths-about-python-encoding-problem/","en":"/en/all-truths-about-python-encoding-problem/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/all-truths-about-python-encoding-problem/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/all-truths-about-python-encoding-problem/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/all-truths-about-python-encoding-problem/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/all-truths-about-python-encoding-problem/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="徹底研究Python的編碼問題">
+<meta property="og:description" content="Python的初學者（以及很多熟練工）相信都遇到過下面的執行時錯誤資訊： UnicodeDecodeError: ‘ASCII’ codec can’t decode byte 0xe4 in position 0: ordinal not in range(128) 然後百度一下發現說明這個問題的…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/all-truths-about-python-encoding-problem/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2017-11-05T17:14:00-08:00">
+<meta property="article:tag" content="程式語言">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="原創">
+<meta property="article:tag" content="未完成">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <span class="nav-lang" role="group" aria-label="語言"><a href="/all-truths-about-python-encoding-problem/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/all-truths-about-python-encoding-problem/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-right">
+  <p class="post-kicker"><a href="/zh-tw/categories/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/">程式語言</a><span class="sep" aria-hidden="true">·</span>No. 06</p>
+  <h1 class="post-title">徹底研究Python的編碼問題</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2017-11-05T17:14:00-08:00">2017 年 11 月 5 日</time><span>約 6 分鐘</span><span>1,209 字</span><span>335 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/">程式語言</a></li>
+      <li><a href="/zh-tw/tags/Python/">Python</a></li>
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%88%9B/">原創</a></li>
+      <li><a href="/zh-tw/tags/%E6%9C%AA%E5%AE%8C%E6%88%90/">未完成</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#string%E4%B8%8EUnicode-string"><span class="toc-text">string與Unicode string</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#C-C-%E4%B8%AD%E7%9A%84%E6%96%87%E4%BB%B6%E7%BC%96%E7%A0%81%E5%92%8C%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%BC%96%E7%A0%81"><span class="toc-text">C&#x2F;C++中的檔案編碼和字串編碼</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Python%E4%B8%AD%E7%9A%84%E6%96%87%E4%BB%B6%E7%BC%96%E7%A0%81%E5%92%8C%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%BC%96%E7%A0%81"><span class="toc-text">Python中的檔案編碼和字串編碼</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E-coding-utf-8"><span class="toc-text">關於#coding:utf-8</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#encode-decode"><span class="toc-text">encode&#x2F;decode</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#print-sys-xxx-write"><span class="toc-text">print&#x2F;sys.xxx.write</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">最佳實踐</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><p>Python的初學者（以及很多熟練工）相信都遇到過下面的執行時錯誤資訊：</p>
+<blockquote>
+<p>UnicodeDecodeError: ‘ASCII’ codec can’t decode byte 0xe4 in position 0: ordinal not in range(128)</p>
+</blockquote>
+<p>然後百度一下發現說明這個問題的網頁有一大把，基本無非是下面兩種解決方案：</p>
+<ol>
+<li>在Python檔案的開頭加一句<code>#coding=utf-8</code>。</li>
+<li>在程式碼中加入：</li>
+</ol>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> sys</span><br><span class="line">reload(sys)</span><br><span class="line">sys.setdefaultencoding(<span class="string">&#x27;utf8&#x27;</span>)</span><br></pre></td></tr></table></figure>
+<p>一般大家的做法是把兩者都加上，然後問題一般也會得到解決。但很少有人會去深究過Python會什麼會產生這樣的編碼問題，以及為什麼通過加上面的程式碼可以解決這個問題。作為一個合格的程式設計師，遇到這種問題就應該追根究底 :)</p>
+<span id="more"></span>
+<h2 id="string与Unicode-string"><a class="header-anchor" href="#string与Unicode-string"></a>string與Unicode string</h2>
+<p>Python的編碼問題一般只在Python2.x中存在，在Python3.x中則基本不會遇到這樣的問題。根本原因在於Python2.x中存在兩種字串：string和Unicode string，兩者都繼承自basic string。</p>
+<p>string類似於C語言中的char*，或者C++中的std::string，本質上都是byte陣列，本身不具備特定的encoding型別，而是由string的使用者決定的。例如向string中寫入一個漢字，如果是UTF-8編碼，則可能是三個char（或者更多），如果是GBK編碼，則可能是兩個char，但對於Python直譯器，它並不清楚string用的是encoding，一切都是bytes。。。</p>
+<p>而Unicode string則明確地儲存了Unicode編碼的字串。在Python2.x中，<code>a1=&quot;abc&quot;;</code>，a1就是一個string（是什麼編碼還不確定，等下再談）。而<code>a2=u&quot;abc&quot;;</code>，a2就是一個Unicode string。</p>
+<h2 id="C-C-中的文件编码和字符串编码"><a class="header-anchor" href="#C-C-中的文件编码和字符串编码"></a>C/C++中的檔案編碼和字串編碼</h2>
+<p>C/C++不僅僅是一種程式語言，更是一個深入瞭解計算機底層原理的視窗和機會。我們先回過頭來看看C/C++中是如何處理檔案編碼和字串編碼的問題的。以VC為例，VC下有兩個編碼的選項，分為Source encoding和Execution encoding。前者指定了原始檔的編碼（這比<a href="https://en.wikipedia.org/wiki/Byte_order_mark">BOM</a>更準確），後者是字串常量等的編碼。簡單說，如果指定Source encoding為GBK，同時指定Execution encoding為UTF-8，則首先所有的原始檔必須用GBK編碼儲存，否則VC在讀入原始檔時可能會無法解碼其中的一些字元。同時，像<code>const char* a3=&quot;中文&quot;;</code>這樣的常量字串賦值語句，a3就是使用了UTF-8編碼儲存的字串。在中文Windows系統下，如果不特意設定這兩種編碼，VC則一般使用的是system default encoding。</p>
+<p>（參考 <a href="https://stackoverflow.com/questions/9739070/char-encoding">Char * encoding</a>, <a href="https://msdn.microsoft.com/en-us/library/mt708818.aspx">/execution-charset (Set Execution Character Set)</a>, <a href="https://msdn.microsoft.com/en-us/library/mt708819.aspx">/source-charset (Set Source Character Set)</a>。）</p>
+<h2 id="Python中的文件编码和字符串编码"><a class="header-anchor" href="#Python中的文件编码和字符串编码"></a>Python中的檔案編碼和字串編碼</h2>
+<p>對比C/C++處理編碼的方法，我們再看看Python是怎麼做的。</p>
+<p>首先，類似於Source encoding，Python可以通過在檔案開頭加上<code>#coding=utf-8</code>這句來向Python解析器指明本py原始檔的編碼。然後，麻煩事情來了，與C/C++中的Execution encoding有很大的不同，對於Python2.x的string而言，對其用字串常量賦值時，string中儲存的encoding，是跟<code>#coding=utf-8</code>掛鉤的，而不是像C++中的Execution encoding一樣有一個單獨的選項來指定。也就是說，如果指定了<code>#coding=utf-8</code>，那麼在執行時，<code>a1=&quot;中文&quot;</code>就會用UTF-8編碼來儲存和讀取變數a1，如果沒有設定<code>#coding=utf-8</code>及其它任何<code>#coding=xxx</code>，那麼就是用預設的ASCII編碼，但顯然ASCII是無法編碼<code>&quot;中文&quot;</code>的，於是在執行時你就會看到類似下面的報錯：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SyntaxError: Non-ASCII character <span class="string">&#x27;\xe4&#x27;</span> <span class="keyword">in</span> file D:\test.py on line <span class="number">1</span>, but no encoding declared; see http://python.org/dev/peps/pep-0263/ <span class="keyword">for</span> details</span><br></pre></td></tr></table></figure>
+<p>而關於<code>sys.defaultencoding</code>，這個在沒有明確指明解碼方式的時候使用。比如有如下程式碼：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">#! /usr/bin/env python</span></span><br><span class="line"><span class="comment"># -*- coding: utf-8 -*-</span></span><br><span class="line">s = <span class="string">&#x27;中文&#x27;</span></span><br><span class="line">s.encode(<span class="string">&#x27;gb18030&#x27;</span>)</span><br></pre></td></tr></table></figure>
+<p>這句程式碼將<code>s</code>（string型別）重新編碼為<code>gb18030</code>的格式（仍然是string型別）， Python會自動的先將<code>s</code>解碼為<code>Unicode string类型</code>，然後再編碼成<code>gb18030</code>。因為解碼是Python自動進行的，我們沒有指明解碼方式，Python就會使用<code>sys.defaultencoding</code>指明的方式來解碼。很多情況下<code>sys.defaultencoding</code>是ASCII，如果<code>s</code>不是這個型別就會出錯。</p>
+<p>拿上面的情況來說，我的<code>sys.defaultencoding</code>是ASCII，而<code>s</code>的編碼方式和檔案的編碼方式一致，是UTF-8的，所以出錯了:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">UnicodeDecodeError: <span class="string">&#x27;ascii&#x27;</span> codec can<span class="string">&#x27;t decode byte 0xe4 in position 0: ordinal not in range(128)</span></span><br></pre></td></tr></table></figure>
+<p>但是<code>sys.setdefaultencoding('utf8')</code>有的時候也會導致一些意想不到的問題，所以目前網上主流意見是不推薦使用 。例如這篇文章中提到使用<code>sys.setdefaultencoding</code>可能會遇到的一些問題：<a href="https://anonbadger.wordpress.com/2015/06/16/why-sys-setdefaultencoding-will-break-code/">Why sys.setdefaultencoding() will break code</a></p>
+<p>在Python3.x中，編碼的問題基本不存在了，也沒有了sys.setsystemencoding。因為Python3.x取消了string，只有Unicode string，也避免了很多編碼轉換的問題。</p>
+<h2 id="关于-coding-utf-8"><a class="header-anchor" href="#关于-coding-utf-8"></a>關於<code>#coding:utf-8</code></h2>
+<p><code>#coding:utf-8</code>指引Python直譯器如何讀取整個py檔案，有些IDE也會根據這個comment來自動決定儲存格式及顯示格式，應該與py檔案的儲存格式一致。</p>
+<p>根據<a href="http://www.python.org/dev/peps/pep-0263/">PEP 263 -- Defining Python Source Code Encodings</a>中的說明，其實寫成<code>#coding=utf-8</code>，<code>#coding:utf-8</code>或者<code>#-*- coding:utf-8 -*-</code>都是可以的，正則定義為<code>coding[:=]\s*([-\w.]+)</code>。</p>
+<h2 id="encode-decode"><a class="header-anchor" href="#encode-decode"></a>encode/decode</h2>
+<p>encode是將Unicode string轉化為指定encoding編碼的string，而decode是將某種encoding編碼的string轉化為Unicode string。</p>
+<p>如果decode指定錯了encoding，例如，假設<code>a1</code>已經是Unicode編碼的字串變數，執行：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">print</span> a1.decode(<span class="string">&#x27;utf-8&#x27;</span>)</span><br></pre></td></tr></table></figure>
+<p>則可能報錯：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Traceback (most recent call last):</span><br><span class="line"></span><br><span class="line">...</span><br><span class="line"></span><br><span class="line">  File <span class="string">&quot;C:\Python27\lib\encodings\utf_8.py&quot;</span>, line <span class="number">16</span>, <span class="keyword">in</span> decode</span><br><span class="line">    <span class="keyword">return</span> codecs.utf_8_decode(<span class="built_in">input</span>, errors, <span class="literal">True</span>)</span><br><span class="line">UnicodeEncodeError: <span class="string">&#x27;ascii&#x27;</span> codec can<span class="string">&#x27;t encode character u&#x27;</span>\u3010<span class="string">&#x27; in position 0: ordinal not in range(128)</span></span><br></pre></td></tr></table></figure>
+<h3 id="print-sys-xxx-write"><a class="header-anchor" href="#print-sys-xxx-write"></a>print/sys.xxx.write</h3>
+<p>print和sys.xxx.write在輸出unicode-object string時會自動轉換編碼為sys.xxx.encoding，無需自己來轉。<br>
+但是，如果是utf8 string，而當前環境是Windows，則輸出顯然會亂碼。如果是中文版Windows，用的是GB編碼（code page 936）。如果是英文版Windows，用的可能是ANSI編碼（code page 1252）。</p>
+<h2 id="最佳实践"><a class="header-anchor" href="#最佳实践"></a>最佳實踐</h2>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/all-truths-about-python-encoding-problem/">https://xnerv.wang/zh-tw/all-truths-about-python-encoding-problem/</a></p>
+</div>
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#string%E4%B8%8EUnicode-string"><span class="toc-text">string與Unicode string</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#C-C-%E4%B8%AD%E7%9A%84%E6%96%87%E4%BB%B6%E7%BC%96%E7%A0%81%E5%92%8C%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%BC%96%E7%A0%81"><span class="toc-text">C&#x2F;C++中的檔案編碼和字串編碼</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Python%E4%B8%AD%E7%9A%84%E6%96%87%E4%BB%B6%E7%BC%96%E7%A0%81%E5%92%8C%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%BC%96%E7%A0%81"><span class="toc-text">Python中的檔案編碼和字串編碼</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E-coding-utf-8"><span class="toc-text">關於#coding:utf-8</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#encode-decode"><span class="toc-text">encode&#x2F;decode</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#print-sys-xxx-write"><span class="toc-text">print&#x2F;sys.xxx.write</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">最佳實踐</span></a></li></ol></nav>
+  </aside>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/linux-process-kernel-and-file-system-summary/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 05</span>
+      <span class="post-nav-title">Linux程序、核心及檔案系統總結</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/some-knowledge-points-learned-in-university/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 07</span>
+      <span class="post-nav-title">一些大學常用演算法及知識點的回顧</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

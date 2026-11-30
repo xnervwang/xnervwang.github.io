@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux程序、核心及檔案系統總結 | XNERV JOURNAL</title>
+<meta name="description" content="fork 關於linux程序間的close-on-exec機制 一般我們會呼叫exec執行另一個程式，此時會用全新的程式替換子程序的正文，資料，堆和棧等。此時儲存檔案描述符的變數當然也不存在 了，我們就無法關閉無用的檔案描述符了。所以通常我們會fork子程序後在子程序中直接執行close關掉無用的文…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/linux-process-kernel-and-file-system-summary/","zh-TW":"/zh-tw/linux-process-kernel-and-file-system-summary/","en":"/en/linux-process-kernel-and-file-system-summary/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/linux-process-kernel-and-file-system-summary/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/linux-process-kernel-and-file-system-summary/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Linux程序、核心及檔案系統總結">
+<meta property="og:description" content="fork 關於linux程序間的close-on-exec機制 一般我們會呼叫exec執行另一個程式，此時會用全新的程式替換子程序的正文，資料，堆和棧等。此時儲存檔案描述符的變數當然也不存在 了，我們就無法關閉無用的檔案描述符了。所以通常我們會fork子程序後在子程序中直接執行close關掉無用的文…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/linux-process-kernel-and-file-system-summary/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="http://blog.chinaunix.net/attachment/201212/13/27177626_1355390534Khaa.png">
+<meta property="article:published_time" content="2017-11-03T16:58:00-07:00">
+<meta property="article:tag" content="原創">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="訊號">
+<meta property="article:tag" content="中斷">
+<meta property="article:tag" content="核心態與使用者態">
+<meta property="article:tag" content="檔案系統">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <span class="nav-lang" role="group" aria-label="語言"><a href="/linux-process-kernel-and-file-system-summary/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/linux-process-kernel-and-file-system-summary/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-right">
+  <p class="post-kicker"><a href="/zh-tw/categories/Linux/">Linux</a><span class="sep" aria-hidden="true">·</span>No. 05</p>
+  <h1 class="post-title">Linux程序、核心及檔案系統總結</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2017-11-03T16:58:00-07:00">2017 年 11 月 3 日</time><span>約 17 分鐘</span><span>4,264 字</span><span>654 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/%E5%8E%9F%E5%88%9B/">原創</a></li>
+      <li><a href="/zh-tw/tags/Linux/">Linux</a></li>
+      <li><a href="/zh-tw/tags/%E4%BF%A1%E5%8F%B7/">訊號</a></li>
+      <li><a href="/zh-tw/tags/%E4%B8%AD%E6%96%AD/">中斷</a></li>
+      <li><a href="/zh-tw/tags/%E5%86%85%E6%A0%B8%E6%80%81%E4%B8%8E%E7%94%A8%E6%88%B7%E6%80%81/">核心態與使用者態</a></li>
+      <li><a href="/zh-tw/tags/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F/">檔案系統</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#fork"><span class="toc-text">fork</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%E5%AE%9E%E7%8E%B0"><span class="toc-text">執行緒實現</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#LinuxThreads%E7%9A%84%E4%B8%8D%E8%B6%B3"><span class="toc-text">LinuxThreads的不足</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E7%9A%84%E7%BA%BF%E7%A8%8B%E5%AE%9E%E7%8E%B0%E6%9C%BA%E5%88%B6"><span class="toc-text">其他的執行緒實現機制</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SIGNAL"><span class="toc-text">SIGNAL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E6%A0%B8%E6%80%81%E4%B8%8E%E7%94%A8%E6%88%B7%E6%80%81"><span class="toc-text">核心態與使用者態</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8"><span class="toc-text">系統呼叫</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%AD%E6%96%AD%E5%8F%8AIO%E8%B0%83%E5%BA%A6"><span class="toc-text">中斷及IO排程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F"><span class="toc-text">檔案系統</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="fork"><a class="header-anchor" href="#fork"></a>fork</h2>
+<p><a href="http://www.ahlinux.com/start/kernel/10313.html">關於linux程序間的close-on-exec機制</a></p>
+<blockquote>
+<p>一般我們會呼叫exec執行另一個程式，此時會用全新的程式替換子程序的正文，資料，堆和棧等。此時儲存檔案描述符的變數當然也不存在 了，我們就無法關閉無用的檔案描述符了。所以通常我們會fork子程序後在子程序中直接執行close關掉無用的檔案描述符，然後再執行exec。<br>
+但是在複雜系統中，有時我們fork子程序時已經不知道打開了多少個檔案描述符（包括socket控制代碼等），這此時進行逐一清理確實有很大難 度。我們期望的是能在fork子程序前開啟某個檔案控制代碼時就指定好：“這個控制代碼我在fork子程序後執行exec時就關閉”。其即時有這樣的方法的：即所 謂 的 close-on-exec。<br>
+回到我們的應用場景中來，只要我們在建立socket的時候加上 SOCK_CLOEXEC標誌，就能夠達到我們要求的效果，在fork子程序中執行exec的時候，會清理掉父程序建立的socket。</p>
+</blockquote>
+<span id="more"></span>
+<p><a href="http://stackoverflow.com/questions/395877/are-child-processes-created-with-fork-automatically-killed-when-the-parent-is">Are child processes created with fork() automatically killed when the parent is killed?</a></p>
+<blockquote>
+<p>No. If the parent is killed, children become children of the init process (that has the process id 1 and is launched as the first user process by the kernel).<br>
+The init process checks periodically for new children, and kills them if they have exited (thus freeing resources that are allocated by their return value).</p>
+</blockquote>
+<p><a href="http://stackoverflow.com/questions/284325/how-to-make-child-process-die-after-parent-exits">How to make child process die after parent exits?</a></p>
+<blockquote>
+<p>Child can ask kernel to deliver SIGHUP (or other signal) when parent dies by specifying option PR_SET_PDEATHSIG in prctl() syscall like this:<br>
+prctl(PR_SET_PDEATHSIG, SIGHUP);<br>
+See man 2 prctl for details.</p>
+</blockquote>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-cn-nohup/">Linux 技巧：讓程序在後臺可靠執行的幾種方法</a></p>
+<h2 id="线程实现"><a class="header-anchor" href="#线程实现"></a>執行緒實現</h2>
+<h3 id="LinuxThreads的不足"><a class="header-anchor" href="#LinuxThreads的不足"></a>LinuxThreads的不足</h3>
+<blockquote>
+<p>按照POSIX定義，同一程序的所有執行緒應該共享一個程序id和父程序id，這在目前的&quot;一對一&quot;模型下是無法實現的。<br>
+由於非同步訊號是核心以程序為單位分發的，而LinuxThreads的每個執行緒對核心來說都是一個程序，且沒有實現&quot;執行緒組&quot;，因此，某些語義不符合POSIX標準，比如沒有實現向程序中所有執行緒傳送訊號，README對此作了說明。<br>
+LinuxThreads將每個程序的執行緒最大數目定義為1024，但實際上這個數值還受到整個系統的總程序數限制，這又是由於執行緒其實是核心程序。<br>
+管理執行緒容易成為瓶頸，這是這種結構的通病；同時，管理執行緒又負責使用者執行緒的清理工作，因此，儘管管理執行緒已經遮蔽了大部分的訊號，但一旦管理執行緒死亡，使用者執行緒就不得不手工清理了，而且使用者執行緒並不知道管理執行緒的狀態，之後的執行緒建立等請求將無人處理。<br>
+LinuxThreads中的執行緒同步很大程度上是建立在訊號基礎上的，這種通過核心複雜的訊號處理機制的同步方式，效率一直是個問題。</p>
+</blockquote>
+<h3 id="其他的线程实现机制"><a class="header-anchor" href="#其他的线程实现机制"></a>其他的執行緒實現機制</h3>
+<blockquote>
+<p>LinuxThreads的問題，特別是相容性上的問題，嚴重阻礙了Linux上的跨平臺應用（如Apache）採用多執行緒設計，從而使得Linux上的執行緒應用一直保持在比較低的水平。在Linux社群中，已經有很多人在為改進執行緒效能而努力，其中既包括使用者級執行緒庫，也包括核心級和使用者級配合改進的執行緒庫。目前最為人看好的有兩個專案，一個是RedHat公司牽頭研發的NPTL（Native Posix Thread Library），另一個則是IBM投資開發的NGPT（Next Generation Posix Threading），二者都是圍繞完全相容POSIX 1003.1c，同時在核內和核外做工作以而實現多對多執行緒模型。這兩種模型都在一定程度上彌補了LinuxThreads的缺點，且都是重起爐灶全新設計的。</p>
+</blockquote>
+<p><a href="http://www.ibm.com/developerworks/cn/linux/l-threading.html">Linux 執行緒模型的比較：LinuxThreads 和 NPTL</a></p>
+<blockquote>
+<p>LinuxThreads 的限制已經在 NPTL 以及 LinuxThreads 後期的一些版本中得到了克服。例如，最新的 LinuxThreads 實現使用了執行緒註冊來定位執行緒本地資料；例如在 Intel® 處理器上，它就使用了 %fs 和 %gs 段暫存器來定位訪問執行緒本地資料所使用的虛擬地址。儘管這個結果展示了 LinuxThreads 所採納的一些修改的改進結果，但是它在更高負載和壓力測試中，依然存在很多問題，因為它過分地依賴於一個管理執行緒，使用它來進行訊號處理等操作。<br>
+您應該記住，在使用 LinuxThreads 構建庫時，需要使用 -D_REENTRANT 編譯時標誌。這使得庫執行緒是安全的。<br>
+最後，也許是最重要的事情，請記住 LinuxThreads 專案的建立者已經不再積極更新它了，他們認為 NPTL 會取代 LinuxThreads。<br>
+LinuxThreads 的缺點並不意味著 NPTL 就沒有錯誤。作為一個面向 SMP 的設計，NPTL 也有一些缺點。我曾經看到過在最近的 Red Hat 核心上出現過這樣的問題：一個簡單執行緒在單處理器的機器上執行良好，但在 SMP 機器上卻掛起了。我相信在 Linux 上還有更多工作要做才能使它具有更好的可伸縮性，從而滿足高階應用程式的需求。</p>
+</blockquote>
+<h2 id="SIGNAL"><a class="header-anchor" href="#SIGNAL"></a>SIGNAL</h2>
+<p><a href="http://programmergamer.blogspot.jp/2013/05/clarification-on-sigint-sigterm-sigkill.html">Clarification on SIGKILL, SIGTERM, SIGINT, SIGQUIT, SIGSTP and SIGHUP</a></p>
+<blockquote>
+<ul>
+<li>SIGKILL: kill -9</li>
+<li>SIGTERM: kill</li>
+<li>SIGINT: Ctrl+C (The difference between SIGINT and SIGTERM is that the former can be sent from a terminal as input characters.)</li>
+<li>SIGQUIT Ctrl+\ (generates a core dump of the process and also cleans up resources held up by a process.)</li>
+<li>SIGSTP Ctrl+Z (Suspends a process. The process can be resumed by sending a SIGCONT signal.)</li>
+<li>SIGHUP Ctrl+D (Hangs up a process when the controlling terminal is disconnected.)</li>
+</ul>
+</blockquote>
+<p><a href="http://www.spongeliu.com/165.html">Linux核心訊號處理機制介紹</a></p>
+<blockquote>
+<p>如果想要程序捕獲某個訊號，然後作出相應的處理，就需要註冊訊號處理函式。同中斷類似，核心也為每個程序準備了一個訊號向量表,訊號向量表中記錄著每個訊號所對應的處理機制，預設情況下是呼叫預設處理機制。當程序為某個訊號註冊了訊號處理程序後，發生該訊號時，核心就會呼叫註冊的函式。<br>
+訊號是非同步的，一個程序不可能等待訊號的到來，也不知道訊號會到來，那麼，程序是如何發現和接受訊號呢？實際上，訊號的接收不是由使用者程序來完成的，而是由核心代理。當一個程序P2向另一個程序P1傳送訊號後，核心接受到訊號，並將其放在P1的訊號隊列當中。當P1再次陷入核心態時，會檢查訊號佇列，並根據相應的訊號調取相應的訊號處理函式。</p>
+</blockquote>
+<h2 id="内核态与用户态"><a class="header-anchor" href="#内核态与用户态"></a><a href="http://jakielong.iteye.com/blog/771663">核心態與使用者態</a></h2>
+<blockquote>
+<p>Intel x86架構的CPU來說一共有0~3四個特權級，0級最高，3級最低，硬體上在執行每條指令時都會對指令所具有的特權級做相應的檢查，相關的概念有CPL、DPL和RPL<br>
+使用者態切換到核心態的3種方式：系統呼叫、異常、外圍裝置的中斷。其中系統呼叫可以認為是使用者程序主動發起的，異常和外圍裝置中斷則是被動的。<br>
+從觸發方式上看，可以認為存在前述3種不同的型別，但是從最終實際完成由使用者態到核心態的切換操作上來說，涉及的關鍵步驟是完全一致的，沒有任何區別，都相當於執行了一箇中斷響應的過程，因為系統呼叫實際上最終是中斷機制實現的，而異常和中斷的處理機制基本上也是一致的。</p>
+<p>涉及到由使用者態切換到核心態的步驟主要包括：</p>
+<ol>
+<li>從當前程序的描述符中提取其核心棧的ss0及esp0資訊。</li>
+<li>使用ss0和esp0指向的核心棧將當前程序的cs,eip,eflags,ss,esp資訊儲存起來，這個過程也完成了由使用者棧到核心棧的切換過程，同時儲存了被暫停執行的程式的下一條指令。</li>
+<li>將先前由中斷向量檢索得到的中斷處理程序的cs,eip資訊裝入相應的暫存器，開始執行中斷處理程序，這時就轉到了核心態的程式執行了。</li>
+</ol>
+<p>核心態程式執行完畢時如果要從核心態返回使用者態，可以通過執行指令iret來完成，指令iret會將先前壓棧的進入核心態前的cs,eip,eflags,ss,esp資訊從棧裡彈出，載入到各個對應的暫存器中，重新開始執行使用者態的程式。</p>
+<p>處理器總處於以下狀態中的一種：</p>
+<ol>
+<li>核心態，運行於程序上下文，核心代表程序運行於核心空間；</li>
+<li>核心態，運行於中斷上下文，核心代表硬體運行於核心空間；</li>
+<li>使用者態，運行於使用者空間。</li>
+</ol>
+</blockquote>
+<h2 id="系统调用"><a class="header-anchor" href="#系统调用"></a>系統呼叫</h2>
+<p>strace常用來跟蹤程序執行時的系統呼叫和所接收的訊號。 在Linux世界，程序不能直接訪問硬體裝置，當程序需要訪問硬體裝置(比如讀取磁碟檔案，接收網路資料等等)時，必須由使用者態模式切換至核心態模式，通過系統呼叫訪問硬體裝置。strace可以跟蹤到一個程序產生的系統呼叫,包括引數，返回值，執行消耗的時間。<br>
+GDB則主要依賴一個系統函式ptrace。<br>
+Windows上的替代物則是WinDbg的Logger.exe和wt除錯命令，以及Process Monitor則工具。</p>
+<h2 id="中断及IO调度"><a class="header-anchor" href="#中断及IO调度"></a>中斷及IO排程</h2>
+<p><a href="http://blog.csdn.net/zqixiao_09/article/details/50876866">Linux 裝置驅動開發 —— Tasklets 機制淺析</a></p>
+<blockquote>
+<p>tasklet是I/O驅動程式中實現可延遲函式的首選方法。</p>
+</blockquote>
+<p><a href="http://blog.chinaunix.net/uid-27177626-id-3438994.html">中斷處理程序&amp;中斷服務例程</a><br>
+<img src="http://blog.chinaunix.net/attachment/201212/13/27177626_1355390534Khaa.png" alt=""></p>
+<p><a href="https://stackoverflow.com/questions/13341870/signals-and-interrupts-a-comparison">Signals and interrupts a comparison</a></p>
+<blockquote>
+<p>Interrupts can be viewed as a mean of communication between the CPU and the OS kernel. Signals can be viewed as a mean of communication between the OS kernel and OS processes.<br>
+Interrupts may be initiated by the CPU (exceptions - e.g.: divide by zero, page fault), devices (hardware interrupts - e.g: input available), or by a CPU instruction (traps - e.g: syscalls, breakpoints). They are eventually managed by the CPU, which &quot;interrupts&quot; the current task, and invokes an OS-kernel provided ISR/interrupt handler.<br>
+Signals may be initiated by the OS kernel (e.g: SIGFPE, SIGSEGV, SIGIO), or by a process(kill()). They are eventually managed by the OS kernel, which delivers them to the target thread/process, invoking either a generic action (ignore, terminate, terminate and dump core) or a process-provided signal handler.<br>
+Hardware interrupts can also generate signals, like a keyboard interrupt generates SIGINT. Thus interrupts and signals are closely tied to each other.</p>
+</blockquote>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/kernel/interrupt/">Linux 2.4.x核心軟中斷機制</a></p>
+<p><a href="http://blog.csdn.net/zhangskd/article/details/21992933">硬中斷、軟中斷</a></p>
+<blockquote>
+<p>中斷：通常被定義成一個事件，該事件改變處理器執行的指令順序。這樣的事件與cpu晶片外部電路產生的電訊號相對應。<br>
+中斷的產生：每個能夠發出中斷請求的硬體裝置控制器都有一條稱為IRQ的輸出線（中斷線）。所有的IRQ線都與一箇中斷控制器的輸入引腳相連，中斷控制器與cpu的intr引腳相連。<br>
+中斷向量：每個中斷由0-255之間的一個8位數來標識。稱為中斷向量。<br>
+中斷描述符表：IDT是一個系統表，它與每一箇中斷或者異常向量相聯絡，每一個向量在表中有相應的中斷處理程 序的入口地址。cpu的idtr暫存器執行IDT表的物理基地址。<br>
+硬中斷是由硬體產生的，比如，像磁碟，網絡卡，鍵盤，時鐘等。每個裝置或裝置集都有它自己的IRQ（中斷請求）。基於IRQ，CPU可以將相應的請求分發到對應的硬體驅動上（注：硬體驅動通常是核心中的一個子程式，而不是一個獨立的程序）。<br>
+中斷的硬體處理：在核心被init程序初始化後，cpu執行在保護模式下。當執行一條指令後，sc和eip這對暫存器包含了下一條將要執行的指令的邏輯地址。在執行這條指令之前，cpu控制單元會檢查在執行前一條指令時是否發生了一箇中斷。如果發生了，cpu控制單元處理中斷。<br>
+中斷與訊號的區別：軟中斷通常是硬中斷服務程式對核心的中斷。訊號則是由核心或者其他程序對某個程序的中斷。<br>
+硬中斷可以直接中斷CPU。它會引起核心中相關的程式碼被觸發。對於那些需要花費一些時間去處理的程序，中斷程式碼本身也可以被其他的硬中斷中斷。<br>
+對於時鐘中斷，核心排程程式碼會將當前正在執行的程序掛起，從而讓其他的程序來執行。它的存在是為了讓排程程式碼（或稱為排程器）可以排程多工。<br>
+軟中斷的處理非常像硬中斷。然而，它們僅僅是由當前正在執行的程序所產生的。<br>
+軟中斷並不會直接中斷CPU。也只有當前正在執行的程式碼（或程序）才會產生軟中斷。這種中斷是一種需要核心為正在執行的程序去做一些事情（通常為I/O）的請求。有一個特殊的軟中斷是Yield呼叫，它的作用是請求核心排程器去檢視是否有一些其他的程序可以執行。<br>
+int n - 觸發軟中斷n。相應的中斷處理函式的地址為：中斷向量表地址 + 4 * n。軟體中斷處理程序是由作業系統提供的為保證系統非同步執行的機制。如在linux下由使用者態向內核態轉換需要呼叫0x80軟體中斷。軟中斷是實現系統API函式呼叫的手段。<br>
+中斷巢狀：Linux下硬中斷是可以巢狀的，但是沒有優先順序的概念，也就是說任何一個新的中斷都可以打斷正在執行的中斷，但同種中斷除外。軟中斷不能巢狀，但相同型別的軟中斷可以在不同CPU上並行執行。</p>
+</blockquote>
+<h2 id="文件系统"><a class="header-anchor" href="#文件系统"></a>檔案系統</h2>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/">Linux 檔案系統剖析</a><br>
+<img src="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/figure1.gif" alt="Linux 檔案系統元件的體系結構"></p>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-virtual-filesystem-switch/">Linux 虛擬系統檔案交換器剖析</a></p>
+<p><a href="http://blog.chinaunix.net/uid-7828352-id-3233062.html">linux檔案系統中superblock,inode,dentry及file的關係</a></p>
+<blockquote>
+<p>需要注意的幾點如下所示：</p>
+<ol>
+<li>程序每開啟一個檔案，就會有一個file結構與之對應。同一個程序可以多次開啟同一個檔案而得到多個不同的file結構，file結構描述被開啟檔案的屬性，如檔案的當前偏移量等資訊。</li>
+<li>兩個不同的file結構可以對應同一個dentry結構。程序多次開啟同一個檔案時，對應的只有一個dentry結構。Dentry結構儲存目錄項和對應檔案（inode）的資訊。</li>
+<li>在儲存介質中，每個檔案對應唯一的inode結點，但是每個檔案又可以有多個檔名。即可以通過不同的檔名訪問同一個檔案。這裡多個檔名對應一個檔案的關係在資料結構中表示就是dentry和inode的關係。</li>
+<li>Inode中不儲存檔案的名字，它只儲存節點號；而dentry則儲存有名字和與其對應的節點號，所以就可以通過不同的dentry訪問同一個inode。</li>
+<li>不同的dentry則是同個檔案連結（ln命令）來實現的。</li>
+</ol>
+</blockquote>
+<p><a href="https://superuser.com/questions/303040/how-do-file-permissions-apply-to-symlinks">How do file permissions apply to symlinks?</a><br>
+macos不考慮，一般的linux在chmod符號連結時其實作用於指向的檔案本身，但chmod在有些情況下是會跳過涉及符號連結的情況的。</p>
+<p><a href="https://unix.stackexchange.com/questions/12769/symbolic-link-permissions">Symbolic link permissions</a><br>
+許可權是記錄在inode上的，符號連結最終指向的也是同一個inode。</p>
+<p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">EXT2 檔案系統</a></p>
+<blockquote>
+<p>我們將 inode 與 block 區塊用圖解來說明一下，如下圖所示，檔案系統先格式化出 inode 與 block 的區塊，假設某一個檔案的屬性與許可權資料是放置到 inode 4 號(下圖較小方格內)，而這個 inode 記錄了檔案資料的實際放置點為 2, 7, 13, 15 這四個 block 號碼，此時我們的作業系統就能夠據此來排列磁碟的閱讀順序，可以一口氣將四個 block 內容讀出來！ 那麼資料的讀取就如同下圖中的箭頭所指定的模樣了。<br>
+<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="inode/block 資料存取示意圖"></p>
+<p>這種資料存取的方法我們稱為索引式檔案系統(indexed allocation)。那有沒有其他的慣用檔案系統可以比較一下啊？ 有的，那就是我們慣用的閃盤(快閃記憶體)，閃盤使用的檔案系統一般為 FAT 格式。FAT 這種格式的檔案系統並沒有 inode 存在，所以 FAT 沒有辦法將這個檔案的所有 block 在一開始就讀取出來。每個 block 號碼都記錄在前一個 block 當中， 他的讀取方式有點像底下這樣：<br>
+<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="FAT檔案系統資料存取示意圖"><br>
+上圖中我們假設檔案的資料依序寫入1-&gt;7-&gt;4-&gt;15號這四個 block 號碼中， 但這個檔案系統沒有辦法一口氣就知道四個 block 的號碼，他得要一個一個的將 block 讀出後，才會知道下一個 block 在何處。 如果同一個檔案資料寫入的 block 分散的太過厲害時，則我們的磁碟讀取頭將無法在磁碟轉一圈就讀到所有的資料， 因此磁碟就會多轉好幾圈才能完整的讀取到這個檔案的內容！</p>
+<p>常常會聽到所謂的『碎片整理』吧？ 需要碎片整理的原因就是檔案寫入的 block 太過於離散了，此時檔案讀取的效能將會變的很差所致。 這個時候可以透過碎片整理將同一個檔案所屬的 blocks 彙整在一起，這樣資料的讀取會比較容易啊！ 想當然爾，FAT 的檔案系統需要經常的碎片整理一下，那麼 Ext2 是否需要磁碟重整呢？</p>
+<p>由於 Ext2 是索引式檔案系統，基本上不太需要常常進行碎片整理的。但是如果檔案系統使用太久， 常常刪除/編輯/新增檔案時，那麼還是可能會造成檔案資料太過於離散的問題，此時或許會需要進行重整一下的。</p>
+</blockquote>
+<p><a href="http://blog.csdn.net/cywosp/article/details/38965239">每天進步一點點——Linux中的檔案描述符與開啟檔案之間的關係</a><br>
+<img src="http://img.blog.csdn.net/20140831224917875?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvY3l3b3Nw/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt=""></p>
+<p>SUID(Set UID)是讓執行一個可執行程式的process擁有owner的許可權，如passwd程式修改/etc/passwd檔案。<br>
+SGID(Set GID)可以設定在目錄上，也可以設定在檔案上。設定在目錄上是強制本目錄下新建的（一級）檔案和（一級）目錄的group自動變為該目錄的group。而設定在檔案上，則是讓執行一個可執行程式的process擁有該目錄group的許可權。<br>
+SBIT（Sticky Bit）設定在目錄上，該目錄下的（一級）檔案和目錄只有owner和root可以刪除。</p>
+<p>Linux的chattr和lsattr可以達到和NTFS許可權一樣複雜的功能。</p>
+<p>The difference between fsync() and fdatasync() is that the later does not necessarily update the meta-data associated with a file – such as the “last modified” date – but only the file data.</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/linux-process-kernel-and-file-system-summary/">https://xnerv.wang/zh-tw/linux-process-kernel-and-file-system-summary/</a></p>
+</div>
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#fork"><span class="toc-text">fork</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%E5%AE%9E%E7%8E%B0"><span class="toc-text">執行緒實現</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#LinuxThreads%E7%9A%84%E4%B8%8D%E8%B6%B3"><span class="toc-text">LinuxThreads的不足</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E7%9A%84%E7%BA%BF%E7%A8%8B%E5%AE%9E%E7%8E%B0%E6%9C%BA%E5%88%B6"><span class="toc-text">其他的執行緒實現機制</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SIGNAL"><span class="toc-text">SIGNAL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E6%A0%B8%E6%80%81%E4%B8%8E%E7%94%A8%E6%88%B7%E6%80%81"><span class="toc-text">核心態與使用者態</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8"><span class="toc-text">系統呼叫</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%AD%E6%96%AD%E5%8F%8AIO%E8%B0%83%E5%BA%A6"><span class="toc-text">中斷及IO排程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F"><span class="toc-text">檔案系統</span></a></li></ol></nav>
+  </aside>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/everything-you-never-wanted-to-know-about-dlls-cn/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 04</span>
+      <span class="post-nav-title">關於DLL的一些你不會想要知道的知識</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/all-truths-about-python-encoding-problem/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 06</span>
+      <span class="post-nav-title">徹底研究Python的編碼問題</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>
