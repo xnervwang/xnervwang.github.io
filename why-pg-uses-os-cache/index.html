@@ -60,32 +60,18 @@
 
 <main id="main" class="main">
 
-<article class="post">
-  <p class="post-kicker"><a href="/categories/DBMS/">DBMS</a><span class="sep" aria-hidden="true">·</span>NO. 14</p>
+<article class="post meta-inline">
+  <p class="post-kicker"><a href="/categories/DBMS/">DBMS</a><span class="sep" aria-hidden="true">·</span>No. 14</p>
   <h1 class="post-title">为什么PostgreSQL要使用OS缓存？</h1>
-  <aside class="post-meta">
-    <dl>
-      <div class="meta-item">
-        <dt>DATE</dt>
-        <dd><time datetime="2020-01-01T18:47:00-08:00">2020 年 1 月 1 日</time></dd>
-      </div>
-      <div class="meta-item">
-        <dt>TAGS</dt>
-        <dd><ul class="meta-tags">
-          <li><a href="/tags/%E5%8E%9F%E5%88%9B/">原创</a></li>
-          <li><a href="/tags/DBMS/">DBMS</a></li>
-          <li><a href="/tags/PostgreSQL/">PostgreSQL</a></li>
-          <li><a href="/tags/PG/">PG</a></li>
-        </ul></dd>
-      </div>
-      <div class="meta-item">
-        <dt>READING</dt>
-        <dd>约 3 分钟
-          <span class="meta-count">729 字<span class="sep" aria-hidden="true">·</span>144 词</span>
-        </dd>
-      </div>
-    </dl>
-  </aside>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2020-01-01T18:47:00-08:00">2020 年 1 月 1 日</time><span>约 3 分钟</span><span>729 字</span><span>144 词</span></p>
+    <ul class="post-info-tags" aria-label="标签">
+      <li><a href="/tags/%E5%8E%9F%E5%88%9B/">原创</a></li>
+      <li><a href="/tags/DBMS/">DBMS</a></li>
+      <li><a href="/tags/PostgreSQL/">PostgreSQL</a></li>
+      <li><a href="/tags/PG/">PG</a></li>
+    </ul>
+  </div>
   <div class="post-body prose drop-cap"><p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
 <p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
 <span id="more"></span>
@@ -97,15 +83,15 @@
 <p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
 <p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
 <hr>
-<p><strong>本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></strong></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
 </div>
   <nav class="post-nav">
     <a class="post-nav-older" href="/why-docker-has-ability-to-run-different-linux-distribution/" rel="prev">
-      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>NO. 13</span>
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 13</span>
       <span class="post-nav-title">为什么Docker能运行不同的Linux发行版？</span>
     </a>
     <a class="post-nav-newer" href="/the-first-time-to-buy-and-use-raspberry-in-usa/" rel="next">
-      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>NO. 15</span>
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 15</span>
       <span class="post-nav-title">在美国第一次购买和使用树莓派时遇到的一些问题</span>
     </a>
   </nav>
@@ -135,7 +121,7 @@
   </div>
 </div>
 
-<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"正在载入索引…","empty":"没有找到相关文章","hits":"找到 %s 篇","failed":"索引载入失败"},"top":{"label":"回到顶部"},"zoom":{"close":"关闭"}}</script>
+<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"加载中…","empty":"没有找到相关文章","hits":"找到 %s 篇文章","failed":"搜索数据加载失败"},"top":{"label":"回到顶部"},"zoom":{"close":"关闭"}}</script>
 <script src="/js/sphene.js" defer></script>
 </body>
 </html>
