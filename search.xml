@@ -1,6 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>彻底研究Python的编码问题</title>
+    <url>/all-truths-about-python-encoding-problem/</url>
+    <content><![CDATA[<p>Python的初学者（以及很多熟练工）相信都遇到过下面的运行时错误信息：</p>
+<blockquote>
+<p>UnicodeDecodeError: ‘ASCII’ codec can’t decode byte 0xe4 in position 0: ordinal not in range(128)</p>
+</blockquote>
+<p>然后百度一下发现说明这个问题的网页有一大把，基本无非是下面两种解决方案：</p>
+<ol>
+<li>在Python文件的开头加一句<code>#coding=utf-8</code>。</li>
+<li>在代码中加入：</li>
+</ol>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> sys</span><br><span class="line">reload(sys)</span><br><span class="line">sys.setdefaultencoding(<span class="string">&#x27;utf8&#x27;</span>)</span><br></pre></td></tr></table></figure>
+<p>一般大家的做法是把两者都加上，然后问题一般也会得到解决。但很少有人会去深究过Python会什么会产生这样的编码问题，以及为什么通过加上面的代码可以解决这个问题。作为一个合格的程序员，遇到这种问题就应该追根究底 :)</p>
+<span id="more"></span>
+<h2 id="string与Unicode-string"><a class="header-anchor" href="#string与Unicode-string"></a>string与Unicode string</h2>
+<p>Python的编码问题一般只在Python2.x中存在，在Python3.x中则基本不会遇到这样的问题。根本原因在于Python2.x中存在两种字符串：string和Unicode string，两者都继承自basic string。</p>
+<p>string类似于C语言中的char*，或者C++中的std::string，本质上都是byte数组，本身不具备特定的encoding类型，而是由string的使用者决定的。例如向string中写入一个汉字，如果是UTF-8编码，则可能是三个char（或者更多），如果是GBK编码，则可能是两个char，但对于Python解释器，它并不清楚string用的是encoding，一切都是bytes。。。</p>
+<p>而Unicode string则明确地存储了Unicode编码的字符串。在Python2.x中，<code>a1=&quot;abc&quot;;</code>，a1就是一个string（是什么编码还不确定，等下再谈）。而<code>a2=u&quot;abc&quot;;</code>，a2就是一个Unicode string。</p>
+<h2 id="C-C-中的文件编码和字符串编码"><a class="header-anchor" href="#C-C-中的文件编码和字符串编码"></a>C/C++中的文件编码和字符串编码</h2>
+<p>C/C++不仅仅是一种编程语言，更是一个深入了解计算机底层原理的窗口和机会。我们先回过头来看看C/C++中是如何处理文件编码和字符串编码的问题的。以VC为例，VC下有两个编码的选项，分为Source encoding和Execution encoding。前者指定了源文件的编码（这比<a href="https://en.wikipedia.org/wiki/Byte_order_mark">BOM</a>更准确），后者是字符串常量等的编码。简单说，如果指定Source encoding为GBK，同时指定Execution encoding为UTF-8，则首先所有的源文件必须用GBK编码保存，否则VC在读入源文件时可能会无法解码其中的一些字符。同时，像<code>const char* a3=&quot;中文&quot;;</code>这样的常量字符串赋值语句，a3就是使用了UTF-8编码保存的字符串。在中文Windows系统下，如果不特意设置这两种编码，VC则一般使用的是system default encoding。</p>
+<p>（参考 <a href="https://stackoverflow.com/questions/9739070/char-encoding">Char * encoding</a>, <a href="https://msdn.microsoft.com/en-us/library/mt708818.aspx">/execution-charset (Set Execution Character Set)</a>, <a href="https://msdn.microsoft.com/en-us/library/mt708819.aspx">/source-charset (Set Source Character Set)</a>。）</p>
+<h2 id="Python中的文件编码和字符串编码"><a class="header-anchor" href="#Python中的文件编码和字符串编码"></a>Python中的文件编码和字符串编码</h2>
+<p>对比C/C++处理编码的方法，我们再看看Python是怎么做的。</p>
+<p>首先，类似于Source encoding，Python可以通过在文件开头加上<code>#coding=utf-8</code>这句来向Python解析器指明本py源文件的编码。然后，麻烦事情来了，与C/C++中的Execution encoding有很大的不同，对于Python2.x的string而言，对其用字符串常量赋值时，string中存储的encoding，是跟<code>#coding=utf-8</code>挂钩的，而不是像C++中的Execution encoding一样有一个单独的选项来指定。也就是说，如果指定了<code>#coding=utf-8</code>，那么在运行时，<code>a1=&quot;中文&quot;</code>就会用UTF-8编码来存储和读取变量a1，如果没有设置<code>#coding=utf-8</code>及其它任何<code>#coding=xxx</code>，那么就是用默认的ASCII编码，但显然ASCII是无法编码<code>&quot;中文&quot;</code>的，于是在运行时你就会看到类似下面的报错：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">SyntaxError: Non-ASCII character <span class="string">&#x27;\xe4&#x27;</span> <span class="keyword">in</span> file D:\test.py on line <span class="number">1</span>, but no encoding declared; see http://python.org/dev/peps/pep-0263/ <span class="keyword">for</span> details</span><br></pre></td></tr></table></figure>
+<p>而关于<code>sys.defaultencoding</code>，这个在没有明确指明解码方式的时候使用。比如有如下代码：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="comment">#! /usr/bin/env python</span></span><br><span class="line"><span class="comment"># -*- coding: utf-8 -*-</span></span><br><span class="line">s = <span class="string">&#x27;中文&#x27;</span></span><br><span class="line">s.encode(<span class="string">&#x27;gb18030&#x27;</span>)</span><br></pre></td></tr></table></figure>
+<p>这句代码将<code>s</code>（string类型）重新编码为<code>gb18030</code>的格式（仍然是string类型）， Python会自动的先将<code>s</code>解码为<code>Unicode string类型</code>，然后再编码成<code>gb18030</code>。因为解码是Python自动进行的，我们没有指明解码方式，Python就会使用<code>sys.defaultencoding</code>指明的方式来解码。很多情况下<code>sys.defaultencoding</code>是ASCII，如果<code>s</code>不是这个类型就会出错。</p>
+<p>拿上面的情况来说，我的<code>sys.defaultencoding</code>是ASCII，而<code>s</code>的编码方式和文件的编码方式一致，是UTF-8的，所以出错了:</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">UnicodeDecodeError: <span class="string">&#x27;ascii&#x27;</span> codec can<span class="string">&#x27;t decode byte 0xe4 in position 0: ordinal not in range(128)</span></span><br></pre></td></tr></table></figure>
+<p>但是<code>sys.setdefaultencoding('utf8')</code>有的时候也会导致一些意想不到的问题，所以目前网上主流意见是不推荐使用 。例如这篇文章中提到使用<code>sys.setdefaultencoding</code>可能会遇到的一些问题：<a href="https://anonbadger.wordpress.com/2015/06/16/why-sys-setdefaultencoding-will-break-code/">Why sys.setdefaultencoding() will break code</a></p>
+<p>在Python3.x中，编码的问题基本不存在了，也没有了sys.setsystemencoding。因为Python3.x取消了string，只有Unicode string，也避免了很多编码转换的问题。</p>
+<h2 id="关于-coding-utf-8"><a class="header-anchor" href="#关于-coding-utf-8"></a>关于<code>#coding:utf-8</code></h2>
+<p><code>#coding:utf-8</code>指引Python解释器如何读取整个py文件，有些IDE也会根据这个comment来自动决定保存格式及显示格式，应该与py文件的保存格式一致。</p>
+<p>根据<a href="http://www.python.org/dev/peps/pep-0263/">PEP 263 -- Defining Python Source Code Encodings</a>中的说明，其实写成<code>#coding=utf-8</code>，<code>#coding:utf-8</code>或者<code>#-*- coding:utf-8 -*-</code>都是可以的，正则定义为<code>coding[:=]\s*([-\w.]+)</code>。</p>
+<h2 id="encode-decode"><a class="header-anchor" href="#encode-decode"></a>encode/decode</h2>
+<p>encode是将Unicode string转化为指定encoding编码的string，而decode是将某种encoding编码的string转化为Unicode string。</p>
+<p>如果decode指定错了encoding，例如，假设<code>a1</code>已经是Unicode编码的字符串变量，执行：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="built_in">print</span> a1.decode(<span class="string">&#x27;utf-8&#x27;</span>)</span><br></pre></td></tr></table></figure>
+<p>则可能报错：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">Traceback (most recent call last):</span><br><span class="line"></span><br><span class="line">...</span><br><span class="line"></span><br><span class="line">  File <span class="string">&quot;C:\Python27\lib\encodings\utf_8.py&quot;</span>, line <span class="number">16</span>, <span class="keyword">in</span> decode</span><br><span class="line">    <span class="keyword">return</span> codecs.utf_8_decode(<span class="built_in">input</span>, errors, <span class="literal">True</span>)</span><br><span class="line">UnicodeEncodeError: <span class="string">&#x27;ascii&#x27;</span> codec can<span class="string">&#x27;t encode character u&#x27;</span>\u3010<span class="string">&#x27; in position 0: ordinal not in range(128)</span></span><br></pre></td></tr></table></figure>
+<h3 id="print-sys-xxx-write"><a class="header-anchor" href="#print-sys-xxx-write"></a>print/sys.xxx.write</h3>
+<p>print和sys.xxx.write在输出unicode-object string时会自动转换编码为sys.xxx.encoding，无需自己来转。<br>
+但是，如果是utf8 string，而当前环境是Windows，则输出显然会乱码。如果是中文版Windows，用的是GB编码（code page 936）。如果是英文版Windows，用的可能是ANSI编码（code page 1252）。</p>
+<h2 id="最佳实践"><a class="header-anchor" href="#最佳实践"></a>最佳实践</h2>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/all-truths-about-python-encoding-problem/">https://xnerv.wang/all-truths-about-python-encoding-problem/</a></p>
+]]></content>
+      <categories>
+        <category>编程语言</category>
+      </categories>
+      <tags>
+        <tag>编程语言</tag>
+        <tag>Python</tag>
+        <tag>原创</tag>
+        <tag>未完成</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>BOA的自动还款可能随时无故取消，不会提前通知</title>
     <url>/bank-of-america-silent-autopay-cancellation-credit-score-drop/</url>
     <content><![CDATA[<p>如果你使用美国银行（Bank of America, BOA, BofA）的信用卡，需要特别注意他们的自动还款（autopay）功能。按理说，自动还款应该让还款更方便，但根据我的经历，以及很多其他用户的反馈，BOA的自动还款可能会在没有任何通知的情况下被取消，导致逾期还款，影响信用评分。建议大家设个每月提醒，定期检查自己的自动还款状态，以免被坑。</p>
@@ -34,9 +93,48 @@
         <category>美国生活</category>
       </categories>
       <tags>
+        <tag>原创</tag>
         <tag>美国生活</tag>
         <tag>银行</tag>
-        <tag>原创</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>BOA&#39;s autopay can randomly cancel itself without warning</title>
+    <url>/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/</url>
+    <content><![CDATA[<p>If you use a Bank of America (BOA, BofA) credit card, it's important to be aware of widespread issues with their autopay system. While autopay is supposed to make payments easier, my experience - and that of many others - suggests that BOA's autopay can unexpectedly cancel itself without any notification, leading to missed payments and credit score damage. Setting up a monthly reminder to check your autopay status might help avoid surprises.</p>
+<span id="more"></span>
+<p>I had autopay set up from my Chase checking account to my BOA credit card for four years without any issues. Then, in November 2024, I was surprised to find a $15.70 late payment on my account. After investigating, I discovered that BOA had silently removed my autopay setting without sending any email or alert. This caused my credit score to drop by over 100 points, making it impossible for me to get a car loan as planned.</p>
+<p>During that time, I was dealing with personal matters and hadn't checked my BOA account for about 50 days. Since I had autopay set up, I wasn't worried about my payments. It wasn't until I logged in much later that I noticed the issue. Had I checked sooner, I could have caught the problem earlier, but I never expected my autopay to simply disappear.</p>
+<p>I contacted BOA customer service, and they initially admitted it was a system issue. However, they later refused to fix my credit report. I then escalated my complaint to the Better Business Bureau (BBB) and the Consumer Financial Protection Bureau (CFPB), but BOA still did not correct the issue.</p>
+<p>Eventually, after reaching out to BOA's executive team, I learned the real reason:</p>
+<blockquote>
+<p>When a BOA checking account is closed, all autopay settings under the customer's name are automatically deleted, even if the autopay was linked to a non-BOA account like Chase.</p>
+</blockquote>
+<p>I never received any notice about this policy, and BOA did not alert me when my autopay was canceled. Their response was essentially:</p>
+<blockquote>
+<p>&quot;Even though it was our system's issue, it's still your responsibility to check your autopay every month.&quot;</p>
+</blockquote>
+<p>This experience has made me more cautious with BOA's autopay system. I strongly recommend setting up a recurring reminder to manually verify your BOA autopay status every month, even if it has been working fine for years. You never know when it might cancel itself for some absurd, unexplained reason.</p>
+<p>If you're interested, many others have shared similar experiences:</p>
+<ul>
+<li><a href="https://www.reddit.com/r/CreditCards/comments/1be8ja1/boa_didnt_take_out_autopay_and_didnt_tell_me_now/">BOA didn't process autopay, didn't notify me, and now I have a 30-day late payment</a></li>
+<li><a href="https://www.reddit.com/r/personalfinance/comments/wrns8v/bank_of_america_cancels_autopay_without_telling/">BOA canceled my autopay without telling me – my credit score took a hit</a></li>
+<li><a href="https://www.reddit.com/r/CreditCards/comments/w1rh7g/bank_of_america_such_a_headache_for_autopay_of/">BOA's autopay setup is an absolute nightmare</a></li>
+<li><a href="https://www.reddit.com/r/CRedit/comments/1g6i386/trusted_bofa_autopay_and_now_i_have_a_late_fee/">I trusted BOA's autopay and now I have a late fee</a></li>
+<li><a href="https://www.reddit.com/r/CreditCards/comments/1fn8icm/bank_of_america_automatic_pay_is_a_joke/">BOA's autopay system is a joke</a></li>
+<li><a href="https://www.uscardforum.com/t/topic/280896">Another BOA autopay victim</a></li>
+</ul>
+<p><em>With the Consumer Financial Protection Bureau (CFPB) being dismantled by the federal government, consumer protections are becoming weaker, making it even more important for customers to stay vigilant with their banking services.</em></p>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/">https://xnerv.wang/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/</a></p>
+]]></content>
+      <categories>
+        <category>美国生活</category>
+      </categories>
+      <tags>
+        <tag>American Life</tag>
+        <tag>Bank</tag>
+        <tag>Original</tag>
       </tags>
   </entry>
   <entry>
@@ -369,8 +467,8 @@ Ref to <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-nrvo.
         <category>编程语言</category>
       </categories>
       <tags>
-        <tag>原创</tag>
         <tag>编程语言</tag>
+        <tag>原创</tag>
         <tag>C++</tag>
       </tags>
   </entry>
@@ -424,101 +522,74 @@ Ref to <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-nrvo.
       </tags>
   </entry>
   <entry>
-    <title>彻底研究Python的编码问题</title>
-    <url>/all-truths-about-python-encoding-problem/</url>
-    <content><![CDATA[<p>Python的初学者（以及很多熟练工）相信都遇到过下面的运行时错误信息：</p>
+    <title>IOCP的使用和技术内幕</title>
+    <url>/iocp-usage-and-inside/</url>
+    <content><![CDATA[<h2 id="IOCP-wiki"><a class="header-anchor" href="#IOCP-wiki"></a><a href="https://zh.wikipedia.org/wiki/IOCP">IOCP wiki</a></h2>
 <blockquote>
-<p>UnicodeDecodeError: ‘ASCII’ codec can’t decode byte 0xe4 in position 0: ordinal not in range(128)</p>
-</blockquote>
-<p>然后百度一下发现说明这个问题的网页有一大把，基本无非是下面两种解决方案：</p>
-<ol>
-<li>在Python文件的开头加一句<code>#coding=utf-8</code>。</li>
-<li>在代码中加入：</li>
-</ol>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> sys</span><br><span class="line">reload(sys)</span><br><span class="line">sys.setdefaultencoding(<span class="string">&#x27;utf8&#x27;</span>)</span><br></pre></td></tr></table></figure>
-<p>一般大家的做法是把两者都加上，然后问题一般也会得到解决。但很少有人会去深究过Python会什么会产生这样的编码问题，以及为什么通过加上面的代码可以解决这个问题。作为一个合格的程序员，遇到这种问题就应该追根究底 :)</p>
+<p>使用CreateIoCompletionPort函数创建IOCP，还可以把socket或文件句柄与IOCP关联起来。<br>
+一个线程，第一次调用GetQueuedCompletionStatus函数时，该线程变为关联了该IOCP的线程，直道下述三种情形之一发生：</p>
+<ul>
+<li>该线程退出；</li>
+<li>该线程调用GetQueuedCompletionStatus函数关联到其他的IOCP；</li>
+<li>该IOCP被关闭。</li>
+</ul>
+<p>即，一个线程在任何时刻最多关联一个IOCP。</p>
 <span id="more"></span>
-<h2 id="string与Unicode-string"><a class="header-anchor" href="#string与Unicode-string"></a>string与Unicode string</h2>
-<p>Python的编码问题一般只在Python2.x中存在，在Python3.x中则基本不会遇到这样的问题。根本原因在于Python2.x中存在两种字符串：string和Unicode string，两者都继承自basic string。</p>
-<p>string类似于C语言中的char*，或者C++中的std::string，本质上都是byte数组，本身不具备特定的encoding类型，而是由string的使用者决定的。例如向string中写入一个汉字，如果是UTF-8编码，则可能是三个char（或者更多），如果是GBK编码，则可能是两个char，但对于Python解释器，它并不清楚string用的是encoding，一切都是bytes。。。</p>
-<p>而Unicode string则明确地存储了Unicode编码的字符串。在Python2.x中，<code>a1=&quot;abc&quot;;</code>，a1就是一个string（是什么编码还不确定，等下再谈）。而<code>a2=u&quot;abc&quot;;</code>，a2就是一个Unicode string。</p>
-<h2 id="C-C-中的文件编码和字符串编码"><a class="header-anchor" href="#C-C-中的文件编码和字符串编码"></a>C/C++中的文件编码和字符串编码</h2>
-<p>C/C++不仅仅是一种编程语言，更是一个深入了解计算机底层原理的窗口和机会。我们先回过头来看看C/C++中是如何处理文件编码和字符串编码的问题的。以VC为例，VC下有两个编码的选项，分为Source encoding和Execution encoding。前者指定了源文件的编码（这比<a href="https://en.wikipedia.org/wiki/Byte_order_mark">BOM</a>更准确），后者是字符串常量等的编码。简单说，如果指定Source encoding为GBK，同时指定Execution encoding为UTF-8，则首先所有的源文件必须用GBK编码保存，否则VC在读入源文件时可能会无法解码其中的一些字符。同时，像<code>const char* a3=&quot;中文&quot;;</code>这样的常量字符串赋值语句，a3就是使用了UTF-8编码保存的字符串。在中文Windows系统下，如果不特意设置这两种编码，VC则一般使用的是system default encoding。</p>
-<p>（参考 <a href="https://stackoverflow.com/questions/9739070/char-encoding">Char * encoding</a>, <a href="https://msdn.microsoft.com/en-us/library/mt708818.aspx">/execution-charset (Set Execution Character Set)</a>, <a href="https://msdn.microsoft.com/en-us/library/mt708819.aspx">/source-charset (Set Source Character Set)</a>。）</p>
-<h2 id="Python中的文件编码和字符串编码"><a class="header-anchor" href="#Python中的文件编码和字符串编码"></a>Python中的文件编码和字符串编码</h2>
-<p>对比C/C++处理编码的方法，我们再看看Python是怎么做的。</p>
-<p>首先，类似于Source encoding，Python可以通过在文件开头加上<code>#coding=utf-8</code>这句来向Python解析器指明本py源文件的编码。然后，麻烦事情来了，与C/C++中的Execution encoding有很大的不同，对于Python2.x的string而言，对其用字符串常量赋值时，string中存储的encoding，是跟<code>#coding=utf-8</code>挂钩的，而不是像C++中的Execution encoding一样有一个单独的选项来指定。也就是说，如果指定了<code>#coding=utf-8</code>，那么在运行时，<code>a1=&quot;中文&quot;</code>就会用UTF-8编码来存储和读取变量a1，如果没有设置<code>#coding=utf-8</code>及其它任何<code>#coding=xxx</code>，那么就是用默认的ASCII编码，但显然ASCII是无法编码<code>&quot;中文&quot;</code>的，于是在运行时你就会看到类似下面的报错：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">SyntaxError: Non-ASCII character <span class="string">&#x27;\xe4&#x27;</span> <span class="keyword">in</span> file D:\test.py on line <span class="number">1</span>, but no encoding declared; see http://python.org/dev/peps/pep-0263/ <span class="keyword">for</span> details</span><br></pre></td></tr></table></figure>
-<p>而关于<code>sys.defaultencoding</code>，这个在没有明确指明解码方式的时候使用。比如有如下代码：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="comment">#! /usr/bin/env python</span></span><br><span class="line"><span class="comment"># -*- coding: utf-8 -*-</span></span><br><span class="line">s = <span class="string">&#x27;中文&#x27;</span></span><br><span class="line">s.encode(<span class="string">&#x27;gb18030&#x27;</span>)</span><br></pre></td></tr></table></figure>
-<p>这句代码将<code>s</code>（string类型）重新编码为<code>gb18030</code>的格式（仍然是string类型）， Python会自动的先将<code>s</code>解码为<code>Unicode string类型</code>，然后再编码成<code>gb18030</code>。因为解码是Python自动进行的，我们没有指明解码方式，Python就会使用<code>sys.defaultencoding</code>指明的方式来解码。很多情况下<code>sys.defaultencoding</code>是ASCII，如果<code>s</code>不是这个类型就会出错。</p>
-<p>拿上面的情况来说，我的<code>sys.defaultencoding</code>是ASCII，而<code>s</code>的编码方式和文件的编码方式一致，是UTF-8的，所以出错了:</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">UnicodeDecodeError: <span class="string">&#x27;ascii&#x27;</span> codec can<span class="string">&#x27;t decode byte 0xe4 in position 0: ordinal not in range(128)</span></span><br></pre></td></tr></table></figure>
-<p>但是<code>sys.setdefaultencoding('utf8')</code>有的时候也会导致一些意想不到的问题，所以目前网上主流意见是不推荐使用 。例如这篇文章中提到使用<code>sys.setdefaultencoding</code>可能会遇到的一些问题：<a href="https://anonbadger.wordpress.com/2015/06/16/why-sys-setdefaultencoding-will-break-code/">Why sys.setdefaultencoding() will break code</a></p>
-<p>在Python3.x中，编码的问题基本不存在了，也没有了sys.setsystemencoding。因为Python3.x取消了string，只有Unicode string，也避免了很多编码转换的问题。</p>
-<h2 id="关于-coding-utf-8"><a class="header-anchor" href="#关于-coding-utf-8"></a>关于<code>#coding:utf-8</code></h2>
-<p><code>#coding:utf-8</code>指引Python解释器如何读取整个py文件，有些IDE也会根据这个comment来自动决定保存格式及显示格式，应该与py文件的保存格式一致。</p>
-<p>根据<a href="http://www.python.org/dev/peps/pep-0263/">PEP 263 -- Defining Python Source Code Encodings</a>中的说明，其实写成<code>#coding=utf-8</code>，<code>#coding:utf-8</code>或者<code>#-*- coding:utf-8 -*-</code>都是可以的，正则定义为<code>coding[:=]\s*([-\w.]+)</code>。</p>
-<h2 id="encode-decode"><a class="header-anchor" href="#encode-decode"></a>encode/decode</h2>
-<p>encode是将Unicode string转化为指定encoding编码的string，而decode是将某种encoding编码的string转化为Unicode string。</p>
-<p>如果decode指定错了encoding，例如，假设<code>a1</code>已经是Unicode编码的字符串变量，执行：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="built_in">print</span> a1.decode(<span class="string">&#x27;utf-8&#x27;</span>)</span><br></pre></td></tr></table></figure>
-<p>则可能报错：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">Traceback (most recent call last):</span><br><span class="line"></span><br><span class="line">...</span><br><span class="line"></span><br><span class="line">  File <span class="string">&quot;C:\Python27\lib\encodings\utf_8.py&quot;</span>, line <span class="number">16</span>, <span class="keyword">in</span> decode</span><br><span class="line">    <span class="keyword">return</span> codecs.utf_8_decode(<span class="built_in">input</span>, errors, <span class="literal">True</span>)</span><br><span class="line">UnicodeEncodeError: <span class="string">&#x27;ascii&#x27;</span> codec can<span class="string">&#x27;t encode character u&#x27;</span>\u3010<span class="string">&#x27; in position 0: ordinal not in range(128)</span></span><br></pre></td></tr></table></figure>
-<h3 id="print-sys-xxx-write"><a class="header-anchor" href="#print-sys-xxx-write"></a>print/sys.xxx.write</h3>
-<p>print和sys.xxx.write在输出unicode-object string时会自动转换编码为sys.xxx.encoding，无需自己来转。<br>
-但是，如果是utf8 string，而当前环境是Windows，则输出显然会乱码。如果是中文版Windows，用的是GB编码（code page 936）。如果是英文版Windows，用的可能是ANSI编码（code page 1252）。</p>
-<h2 id="最佳实践"><a class="header-anchor" href="#最佳实践"></a>最佳实践</h2>
+<p>线程调用GetQueuedCompletionStatus函数等待放入IOCP的I/O完成包（completion packet）。IOCP拥有一个线程池。阻塞在IOCP上的线程按照后进先出（LIFO）顺序被释放（这是为了减少线程切换的代价）；而一个线程的完成包按照先进先出（FIFO）顺序从IOCP的队列中取走。IOCP有一个最大允许并发的线程数量上限，在CreateIoCompletionPort函数中制定，每次I/O完成包在从队列取走前检查关联与该IOCP且正在并发执行的线程数量是否达到该限。因其他原因（如调用SuspendThread函数）而挂起的线程不算作正在执行的线程。CompletionKey(完成键)一般作为“单句柄数据”的结构体（PER_HANDLE_DATA），用来标识是哪个设备的I/O完成操作己经完成。IO重叠结构（Overlapped）一般作为“单IO数据”的结构体（PER_IO_DATA），该结构体的第1个成员为OVERLAPPED结构体，用来标识是设备的具体哪个操作。</p>
+<p>线程可以用PostQueuedCompletionStatus函数在IOCP上放置一个完成包。</p>
+<p>IOCP不能跨进程使用。</p>
+<p>关闭IOCP之前，必须先关闭关联在该IOCP之上的所有File Handle或socket。</p>
+</blockquote>
+<h3 id="内部结构"><a class="header-anchor" href="#内部结构"></a>内部结构</h3>
+<blockquote>
+<p>Windows中利用CreateIoCompletionPort命令创建完成端口对象时， 操作系统内部为该对象自动创建了5个数据结构，分别是：</p>
+<ul>
+<li>设备列表（Device List）： 每当调用CreateIoCompletionPort函数时，操作系统会将该设备句柄添加到设备列表中；每当调用CloseHandle关闭了某个设备句柄时，系统会将该设句柄从设备列表中删除</li>
+<li>IO完成请求队列（I/O Completion Queue-FIFO）：当I/O请求操作完成时，或者调用了PostQueuedCompeltionStatus函数时，操作系统会将I/O请求完成包添加到I/O完成队列中。当操作系统从完成端口对象的等待线程队列中取出一个工作线程时，操作系统会同时从I/O完成队列中取出一个元素（I/O请求完成包。<br>
+等待线程队列（WaitingThread List-LIFO）：当线程中调用GetQueuedCompletionStatus函数时，操作系统会将该线程压入到等待* 线程队列中。为了减少线程切换，该队列是LIFO。当I/O完成队列非空，且工作线程并未超出总的并发数时，系统从等待线程队列中取出线程，该线程从自身代码的GetQueuedCompletoinStatus函数调用处返回并继续运行。</li>
+<li>释放线程队列（Released Thread List）：当操作系统从等待线程队列中激活了一个工作线程时，或者挂起的线程重新被激活时，该线程被压入释放线程队列中，也即这个队列的线程处于运行状态。这个队列中的线程有两个出队列的机会：一是当线程重新调用GetQueuedCompeltionStatus函数时，线程被添加到等待线程队列中；二是当线程调用其他函数使得线程挂起时，该线程被添加到挂起线程队列中。</li>
+<li>暂停线程队列（Paused Thread List）：释放线程队列中的线程被挂起的时候，线程被压入到挂起线程队列中；当挂起的线程重新被唤醒时，从挂起线程队列中取出放入到释放线程队列。</li>
+</ul>
+</blockquote>
+<h2 id="IOCP-浅析"><a class="header-anchor" href="#IOCP-浅析"></a><a href="https://www.ibm.com/developerworks/cn/java/j-lo-iocp/">IOCP 浅析</a></h2>
+<h3 id="IOCP-实现的基本步骤"><a class="header-anchor" href="#IOCP-实现的基本步骤"></a>IOCP 实现的基本步骤</h3>
+<blockquote>
+<p>那么 IOCP 完成端口模型又是怎样实现的呢？首先我们创建一个完成端口 CreateIOCompletionPort，然后再创建一个或多个工作线程，并指定它们到这个完成端口上去读取数据。再将远程连接的套接字句柄关联到这个完成端口。工作线程调用 getQueuedCompletionStatus 方法在关联到这个完成端口上的所有套接字上等待 I/O 的完成，再判断完成了什么类型的 I/O，然后接着发出 WSASend 和 WSARecv，并继续下一次循环阻塞在 getQueuedCompletionStatus。<br>
+具体的说，一个完成端口大概的处理流程包括：</p>
+<ol>
+<li>创建一个完成端口；</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="type">Port</span> <span class="variable">port</span> <span class="operator">=</span> createIoCompletionPort(INVALID_HANDLE_VALUE, <span class="number">0</span>, <span class="number">0</span>, fixedThreadCount());</span><br></pre></td></tr></table></figure>
+<ol start="2">
+<li>创建一个线程 ThreadA；</li>
+<li>ThreadA 线程循环调用 GetQueuedCompletionStatus 方法来得到 I/O 操作结果，这个方法是一个阻塞方法；</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="code"><pre><span class="line">While(<span class="literal">true</span>)&#123;</span><br><span class="line"> getQueuedCompletionStatus(port, ioResult);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<ol start="4">
+<li>主线程循环调用 accept 等待客户端连接上来；</li>
+<li>主线程 accept 返回新连接建立以后，把这个新的套接字句柄用 CreateIoCompletionPort 关联到完成端口，然后发出一个异步的 Read 或者 Write 调用，因为是异步函数，Read/Write 会马上返回，实际的发送或者接收数据的操作由操作系统去做。</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> (handle != <span class="number">0L</span>) &#123;</span><br><span class="line">	 createIoCompletionPort(handle, port, key, <span class="number">0</span>);</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
+<ol start="6">
+<li>主线程继续下一次循环，阻塞在 accept 这里等待客户端连接。</li>
+<li>操作系统完成 Read 或者 Write 的操作，把结果发到完成端口。</li>
+<li>ThreadA 线程里的 GetQueuedCompletionStatus() 马上返回，并从完成端口取得刚完成的 Read/Write 的结果。</li>
+<li>在 ThreadA 线程里对这些数据进行处理 ( 如果处理过程很耗时，需要新开线程处理 )，然后接着发出 Read/Write，并继续下一次循环阻塞在 GetQueuedCompletionStatus() 这里。</li>
+</ol>
+</blockquote>
+<h2 id="更多参考"><a class="header-anchor" href="#更多参考"></a>更多参考</h2>
+<p>《Windows.Internals.Part.2.6th.Edition》 - CHAPTER 8: I/O System - I/O Completion Ports</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/all-truths-about-python-encoding-problem/">https://xnerv.wang/all-truths-about-python-encoding-problem/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/iocp-usage-and-inside/">https://xnerv.wang/iocp-usage-and-inside/</a></p>
 ]]></content>
       <categories>
-        <category>编程语言</category>
+        <category>Windows</category>
       </categories>
       <tags>
         <tag>原创</tag>
-        <tag>编程语言</tag>
-        <tag>Python</tag>
-        <tag>未完成</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>BOA&#39;s autopay can randomly cancel itself without warning</title>
-    <url>/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/</url>
-    <content><![CDATA[<p>If you use a Bank of America (BOA, BofA) credit card, it's important to be aware of widespread issues with their autopay system. While autopay is supposed to make payments easier, my experience - and that of many others - suggests that BOA's autopay can unexpectedly cancel itself without any notification, leading to missed payments and credit score damage. Setting up a monthly reminder to check your autopay status might help avoid surprises.</p>
-<span id="more"></span>
-<p>I had autopay set up from my Chase checking account to my BOA credit card for four years without any issues. Then, in November 2024, I was surprised to find a $15.70 late payment on my account. After investigating, I discovered that BOA had silently removed my autopay setting without sending any email or alert. This caused my credit score to drop by over 100 points, making it impossible for me to get a car loan as planned.</p>
-<p>During that time, I was dealing with personal matters and hadn't checked my BOA account for about 50 days. Since I had autopay set up, I wasn't worried about my payments. It wasn't until I logged in much later that I noticed the issue. Had I checked sooner, I could have caught the problem earlier, but I never expected my autopay to simply disappear.</p>
-<p>I contacted BOA customer service, and they initially admitted it was a system issue. However, they later refused to fix my credit report. I then escalated my complaint to the Better Business Bureau (BBB) and the Consumer Financial Protection Bureau (CFPB), but BOA still did not correct the issue.</p>
-<p>Eventually, after reaching out to BOA's executive team, I learned the real reason:</p>
-<blockquote>
-<p>When a BOA checking account is closed, all autopay settings under the customer's name are automatically deleted, even if the autopay was linked to a non-BOA account like Chase.</p>
-</blockquote>
-<p>I never received any notice about this policy, and BOA did not alert me when my autopay was canceled. Their response was essentially:</p>
-<blockquote>
-<p>&quot;Even though it was our system's issue, it's still your responsibility to check your autopay every month.&quot;</p>
-</blockquote>
-<p>This experience has made me more cautious with BOA's autopay system. I strongly recommend setting up a recurring reminder to manually verify your BOA autopay status every month, even if it has been working fine for years. You never know when it might cancel itself for some absurd, unexplained reason.</p>
-<p>If you're interested, many others have shared similar experiences:</p>
-<ul>
-<li><a href="https://www.reddit.com/r/CreditCards/comments/1be8ja1/boa_didnt_take_out_autopay_and_didnt_tell_me_now/">BOA didn't process autopay, didn't notify me, and now I have a 30-day late payment</a></li>
-<li><a href="https://www.reddit.com/r/personalfinance/comments/wrns8v/bank_of_america_cancels_autopay_without_telling/">BOA canceled my autopay without telling me – my credit score took a hit</a></li>
-<li><a href="https://www.reddit.com/r/CreditCards/comments/w1rh7g/bank_of_america_such_a_headache_for_autopay_of/">BOA's autopay setup is an absolute nightmare</a></li>
-<li><a href="https://www.reddit.com/r/CRedit/comments/1g6i386/trusted_bofa_autopay_and_now_i_have_a_late_fee/">I trusted BOA's autopay and now I have a late fee</a></li>
-<li><a href="https://www.reddit.com/r/CreditCards/comments/1fn8icm/bank_of_america_automatic_pay_is_a_joke/">BOA's autopay system is a joke</a></li>
-<li><a href="https://www.uscardforum.com/t/topic/280896">Another BOA autopay victim</a></li>
-</ul>
-<p><em>With the Consumer Financial Protection Bureau (CFPB) being dismantled by the federal government, consumer protections are becoming weaker, making it even more important for customers to stay vigilant with their banking services.</em></p>
-<hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/">https://xnerv.wang/bank-of-america-silent-autopay-cancellation-credit-score-drop_en/</a></p>
-]]></content>
-      <categories>
-        <category>美国生活</category>
-      </categories>
-      <tags>
-        <tag>American Life</tag>
-        <tag>Bank</tag>
-        <tag>Original</tag>
+        <tag>Windows</tag>
+        <tag>Windows Internals</tag>
+        <tag>IOCP</tag>
       </tags>
   </entry>
   <entry>
@@ -676,269 +747,168 @@ Ref to <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-nrvo.
       </tags>
   </entry>
   <entry>
-    <title>关于MinGW和Cygwin的一些个人总结和推测</title>
-    <url>/mingw-cygwin-summary-and-thinking/</url>
-    <content><![CDATA[<p>本文主要是对MinGW和Cygwin相关的一些名词的研究和推测，以求澄清一些似乎而非的概念，并记录当前已经弄清楚的一些问题，以及还需要进一步调研的一些细节。所有调研都基于Windows平台。</p>
-<h2 id="关于MinGW和Cygwin的关系"><a class="header-anchor" href="#关于MinGW和Cygwin的关系"></a>关于MinGW和Cygwin的关系</h2>
-<p>网上大部分博文复制粘贴的文章都是讨论MinGW和Cygwin的区别和优劣。而我主要是分析两者的联系，以及一些需要同时用到MinGW和Cygwin的交叉编译场景。</p>
-<p>从<a href="https://en.wikipedia.org/wiki/MinGW">MinGW的维基百科</a>上看，Cygwin是提供一个模拟的POSIX层（cygwin1.dll）。我推测Cygwin也提供了一系列基于Cygwin的编译工具，在将需要移植的Linux代码在Cygwin上重新编译后，可以获得可以在Windows上直接运行的exe，而这个exe调用的还是POSIX风格的API，只不过这些API由cygwin1.dll提供模拟实现。而MinGW也提供了一系列编译工具，但MinGW-GCC是在编译时将代码中的POSIX API调用直接修改为对应的Windows API调用，从而不需要一个额外的dll转换层。这可能是通过修改某些系统库头文件做到的。需要额外提到的是，gcc的这种在编译时直接修改调用的API的行为不仅不少见，而且非常常见，在64位Linux上编译C++程序时，例如调用open这个函数，实际上在gcc编译后，调用的是libc中的open64函数，这个可以通过objdump导出外部依赖符号表来确认。另外就是，MinGW并不提供某些难以用Windows API实现的POSIX API，例如fork()，mmap()和ioctl()。</p>
-<span id="more"></span>
-<h2 id="MinGW和MinGW-w64"><a class="header-anchor" href="#MinGW和MinGW-w64"></a>MinGW和MinGW-w64</h2>
-<p>MinGW（mingw32）据说更新太慢代码太老，因此另一帮人就新搞了一个MinGW-w64，据说老的MinGW不支持编译64位程序。不知道是不是这就意味着可以完全放弃掉MinGW而直接采用MinGW-x64？</p>
-<p>在安装MinGW时需要选择线程模型：posix或win32。从<a href="https://stackoverflow.com/questions/17242516/mingw-w64-threads-posix-vs-win32">mingw-w64 threads: posix vs win32</a>看来，win32是在C++11之前MinGW-GCC搞的一套基于win32 threads模型的多线程库，而posix则是基于libwinpthreads，支持C++11的一些新的头文件。有另外一个单独的GitHub项目<a href="https://github.com/meganz/mingw-std-threads">mingw-std-threads</a>可以让win32模型也支持这些C++11头文件。</p>
-<p>MinGW-w64可以安装在Windows上，可以安装在Linux上，甚至可以安装在Cygwin里（<a href="https://cygwin.com/install.html">而CygWin看起来只能安装在Windows中</a>）。MinGW（mingw32）好像有另外一个相关项目<a href="http://www.mingw.org/wiki/linuxcrossmingw">MinGW cross compiling environment</a>提供Linux安装，但感觉项目不是很活跃。并且从这篇<a href="https://mxe.cc/#history">更新日志</a>来看，似乎作者已经放弃更新并转向MinGW-w64。</p>
-<h2 id="MSYS"><a class="header-anchor" href="#MSYS"></a>MSYS</h2>
-<p>根据<a href="http://www.mingw.org/wiki/msys">MinGW官网对于MSYS的描述</a>，MSYS是对MinGW的补充，提供了bash，make， gawk和grep等GNU工具来辅助编译。从网上可以找到的一些MinGW编译入门文章来看，完全可以在Windows cmd环境中调用MinGW的gcc命令行去编译基于MinGW的Windows程序，并不是一定需要在bash环境中进行，但是像bash脚本这种应该还是需要bash环境的。另外据说<a href="https://github.com/msys2/msys2/wiki/History">MSYS是从Cygwin派生出来的分支</a>，本来我推测像MSYS中的gcc应该是运行在cygwin1.dll或者类似名字的dll模拟层上。但是检查了gcc的dll依赖关系：<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png" alt=""></p>
-<p>发现MinGW上的gcc最终似乎是直接依赖于Windows的dlls，并没有类似cygwin1.dll的东西。这种有点奇怪了，难道这个gcc是通过Cygwin上的MinGW-GCC用自举（bootstrapping）的方式创建出来的？找到关于MinGW-x64有关自举编译的一篇文章<a href="https://sourceforge.net/p/mingw-w64/wiki2/Native%20Win64%20compiler/">Creating a native Win64 compiler</a>，我怀疑MinGW是不是也是用的类似的自举编译gcc。</p>
-<p>但是再看bash的话，bash.exe却还是依赖于msys1.0.dll以及其它一些msys开头的dlls。猜测这些dlls应该就是类似于cygwin1.dll的模拟层。MinGW和MSYS是通过同一个安装程序来安装，推测由于gcc.exe属于MinGW，而bash.exe属于MSYS，而只有MSYS的工具才需要依赖msys相关的dlls。检查安装路径后果然发现，gcc.exe是在<code>C:\MinGW\bin</code>下面，而bash.exe是在<code>C:\MinGW\msys\1.0\bin</code>下面，印证了我的想法。<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-bash-dep.png" alt=""></p>
-<p>此外结合<a href="https://zh.wikipedia.org/wiki/MinGW">MinGW的中文维基百科</a>和我自己的MinGW-w64安装经历，选择i686工具链时可以从DWARF和SJLJ这两种异常实现机制中二选一，而选择x86_64时需要从SEH和SJLJ中二选一。</p>
-<h2 id="MSYS2"><a class="header-anchor" href="#MSYS2"></a>MSYS2</h2>
-<p>回过头来再看看MSYS2。MSYS2似乎是配套MinGW-w64出现的，提供三种配置的模式：msys2，mingw64（使用mingw-w64 x86_64 toolchain工具链）和mingw32（使用mingw-w64 i686 toolchain工具链）。个人推测msys2模式编译出来的程序需要依赖msys2.0.dll，就像Cygwin下编译出来的程序一样。据说MSYS2相对于Cygwin的最大区别是移植了包管理工具Pacman。据说三种模式的主要区别是在$PATH中的搜索优先顺序不同，msys2只使用<code>/usr/local/bin</code>和<code>/usr/bin</code>下的工具，mingw64优先使用<code>/mingw64/bin</code>下的工具，mingw32优先使用<code>/mingw32/bin</code>下的工具。</p>
-<p>类似于MinGW和MSYS，安装MSYS2的时候也会自动安装MinGW-w64。而且看起来在x64平台上是mingw64和mingw32会同时被安装。</p>
-<p>我首先单独安装了MinGW-w64，看起来其中的gcc等工具也是直接依赖于Windows的dlls，并没有一个中间层dll。并且在安装的时候需要选择是用x86_64工具链还是i686工具链，以及异常的处理方式。这么看来安装MSYS2的话就可以同时拥有两种工具链了。安装MSYS2时并没有要求选择异常处理机制和所使用的线程库，根据<a href="https://sourceforge.net/p/mingw-w64/discussion/723797/thread/ef7d51a4/">What's the difference between Mingw-builds and Mingw packages in Msys2</a>这个帖子中的讨论，看起来</p>
+    <title>Linux进程、内核及文件系统总结</title>
+    <url>/linux-process-kernel-and-file-system-summary/</url>
+    <content><![CDATA[<h2 id="fork"><a class="header-anchor" href="#fork"></a>fork</h2>
+<p><a href="http://www.ahlinux.com/start/kernel/10313.html">关于linux进程间的close-on-exec机制</a></p>
 <blockquote>
-<p>MSYS2 only provides posix thread model, dwarf for i686, seh for x86_64</p>
+<p>一般我们会调用exec执行另一个程序，此时会用全新的程序替换子进程的正文，数据，堆和栈等。此时保存文件描述符的变量当然也不存在 了，我们就无法关闭无用的文件描述符了。所以通常我们会fork子进程后在子进程中直接执行close关掉无用的文件描述符，然后再执行exec。<br>
+但是在复杂系统中，有时我们fork子进程时已经不知道打开了多少个文件描述符（包括socket句柄等），这此时进行逐一清理确实有很大难 度。我们期望的是能在fork子进程前打开某个文件句柄时就指定好：“这个句柄我在fork子进程后执行exec时就关闭”。其实时有这样的方法的：即所 谓 的 close-on-exec。<br>
+回到我们的应用场景中来，只要我们在创建socket的时候加上 SOCK_CLOEXEC标志，就能够达到我们要求的效果，在fork子进程中执行exec的时候，会清理掉父进程创建的socket。</p>
 </blockquote>
-<p>使用Pacman直接安装的gcc依赖于msys2系列的dlls。我估计这就类似于在Cygwin上直接安装gcc，会依赖于cygwin1.dll。如果要安装只依赖于Windows native dlls的gcc，应该安装mingw版本的gcc。<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/msys2-usr-gcc-dep.png" alt=""></p>
-<p>安装mingw-w64-i686-toolchain和mingw-w64-x86_64-toolchain则分别会在<code>mingw32\bin</code>和<code>mingw64\bin</code>目录下产生gcc.exe，并且只依赖于Windows dlls和libwinpthread-1.dll，看来这个就是MinGW-w64版本的gcc，可以生成不依赖于任何dll的Windows程序。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/mingw-cygwin-summary-and-thinking/">https://xnerv.wang/mingw-cygwin-summary-and-thinking/</a></p>
-]]></content>
-      <categories>
-        <category>编译器</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>MinGW</tag>
-        <tag>编译器</tag>
-        <tag>Cygwin</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>IOCP的使用和技术内幕</title>
-    <url>/iocp-usage-and-inside/</url>
-    <content><![CDATA[<h2 id="IOCP-wiki"><a class="header-anchor" href="#IOCP-wiki"></a><a href="https://zh.wikipedia.org/wiki/IOCP">IOCP wiki</a></h2>
-<blockquote>
-<p>使用CreateIoCompletionPort函数创建IOCP，还可以把socket或文件句柄与IOCP关联起来。<br>
-一个线程，第一次调用GetQueuedCompletionStatus函数时，该线程变为关联了该IOCP的线程，直道下述三种情形之一发生：</p>
-<ul>
-<li>该线程退出；</li>
-<li>该线程调用GetQueuedCompletionStatus函数关联到其他的IOCP；</li>
-<li>该IOCP被关闭。</li>
-</ul>
-<p>即，一个线程在任何时刻最多关联一个IOCP。</p>
 <span id="more"></span>
-<p>线程调用GetQueuedCompletionStatus函数等待放入IOCP的I/O完成包（completion packet）。IOCP拥有一个线程池。阻塞在IOCP上的线程按照后进先出（LIFO）顺序被释放（这是为了减少线程切换的代价）；而一个线程的完成包按照先进先出（FIFO）顺序从IOCP的队列中取走。IOCP有一个最大允许并发的线程数量上限，在CreateIoCompletionPort函数中制定，每次I/O完成包在从队列取走前检查关联与该IOCP且正在并发执行的线程数量是否达到该限。因其他原因（如调用SuspendThread函数）而挂起的线程不算作正在执行的线程。CompletionKey(完成键)一般作为“单句柄数据”的结构体（PER_HANDLE_DATA），用来标识是哪个设备的I/O完成操作己经完成。IO重叠结构（Overlapped）一般作为“单IO数据”的结构体（PER_IO_DATA），该结构体的第1个成员为OVERLAPPED结构体，用来标识是设备的具体哪个操作。</p>
-<p>线程可以用PostQueuedCompletionStatus函数在IOCP上放置一个完成包。</p>
-<p>IOCP不能跨进程使用。</p>
-<p>关闭IOCP之前，必须先关闭关联在该IOCP之上的所有File Handle或socket。</p>
-</blockquote>
-<h3 id="内部结构"><a class="header-anchor" href="#内部结构"></a>内部结构</h3>
+<p><a href="http://stackoverflow.com/questions/395877/are-child-processes-created-with-fork-automatically-killed-when-the-parent-is">Are child processes created with fork() automatically killed when the parent is killed?</a></p>
 <blockquote>
-<p>Windows中利用CreateIoCompletionPort命令创建完成端口对象时， 操作系统内部为该对象自动创建了5个数据结构，分别是：</p>
+<p>No. If the parent is killed, children become children of the init process (that has the process id 1 and is launched as the first user process by the kernel).<br>
+The init process checks periodically for new children, and kills them if they have exited (thus freeing resources that are allocated by their return value).</p>
+</blockquote>
+<p><a href="http://stackoverflow.com/questions/284325/how-to-make-child-process-die-after-parent-exits">How to make child process die after parent exits?</a></p>
+<blockquote>
+<p>Child can ask kernel to deliver SIGHUP (or other signal) when parent dies by specifying option PR_SET_PDEATHSIG in prctl() syscall like this:<br>
+prctl(PR_SET_PDEATHSIG, SIGHUP);<br>
+See man 2 prctl for details.</p>
+</blockquote>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-cn-nohup/">Linux 技巧：让进程在后台可靠运行的几种方法</a></p>
+<h2 id="线程实现"><a class="header-anchor" href="#线程实现"></a>线程实现</h2>
+<h3 id="LinuxThreads的不足"><a class="header-anchor" href="#LinuxThreads的不足"></a>LinuxThreads的不足</h3>
+<blockquote>
+<p>按照POSIX定义，同一进程的所有线程应该共享一个进程id和父进程id，这在目前的&quot;一对一&quot;模型下是无法实现的。<br>
+由于异步信号是内核以进程为单位分发的，而LinuxThreads的每个线程对内核来说都是一个进程，且没有实现&quot;线程组&quot;，因此，某些语义不符合POSIX标准，比如没有实现向进程中所有线程发送信号，README对此作了说明。<br>
+LinuxThreads将每个进程的线程最大数目定义为1024，但实际上这个数值还受到整个系统的总进程数限制，这又是由于线程其实是核心进程。<br>
+管理线程容易成为瓶颈，这是这种结构的通病；同时，管理线程又负责用户线程的清理工作，因此，尽管管理线程已经屏蔽了大部分的信号，但一旦管理线程死亡，用户线程就不得不手工清理了，而且用户线程并不知道管理线程的状态，之后的线程创建等请求将无人处理。<br>
+LinuxThreads中的线程同步很大程度上是建立在信号基础上的，这种通过内核复杂的信号处理机制的同步方式，效率一直是个问题。</p>
+</blockquote>
+<h3 id="其他的线程实现机制"><a class="header-anchor" href="#其他的线程实现机制"></a>其他的线程实现机制</h3>
+<blockquote>
+<p>LinuxThreads的问题，特别是兼容性上的问题，严重阻碍了Linux上的跨平台应用（如Apache）采用多线程设计，从而使得Linux上的线程应用一直保持在比较低的水平。在Linux社区中，已经有很多人在为改进线程性能而努力，其中既包括用户级线程库，也包括核心级和用户级配合改进的线程库。目前最为人看好的有两个项目，一个是RedHat公司牵头研发的NPTL（Native Posix Thread Library），另一个则是IBM投资开发的NGPT（Next Generation Posix Threading），二者都是围绕完全兼容POSIX 1003.1c，同时在核内和核外做工作以而实现多对多线程模型。这两种模型都在一定程度上弥补了LinuxThreads的缺点，且都是重起炉灶全新设计的。</p>
+</blockquote>
+<p><a href="http://www.ibm.com/developerworks/cn/linux/l-threading.html">Linux 线程模型的比较：LinuxThreads 和 NPTL</a></p>
+<blockquote>
+<p>LinuxThreads 的限制已经在 NPTL 以及 LinuxThreads 后期的一些版本中得到了克服。例如，最新的 LinuxThreads 实现使用了线程注册来定位线程本地数据；例如在 Intel® 处理器上，它就使用了 %fs 和 %gs 段寄存器来定位访问线程本地数据所使用的虚拟地址。尽管这个结果展示了 LinuxThreads 所采纳的一些修改的改进结果，但是它在更高负载和压力测试中，依然存在很多问题，因为它过分地依赖于一个管理线程，使用它来进行信号处理等操作。<br>
+您应该记住，在使用 LinuxThreads 构建库时，需要使用 -D_REENTRANT 编译时标志。这使得库线程是安全的。<br>
+最后，也许是最重要的事情，请记住 LinuxThreads 项目的创建者已经不再积极更新它了，他们认为 NPTL 会取代 LinuxThreads。<br>
+LinuxThreads 的缺点并不意味着 NPTL 就没有错误。作为一个面向 SMP 的设计，NPTL 也有一些缺点。我曾经看到过在最近的 Red Hat 内核上出现过这样的问题：一个简单线程在单处理器的机器上运行良好，但在 SMP 机器上却挂起了。我相信在 Linux 上还有更多工作要做才能使它具有更好的可伸缩性，从而满足高端应用程序的需求。</p>
+</blockquote>
+<h2 id="SIGNAL"><a class="header-anchor" href="#SIGNAL"></a>SIGNAL</h2>
+<p><a href="http://programmergamer.blogspot.jp/2013/05/clarification-on-sigint-sigterm-sigkill.html">Clarification on SIGKILL, SIGTERM, SIGINT, SIGQUIT, SIGSTP and SIGHUP</a></p>
+<blockquote>
 <ul>
-<li>设备列表（Device List）： 每当调用CreateIoCompletionPort函数时，操作系统会将该设备句柄添加到设备列表中；每当调用CloseHandle关闭了某个设备句柄时，系统会将该设句柄从设备列表中删除</li>
-<li>IO完成请求队列（I/O Completion Queue-FIFO）：当I/O请求操作完成时，或者调用了PostQueuedCompeltionStatus函数时，操作系统会将I/O请求完成包添加到I/O完成队列中。当操作系统从完成端口对象的等待线程队列中取出一个工作线程时，操作系统会同时从I/O完成队列中取出一个元素（I/O请求完成包。<br>
-等待线程队列（WaitingThread List-LIFO）：当线程中调用GetQueuedCompletionStatus函数时，操作系统会将该线程压入到等待* 线程队列中。为了减少线程切换，该队列是LIFO。当I/O完成队列非空，且工作线程并未超出总的并发数时，系统从等待线程队列中取出线程，该线程从自身代码的GetQueuedCompletoinStatus函数调用处返回并继续运行。</li>
-<li>释放线程队列（Released Thread List）：当操作系统从等待线程队列中激活了一个工作线程时，或者挂起的线程重新被激活时，该线程被压入释放线程队列中，也即这个队列的线程处于运行状态。这个队列中的线程有两个出队列的机会：一是当线程重新调用GetQueuedCompeltionStatus函数时，线程被添加到等待线程队列中；二是当线程调用其他函数使得线程挂起时，该线程被添加到挂起线程队列中。</li>
-<li>暂停线程队列（Paused Thread List）：释放线程队列中的线程被挂起的时候，线程被压入到挂起线程队列中；当挂起的线程重新被唤醒时，从挂起线程队列中取出放入到释放线程队列。</li>
+<li>SIGKILL: kill -9</li>
+<li>SIGTERM: kill</li>
+<li>SIGINT: Ctrl+C (The difference between SIGINT and SIGTERM is that the former can be sent from a terminal as input characters.)</li>
+<li>SIGQUIT Ctrl+\ (generates a core dump of the process and also cleans up resources held up by a process.)</li>
+<li>SIGSTP Ctrl+Z (Suspends a process. The process can be resumed by sending a SIGCONT signal.)</li>
+<li>SIGHUP Ctrl+D (Hangs up a process when the controlling terminal is disconnected.)</li>
 </ul>
 </blockquote>
-<h2 id="IOCP-浅析"><a class="header-anchor" href="#IOCP-浅析"></a><a href="https://www.ibm.com/developerworks/cn/java/j-lo-iocp/">IOCP 浅析</a></h2>
-<h3 id="IOCP-实现的基本步骤"><a class="header-anchor" href="#IOCP-实现的基本步骤"></a>IOCP 实现的基本步骤</h3>
+<p><a href="http://www.spongeliu.com/165.html">Linux内核信号处理机制介绍</a></p>
 <blockquote>
-<p>那么 IOCP 完成端口模型又是怎样实现的呢？首先我们创建一个完成端口 CreateIOCompletionPort，然后再创建一个或多个工作线程，并指定它们到这个完成端口上去读取数据。再将远程连接的套接字句柄关联到这个完成端口。工作线程调用 getQueuedCompletionStatus 方法在关联到这个完成端口上的所有套接字上等待 I/O 的完成，再判断完成了什么类型的 I/O，然后接着发出 WSASend 和 WSARecv，并继续下一次循环阻塞在 getQueuedCompletionStatus。<br>
-具体的说，一个完成端口大概的处理流程包括：</p>
+<p>如果想要进程捕获某个信号，然后作出相应的处理，就需要注册信号处理函数。同中断类似，内核也为每个进程准备了一个信号向量表,信号向量表中记录着每个信号所对应的处理机制，默认情况下是调用默认处理机制。当进程为某个信号注册了信号处理程序后，发生该信号时，内核就会调用注册的函数。<br>
+信号是异步的，一个进程不可能等待信号的到来，也不知道信号会到来，那么，进程是如何发现和接受信号呢？实际上，信号的接收不是由用户进程来完成的，而是由内核代理。当一个进程P2向另一个进程P1发送信号后，内核接受到信号，并将其放在P1的信号队列当中。当P1再次陷入内核态时，会检查信号队列，并根据相应的信号调取相应的信号处理函数。</p>
+</blockquote>
+<h2 id="内核态与用户态"><a class="header-anchor" href="#内核态与用户态"></a><a href="http://jakielong.iteye.com/blog/771663">内核态与用户态</a></h2>
+<blockquote>
+<p>Intel x86架构的CPU来说一共有0~3四个特权级，0级最高，3级最低，硬件上在执行每条指令时都会对指令所具有的特权级做相应的检查，相关的概念有CPL、DPL和RPL<br>
+用户态切换到内核态的3种方式：系统调用、异常、外围设备的中断。其中系统调用可以认为是用户进程主动发起的，异常和外围设备中断则是被动的。<br>
+从触发方式上看，可以认为存在前述3种不同的类型，但是从最终实际完成由用户态到内核态的切换操作上来说，涉及的关键步骤是完全一致的，没有任何区别，都相当于执行了一个中断响应的过程，因为系统调用实际上最终是中断机制实现的，而异常和中断的处理机制基本上也是一致的。</p>
+<p>涉及到由用户态切换到内核态的步骤主要包括：</p>
 <ol>
-<li>创建一个完成端口；</li>
+<li>从当前进程的描述符中提取其内核栈的ss0及esp0信息。</li>
+<li>使用ss0和esp0指向的内核栈将当前进程的cs,eip,eflags,ss,esp信息保存起来，这个过程也完成了由用户栈到内核栈的切换过程，同时保存了被暂停执行的程序的下一条指令。</li>
+<li>将先前由中断向量检索得到的中断处理程序的cs,eip信息装入相应的寄存器，开始执行中断处理程序，这时就转到了内核态的程序执行了。</li>
 </ol>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="type">Port</span> <span class="variable">port</span> <span class="operator">=</span> createIoCompletionPort(INVALID_HANDLE_VALUE, <span class="number">0</span>, <span class="number">0</span>, fixedThreadCount());</span><br></pre></td></tr></table></figure>
-<ol start="2">
-<li>创建一个线程 ThreadA；</li>
-<li>ThreadA 线程循环调用 GetQueuedCompletionStatus 方法来得到 I/O 操作结果，这个方法是一个阻塞方法；</li>
-</ol>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line">While(<span class="literal">true</span>)&#123;</span><br><span class="line"> getQueuedCompletionStatus(port, ioResult);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<ol start="4">
-<li>主线程循环调用 accept 等待客户端连接上来；</li>
-<li>主线程 accept 返回新连接建立以后，把这个新的套接字句柄用 CreateIoCompletionPort 关联到完成端口，然后发出一个异步的 Read 或者 Write 调用，因为是异步函数，Read/Write 会马上返回，实际的发送或者接收数据的操作由操作系统去做。</li>
-</ol>
-<figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> (handle != <span class="number">0L</span>) &#123;</span><br><span class="line">	 createIoCompletionPort(handle, port, key, <span class="number">0</span>);</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
-<ol start="6">
-<li>主线程继续下一次循环，阻塞在 accept 这里等待客户端连接。</li>
-<li>操作系统完成 Read 或者 Write 的操作，把结果发到完成端口。</li>
-<li>ThreadA 线程里的 GetQueuedCompletionStatus() 马上返回，并从完成端口取得刚完成的 Read/Write 的结果。</li>
-<li>在 ThreadA 线程里对这些数据进行处理 ( 如果处理过程很耗时，需要新开线程处理 )，然后接着发出 Read/Write，并继续下一次循环阻塞在 GetQueuedCompletionStatus() 这里。</li>
+<p>内核态程序执行完毕时如果要从内核态返回用户态，可以通过执行指令iret来完成，指令iret会将先前压栈的进入内核态前的cs,eip,eflags,ss,esp信息从栈里弹出，加载到各个对应的寄存器中，重新开始执行用户态的程序。</p>
+<p>处理器总处于以下状态中的一种：</p>
+<ol>
+<li>内核态，运行于进程上下文，内核代表进程运行于内核空间；</li>
+<li>内核态，运行于中断上下文，内核代表硬件运行于内核空间；</li>
+<li>用户态，运行于用户空间。</li>
 </ol>
 </blockquote>
-<h2 id="更多参考"><a class="header-anchor" href="#更多参考"></a>更多参考</h2>
-<p>《Windows.Internals.Part.2.6th.Edition》 - CHAPTER 8: I/O System - I/O Completion Ports</p>
+<h2 id="系统调用"><a class="header-anchor" href="#系统调用"></a>系统调用</h2>
+<p>strace常用来跟踪进程执行时的系统调用和所接收的信号。 在Linux世界，进程不能直接访问硬件设备，当进程需要访问硬件设备(比如读取磁盘文件，接收网络数据等等)时，必须由用户态模式切换至内核态模式，通过系统调用访问硬件设备。strace可以跟踪到一个进程产生的系统调用,包括参数，返回值，执行消耗的时间。<br>
+GDB则主要依赖一个系统函数ptrace。<br>
+Windows上的替代物则是WinDbg的Logger.exe和wt调试命令，以及Process Monitor则工具。</p>
+<h2 id="中断及IO调度"><a class="header-anchor" href="#中断及IO调度"></a>中断及IO调度</h2>
+<p><a href="http://blog.csdn.net/zqixiao_09/article/details/50876866">Linux 设备驱动开发 —— Tasklets 机制浅析</a></p>
+<blockquote>
+<p>tasklet是I/O驱动程序中实现可延迟函数的首选方法。</p>
+</blockquote>
+<p><a href="http://blog.chinaunix.net/uid-27177626-id-3438994.html">中断处理程序&amp;中断服务例程</a><br>
+<img src="http://blog.chinaunix.net/attachment/201212/13/27177626_1355390534Khaa.png" alt=""></p>
+<p><a href="https://stackoverflow.com/questions/13341870/signals-and-interrupts-a-comparison">Signals and interrupts a comparison</a></p>
+<blockquote>
+<p>Interrupts can be viewed as a mean of communication between the CPU and the OS kernel. Signals can be viewed as a mean of communication between the OS kernel and OS processes.<br>
+Interrupts may be initiated by the CPU (exceptions - e.g.: divide by zero, page fault), devices (hardware interrupts - e.g: input available), or by a CPU instruction (traps - e.g: syscalls, breakpoints). They are eventually managed by the CPU, which &quot;interrupts&quot; the current task, and invokes an OS-kernel provided ISR/interrupt handler.<br>
+Signals may be initiated by the OS kernel (e.g: SIGFPE, SIGSEGV, SIGIO), or by a process(kill()). They are eventually managed by the OS kernel, which delivers them to the target thread/process, invoking either a generic action (ignore, terminate, terminate and dump core) or a process-provided signal handler.<br>
+Hardware interrupts can also generate signals, like a keyboard interrupt generates SIGINT. Thus interrupts and signals are closely tied to each other.</p>
+</blockquote>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/kernel/interrupt/">Linux 2.4.x内核软中断机制</a></p>
+<p><a href="http://blog.csdn.net/zhangskd/article/details/21992933">硬中断、软中断</a></p>
+<blockquote>
+<p>中断：通常被定义成一个事件，该事件改变处理器执行的指令顺序。这样的事件与cpu芯片外部电路产生的电信号相对应。<br>
+中断的产生：每个能够发出中断请求的硬件设备控制器都有一条称为IRQ的输出线（中断线）。所有的IRQ线都与一个中断控制器的输入引脚相连，中断控制器与cpu的intr引脚相连。<br>
+中断向量：每个中断由0-255之间的一个8位数来标识。称为中断向量。<br>
+中断描述符表：IDT是一个系统表，它与每一个中断或者异常向量相联系，每一个向量在表中有相应的中断处理程 序的入口地址。cpu的idtr寄存器执行IDT表的物理基地址。<br>
+硬中断是由硬件产生的，比如，像磁盘，网卡，键盘，时钟等。每个设备或设备集都有它自己的IRQ（中断请求）。基于IRQ，CPU可以将相应的请求分发到对应的硬件驱动上（注：硬件驱动通常是内核中的一个子程序，而不是一个独立的进程）。<br>
+中断的硬件处理：在内核被init进程初始化后，cpu运行在保护模式下。当执行一条指令后，sc和eip这对寄存器包含了下一条将要执行的指令的逻辑地址。在执行这条指令之前，cpu控制单元会检查在运行前一条指令时是否发生了一个中断。如果发生了，cpu控制单元处理中断。<br>
+中断与信号的区别：软中断通常是硬中断服务程序对内核的中断。信号则是由内核或者其他进程对某个进程的中断。<br>
+硬中断可以直接中断CPU。它会引起内核中相关的代码被触发。对于那些需要花费一些时间去处理的进程，中断代码本身也可以被其他的硬中断中断。<br>
+对于时钟中断，内核调度代码会将当前正在运行的进程挂起，从而让其他的进程来运行。它的存在是为了让调度代码（或称为调度器）可以调度多任务。<br>
+软中断的处理非常像硬中断。然而，它们仅仅是由当前正在运行的进程所产生的。<br>
+软中断并不会直接中断CPU。也只有当前正在运行的代码（或进程）才会产生软中断。这种中断是一种需要内核为正在运行的进程去做一些事情（通常为I/O）的请求。有一个特殊的软中断是Yield调用，它的作用是请求内核调度器去查看是否有一些其他的进程可以运行。<br>
+int n - 触发软中断n。相应的中断处理函数的地址为：中断向量表地址 + 4 * n。软件中断处理程序是由操作系统提供的为保证系统异步执行的机制。如在linux下由用户态向内核态转换需要调用0x80软件中断。软中断是实现系统API函数调用的手段。<br>
+中断嵌套：Linux下硬中断是可以嵌套的，但是没有优先级的概念，也就是说任何一个新的中断都可以打断正在执行的中断，但同种中断除外。软中断不能嵌套，但相同类型的软中断可以在不同CPU上并行执行。</p>
+</blockquote>
+<h2 id="文件系统"><a class="header-anchor" href="#文件系统"></a>文件系统</h2>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/">Linux 文件系统剖析</a><br>
+<img src="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/figure1.gif" alt="Linux 文件系统组件的体系结构"></p>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-virtual-filesystem-switch/">Linux 虚拟系统文件交换器剖析</a></p>
+<p><a href="http://blog.chinaunix.net/uid-7828352-id-3233062.html">linux文件系统中superblock,inode,dentry及file的关系</a></p>
+<blockquote>
+<p>需要注意的几点如下所示：</p>
+<ol>
+<li>进程每打开一个文件，就会有一个file结构与之对应。同一个进程可以多次打开同一个文件而得到多个不同的file结构，file结构描述被打开文件的属性，如文件的当前偏移量等信息。</li>
+<li>两个不同的file结构可以对应同一个dentry结构。进程多次打开同一个文件时，对应的只有一个dentry结构。Dentry结构存储目录项和对应文件（inode）的信息。</li>
+<li>在存储介质中，每个文件对应唯一的inode结点，但是每个文件又可以有多个文件名。即可以通过不同的文件名访问同一个文件。这里多个文件名对应一个文件的关系在数据结构中表示就是dentry和inode的关系。</li>
+<li>Inode中不存储文件的名字，它只存储节点号；而dentry则保存有名字和与其对应的节点号，所以就可以通过不同的dentry访问同一个inode。</li>
+<li>不同的dentry则是同个文件链接（ln命令）来实现的。</li>
+</ol>
+</blockquote>
+<p><a href="https://superuser.com/questions/303040/how-do-file-permissions-apply-to-symlinks">How do file permissions apply to symlinks?</a><br>
+macos不考虑，一般的linux在chmod符号链接时其实作用于指向的文件本身，但chmod在有些情况下是会跳过涉及符号链接的情况的。</p>
+<p><a href="https://unix.stackexchange.com/questions/12769/symbolic-link-permissions">Symbolic link permissions</a><br>
+权限是记录在inode上的，符号链接最终指向的也是同一个inode。</p>
+<p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">EXT2 文件系统</a></p>
+<blockquote>
+<p>我们将 inode 与 block 区块用图解来说明一下，如下图所示，文件系统先格式化出 inode 与 block 的区块，假设某一个文件的属性与权限数据是放置到 inode 4 号(下图较小方格内)，而这个 inode 记录了文件数据的实际放置点为 2, 7, 13, 15 这四个 block 号码，此时我们的操作系统就能够据此来排列磁盘的阅读顺序，可以一口气将四个 block 内容读出来！ 那么数据的读取就如同下图中的箭头所指定的模样了。<br>
+<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="inode/block 数据存取示意图"></p>
+<p>这种数据存取的方法我们称为索引式文件系统(indexed allocation)。那有没有其他的惯用文件系统可以比较一下啊？ 有的，那就是我们惯用的闪盘(闪存)，闪盘使用的文件系统一般为 FAT 格式。FAT 这种格式的文件系统并没有 inode 存在，所以 FAT 没有办法将这个文件的所有 block 在一开始就读取出来。每个 block 号码都记录在前一个 block 当中， 他的读取方式有点像底下这样：<br>
+<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="FAT文件系统数据存取示意图"><br>
+上图中我们假设文件的数据依序写入1-&gt;7-&gt;4-&gt;15号这四个 block 号码中， 但这个文件系统没有办法一口气就知道四个 block 的号码，他得要一个一个的将 block 读出后，才会知道下一个 block 在何处。 如果同一个文件数据写入的 block 分散的太过厉害时，则我们的磁盘读取头将无法在磁盘转一圈就读到所有的数据， 因此磁盘就会多转好几圈才能完整的读取到这个文件的内容！</p>
+<p>常常会听到所谓的『碎片整理』吧？ 需要碎片整理的原因就是文件写入的 block 太过于离散了，此时文件读取的效能将会变的很差所致。 这个时候可以透过碎片整理将同一个文件所属的 blocks 汇整在一起，这样数据的读取会比较容易啊！ 想当然尔，FAT 的文件系统需要经常的碎片整理一下，那么 Ext2 是否需要磁盘重整呢？</p>
+<p>由于 Ext2 是索引式文件系统，基本上不太需要常常进行碎片整理的。但是如果文件系统使用太久， 常常删除/编辑/新增文件时，那么还是可能会造成文件数据太过于离散的问题，此时或许会需要进行重整一下的。</p>
+</blockquote>
+<p><a href="http://blog.csdn.net/cywosp/article/details/38965239">每天进步一点点——Linux中的文件描述符与打开文件之间的关系</a><br>
+<img src="http://img.blog.csdn.net/20140831224917875?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvY3l3b3Nw/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt=""></p>
+<p>SUID(Set UID)是让执行一个可执行程序的process拥有owner的权限，如passwd程序修改/etc/passwd文件。<br>
+SGID(Set GID)可以设置在目录上，也可以设置在文件上。设置在目录上是强制本目录下新建的（一级）文件和（一级）目录的group自动变为该目录的group。而设置在文件上，则是让执行一个可执行程序的process拥有该目录group的权限。<br>
+SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目录只有owner和root可以删除。</p>
+<p>Linux的chattr和lsattr可以达到和NTFS权限一样复杂的功能。</p>
+<p>The difference between fsync() and fdatasync() is that the later does not necessarily update the meta-data associated with a file – such as the “last modified” date – but only the file data.</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/iocp-usage-and-inside/">https://xnerv.wang/iocp-usage-and-inside/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">https://xnerv.wang/linux-process-kernel-and-file-system-summary/</a></p>
 ]]></content>
       <categories>
-        <category>Windows</category>
+        <category>Linux</category>
       </categories>
       <tags>
         <tag>原创</tag>
-        <tag>Windows</tag>
-        <tag>Windows Internals</tag>
-        <tag>IOCP</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>一些大学常用算法及知识点的回顾</title>
-    <url>/some-knowledge-points-learned-in-university/</url>
-    <content><![CDATA[<p>本文是关于大学时一些常见的数据结构、算法和知识点的总结。其实与其说工作中会用到，不如说面试时被面到的可能性更大一些。不过其中一些特定领域的算法，像银行家算法，BAT的面试中我也还没有遇到过。适当地回顾大学时学到的一些知识点，也许能给自己带来一些快乐吧，一种仅存在于回忆中的快乐。</p>
-<span id="more"></span>
-<h2 id="排序算法"><a class="header-anchor" href="#排序算法"></a>排序算法</h2>
-<h3 id="冒泡排序"><a class="header-anchor" href="#冒泡排序"></a>冒泡排序</h3>
-<p>通过相邻元素的两两比较和swap，每次都将当前子序列中的最大/最小元素交换到当前子序列的最后面。</p>
-<h3 id="快速排序"><a class="header-anchor" href="#快速排序"></a>快速排序</h3>
-<p>选定第一个元素作为中轴，然后当i &lt; j的前提下，指针j从右至左寻找一个比中轴小的元素，指针i从左至右寻找一个比中轴大的元素，然后swap两者。最终i=j，则将i所在元素和中轴再swap。<br>
-这里的重点是j必须先走。举个例子：3、1、2、5、4这个序列，如果i先移动，则最终的结构是5、1、2、3、4，显然是错误的。原因是：中轴选的是左边第一个元素（3），如果左边的指针先移动，极端案例下会使得左边指针停留在一个比中轴大的元素上（这里的5），而右边指针无法在i &lt; j的情况下找到一个比中轴小的元素，导致最终5和3交换而错误。<br>
-的确无法很好地进行证明，只能举个反例来说明。</p>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> a[<span class="number">101</span>],n;<span class="comment">//定义全局变量，这两个变量需要在子函数中使用</span></span><br><span class="line"><span class="type">void</span> <span class="title function_">quicksort</span><span class="params">(<span class="type">int</span> left,<span class="type">int</span> right)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> i,j,t,temp;</span><br><span class="line">    <span class="keyword">if</span>(left&gt;right)</span><br><span class="line">       <span class="keyword">return</span>;</span><br><span class="line"></span><br><span class="line">    temp=a[left]; <span class="comment">//temp中存的就是基准数</span></span><br><span class="line">    i=left;</span><br><span class="line">    j=right;</span><br><span class="line">    <span class="keyword">while</span>(i!=j)</span><br><span class="line">    &#123;</span><br><span class="line">                   <span class="comment">//顺序很重要，要先从右边开始找</span></span><br><span class="line">                   <span class="keyword">while</span>(a[j]&gt;=temp &amp;&amp; i&lt;j)</span><br><span class="line">                            j--;</span><br><span class="line">                   <span class="comment">//再找右边的</span></span><br><span class="line">                   <span class="keyword">while</span>(a[i]&lt;=temp &amp;&amp; i&lt;j)</span><br><span class="line">                            i++;</span><br><span class="line">                   <span class="comment">//交换两个数在数组中的位置</span></span><br><span class="line">                   <span class="keyword">if</span>(i&lt;j)</span><br><span class="line">                   &#123;</span><br><span class="line">                            t=a[i];</span><br><span class="line">                            a[i]=a[j];</span><br><span class="line">                            a[j]=t;</span><br><span class="line">                   &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">//最终将基准数归位</span></span><br><span class="line">    a[left]=a[i];</span><br><span class="line">    a[i]=temp;</span><br><span class="line"></span><br><span class="line">    quicksort(left,i<span class="number">-1</span>);<span class="comment">//继续处理左边的，这里是一个递归的过程</span></span><br><span class="line">    quicksort(i+<span class="number">1</span>,right);<span class="comment">//继续处理右边的 ，这里是一个递归的过程</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="归并排序"><a class="header-anchor" href="#归并排序"></a>归并排序</h3>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">//将有二个有序数列a[first...mid]和a[mid...last]合并。</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">mergearray</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> first, <span class="type">int</span> mid, <span class="type">int</span> last, <span class="type">int</span> temp[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> i = first, j = mid + <span class="number">1</span>;</span><br><span class="line">    <span class="type">int</span> m = mid,   n = last;</span><br><span class="line">    <span class="type">int</span> k = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (i &lt;= m &amp;&amp; j &lt;= n)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (a[i] &lt;= a[j])</span><br><span class="line">            temp[k++] = a[i++];</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            temp[k++] = a[j++];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (i &lt;= m)</span><br><span class="line">        temp[k++] = a[i++];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (j &lt;= n)</span><br><span class="line">        temp[k++] = a[j++];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; k; i++)</span><br><span class="line">        a[first + i] = temp[i];</span><br><span class="line">&#125;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">mergesort</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> first, <span class="type">int</span> last, <span class="type">int</span> temp[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (first &lt; last)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> mid = (first + last) / <span class="number">2</span>;</span><br><span class="line">        <span class="built_in">mergesort</span>(a, first, mid, temp);    <span class="comment">//左边有序</span></span><br><span class="line">        <span class="built_in">mergesort</span>(a, mid + <span class="number">1</span>, last, temp); <span class="comment">//右边有序</span></span><br><span class="line">        <span class="built_in">mergearray</span>(a, first, mid, last, temp); <span class="comment">//再将二个有序数列合并</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">bool</span> <span class="title">MergeSort</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> n)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> *p = <span class="keyword">new</span> <span class="type">int</span>[n];</span><br><span class="line">    <span class="keyword">if</span> (p == <span class="literal">NULL</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    <span class="built_in">mergesort</span>(a, <span class="number">0</span>, n - <span class="number">1</span>, p);</span><br><span class="line">    <span class="keyword">delete</span>[] p;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>注：有的书上是在mergearray()合并有序数列时分配临时数组，但是过多的new操作会非常费时。因此作了下小小的变化。只在MergeSort()中new一个临时数组。后面的操作都共用这一个临时数组。</p>
-<h3 id="鸡尾酒排序"><a class="header-anchor" href="#鸡尾酒排序"></a><a href="https://zh.wikipedia.org/wiki/%E9%B8%A1%E5%B0%BE%E9%85%92%E6%8E%92%E5%BA%8F">鸡尾酒排序</a></h3>
-<p>冒泡排序的变种，也被称作定向冒泡排序，鸡尾酒搅拌排序，搅拌排序（也可以视作选择排序的一种变形），涟漪排序，来回排序或快乐小时排序。<br>
-先找到最小的数字，把他放到第一位，然后找到最大的数字放到最后一位。然后再找到第二小的数字放到第二位，再找到第二大的数字放到倒数第二位。以此类推，直到完成排序。</p>
-<h2 id="二分查找"><a class="header-anchor" href="#二分查找"></a>二分查找</h2>
-<p>递归版本：</p>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">BSearch</span><span class="params">(elemtype a[],elemtype x,<span class="type">int</span> low,<span class="type">int</span> high)</span></span><br><span class="line"><span class="comment">/*在下届为low，上界为high的数组a中折半查找数据元素x*/</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> mid;</span><br><span class="line">    <span class="keyword">if</span>(low &gt; high)</span><br><span class="line">        <span class="keyword">return</span> <span class="number">-1</span>;</span><br><span class="line">    mid=(low + high) / <span class="number">2</span>;</span><br><span class="line">    <span class="keyword">if</span>(x == a[mid])</span><br><span class="line">        <span class="keyword">return</span> mid;</span><br><span class="line">    <span class="keyword">if</span>(x &lt; a[mid])</span><br><span class="line">        <span class="keyword">return</span>(BSearch(a, x, low, mid<span class="number">-1</span>));</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">return</span>(BSearch(a, x, mid+<span class="number">1</span>, high));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>非递归版本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">int binary_search(int* a, int len, int goal)</span><br><span class="line">&#123;</span><br><span class="line">    int low = 0;</span><br><span class="line">    int high = len - 1;</span><br><span class="line">    while(low &lt;= high)</span><br><span class="line">    &#123;</span><br><span class="line">        int middle = (low + high)/2;</span><br><span class="line">        if(a[middle] == goal)</span><br><span class="line">            return middle;</span><br><span class="line">        //在左半边</span><br><span class="line">        else if(a[middle] &gt; goal)</span><br><span class="line">            high = middle - 1;</span><br><span class="line">        //在右半边</span><br><span class="line">        else</span><br><span class="line">            low = middle + 1;</span><br><span class="line">    &#125;</span><br><span class="line">    //没找到</span><br><span class="line">    return -1;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h2 id="图的遍历"><a class="header-anchor" href="#图的遍历"></a>图的遍历</h2>
-<h3 id="DFS深度遍历（邻接图）"><a class="header-anchor" href="#DFS深度遍历（邻接图）"></a>DFS深度遍历（邻接图）</h3>
-<p>首先申请一个visted[n]数组，标记每个节点是否已经访问。<br>
-循环这个数组，如果一个节点没有被访问。就对其进行DFS遍历。<br>
-DFS遍历：标记当前节点为已访问。然后从邻接图中获取该节点的第一个未访问的可连通邻居，递归对该邻居进行DFS。然后再获取第二个未访问的可连通邻居，重复这个循环直到所有可连通邻居都处理完。</p>
-<h3 id="BFS广度遍历（邻接图）"><a class="header-anchor" href="#BFS广度遍历（邻接图）"></a>BFS广度遍历（邻接图）</h3>
-<p>首先申请一个visted[n]数组，标记每个节点是否已经访问。<br>
-循环这个数组，如果一个节点没有被访问。就对其进行BFS遍历。<br>
-BFS遍历：标记当前节点为已访问。然后创建一个queue，将当前节点放入queue。然后类似于二叉树的层次遍历，以queue中的当前节点作为种子，在while循环中，每次弹出queue中的一个节点，获取其所有未访问的邻居节点加入到queue中。直到最后queue为空。</p>
-<h2 id="最短路径"><a class="header-anchor" href="#最短路径"></a>最短路径</h2>
-<h3 id="Dijkstra最短路径算法（单源最短路径）"><a class="header-anchor" href="#Dijkstra最短路径算法（单源最短路径）"></a><a href="http://blog.csdn.net/todd911/article/details/9347053">Dijkstra最短路径算法（单源最短路径）</a></h3>
-<p>这个算法既可以被划入到贪心法的范畴，也可以划入到动态规划的范畴。（排序的操作涉及贪心法，而之后的推进过程可看作是动态规划）<br>
-首先算出V0到各点的直连路径，然后从小到大排列，例如是V1、V2、V3……<br>
-建立一个大小为n的数组distances（下标从1开始），表示V0分别到这个n个点的最短距离，初始值就是直连距离。<br>
-首先V0到V1的最短路径一定就是V0到V1的直连路径，因为V1是距离V0最近的点，因此不可能有一条经过第三个点的绕路可以比V0到V1的直连路径更短。<br>
-然后V2则是比较V0-V1和V0-V1-V2，选取最短的那条。更新distances[2]。<br>
-而对于V3，则考察V0-V3直连距离，以及经过V1或V2到达V3的间接距离，选取最短的那条。更新distances[3]。<br>
-……<br>
-这里有个问题，为什么V0到V3的最短距离，一定是从已知点集合U中选择路径，而不是从未知点集合V中选择，例如V0-V4-V3这样的路径?<br>
-这就是一开始对n个直连路径进行排序的原因，V0-V4一定 &gt;= V0-V3，因此V0-V4-V3一定 &gt;= V0-V3。<br>
-另外本算法不能处理负权重边，用上面的例子说明，如果V0-V4是负权重，则有可能V0-V4-V3一定 &lt; V0-V3，因此这种算法就不再使用。（此时有没有其它好的方法？除了各边都加上同一个偏移量，将负权重都转正。）</p>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">/***************************************</span></span><br><span class="line"><span class="comment">* About:    有向图的Dijkstra算法实现</span></span><br><span class="line"><span class="comment">* Author:   Tanky Woo</span></span><br><span class="line"><span class="comment">* Blog:     www.WuTianQi.com</span></span><br><span class="line"><span class="comment">***************************************/</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="type">const</span> <span class="type">int</span> maxnum = <span class="number">100</span>;</span><br><span class="line"><span class="type">const</span> <span class="type">int</span> maxint = <span class="number">999999</span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Dijkstra</span><span class="params">(<span class="type">int</span> n, <span class="type">int</span> v, <span class="type">int</span> *dist, <span class="type">int</span> *prev, <span class="type">int</span> c[maxnum][maxnum])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">bool</span> s[maxnum];    <span class="comment">// 判断是否已存入该点到S集合中</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        dist[i] = c[v][i];</span><br><span class="line">        s[i] = <span class="number">0</span>;     <span class="comment">// 初始都未用过该点</span></span><br><span class="line">        <span class="keyword">if</span>(dist[i] == maxint)</span><br><span class="line">            prev[i] = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            prev[i] = v;</span><br><span class="line">    &#125;</span><br><span class="line">    dist[v] = <span class="number">0</span>;</span><br><span class="line">    s[v] = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 依次将未放入S集合的结点中，取dist[]最小值的结点，放入结合S中</span></span><br><span class="line">    <span class="comment">// 一旦S包含了所有V中顶点，dist就记录了从源点到所有其他顶点之间的最短路径长度</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">2</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> tmp = maxint;</span><br><span class="line">        <span class="type">int</span> u = v;</span><br><span class="line">        <span class="comment">// 找出当前未使用的点j的dist[j]最小值</span></span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="keyword">if</span>((!s[j]) &amp;&amp; dist[j]&lt;tmp)</span><br><span class="line">            &#123;</span><br><span class="line">                u = j;              <span class="comment">// u保存当前邻接点中距离最小的点的号码</span></span><br><span class="line">                tmp = dist[j];</span><br><span class="line">            &#125;</span><br><span class="line">        s[u] = <span class="number">1</span>;    <span class="comment">// 表示u点已存入S集合中</span></span><br><span class="line"></span><br><span class="line">        <span class="comment">// 更新dist</span></span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="keyword">if</span>((!s[j]) &amp;&amp; c[u][j]&lt;maxint)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="type">int</span> newdist = dist[u] + c[u][j];</span><br><span class="line">                <span class="keyword">if</span>(newdist &lt; dist[j])</span><br><span class="line">                &#123;</span><br><span class="line">                    dist[j] = newdist;</span><br><span class="line">                    prev[j] = u;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">searchPath</span><span class="params">(<span class="type">int</span> *prev,<span class="type">int</span> v, <span class="type">int</span> u)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> que[maxnum];</span><br><span class="line">    <span class="type">int</span> tot = <span class="number">1</span>;</span><br><span class="line">    que[tot] = u;</span><br><span class="line">    tot++;</span><br><span class="line">    <span class="type">int</span> tmp = prev[u];</span><br><span class="line">    <span class="keyword">while</span>(tmp != v)</span><br><span class="line">    &#123;</span><br><span class="line">        que[tot] = tmp;</span><br><span class="line">        tot++;</span><br><span class="line">        tmp = prev[tmp];</span><br><span class="line">    &#125;</span><br><span class="line">    que[tot] = v;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=tot; i&gt;=<span class="number">1</span>; --i)</span><br><span class="line">        <span class="keyword">if</span>(i != <span class="number">1</span>)</span><br><span class="line">            cout &lt;&lt; que[i] &lt;&lt; <span class="string">&quot; -&gt; &quot;</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            cout &lt;&lt; que[i] &lt;&lt; endl;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="built_in">freopen</span>(<span class="string">&quot;input.txt&quot;</span>, <span class="string">&quot;r&quot;</span>, stdin);</span><br><span class="line">    <span class="comment">// 各数组都从下标1开始</span></span><br><span class="line">    <span class="type">int</span> dist[maxnum];     <span class="comment">// 表示当前点到源点的最短路径长度</span></span><br><span class="line">    <span class="type">int</span> prev[maxnum];     <span class="comment">// 记录当前点的前一个结点</span></span><br><span class="line">    <span class="type">int</span> c[maxnum][maxnum];   <span class="comment">// 记录图的两点间路径长度</span></span><br><span class="line">    <span class="type">int</span> n, line;             <span class="comment">// 图的结点数和路径数</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 输入结点数</span></span><br><span class="line">    cin &gt;&gt; n;</span><br><span class="line">    <span class="comment">// 输入路径数</span></span><br><span class="line">    cin &gt;&gt; line;</span><br><span class="line">    <span class="type">int</span> p, q, len;          <span class="comment">// 输入p, q两点及其路径长度</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 初始化c[][]为maxint</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            c[i][j] = maxint;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=line; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        cin &gt;&gt; p &gt;&gt; q &gt;&gt; len;</span><br><span class="line">        <span class="keyword">if</span>(len &lt; c[p][q])       <span class="comment">// 有重边</span></span><br><span class="line">        &#123;</span><br><span class="line">            c[p][q] = len;      <span class="comment">// p指向q</span></span><br><span class="line">            c[q][p] = len;      <span class="comment">// q指向p，这样表示无向图</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">        dist[i] = maxint;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="built_in">printf</span>(<span class="string">&quot;%8d&quot;</span>, c[i][j]);</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">Dijkstra</span>(n, <span class="number">1</span>, dist, prev, c);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 最短路径长度</span></span><br><span class="line">    cout &lt;&lt; <span class="string">&quot;源点到最后一个顶点的最短路径长度: &quot;</span> &lt;&lt; dist[n] &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 路径</span></span><br><span class="line">    cout &lt;&lt; <span class="string">&quot;源点到最后一个顶点的路径为: &quot;</span>;</span><br><span class="line">    <span class="built_in">searchPath</span>(prev, <span class="number">1</span>, n);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="Floyd最短路径算法（多源最短路径）"><a class="header-anchor" href="#Floyd最短路径算法（多源最短路径）"></a>Floyd最短路径算法（多源最短路径）</h3>
-<p>Dijkstra算法是用于计算单点到其它点的最短距离，复杂度是O(n<sup>2</sup>)，则计算完n个点的数据的复杂度就是O(n<sup>3</sup>)。而Floyd的算法复杂度也是O(n<sup>3</sup>).<br>
-虽然两者的算法复杂度一样，但是如果依次对某个顶点运用Dijkstra算法,则与Floyd算法相比,很多路径和结果计算是重复的,虽然复杂度相同,但是运算量差了很多。<br>
-此外，Dijkstra算法使用的前提是图中路径长度必须大于等于0，但是Floyd算法则仅仅要求没有总和小于0的环路就可以了。因此Floyd 算法应用范围比Dijkstra算法要广。</p>
-<p>Floyd算法的思路：首先求出各点之间的直连距离矩阵，然后逐步引入1号点、2号点。。。</p>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 经过1号顶点</span></span><br><span class="line"><span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">    <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">        <span class="keyword">if</span> (e[i][j] &gt; e[i][<span class="number">1</span>]+e[<span class="number">1</span>][j])  e[i][j]=e[i][<span class="number">1</span>]+e[<span class="number">1</span>][j];</span><br><span class="line"><span class="comment">// 经过2号顶点</span></span><br><span class="line"><span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">    <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">        <span class="keyword">if</span> (e[i][j] &gt; e[i][<span class="number">2</span>]+e[<span class="number">2</span>][j])  e[i][j]=e[i][<span class="number">2</span>]+e[<span class="number">2</span>][j];</span><br></pre></td></tr></table></figure>
-<p>从而推导出一个三重循环</p>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span>(k=<span class="number">1</span>;k&lt;=n;k++)</span><br><span class="line">    <span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">        <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">            <span class="keyword">if</span>(e[i][j]&gt;e[i][k]+e[k][j])</span><br><span class="line">                e[i][j]=e[i][k]+e[k][j];</span><br></pre></td></tr></table></figure>
-<p>Floyd算法另一种理解DP，为理论爱好者准备的，上面这个形式的算法其实是Floyd算法的精简版，而真正的Floyd算法是一种基于DP(Dynamic Programming)的最短路径算法。设图G中n 个顶点的编号为1到n。令c [i, j, k]表示从i 到j 的最短路径的长度，其中k 表示该路径中的最大顶点，也就是说c[i,j,k]这条最短路径所通过的中间顶点最大不超过k。因此，如果G中包含边&lt; i, j &gt;，则c[i, j, 0] =边&lt; i, j &gt; 的长度；若i= j ，则c[i,j,0]=0；如果G中不包含边&lt; i, j &gt;，则c (i, j, 0)= +∞。c[i, j, n] 则是从i 到j 的最短路径的长度。对于任意的k&gt;0，通过分析可以得到：中间顶点不超过k 的i到j的最短路径有两种可能：该路径含或不含中间顶点k。若不含，则该路径长度应为c[i, j, k-1]，否则长度为 c[i, k, k-1] +c [k, j, k-1]。c[i, j, k]可取两者中的最小值。状态转移方程：c[i, j, k]=min{c[i, j, k-1], c [i, k, k-1]+c [k, j, k-1]}，k＞0。这样，问题便具有了<em><strong>最优子结构性质</strong></em>，可以用动态规划方法来求解。</p>
-<h2 id="最小生成树：Prim算法和Kruskal算法"><a class="header-anchor" href="#最小生成树：Prim算法和Kruskal算法"></a><a href="http://www.cnblogs.com/biyeymyhjob/archive/2012/07/30/2615542.html">最小生成树：Prim算法和Kruskal算法</a></h2>
-<p>网上的Prim实现方法的时间复杂度是O(N<sup>2</sup>)，但实际上先用快速排序对各边进行排序，然后用两个hashset，U和V记录两种点。然后遍历一次边的有序列表进行了，时间复杂度O(logN)。<br>
-Kruskal算法的实现思想是：也是先对所有边排序，然后一开始时将每条边当作一个连通分量。然后循环地遍历边的有序列表，如果边的两个顶点不在同一个连通分量中，就将这两个连通分量合并为同一个（新的连通分量标识选择两者中较小的那个）。<br>
-<span style="color:red">（描述不太清楚，还是不知道两个算法的区别）</span></p>
-<h2 id="KMP算法"><a class="header-anchor" href="#KMP算法"></a><strong>KMP算法</strong></h2>
-<p><em>（待补完）</em></p>
-<h2 id="汉诺塔"><a class="header-anchor" href="#汉诺塔"></a>汉诺塔</h2>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.i = <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">move</span>(<span class="params">self, n, src, dst</span>):</span><br><span class="line">        <span class="variable language_">self</span>.i += <span class="number">1</span></span><br><span class="line">        <span class="built_in">print</span> <span class="string">&quot;the %d step: move dish %d %s to %s.&quot;</span> % (<span class="variable language_">self</span>.i, n, src, dst)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">hanoi</span>(<span class="params">self, n, src, dst, dep</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="number">1</span> == n:</span><br><span class="line">            <span class="variable language_">self</span>.move(<span class="number">1</span>, src, dst)</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="variable language_">self</span>.hanoi(n - <span class="number">1</span>, src, dep, dst)</span><br><span class="line">            <span class="variable language_">self</span>.move(n, src, dst)</span><br><span class="line">            <span class="variable language_">self</span>.hanoi(n - <span class="number">1</span>, dep, dst, src)</span><br></pre></td></tr></table></figure>
-<h2 id="Bloom-Filter"><a class="header-anchor" href="#Bloom-Filter"></a><a href="https://zh.wikipedia.org/zh-sg/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8">Bloom Filter</a></h2>
-<p>Bloom Filter的这种高效是有一定代价的：在判断一个元素是否属于某个集合时，有可能会把不属于这个集合的元素误认为属于这个集合（false positive）。因此，Bloom Filter不适合那些“零错误”的应用场合。而在能容忍低错误率的应用场合下，Bloom Filter通过极少的错误换取了存储空间的极大节省。</p>
-<p>无法从Bloom Filter集合中删除一个元素。因为该元素对应的位会牵动到其他的元素。所以一个简单的改进就是 counting Bloom filter，用一个counter数组代替位数组，就可以支持删除了。 此外，Bloom Filter的hash函数选择会影响算法的效果。</p>
-<h2 id="银行家算法"><a class="header-anchor" href="#银行家算法"></a>银行家算法</h2>
-<p>银行家算法：每个资源申请者要预先填写最大申请额度，然后以后每次能提出额度内的申请，银行家评估如果通过这次申请，那剩余的资源是否能构成安全序列。这里有一个假设是，每一名资源申请者只有在获取到最大额度的申请时，才会释放掉手中的资源。因此关键在于如何判断是否能够构成安全序列。<br>
-安全序列的判定：检查所有申请者，看当前剩余资源能够使得其中至少一个申请者可以满足最大额度申请而释放掉其资源。因为这是一个使得可用资源增长的过程，因此检查的顺序是不会影响最终判定结果的。</p>
-<h2 id="CA工作原理"><a class="header-anchor" href="#CA工作原理"></a><a href="http://my.oschina.net/0757/blog/207487">CA工作原理</a></h2>
-<p>SSL(Secure Socket Layer) 是一种加密技术，可以提供对称加密和非对称加密。由于它在协议层里正好是在传输层与应用层之间，这就决定了上层应用必须经过它，这就是它广泛流行和易于实现的原因。<br>
-对称加密有md5，sha1。由于md5已被学者证明可以计算出加密冲突，即它有一定的不安全性，所以建议用sha1加密。<br>
-非对称性加密有RSA，即密码有一对，一个私钥，一个公钥，公钥可以让所有人知道，私钥只有自己知道。<br>
-这样理解，服务器产生一对密钥，公钥给别人即客户端，客户端用它来加密，加密后发给服务端，服务端用自己的私钥解密后得到数据。<br>
-数字签名就和上面的过程相反，即数据由服务端用私钥加密，客户端用服务端的公钥解密，解得出来就说明这数据包的确是出服务端发过来的。<br>
-数字签名是由服务端自己签的，但没人去验证这个服务端是不是你所要访问的真实的，所以需要第三方来帮忙检验，就和支付宝处于第三方来协调的位置一样。这个第三方就叫CA。<br>
-所以服务器产生的公钥就交给CA，CA用CA自己的私钥加密，即数字签名，加密生会生成证书，证书还是要交给服务端，放在服务端那边。当客户端访问服务端时，服务端就会把这个证书安装到客户端上。<br>
-客户端就会用CA提供的CA自己的公钥来解密这个证书，（当然这个CA是浏览器预装时嵌入的可信的CA，如果不是预装时嵌入的CA，此时就没有CA的公钥，就解不了，就会弹出告警。）解得开就说明这个证书是某个CA认证过了的，是可信的，解开后就会得到数据，而这个数据就是服务端的公钥，此时用这个公钥与服务端进行数据传输。<br>
-数据传输过程中，由于RSA方式加解密速度非常慢，所以会把对称与非对称两者结合起来用，即用RSA把对称加密的密码进行加密传输，再用对称密码进行加解密，这样就可以提高效率，且是安全的。</p>
-<h2 id="B树"><a class="header-anchor" href="#B树"></a>B树</h2>
-<p>B树：分支节点和叶节点均保存记录的关键码和记录的指针<br>
-B+树：分支节点只保存记录关键码的复制，无记录指针。<br>
-所有记录都集中在叶节点一层，并且叶节点可以构成一维线性表，便于连续访问和范围查询。<br>
-两者的插入、删除基本一致。<br>
-对于同样阶的B树和B+树，B+树的树高和平均检索长度均大于B树（因为B+树必须检索到叶节点一层）<br>
-但实际上检索过程中，最耗时间的是…………IO，也就是访盘次数越少越好。<br>
-B+树的分支节点无记录指针，同样一个盘块可以存放的关键码数就更多，所以虽然平均检索长度大，但访盘次数反而少，速度也就比B树快。</p>
-<h2 id="deque、stack、queue、priority-queue，heap"><a class="header-anchor" href="#deque、stack、queue、priority-queue，heap"></a>deque、stack、queue、priority_queue，heap</h2>
-<p>deque和list/vector一样是基本的容器类型。但stack/queue/priority_queue/heap则是抽象容器类型，必须基于一种基本容器类型。<br>
-stack和queue默认是使用deque，而priority_queue默认是使用vector。<br>
-queue是一种单向队列，push类似push_back，pop类似pop_front，其实就是用adapter模式将基本容器类型的接口变化了一下，所以目前看来实际应用的不多。stack也类似。<br>
-priority_queue/heap则是基于基本容器类型，实现了一种高层的抽象数据结构。</p>
-<h2 id="堆算法"><a class="header-anchor" href="#堆算法"></a>堆算法</h2>
-<p>堆中每一个节点的父节点的下标是(i-1)/2, i!=0。<br>
-第一个非叶子结点是size/2。</p>
-<h3 id="堆的建立"><a class="header-anchor" href="#堆的建立"></a>堆的建立</h3>
-<p>从最后一个非叶子结点开始，从后向前推，每次都比较一个非叶子结点和其两个子节点，将最大者交换到该非叶子结点的位置。时间复杂度是O(N)。</p>
-<h3 id="堆的插入"><a class="header-anchor" href="#堆的插入"></a>堆的插入</h3>
-<p>将元素放到最后面，然后逐步与父节点进行调整。<br>
-父节点的下标是(i-1)/2,i!=0，对于大顶堆，如果当前节点比其父节点大，则swap，然后重复这个过程。<br>
-时间复杂度是o(logN)。</p>
-<h3 id="堆的删除"><a class="header-anchor" href="#堆的删除"></a>堆的删除</h3>
-<p>将堆顶元素弹出，然后将最后一个元素填充到堆顶，然后逐步与子节点进行调整。<br>
-子节点的下标是2i+1和2i+2，比较这两个节点与当前节点，将（可能的）最大者与当前节点进行swap，重复这个过程。<br>
-时间复杂度是o(logN)。</p>
-<h3 id="堆排序"><a class="header-anchor" href="#堆排序"></a>堆排序</h3>
-<p>首先需要建立堆。<br>
-然后每次将堆顶的元素与当前子序列中的最后一个元素交换，这样就同时完成了一个元素的直接选择排序，又完成了堆删除中的一步：将最后一个元素填充到堆顶。重复这个过程。<br>
-时间复杂度是O(N)+N<em>log(N)=N</em>log(N)<br>
-另外堆排序是不稳定的排序。（有没有可能规定相等元素在比较、替换等时的一套规则，使得堆排序能够稳定？）</p>
-<h2 id="路由协议"><a class="header-anchor" href="#路由协议"></a>路由协议</h2>
-<h3 id="LS-DV"><a class="header-anchor" href="#LS-DV"></a>LS/DV</h3>
-<p>路由协议分成链路状态协议（LS）、和距离矢量协议（DV）两大类。</p>
-<p>链路状态协议：例如OSPF协议。使用链路状态路由协议时，每台路由创建自己的LSA（链路状态通告），并在路由更新中泛洪（将网络的所有细节通告给其他的所有路由器）LSA给其他的所有路由器。泛洪LSA就是路由器将LSA发给邻居，邻居再将它转发给他的邻居，知道所有的路由器都收到这个LSA，路由器相连的子网也会创建并泛洪链路LSA，最后每台路由器都有所有路由器的LSA和所有链路LSA。</p>
-<p>距离矢量协议：例如RIP协议。它们发送的全部的周期性（默认每隔30秒）的路由更新。更新中只包括子网和各自的距离（即到达目的子网的度量值）。除了邻居路由之外，路由器不了解网络拓扑的细节（因为它之和邻居路由交换数据）。如果到相同的子网有多条路由时，路由器选择最低度量值的路由，如果度量值相同时，就都选择（如rip协议中，有时有2个最佳路由）。</p>
-<h3 id="自治系统AS"><a class="header-anchor" href="#自治系统AS"></a>自治系统AS</h3>
-<p>自治系统AS：每一个AS分配一个16位的ASN号码，中国貌似至少有几十个ASN号码，上海电信、广东电信啥的都有自己独立的ASN号码。<br>
-在互联网中，一个自治系统(AS)是一个有权自主地决定在本系统中应采用何种路由协议的小型单位。这个网络单位可以是一个简单的网络也可以是一个由一个或多个普通的网络管理员来控制的网络群体，它是一个单独的可管理的网络单元（例如一所大学，一个企业或者一个公司个体）。一个自治系统有时也被称为是一个路由选择域（routing domain）。一个自治系统将会分配一个全局的唯一的16位号码，有时我们把这个号码叫做自治系统号（ASN）。</p>
-<h3 id="IGP-EGP"><a class="header-anchor" href="#IGP-EGP"></a>IGP/EGP</h3>
-<p>IGP是内部网关协议，是一类协议的统称，其本身并不是协议。例如OSPF、RIP就属于IGP协议。<br>
-EGP同样，是外部网关协议的统称。而BGP是EGP中一个具体的协议。</p>
-<h3 id="RIP协议"><a class="header-anchor" href="#RIP协议"></a>RIP协议</h3>
-<p>RIP协议被设计用于使用同种技术的中型网络，因此适应于大多数的校园网和使用速率变化不是很大的连续线的地区性网络。对于更复杂的环境，一般不使用RIP协议。<br>
-RIP作为一个系统长驻进程（daemon）而存在于路由器中，负责从网络系统的其它路由器接收路由信息，从而对本地IP层路由表作动态的维护，保证IP层发送报文时选择正确的路由。同时负责广播本路由器的路由信息，通知相邻路由器作相应的修改。RIP协议处于UDP协议的上层，RIP所接收的路由信息都封装在UDP协议的数据报中，RIP在520号UDP端口上接收来自远程路由器的路由修改信息，并对本地的路由表做相应的修改，同时通知其它路由器。<br>
-RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两种分组来传输信息的。每个具有RIP协议功能的路由器每隔30秒用UDP520端口给与之直接相连的机器广播更新信息。更新信息反映了该路由器所有的路由选择信息数据库。路由选择信息数据库的每个条目由“局域网上能达到的IP地址”和“与该网络的距离”两部分组成。请求信息用于寻找网络上能发出RIP报文的其他设备。</p>
-<p>由于RIP的路由条目中并不保存完整路径，因此一旦网络波动，以及通讯延迟，可能会产生技术到无穷的问题。RIP设置最大条数15跳，也是为了避免这个问题。</p>
-<ul>
-<li>水平分割：记录每条最佳路由是从哪个邻居的哪个端口收到的，将不会再通过该端口向该邻居广播这条最佳路由。但是局限是只能在两个路由器时有效，三个及更多的路由器，仍有可能形成环。</li>
-<li>毒化逆转：与水平分割不同，还是会通过该端口向该邻居广播这条路由，但是会设置成距离16：不可达。有可能立刻解决路由选择环路。否则，不正确的路径将在路由表中驻留到超时为止。破坏逆转的缺点是它增加了路由更新的的数据大小，且还是有可能形成环。</li>
-<li>保持定时器法：当一条路由被删除后，一定时间内（如180s）不会再更新该路由。</li>
-<li>触发更新法：毒化逆转将任何两个路由器构成的环路打破，但三个或更多个路由器构成的环路仍会发生，直到无穷（16）时为止。触发式更新法可加速收敛时间，它的工作原理是当某个路径的跳数改变了，路由器立即发出更新信息，不管路由器是否到达常规信息更新时间都发出更新信息。</li>
-</ul>
-<h3 id="OSPF算法"><a class="header-anchor" href="#OSPF算法"></a>OSPF算法</h3>
-<p><em>OSPF算法真的不会成环么？例如A和B，两者交替地到目的IP的延时较短，那packet不就有可能在这两台路由器之间循环么？</em></p>
-<h2 id="海明码"><a class="header-anchor" href="#海明码"></a><a href="http://blog.csdn.net/lycb_gz/article/details/8214961">海明码</a></h2>
-<p><em>（待补完）</em></p>
-<h2 id="欧拉回路-哈密顿回路"><a class="header-anchor" href="#欧拉回路-哈密顿回路"></a>欧拉回路/哈密顿回路</h2>
-<p><strong>欧拉回路</strong>是经过所有边一次然后回到原点，<strong>哈密顿回路</strong>是经过所有节点一次然后回到原点，TSP旅行商问题就是哈密顿回路。<br>
-可见欧拉回路是有可能重复经过一个点的，但哈密顿回路不能重复经过一条边。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/some-knowledge-points-learned-in-university/">https://xnerv.wang/some-knowledge-points-learned-in-university/</a></p>
-]]></content>
-      <categories>
-        <category>数据结构与算法</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>数据结构与算法</tag>
-        <tag>排序算法</tag>
-        <tag>查找算法</tag>
-        <tag>路由协议</tag>
+        <tag>Linux</tag>
+        <tag>信号</tag>
+        <tag>中断</tag>
+        <tag>内核态与用户态</tag>
+        <tag>文件系统</tag>
       </tags>
   </entry>
   <entry>
@@ -1051,6 +1021,48 @@ RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两�
         <tag>Windows</tag>
         <tag>DLL</tag>
         <tag>译文</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>关于MinGW和Cygwin的一些个人总结和推测</title>
+    <url>/mingw-cygwin-summary-and-thinking/</url>
+    <content><![CDATA[<p>本文主要是对MinGW和Cygwin相关的一些名词的研究和推测，以求澄清一些似乎而非的概念，并记录当前已经弄清楚的一些问题，以及还需要进一步调研的一些细节。所有调研都基于Windows平台。</p>
+<h2 id="关于MinGW和Cygwin的关系"><a class="header-anchor" href="#关于MinGW和Cygwin的关系"></a>关于MinGW和Cygwin的关系</h2>
+<p>网上大部分博文复制粘贴的文章都是讨论MinGW和Cygwin的区别和优劣。而我主要是分析两者的联系，以及一些需要同时用到MinGW和Cygwin的交叉编译场景。</p>
+<p>从<a href="https://en.wikipedia.org/wiki/MinGW">MinGW的维基百科</a>上看，Cygwin是提供一个模拟的POSIX层（cygwin1.dll）。我推测Cygwin也提供了一系列基于Cygwin的编译工具，在将需要移植的Linux代码在Cygwin上重新编译后，可以获得可以在Windows上直接运行的exe，而这个exe调用的还是POSIX风格的API，只不过这些API由cygwin1.dll提供模拟实现。而MinGW也提供了一系列编译工具，但MinGW-GCC是在编译时将代码中的POSIX API调用直接修改为对应的Windows API调用，从而不需要一个额外的dll转换层。这可能是通过修改某些系统库头文件做到的。需要额外提到的是，gcc的这种在编译时直接修改调用的API的行为不仅不少见，而且非常常见，在64位Linux上编译C++程序时，例如调用open这个函数，实际上在gcc编译后，调用的是libc中的open64函数，这个可以通过objdump导出外部依赖符号表来确认。另外就是，MinGW并不提供某些难以用Windows API实现的POSIX API，例如fork()，mmap()和ioctl()。</p>
+<span id="more"></span>
+<h2 id="MinGW和MinGW-w64"><a class="header-anchor" href="#MinGW和MinGW-w64"></a>MinGW和MinGW-w64</h2>
+<p>MinGW（mingw32）据说更新太慢代码太老，因此另一帮人就新搞了一个MinGW-w64，据说老的MinGW不支持编译64位程序。不知道是不是这就意味着可以完全放弃掉MinGW而直接采用MinGW-x64？</p>
+<p>在安装MinGW时需要选择线程模型：posix或win32。从<a href="https://stackoverflow.com/questions/17242516/mingw-w64-threads-posix-vs-win32">mingw-w64 threads: posix vs win32</a>看来，win32是在C++11之前MinGW-GCC搞的一套基于win32 threads模型的多线程库，而posix则是基于libwinpthreads，支持C++11的一些新的头文件。有另外一个单独的GitHub项目<a href="https://github.com/meganz/mingw-std-threads">mingw-std-threads</a>可以让win32模型也支持这些C++11头文件。</p>
+<p>MinGW-w64可以安装在Windows上，可以安装在Linux上，甚至可以安装在Cygwin里（<a href="https://cygwin.com/install.html">而CygWin看起来只能安装在Windows中</a>）。MinGW（mingw32）好像有另外一个相关项目<a href="http://www.mingw.org/wiki/linuxcrossmingw">MinGW cross compiling environment</a>提供Linux安装，但感觉项目不是很活跃。并且从这篇<a href="https://mxe.cc/#history">更新日志</a>来看，似乎作者已经放弃更新并转向MinGW-w64。</p>
+<h2 id="MSYS"><a class="header-anchor" href="#MSYS"></a>MSYS</h2>
+<p>根据<a href="http://www.mingw.org/wiki/msys">MinGW官网对于MSYS的描述</a>，MSYS是对MinGW的补充，提供了bash，make， gawk和grep等GNU工具来辅助编译。从网上可以找到的一些MinGW编译入门文章来看，完全可以在Windows cmd环境中调用MinGW的gcc命令行去编译基于MinGW的Windows程序，并不是一定需要在bash环境中进行，但是像bash脚本这种应该还是需要bash环境的。另外据说<a href="https://github.com/msys2/msys2/wiki/History">MSYS是从Cygwin派生出来的分支</a>，本来我推测像MSYS中的gcc应该是运行在cygwin1.dll或者类似名字的dll模拟层上。但是检查了gcc的dll依赖关系：<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png" alt=""></p>
+<p>发现MinGW上的gcc最终似乎是直接依赖于Windows的dlls，并没有类似cygwin1.dll的东西。这种有点奇怪了，难道这个gcc是通过Cygwin上的MinGW-GCC用自举（bootstrapping）的方式创建出来的？找到关于MinGW-x64有关自举编译的一篇文章<a href="https://sourceforge.net/p/mingw-w64/wiki2/Native%20Win64%20compiler/">Creating a native Win64 compiler</a>，我怀疑MinGW是不是也是用的类似的自举编译gcc。</p>
+<p>但是再看bash的话，bash.exe却还是依赖于msys1.0.dll以及其它一些msys开头的dlls。猜测这些dlls应该就是类似于cygwin1.dll的模拟层。MinGW和MSYS是通过同一个安装程序来安装，推测由于gcc.exe属于MinGW，而bash.exe属于MSYS，而只有MSYS的工具才需要依赖msys相关的dlls。检查安装路径后果然发现，gcc.exe是在<code>C:\MinGW\bin</code>下面，而bash.exe是在<code>C:\MinGW\msys\1.0\bin</code>下面，印证了我的想法。<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-bash-dep.png" alt=""></p>
+<p>此外结合<a href="https://zh.wikipedia.org/wiki/MinGW">MinGW的中文维基百科</a>和我自己的MinGW-w64安装经历，选择i686工具链时可以从DWARF和SJLJ这两种异常实现机制中二选一，而选择x86_64时需要从SEH和SJLJ中二选一。</p>
+<h2 id="MSYS2"><a class="header-anchor" href="#MSYS2"></a>MSYS2</h2>
+<p>回过头来再看看MSYS2。MSYS2似乎是配套MinGW-w64出现的，提供三种配置的模式：msys2，mingw64（使用mingw-w64 x86_64 toolchain工具链）和mingw32（使用mingw-w64 i686 toolchain工具链）。个人推测msys2模式编译出来的程序需要依赖msys2.0.dll，就像Cygwin下编译出来的程序一样。据说MSYS2相对于Cygwin的最大区别是移植了包管理工具Pacman。据说三种模式的主要区别是在$PATH中的搜索优先顺序不同，msys2只使用<code>/usr/local/bin</code>和<code>/usr/bin</code>下的工具，mingw64优先使用<code>/mingw64/bin</code>下的工具，mingw32优先使用<code>/mingw32/bin</code>下的工具。</p>
+<p>类似于MinGW和MSYS，安装MSYS2的时候也会自动安装MinGW-w64。而且看起来在x64平台上是mingw64和mingw32会同时被安装。</p>
+<p>我首先单独安装了MinGW-w64，看起来其中的gcc等工具也是直接依赖于Windows的dlls，并没有一个中间层dll。并且在安装的时候需要选择是用x86_64工具链还是i686工具链，以及异常的处理方式。这么看来安装MSYS2的话就可以同时拥有两种工具链了。安装MSYS2时并没有要求选择异常处理机制和所使用的线程库，根据<a href="https://sourceforge.net/p/mingw-w64/discussion/723797/thread/ef7d51a4/">What's the difference between Mingw-builds and Mingw packages in Msys2</a>这个帖子中的讨论，看起来</p>
+<blockquote>
+<p>MSYS2 only provides posix thread model, dwarf for i686, seh for x86_64</p>
+</blockquote>
+<p>使用Pacman直接安装的gcc依赖于msys2系列的dlls。我估计这就类似于在Cygwin上直接安装gcc，会依赖于cygwin1.dll。如果要安装只依赖于Windows native dlls的gcc，应该安装mingw版本的gcc。<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/msys2-usr-gcc-dep.png" alt=""></p>
+<p>安装mingw-w64-i686-toolchain和mingw-w64-x86_64-toolchain则分别会在<code>mingw32\bin</code>和<code>mingw64\bin</code>目录下产生gcc.exe，并且只依赖于Windows dlls和libwinpthread-1.dll，看来这个就是MinGW-w64版本的gcc，可以生成不依赖于任何dll的Windows程序。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/mingw-cygwin-summary-and-thinking/">https://xnerv.wang/mingw-cygwin-summary-and-thinking/</a></p>
+]]></content>
+      <categories>
+        <category>编译器</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>MinGW</tag>
+        <tag>编译器</tag>
+        <tag>Cygwin</tag>
       </tags>
   </entry>
   <entry>
@@ -1261,37 +1273,31 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
       </tags>
   </entry>
   <entry>
-    <title>在美国第一次购买和使用树莓派时遇到的一些问题</title>
-    <url>/the-first-time-to-buy-and-use-raspberry-in-usa/</url>
-    <content><![CDATA[<p>新买了一个Raspberry Pi 4 Model B，第一次使用树莓派，遇到一些问题，记录下来希望对自己和他人所有帮助。</p>
-<h2 id="买什么套装"><a class="header-anchor" href="#买什么套装"></a>买什么套装</h2>
-<p>虽然在我买的时候2GB款的树莓派4B税前价格是35刀，但是亚马逊上是不直接卖板子的，一些要捆绑一些配件像Micro SD卡、电源、散热片、Micro HDMI线啥的。众所周知美国这边的各种线卖的巨贵无比，国内淘宝9块9包邮的线，在这边可能就是20刀不包税。而像CanaKit等可以直接卖板子的网站，则一般需要6到7刀左右的邮费。最后我还是在亚马逊上买了一个包括电源和三块散热片的套装，税前45刀左右。</p>
-<p>树莓派4B的电源线是5V3A Type-C接口，我看了一下现在手机的充电线大多是5V2A这个样子，据说只要别接太多额外负载，手机充电线也是可以的。散热片不确定是否是必须的，我在不接散热片的情况下尽跑翻墙代理程序的时候在45摄氏度左右，但西雅图这边气温比较低，夏天最高温度也就32到34摄氏度左右。如果是在国内温度比较高的地区，建议还是贴散热片比较保险。</p>
-<p>盒子的话淘宝20块就能买个很好的了，美国这边差不多20刀不包税。估计盒子会对散热造成一定负面影响，因此还是建议至少贴散热片。另外我一直在找有没有能装下一个2.5英寸或者3.5英寸硬盘的树莓派盒子，但是淘宝和亚马逊上都没有找到，移动硬盘只能单独放盒子外面，通过USB和树莓派连接在一起了。</p>
-<p>如果是把树莓派作为翻墙代理等服务器用途的话，Micro HDMI不是必须的，我下面会讲到怎么远程初始化树莓派。</p>
+    <title>关于Linux X-Window的一些名词深究</title>
+    <url>/linux-xwindow-investigation/</url>
+    <content><![CDATA[<p>一直以来对X-Window、Xrdp、KDE、VNC等词半懂不懂，因此大致地调查了下。这篇文章包括了一些我自己的总结，因此可能有一些地方有不准确之处，敬请谅解。参考了<a href="http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php">http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php</a>。</p>
+<p><strong>X-Window/X Protocol</strong>：在<a href="https://jin-yang.github.io/post/linux-xwindows-introduce.html">XWindow 简介</a>中有比较好的解释，这其实是一套图形接口（协议）。不同于Windows已经将图形接口与操作系统完全融为一体的做法，Linux的图形接口是可选的。而X-Window就是这样的一种图形接口。这个图形接口是属于CS架构的（client/server）。X Server负责画面的绘制和显示，以及接收用户的输入并传到给X Client。X Client负责处理传递过来的用户输入并决定呈现数据，然后由X Server来进行绘制。这与通常的对于CS架构的理解是相反的，与用户直接沟通的其实是X Server。</p>
+<p>X-Window是一种协议，因此还需要具体的实现，例如Xfree86、Xorg，Xming和Xnest。</p>
+<p><strong>X11R6</strong>：X Protocol version 11 Release 6（X协议第11版第六次发行）。</p>
 <span id="more"></span>
-<h2 id="没有Micro-HDMI线"><a class="header-anchor" href="#没有Micro-HDMI线"></a>没有Micro HDMI线</h2>
-<p>第一次知道有Micro HDMI接口，所以很显然我没有这种线。电脑大多使用的都是普通大小的HDMI线。在美国买线相当划不来，一根这样的线得一、二十刀。所以我通过网线将树莓派接在路由器上，然后通过远程SSH的方式连接到树莓派上进行配置。</p>
-<p>但是需要注意的是，虽然安装树莓派系统有两种方式（<a href="https://zhuanlan.zhihu.com/p/59027897">如何给树莓派安装操作系统</a>）：<br>
-方式一：将NOOBS写入Micro SD卡<br>
-方式二：直接将操作系统镜像写入Micro SD卡</p>
-<p>但方式一应该是需要将树莓派连接显示器才能操作安装程序的，所以我用的第二种方式，直接将操作系统Raspbian镜像写入Micro SD卡。树莓派上有一个Micro SD卡读卡器，需要将安装了Raspbian的Micro SD卡插入这里。</p>
-<p>此外，树莓派4B的SSH默认是关闭的，在写入镜像完成后，还需要通过电脑在Micro SD里创建一个文件名为SSH的空文件。然后将Micro SD卡插入树莓派卡槽，通电后SSH Server才会启动，这样才能通过SSH Client连接上去。</p>
-<p>然后问题来了，SSH连接的时候如何得知树莓派的IP？如果是自己家，你有路由器的管理密码的话，登录进去找找看所有连接上来的设备，看有没有类似Raspberry名字的设备连接上来。如果没有路由器的管理密码或者想偷懒的话，可以参考<a href="https://blog.wangpengpeng.site/2020/02/28/%E5%A6%82%E4%BD%95%E8%BF%99%E6%B2%A1%E6%9C%89%E6%98%BE%E7%A4%BA%E5%99%A8%E7%9A%84%E6%83%85%E5%86%B5%E4%B8%8B%E8%8E%B7%E5%8F%96%E6%A0%91%E8%8E%93%E6%B4%BEIP%EF%BC%9F/#%E6%9C%80%E5%AE%9E%E9%99%85%E9%83%BD%E5%8A%9E%E6%B3%95">如何这没有显示器的情况下获取树莓派IP？</a>这篇文章，或者用ipscan等局域网内IP扫描工具直接扫描所有IP。</p>
-<h2 id="启用WIFI"><a class="header-anchor" href="#启用WIFI"></a>启用WIFI</h2>
-<p>按照从网上找到的一些教程（例如<a href="https://www.cirmall.com/articles/27944">树莓派4B，3B+和3B，如何配置WiFi和蓝牙</a>），我在执行<code>sudo iwlist wlan0 scan</code>的时候遇到了类似<code>interface doesnt support scanning</code>的错误信息。在执行<code>sudo ifconfig wlan0 up</code>的时候，则遇到了<code>SIOCSIFFLAGS: Operation not possible due to RF-kill</code>的错误信息。据查rfkill是管理WIFI和蓝牙功能的一个软开关，跟控制耗电相关。根据<a href="https://blog.csdn.net/fickyou/article/details/50885824">SIOCSIFFLAGS: Operation not possible due to RF-kill</a>关闭了相关的设置后解决问题。</p>
-<h2 id="通过蓝牙SSH"><a class="header-anchor" href="#通过蓝牙SSH"></a>通过蓝牙SSH</h2>
-<p>参考了一下文章但目前暂时未能解决这个问题，主要的问题是我的笔记本检测不到树莓派的蓝牙信号，虽然我的手机能够检测到树莓派的蓝牙。通过蓝牙SSH并不是刚需，等以后如果我能解决这个问题的时候再补完这一部分。</p>
+<p><strong>Window Manager（WM）</strong>：个人看法，每一个窗口程序可能就对应一个（或多个？）X Client，而WM就是管理这些窗口移动、窗口大小和重叠显示的管理程序，常见的WM有GNOME、KDE、XFCE。</p>
+<p><strong>远程桌面</strong>：当你从另一台电脑上（主要是Windows）上想要通过图形化界面操作远程Linux时需要用到。常见的图形化远程桌面连接协议是RDP和VNC。Windows远程桌面用的就是RDP。RDP和VNC的区别可以参考<a href="https://blog.csdn.net/Cheese_pop/article/details/102958997">VNC与RDP的区别</a>。VNC主要传图像，适用于瘦客户端。RDP主要传指令，适用于低速网络。此外微软还有一项针对RDP的增强技术RemoteFX。</p>
+<p>常见的VNC服务器软件有vnc4server、TightVNC，RealVNC等。</p>
+<p>常见的VNC客户端有RealVNC Viewer、Ultra VNC等。</p>
+<p>而如果你想用Windows自带的远程桌面连接Linux机器时，就必须用RDP协议了。需要在Linux上装兼容RDP的服务器，例如<a href="https://wiki.archlinux.org/index.php/Xrdp">Xrdp</a>。Xrdp使用Xvnc，X11rdp或xorgxrdp作为后端（<a href="https://blog.csdn.net/Robinsone/article/details/46686531">XRDP与VNC的关系</a>）。如果在Windows Hyper-V中安装Ubuntu等，在登录的时候就需要从几个选项中选择一个后端。根据<a href="https://www.linuxquestions.org/questions/ubuntu-63/what-is-x11rdp-4175556435/">What is x11rdp?</a>和<a href="https://tigervnc.org/doc/Xvnc.html">Xvnc</a>中所提到的，X11rdp和Xvnc都属于X Server，用于显示“虚拟屏幕”，而不是物理屏幕。而<a href="https://wiki.archlinux.org/index.php/Xorg">Xorg</a>中证实了Xorg是X-Window的一种实现，那感觉Xorg和Xvnc等并不是同一个层面上的概念，Xorg包括了X Server和X Client，而Xvnc只是X Server的一种实现。同时Xvnc对于用户而言又是VNC Server。</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/">https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-xwindow-investigation/">https://xnerv.wang/linux-xwindow-investigation/</a></p>
 ]]></content>
       <categories>
-        <category>树莓派</category>
+        <category>Linux</category>
       </categories>
       <tags>
         <tag>原创</tag>
-        <tag>树莓派</tag>
-        <tag>Raspberry</tag>
+        <tag>Linux</tag>
+        <tag>图形界面</tag>
+        <tag>X-Window</tag>
+        <tag>X协议</tag>
+        <tag>远程桌面</tag>
       </tags>
   </entry>
   <entry>
@@ -1383,31 +1389,190 @@ XA 就是 X/Open DTP 定义的交易中间件与数据库之间的接口规范�
       </tags>
   </entry>
   <entry>
-    <title>关于Linux X-Window的一些名词深究</title>
-    <url>/linux-xwindow-investigation/</url>
-    <content><![CDATA[<p>一直以来对X-Window、Xrdp、KDE、VNC等词半懂不懂，因此大致地调查了下。这篇文章包括了一些我自己的总结，因此可能有一些地方有不准确之处，敬请谅解。参考了<a href="http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php">http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php</a>。</p>
-<p><strong>X-Window/X Protocol</strong>：在<a href="https://jin-yang.github.io/post/linux-xwindows-introduce.html">XWindow 简介</a>中有比较好的解释，这其实是一套图形接口（协议）。不同于Windows已经将图形接口与操作系统完全融为一体的做法，Linux的图形接口是可选的。而X-Window就是这样的一种图形接口。这个图形接口是属于CS架构的（client/server）。X Server负责画面的绘制和显示，以及接收用户的输入并传到给X Client。X Client负责处理传递过来的用户输入并决定呈现数据，然后由X Server来进行绘制。这与通常的对于CS架构的理解是相反的，与用户直接沟通的其实是X Server。</p>
-<p>X-Window是一种协议，因此还需要具体的实现，例如Xfree86、Xorg，Xming和Xnest。</p>
-<p><strong>X11R6</strong>：X Protocol version 11 Release 6（X协议第11版第六次发行）。</p>
+    <title>一些大学常用算法及知识点的回顾</title>
+    <url>/some-knowledge-points-learned-in-university/</url>
+    <content><![CDATA[<p>本文是关于大学时一些常见的数据结构、算法和知识点的总结。其实与其说工作中会用到，不如说面试时被面到的可能性更大一些。不过其中一些特定领域的算法，像银行家算法，BAT的面试中我也还没有遇到过。适当地回顾大学时学到的一些知识点，也许能给自己带来一些快乐吧，一种仅存在于回忆中的快乐。</p>
 <span id="more"></span>
-<p><strong>Window Manager（WM）</strong>：个人看法，每一个窗口程序可能就对应一个（或多个？）X Client，而WM就是管理这些窗口移动、窗口大小和重叠显示的管理程序，常见的WM有GNOME、KDE、XFCE。</p>
-<p><strong>远程桌面</strong>：当你从另一台电脑上（主要是Windows）上想要通过图形化界面操作远程Linux时需要用到。常见的图形化远程桌面连接协议是RDP和VNC。Windows远程桌面用的就是RDP。RDP和VNC的区别可以参考<a href="https://blog.csdn.net/Cheese_pop/article/details/102958997">VNC与RDP的区别</a>。VNC主要传图像，适用于瘦客户端。RDP主要传指令，适用于低速网络。此外微软还有一项针对RDP的增强技术RemoteFX。</p>
-<p>常见的VNC服务器软件有vnc4server、TightVNC，RealVNC等。</p>
-<p>常见的VNC客户端有RealVNC Viewer、Ultra VNC等。</p>
-<p>而如果你想用Windows自带的远程桌面连接Linux机器时，就必须用RDP协议了。需要在Linux上装兼容RDP的服务器，例如<a href="https://wiki.archlinux.org/index.php/Xrdp">Xrdp</a>。Xrdp使用Xvnc，X11rdp或xorgxrdp作为后端（<a href="https://blog.csdn.net/Robinsone/article/details/46686531">XRDP与VNC的关系</a>）。如果在Windows Hyper-V中安装Ubuntu等，在登录的时候就需要从几个选项中选择一个后端。根据<a href="https://www.linuxquestions.org/questions/ubuntu-63/what-is-x11rdp-4175556435/">What is x11rdp?</a>和<a href="https://tigervnc.org/doc/Xvnc.html">Xvnc</a>中所提到的，X11rdp和Xvnc都属于X Server，用于显示“虚拟屏幕”，而不是物理屏幕。而<a href="https://wiki.archlinux.org/index.php/Xorg">Xorg</a>中证实了Xorg是X-Window的一种实现，那感觉Xorg和Xvnc等并不是同一个层面上的概念，Xorg包括了X Server和X Client，而Xvnc只是X Server的一种实现。同时Xvnc对于用户而言又是VNC Server。</p>
+<h2 id="排序算法"><a class="header-anchor" href="#排序算法"></a>排序算法</h2>
+<h3 id="冒泡排序"><a class="header-anchor" href="#冒泡排序"></a>冒泡排序</h3>
+<p>通过相邻元素的两两比较和swap，每次都将当前子序列中的最大/最小元素交换到当前子序列的最后面。</p>
+<h3 id="快速排序"><a class="header-anchor" href="#快速排序"></a>快速排序</h3>
+<p>选定第一个元素作为中轴，然后当i &lt; j的前提下，指针j从右至左寻找一个比中轴小的元素，指针i从左至右寻找一个比中轴大的元素，然后swap两者。最终i=j，则将i所在元素和中轴再swap。<br>
+这里的重点是j必须先走。举个例子：3、1、2、5、4这个序列，如果i先移动，则最终的结构是5、1、2、3、4，显然是错误的。原因是：中轴选的是左边第一个元素（3），如果左边的指针先移动，极端案例下会使得左边指针停留在一个比中轴大的元素上（这里的5），而右边指针无法在i &lt; j的情况下找到一个比中轴小的元素，导致最终5和3交换而错误。<br>
+的确无法很好地进行证明，只能举个反例来说明。</p>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> a[<span class="number">101</span>],n;<span class="comment">//定义全局变量，这两个变量需要在子函数中使用</span></span><br><span class="line"><span class="type">void</span> <span class="title function_">quicksort</span><span class="params">(<span class="type">int</span> left,<span class="type">int</span> right)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> i,j,t,temp;</span><br><span class="line">    <span class="keyword">if</span>(left&gt;right)</span><br><span class="line">       <span class="keyword">return</span>;</span><br><span class="line"></span><br><span class="line">    temp=a[left]; <span class="comment">//temp中存的就是基准数</span></span><br><span class="line">    i=left;</span><br><span class="line">    j=right;</span><br><span class="line">    <span class="keyword">while</span>(i!=j)</span><br><span class="line">    &#123;</span><br><span class="line">                   <span class="comment">//顺序很重要，要先从右边开始找</span></span><br><span class="line">                   <span class="keyword">while</span>(a[j]&gt;=temp &amp;&amp; i&lt;j)</span><br><span class="line">                            j--;</span><br><span class="line">                   <span class="comment">//再找右边的</span></span><br><span class="line">                   <span class="keyword">while</span>(a[i]&lt;=temp &amp;&amp; i&lt;j)</span><br><span class="line">                            i++;</span><br><span class="line">                   <span class="comment">//交换两个数在数组中的位置</span></span><br><span class="line">                   <span class="keyword">if</span>(i&lt;j)</span><br><span class="line">                   &#123;</span><br><span class="line">                            t=a[i];</span><br><span class="line">                            a[i]=a[j];</span><br><span class="line">                            a[j]=t;</span><br><span class="line">                   &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">//最终将基准数归位</span></span><br><span class="line">    a[left]=a[i];</span><br><span class="line">    a[i]=temp;</span><br><span class="line"></span><br><span class="line">    quicksort(left,i<span class="number">-1</span>);<span class="comment">//继续处理左边的，这里是一个递归的过程</span></span><br><span class="line">    quicksort(i+<span class="number">1</span>,right);<span class="comment">//继续处理右边的 ，这里是一个递归的过程</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="归并排序"><a class="header-anchor" href="#归并排序"></a>归并排序</h3>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">//将有二个有序数列a[first...mid]和a[mid...last]合并。</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">mergearray</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> first, <span class="type">int</span> mid, <span class="type">int</span> last, <span class="type">int</span> temp[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> i = first, j = mid + <span class="number">1</span>;</span><br><span class="line">    <span class="type">int</span> m = mid,   n = last;</span><br><span class="line">    <span class="type">int</span> k = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (i &lt;= m &amp;&amp; j &lt;= n)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (a[i] &lt;= a[j])</span><br><span class="line">            temp[k++] = a[i++];</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            temp[k++] = a[j++];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (i &lt;= m)</span><br><span class="line">        temp[k++] = a[i++];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (j &lt;= n)</span><br><span class="line">        temp[k++] = a[j++];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; k; i++)</span><br><span class="line">        a[first + i] = temp[i];</span><br><span class="line">&#125;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">mergesort</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> first, <span class="type">int</span> last, <span class="type">int</span> temp[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (first &lt; last)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> mid = (first + last) / <span class="number">2</span>;</span><br><span class="line">        <span class="built_in">mergesort</span>(a, first, mid, temp);    <span class="comment">//左边有序</span></span><br><span class="line">        <span class="built_in">mergesort</span>(a, mid + <span class="number">1</span>, last, temp); <span class="comment">//右边有序</span></span><br><span class="line">        <span class="built_in">mergearray</span>(a, first, mid, last, temp); <span class="comment">//再将二个有序数列合并</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">bool</span> <span class="title">MergeSort</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> n)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> *p = <span class="keyword">new</span> <span class="type">int</span>[n];</span><br><span class="line">    <span class="keyword">if</span> (p == <span class="literal">NULL</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    <span class="built_in">mergesort</span>(a, <span class="number">0</span>, n - <span class="number">1</span>, p);</span><br><span class="line">    <span class="keyword">delete</span>[] p;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>注：有的书上是在mergearray()合并有序数列时分配临时数组，但是过多的new操作会非常费时。因此作了下小小的变化。只在MergeSort()中new一个临时数组。后面的操作都共用这一个临时数组。</p>
+<h3 id="鸡尾酒排序"><a class="header-anchor" href="#鸡尾酒排序"></a><a href="https://zh.wikipedia.org/wiki/%E9%B8%A1%E5%B0%BE%E9%85%92%E6%8E%92%E5%BA%8F">鸡尾酒排序</a></h3>
+<p>冒泡排序的变种，也被称作定向冒泡排序，鸡尾酒搅拌排序，搅拌排序（也可以视作选择排序的一种变形），涟漪排序，来回排序或快乐小时排序。<br>
+先找到最小的数字，把他放到第一位，然后找到最大的数字放到最后一位。然后再找到第二小的数字放到第二位，再找到第二大的数字放到倒数第二位。以此类推，直到完成排序。</p>
+<h2 id="二分查找"><a class="header-anchor" href="#二分查找"></a>二分查找</h2>
+<p>递归版本：</p>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">BSearch</span><span class="params">(elemtype a[],elemtype x,<span class="type">int</span> low,<span class="type">int</span> high)</span></span><br><span class="line"><span class="comment">/*在下届为low，上界为high的数组a中折半查找数据元素x*/</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> mid;</span><br><span class="line">    <span class="keyword">if</span>(low &gt; high)</span><br><span class="line">        <span class="keyword">return</span> <span class="number">-1</span>;</span><br><span class="line">    mid=(low + high) / <span class="number">2</span>;</span><br><span class="line">    <span class="keyword">if</span>(x == a[mid])</span><br><span class="line">        <span class="keyword">return</span> mid;</span><br><span class="line">    <span class="keyword">if</span>(x &lt; a[mid])</span><br><span class="line">        <span class="keyword">return</span>(BSearch(a, x, low, mid<span class="number">-1</span>));</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">return</span>(BSearch(a, x, mid+<span class="number">1</span>, high));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>非递归版本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">int binary_search(int* a, int len, int goal)</span><br><span class="line">&#123;</span><br><span class="line">    int low = 0;</span><br><span class="line">    int high = len - 1;</span><br><span class="line">    while(low &lt;= high)</span><br><span class="line">    &#123;</span><br><span class="line">        int middle = (low + high)/2;</span><br><span class="line">        if(a[middle] == goal)</span><br><span class="line">            return middle;</span><br><span class="line">        //在左半边</span><br><span class="line">        else if(a[middle] &gt; goal)</span><br><span class="line">            high = middle - 1;</span><br><span class="line">        //在右半边</span><br><span class="line">        else</span><br><span class="line">            low = middle + 1;</span><br><span class="line">    &#125;</span><br><span class="line">    //没找到</span><br><span class="line">    return -1;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="图的遍历"><a class="header-anchor" href="#图的遍历"></a>图的遍历</h2>
+<h3 id="DFS深度遍历（邻接图）"><a class="header-anchor" href="#DFS深度遍历（邻接图）"></a>DFS深度遍历（邻接图）</h3>
+<p>首先申请一个visted[n]数组，标记每个节点是否已经访问。<br>
+循环这个数组，如果一个节点没有被访问。就对其进行DFS遍历。<br>
+DFS遍历：标记当前节点为已访问。然后从邻接图中获取该节点的第一个未访问的可连通邻居，递归对该邻居进行DFS。然后再获取第二个未访问的可连通邻居，重复这个循环直到所有可连通邻居都处理完。</p>
+<h3 id="BFS广度遍历（邻接图）"><a class="header-anchor" href="#BFS广度遍历（邻接图）"></a>BFS广度遍历（邻接图）</h3>
+<p>首先申请一个visted[n]数组，标记每个节点是否已经访问。<br>
+循环这个数组，如果一个节点没有被访问。就对其进行BFS遍历。<br>
+BFS遍历：标记当前节点为已访问。然后创建一个queue，将当前节点放入queue。然后类似于二叉树的层次遍历，以queue中的当前节点作为种子，在while循环中，每次弹出queue中的一个节点，获取其所有未访问的邻居节点加入到queue中。直到最后queue为空。</p>
+<h2 id="最短路径"><a class="header-anchor" href="#最短路径"></a>最短路径</h2>
+<h3 id="Dijkstra最短路径算法（单源最短路径）"><a class="header-anchor" href="#Dijkstra最短路径算法（单源最短路径）"></a><a href="http://blog.csdn.net/todd911/article/details/9347053">Dijkstra最短路径算法（单源最短路径）</a></h3>
+<p>这个算法既可以被划入到贪心法的范畴，也可以划入到动态规划的范畴。（排序的操作涉及贪心法，而之后的推进过程可看作是动态规划）<br>
+首先算出V0到各点的直连路径，然后从小到大排列，例如是V1、V2、V3……<br>
+建立一个大小为n的数组distances（下标从1开始），表示V0分别到这个n个点的最短距离，初始值就是直连距离。<br>
+首先V0到V1的最短路径一定就是V0到V1的直连路径，因为V1是距离V0最近的点，因此不可能有一条经过第三个点的绕路可以比V0到V1的直连路径更短。<br>
+然后V2则是比较V0-V1和V0-V1-V2，选取最短的那条。更新distances[2]。<br>
+而对于V3，则考察V0-V3直连距离，以及经过V1或V2到达V3的间接距离，选取最短的那条。更新distances[3]。<br>
+……<br>
+这里有个问题，为什么V0到V3的最短距离，一定是从已知点集合U中选择路径，而不是从未知点集合V中选择，例如V0-V4-V3这样的路径?<br>
+这就是一开始对n个直连路径进行排序的原因，V0-V4一定 &gt;= V0-V3，因此V0-V4-V3一定 &gt;= V0-V3。<br>
+另外本算法不能处理负权重边，用上面的例子说明，如果V0-V4是负权重，则有可能V0-V4-V3一定 &lt; V0-V3，因此这种算法就不再使用。（此时有没有其它好的方法？除了各边都加上同一个偏移量，将负权重都转正。）</p>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">/***************************************</span></span><br><span class="line"><span class="comment">* About:    有向图的Dijkstra算法实现</span></span><br><span class="line"><span class="comment">* Author:   Tanky Woo</span></span><br><span class="line"><span class="comment">* Blog:     www.WuTianQi.com</span></span><br><span class="line"><span class="comment">***************************************/</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="type">const</span> <span class="type">int</span> maxnum = <span class="number">100</span>;</span><br><span class="line"><span class="type">const</span> <span class="type">int</span> maxint = <span class="number">999999</span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Dijkstra</span><span class="params">(<span class="type">int</span> n, <span class="type">int</span> v, <span class="type">int</span> *dist, <span class="type">int</span> *prev, <span class="type">int</span> c[maxnum][maxnum])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">bool</span> s[maxnum];    <span class="comment">// 判断是否已存入该点到S集合中</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        dist[i] = c[v][i];</span><br><span class="line">        s[i] = <span class="number">0</span>;     <span class="comment">// 初始都未用过该点</span></span><br><span class="line">        <span class="keyword">if</span>(dist[i] == maxint)</span><br><span class="line">            prev[i] = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            prev[i] = v;</span><br><span class="line">    &#125;</span><br><span class="line">    dist[v] = <span class="number">0</span>;</span><br><span class="line">    s[v] = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 依次将未放入S集合的结点中，取dist[]最小值的结点，放入结合S中</span></span><br><span class="line">    <span class="comment">// 一旦S包含了所有V中顶点，dist就记录了从源点到所有其他顶点之间的最短路径长度</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">2</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> tmp = maxint;</span><br><span class="line">        <span class="type">int</span> u = v;</span><br><span class="line">        <span class="comment">// 找出当前未使用的点j的dist[j]最小值</span></span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="keyword">if</span>((!s[j]) &amp;&amp; dist[j]&lt;tmp)</span><br><span class="line">            &#123;</span><br><span class="line">                u = j;              <span class="comment">// u保存当前邻接点中距离最小的点的号码</span></span><br><span class="line">                tmp = dist[j];</span><br><span class="line">            &#125;</span><br><span class="line">        s[u] = <span class="number">1</span>;    <span class="comment">// 表示u点已存入S集合中</span></span><br><span class="line"></span><br><span class="line">        <span class="comment">// 更新dist</span></span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="keyword">if</span>((!s[j]) &amp;&amp; c[u][j]&lt;maxint)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="type">int</span> newdist = dist[u] + c[u][j];</span><br><span class="line">                <span class="keyword">if</span>(newdist &lt; dist[j])</span><br><span class="line">                &#123;</span><br><span class="line">                    dist[j] = newdist;</span><br><span class="line">                    prev[j] = u;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">searchPath</span><span class="params">(<span class="type">int</span> *prev,<span class="type">int</span> v, <span class="type">int</span> u)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> que[maxnum];</span><br><span class="line">    <span class="type">int</span> tot = <span class="number">1</span>;</span><br><span class="line">    que[tot] = u;</span><br><span class="line">    tot++;</span><br><span class="line">    <span class="type">int</span> tmp = prev[u];</span><br><span class="line">    <span class="keyword">while</span>(tmp != v)</span><br><span class="line">    &#123;</span><br><span class="line">        que[tot] = tmp;</span><br><span class="line">        tot++;</span><br><span class="line">        tmp = prev[tmp];</span><br><span class="line">    &#125;</span><br><span class="line">    que[tot] = v;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=tot; i&gt;=<span class="number">1</span>; --i)</span><br><span class="line">        <span class="keyword">if</span>(i != <span class="number">1</span>)</span><br><span class="line">            cout &lt;&lt; que[i] &lt;&lt; <span class="string">&quot; -&gt; &quot;</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            cout &lt;&lt; que[i] &lt;&lt; endl;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="built_in">freopen</span>(<span class="string">&quot;input.txt&quot;</span>, <span class="string">&quot;r&quot;</span>, stdin);</span><br><span class="line">    <span class="comment">// 各数组都从下标1开始</span></span><br><span class="line">    <span class="type">int</span> dist[maxnum];     <span class="comment">// 表示当前点到源点的最短路径长度</span></span><br><span class="line">    <span class="type">int</span> prev[maxnum];     <span class="comment">// 记录当前点的前一个结点</span></span><br><span class="line">    <span class="type">int</span> c[maxnum][maxnum];   <span class="comment">// 记录图的两点间路径长度</span></span><br><span class="line">    <span class="type">int</span> n, line;             <span class="comment">// 图的结点数和路径数</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 输入结点数</span></span><br><span class="line">    cin &gt;&gt; n;</span><br><span class="line">    <span class="comment">// 输入路径数</span></span><br><span class="line">    cin &gt;&gt; line;</span><br><span class="line">    <span class="type">int</span> p, q, len;          <span class="comment">// 输入p, q两点及其路径长度</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 初始化c[][]为maxint</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            c[i][j] = maxint;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=line; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        cin &gt;&gt; p &gt;&gt; q &gt;&gt; len;</span><br><span class="line">        <span class="keyword">if</span>(len &lt; c[p][q])       <span class="comment">// 有重边</span></span><br><span class="line">        &#123;</span><br><span class="line">            c[p][q] = len;      <span class="comment">// p指向q</span></span><br><span class="line">            c[q][p] = len;      <span class="comment">// q指向p，这样表示无向图</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">        dist[i] = maxint;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="built_in">printf</span>(<span class="string">&quot;%8d&quot;</span>, c[i][j]);</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">Dijkstra</span>(n, <span class="number">1</span>, dist, prev, c);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 最短路径长度</span></span><br><span class="line">    cout &lt;&lt; <span class="string">&quot;源点到最后一个顶点的最短路径长度: &quot;</span> &lt;&lt; dist[n] &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 路径</span></span><br><span class="line">    cout &lt;&lt; <span class="string">&quot;源点到最后一个顶点的路径为: &quot;</span>;</span><br><span class="line">    <span class="built_in">searchPath</span>(prev, <span class="number">1</span>, n);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="Floyd最短路径算法（多源最短路径）"><a class="header-anchor" href="#Floyd最短路径算法（多源最短路径）"></a>Floyd最短路径算法（多源最短路径）</h3>
+<p>Dijkstra算法是用于计算单点到其它点的最短距离，复杂度是O(n<sup>2</sup>)，则计算完n个点的数据的复杂度就是O(n<sup>3</sup>)。而Floyd的算法复杂度也是O(n<sup>3</sup>).<br>
+虽然两者的算法复杂度一样，但是如果依次对某个顶点运用Dijkstra算法,则与Floyd算法相比,很多路径和结果计算是重复的,虽然复杂度相同,但是运算量差了很多。<br>
+此外，Dijkstra算法使用的前提是图中路径长度必须大于等于0，但是Floyd算法则仅仅要求没有总和小于0的环路就可以了。因此Floyd 算法应用范围比Dijkstra算法要广。</p>
+<p>Floyd算法的思路：首先求出各点之间的直连距离矩阵，然后逐步引入1号点、2号点。。。</p>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 经过1号顶点</span></span><br><span class="line"><span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">    <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">        <span class="keyword">if</span> (e[i][j] &gt; e[i][<span class="number">1</span>]+e[<span class="number">1</span>][j])  e[i][j]=e[i][<span class="number">1</span>]+e[<span class="number">1</span>][j];</span><br><span class="line"><span class="comment">// 经过2号顶点</span></span><br><span class="line"><span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">    <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">        <span class="keyword">if</span> (e[i][j] &gt; e[i][<span class="number">2</span>]+e[<span class="number">2</span>][j])  e[i][j]=e[i][<span class="number">2</span>]+e[<span class="number">2</span>][j];</span><br></pre></td></tr></table></figure>
+<p>从而推导出一个三重循环</p>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span>(k=<span class="number">1</span>;k&lt;=n;k++)</span><br><span class="line">    <span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">        <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">            <span class="keyword">if</span>(e[i][j]&gt;e[i][k]+e[k][j])</span><br><span class="line">                e[i][j]=e[i][k]+e[k][j];</span><br></pre></td></tr></table></figure>
+<p>Floyd算法另一种理解DP，为理论爱好者准备的，上面这个形式的算法其实是Floyd算法的精简版，而真正的Floyd算法是一种基于DP(Dynamic Programming)的最短路径算法。设图G中n 个顶点的编号为1到n。令c [i, j, k]表示从i 到j 的最短路径的长度，其中k 表示该路径中的最大顶点，也就是说c[i,j,k]这条最短路径所通过的中间顶点最大不超过k。因此，如果G中包含边&lt; i, j &gt;，则c[i, j, 0] =边&lt; i, j &gt; 的长度；若i= j ，则c[i,j,0]=0；如果G中不包含边&lt; i, j &gt;，则c (i, j, 0)= +∞。c[i, j, n] 则是从i 到j 的最短路径的长度。对于任意的k&gt;0，通过分析可以得到：中间顶点不超过k 的i到j的最短路径有两种可能：该路径含或不含中间顶点k。若不含，则该路径长度应为c[i, j, k-1]，否则长度为 c[i, k, k-1] +c [k, j, k-1]。c[i, j, k]可取两者中的最小值。状态转移方程：c[i, j, k]=min{c[i, j, k-1], c [i, k, k-1]+c [k, j, k-1]}，k＞0。这样，问题便具有了<em><strong>最优子结构性质</strong></em>，可以用动态规划方法来求解。</p>
+<h2 id="最小生成树：Prim算法和Kruskal算法"><a class="header-anchor" href="#最小生成树：Prim算法和Kruskal算法"></a><a href="http://www.cnblogs.com/biyeymyhjob/archive/2012/07/30/2615542.html">最小生成树：Prim算法和Kruskal算法</a></h2>
+<p>网上的Prim实现方法的时间复杂度是O(N<sup>2</sup>)，但实际上先用快速排序对各边进行排序，然后用两个hashset，U和V记录两种点。然后遍历一次边的有序列表进行了，时间复杂度O(logN)。<br>
+Kruskal算法的实现思想是：也是先对所有边排序，然后一开始时将每条边当作一个连通分量。然后循环地遍历边的有序列表，如果边的两个顶点不在同一个连通分量中，就将这两个连通分量合并为同一个（新的连通分量标识选择两者中较小的那个）。<br>
+<span style="color:red">（描述不太清楚，还是不知道两个算法的区别）</span></p>
+<h2 id="KMP算法"><a class="header-anchor" href="#KMP算法"></a><strong>KMP算法</strong></h2>
+<p><em>（待补完）</em></p>
+<h2 id="汉诺塔"><a class="header-anchor" href="#汉诺塔"></a>汉诺塔</h2>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.i = <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">move</span>(<span class="params">self, n, src, dst</span>):</span><br><span class="line">        <span class="variable language_">self</span>.i += <span class="number">1</span></span><br><span class="line">        <span class="built_in">print</span> <span class="string">&quot;the %d step: move dish %d %s to %s.&quot;</span> % (<span class="variable language_">self</span>.i, n, src, dst)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">hanoi</span>(<span class="params">self, n, src, dst, dep</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="number">1</span> == n:</span><br><span class="line">            <span class="variable language_">self</span>.move(<span class="number">1</span>, src, dst)</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="variable language_">self</span>.hanoi(n - <span class="number">1</span>, src, dep, dst)</span><br><span class="line">            <span class="variable language_">self</span>.move(n, src, dst)</span><br><span class="line">            <span class="variable language_">self</span>.hanoi(n - <span class="number">1</span>, dep, dst, src)</span><br></pre></td></tr></table></figure>
+<h2 id="Bloom-Filter"><a class="header-anchor" href="#Bloom-Filter"></a><a href="https://zh.wikipedia.org/zh-sg/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8">Bloom Filter</a></h2>
+<p>Bloom Filter的这种高效是有一定代价的：在判断一个元素是否属于某个集合时，有可能会把不属于这个集合的元素误认为属于这个集合（false positive）。因此，Bloom Filter不适合那些“零错误”的应用场合。而在能容忍低错误率的应用场合下，Bloom Filter通过极少的错误换取了存储空间的极大节省。</p>
+<p>无法从Bloom Filter集合中删除一个元素。因为该元素对应的位会牵动到其他的元素。所以一个简单的改进就是 counting Bloom filter，用一个counter数组代替位数组，就可以支持删除了。 此外，Bloom Filter的hash函数选择会影响算法的效果。</p>
+<h2 id="银行家算法"><a class="header-anchor" href="#银行家算法"></a>银行家算法</h2>
+<p>银行家算法：每个资源申请者要预先填写最大申请额度，然后以后每次能提出额度内的申请，银行家评估如果通过这次申请，那剩余的资源是否能构成安全序列。这里有一个假设是，每一名资源申请者只有在获取到最大额度的申请时，才会释放掉手中的资源。因此关键在于如何判断是否能够构成安全序列。<br>
+安全序列的判定：检查所有申请者，看当前剩余资源能够使得其中至少一个申请者可以满足最大额度申请而释放掉其资源。因为这是一个使得可用资源增长的过程，因此检查的顺序是不会影响最终判定结果的。</p>
+<h2 id="CA工作原理"><a class="header-anchor" href="#CA工作原理"></a><a href="http://my.oschina.net/0757/blog/207487">CA工作原理</a></h2>
+<p>SSL(Secure Socket Layer) 是一种加密技术，可以提供对称加密和非对称加密。由于它在协议层里正好是在传输层与应用层之间，这就决定了上层应用必须经过它，这就是它广泛流行和易于实现的原因。<br>
+对称加密有md5，sha1。由于md5已被学者证明可以计算出加密冲突，即它有一定的不安全性，所以建议用sha1加密。<br>
+非对称性加密有RSA，即密码有一对，一个私钥，一个公钥，公钥可以让所有人知道，私钥只有自己知道。<br>
+这样理解，服务器产生一对密钥，公钥给别人即客户端，客户端用它来加密，加密后发给服务端，服务端用自己的私钥解密后得到数据。<br>
+数字签名就和上面的过程相反，即数据由服务端用私钥加密，客户端用服务端的公钥解密，解得出来就说明这数据包的确是出服务端发过来的。<br>
+数字签名是由服务端自己签的，但没人去验证这个服务端是不是你所要访问的真实的，所以需要第三方来帮忙检验，就和支付宝处于第三方来协调的位置一样。这个第三方就叫CA。<br>
+所以服务器产生的公钥就交给CA，CA用CA自己的私钥加密，即数字签名，加密生会生成证书，证书还是要交给服务端，放在服务端那边。当客户端访问服务端时，服务端就会把这个证书安装到客户端上。<br>
+客户端就会用CA提供的CA自己的公钥来解密这个证书，（当然这个CA是浏览器预装时嵌入的可信的CA，如果不是预装时嵌入的CA，此时就没有CA的公钥，就解不了，就会弹出告警。）解得开就说明这个证书是某个CA认证过了的，是可信的，解开后就会得到数据，而这个数据就是服务端的公钥，此时用这个公钥与服务端进行数据传输。<br>
+数据传输过程中，由于RSA方式加解密速度非常慢，所以会把对称与非对称两者结合起来用，即用RSA把对称加密的密码进行加密传输，再用对称密码进行加解密，这样就可以提高效率，且是安全的。</p>
+<h2 id="B树"><a class="header-anchor" href="#B树"></a>B树</h2>
+<p>B树：分支节点和叶节点均保存记录的关键码和记录的指针<br>
+B+树：分支节点只保存记录关键码的复制，无记录指针。<br>
+所有记录都集中在叶节点一层，并且叶节点可以构成一维线性表，便于连续访问和范围查询。<br>
+两者的插入、删除基本一致。<br>
+对于同样阶的B树和B+树，B+树的树高和平均检索长度均大于B树（因为B+树必须检索到叶节点一层）<br>
+但实际上检索过程中，最耗时间的是…………IO，也就是访盘次数越少越好。<br>
+B+树的分支节点无记录指针，同样一个盘块可以存放的关键码数就更多，所以虽然平均检索长度大，但访盘次数反而少，速度也就比B树快。</p>
+<h2 id="deque、stack、queue、priority-queue，heap"><a class="header-anchor" href="#deque、stack、queue、priority-queue，heap"></a>deque、stack、queue、priority_queue，heap</h2>
+<p>deque和list/vector一样是基本的容器类型。但stack/queue/priority_queue/heap则是抽象容器类型，必须基于一种基本容器类型。<br>
+stack和queue默认是使用deque，而priority_queue默认是使用vector。<br>
+queue是一种单向队列，push类似push_back，pop类似pop_front，其实就是用adapter模式将基本容器类型的接口变化了一下，所以目前看来实际应用的不多。stack也类似。<br>
+priority_queue/heap则是基于基本容器类型，实现了一种高层的抽象数据结构。</p>
+<h2 id="堆算法"><a class="header-anchor" href="#堆算法"></a>堆算法</h2>
+<p>堆中每一个节点的父节点的下标是(i-1)/2, i!=0。<br>
+第一个非叶子结点是size/2。</p>
+<h3 id="堆的建立"><a class="header-anchor" href="#堆的建立"></a>堆的建立</h3>
+<p>从最后一个非叶子结点开始，从后向前推，每次都比较一个非叶子结点和其两个子节点，将最大者交换到该非叶子结点的位置。时间复杂度是O(N)。</p>
+<h3 id="堆的插入"><a class="header-anchor" href="#堆的插入"></a>堆的插入</h3>
+<p>将元素放到最后面，然后逐步与父节点进行调整。<br>
+父节点的下标是(i-1)/2,i!=0，对于大顶堆，如果当前节点比其父节点大，则swap，然后重复这个过程。<br>
+时间复杂度是o(logN)。</p>
+<h3 id="堆的删除"><a class="header-anchor" href="#堆的删除"></a>堆的删除</h3>
+<p>将堆顶元素弹出，然后将最后一个元素填充到堆顶，然后逐步与子节点进行调整。<br>
+子节点的下标是2i+1和2i+2，比较这两个节点与当前节点，将（可能的）最大者与当前节点进行swap，重复这个过程。<br>
+时间复杂度是o(logN)。</p>
+<h3 id="堆排序"><a class="header-anchor" href="#堆排序"></a>堆排序</h3>
+<p>首先需要建立堆。<br>
+然后每次将堆顶的元素与当前子序列中的最后一个元素交换，这样就同时完成了一个元素的直接选择排序，又完成了堆删除中的一步：将最后一个元素填充到堆顶。重复这个过程。<br>
+时间复杂度是O(N)+N<em>log(N)=N</em>log(N)<br>
+另外堆排序是不稳定的排序。（有没有可能规定相等元素在比较、替换等时的一套规则，使得堆排序能够稳定？）</p>
+<h2 id="路由协议"><a class="header-anchor" href="#路由协议"></a>路由协议</h2>
+<h3 id="LS-DV"><a class="header-anchor" href="#LS-DV"></a>LS/DV</h3>
+<p>路由协议分成链路状态协议（LS）、和距离矢量协议（DV）两大类。</p>
+<p>链路状态协议：例如OSPF协议。使用链路状态路由协议时，每台路由创建自己的LSA（链路状态通告），并在路由更新中泛洪（将网络的所有细节通告给其他的所有路由器）LSA给其他的所有路由器。泛洪LSA就是路由器将LSA发给邻居，邻居再将它转发给他的邻居，知道所有的路由器都收到这个LSA，路由器相连的子网也会创建并泛洪链路LSA，最后每台路由器都有所有路由器的LSA和所有链路LSA。</p>
+<p>距离矢量协议：例如RIP协议。它们发送的全部的周期性（默认每隔30秒）的路由更新。更新中只包括子网和各自的距离（即到达目的子网的度量值）。除了邻居路由之外，路由器不了解网络拓扑的细节（因为它之和邻居路由交换数据）。如果到相同的子网有多条路由时，路由器选择最低度量值的路由，如果度量值相同时，就都选择（如rip协议中，有时有2个最佳路由）。</p>
+<h3 id="自治系统AS"><a class="header-anchor" href="#自治系统AS"></a>自治系统AS</h3>
+<p>自治系统AS：每一个AS分配一个16位的ASN号码，中国貌似至少有几十个ASN号码，上海电信、广东电信啥的都有自己独立的ASN号码。<br>
+在互联网中，一个自治系统(AS)是一个有权自主地决定在本系统中应采用何种路由协议的小型单位。这个网络单位可以是一个简单的网络也可以是一个由一个或多个普通的网络管理员来控制的网络群体，它是一个单独的可管理的网络单元（例如一所大学，一个企业或者一个公司个体）。一个自治系统有时也被称为是一个路由选择域（routing domain）。一个自治系统将会分配一个全局的唯一的16位号码，有时我们把这个号码叫做自治系统号（ASN）。</p>
+<h3 id="IGP-EGP"><a class="header-anchor" href="#IGP-EGP"></a>IGP/EGP</h3>
+<p>IGP是内部网关协议，是一类协议的统称，其本身并不是协议。例如OSPF、RIP就属于IGP协议。<br>
+EGP同样，是外部网关协议的统称。而BGP是EGP中一个具体的协议。</p>
+<h3 id="RIP协议"><a class="header-anchor" href="#RIP协议"></a>RIP协议</h3>
+<p>RIP协议被设计用于使用同种技术的中型网络，因此适应于大多数的校园网和使用速率变化不是很大的连续线的地区性网络。对于更复杂的环境，一般不使用RIP协议。<br>
+RIP作为一个系统长驻进程（daemon）而存在于路由器中，负责从网络系统的其它路由器接收路由信息，从而对本地IP层路由表作动态的维护，保证IP层发送报文时选择正确的路由。同时负责广播本路由器的路由信息，通知相邻路由器作相应的修改。RIP协议处于UDP协议的上层，RIP所接收的路由信息都封装在UDP协议的数据报中，RIP在520号UDP端口上接收来自远程路由器的路由修改信息，并对本地的路由表做相应的修改，同时通知其它路由器。<br>
+RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两种分组来传输信息的。每个具有RIP协议功能的路由器每隔30秒用UDP520端口给与之直接相连的机器广播更新信息。更新信息反映了该路由器所有的路由选择信息数据库。路由选择信息数据库的每个条目由“局域网上能达到的IP地址”和“与该网络的距离”两部分组成。请求信息用于寻找网络上能发出RIP报文的其他设备。</p>
+<p>由于RIP的路由条目中并不保存完整路径，因此一旦网络波动，以及通讯延迟，可能会产生技术到无穷的问题。RIP设置最大条数15跳，也是为了避免这个问题。</p>
+<ul>
+<li>水平分割：记录每条最佳路由是从哪个邻居的哪个端口收到的，将不会再通过该端口向该邻居广播这条最佳路由。但是局限是只能在两个路由器时有效，三个及更多的路由器，仍有可能形成环。</li>
+<li>毒化逆转：与水平分割不同，还是会通过该端口向该邻居广播这条路由，但是会设置成距离16：不可达。有可能立刻解决路由选择环路。否则，不正确的路径将在路由表中驻留到超时为止。破坏逆转的缺点是它增加了路由更新的的数据大小，且还是有可能形成环。</li>
+<li>保持定时器法：当一条路由被删除后，一定时间内（如180s）不会再更新该路由。</li>
+<li>触发更新法：毒化逆转将任何两个路由器构成的环路打破，但三个或更多个路由器构成的环路仍会发生，直到无穷（16）时为止。触发式更新法可加速收敛时间，它的工作原理是当某个路径的跳数改变了，路由器立即发出更新信息，不管路由器是否到达常规信息更新时间都发出更新信息。</li>
+</ul>
+<h3 id="OSPF算法"><a class="header-anchor" href="#OSPF算法"></a>OSPF算法</h3>
+<p><em>OSPF算法真的不会成环么？例如A和B，两者交替地到目的IP的延时较短，那packet不就有可能在这两台路由器之间循环么？</em></p>
+<h2 id="海明码"><a class="header-anchor" href="#海明码"></a><a href="http://blog.csdn.net/lycb_gz/article/details/8214961">海明码</a></h2>
+<p><em>（待补完）</em></p>
+<h2 id="欧拉回路-哈密顿回路"><a class="header-anchor" href="#欧拉回路-哈密顿回路"></a>欧拉回路/哈密顿回路</h2>
+<p><strong>欧拉回路</strong>是经过所有边一次然后回到原点，<strong>哈密顿回路</strong>是经过所有节点一次然后回到原点，TSP旅行商问题就是哈密顿回路。<br>
+可见欧拉回路是有可能重复经过一个点的，但哈密顿回路不能重复经过一条边。</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-xwindow-investigation/">https://xnerv.wang/linux-xwindow-investigation/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/some-knowledge-points-learned-in-university/">https://xnerv.wang/some-knowledge-points-learned-in-university/</a></p>
 ]]></content>
       <categories>
-        <category>Linux</category>
+        <category>数据结构与算法</category>
       </categories>
       <tags>
         <tag>原创</tag>
-        <tag>Linux</tag>
-        <tag>图形界面</tag>
-        <tag>X-Window</tag>
-        <tag>X协议</tag>
-        <tag>远程桌面</tag>
+        <tag>数据结构与算法</tag>
+        <tag>排序算法</tag>
+        <tag>查找算法</tag>
+        <tag>路由协议</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>在美国第一次购买和使用树莓派时遇到的一些问题</title>
+    <url>/the-first-time-to-buy-and-use-raspberry-in-usa/</url>
+    <content><![CDATA[<p>新买了一个Raspberry Pi 4 Model B，第一次使用树莓派，遇到一些问题，记录下来希望对自己和他人所有帮助。</p>
+<h2 id="买什么套装"><a class="header-anchor" href="#买什么套装"></a>买什么套装</h2>
+<p>虽然在我买的时候2GB款的树莓派4B税前价格是35刀，但是亚马逊上是不直接卖板子的，一些要捆绑一些配件像Micro SD卡、电源、散热片、Micro HDMI线啥的。众所周知美国这边的各种线卖的巨贵无比，国内淘宝9块9包邮的线，在这边可能就是20刀不包税。而像CanaKit等可以直接卖板子的网站，则一般需要6到7刀左右的邮费。最后我还是在亚马逊上买了一个包括电源和三块散热片的套装，税前45刀左右。</p>
+<p>树莓派4B的电源线是5V3A Type-C接口，我看了一下现在手机的充电线大多是5V2A这个样子，据说只要别接太多额外负载，手机充电线也是可以的。散热片不确定是否是必须的，我在不接散热片的情况下尽跑翻墙代理程序的时候在45摄氏度左右，但西雅图这边气温比较低，夏天最高温度也就32到34摄氏度左右。如果是在国内温度比较高的地区，建议还是贴散热片比较保险。</p>
+<p>盒子的话淘宝20块就能买个很好的了，美国这边差不多20刀不包税。估计盒子会对散热造成一定负面影响，因此还是建议至少贴散热片。另外我一直在找有没有能装下一个2.5英寸或者3.5英寸硬盘的树莓派盒子，但是淘宝和亚马逊上都没有找到，移动硬盘只能单独放盒子外面，通过USB和树莓派连接在一起了。</p>
+<p>如果是把树莓派作为翻墙代理等服务器用途的话，Micro HDMI不是必须的，我下面会讲到怎么远程初始化树莓派。</p>
+<span id="more"></span>
+<h2 id="没有Micro-HDMI线"><a class="header-anchor" href="#没有Micro-HDMI线"></a>没有Micro HDMI线</h2>
+<p>第一次知道有Micro HDMI接口，所以很显然我没有这种线。电脑大多使用的都是普通大小的HDMI线。在美国买线相当划不来，一根这样的线得一、二十刀。所以我通过网线将树莓派接在路由器上，然后通过远程SSH的方式连接到树莓派上进行配置。</p>
+<p>但是需要注意的是，虽然安装树莓派系统有两种方式（<a href="https://zhuanlan.zhihu.com/p/59027897">如何给树莓派安装操作系统</a>）：<br>
+方式一：将NOOBS写入Micro SD卡<br>
+方式二：直接将操作系统镜像写入Micro SD卡</p>
+<p>但方式一应该是需要将树莓派连接显示器才能操作安装程序的，所以我用的第二种方式，直接将操作系统Raspbian镜像写入Micro SD卡。树莓派上有一个Micro SD卡读卡器，需要将安装了Raspbian的Micro SD卡插入这里。</p>
+<p>此外，树莓派4B的SSH默认是关闭的，在写入镜像完成后，还需要通过电脑在Micro SD里创建一个文件名为SSH的空文件。然后将Micro SD卡插入树莓派卡槽，通电后SSH Server才会启动，这样才能通过SSH Client连接上去。</p>
+<p>然后问题来了，SSH连接的时候如何得知树莓派的IP？如果是自己家，你有路由器的管理密码的话，登录进去找找看所有连接上来的设备，看有没有类似Raspberry名字的设备连接上来。如果没有路由器的管理密码或者想偷懒的话，可以参考<a href="https://blog.wangpengpeng.site/2020/02/28/%E5%A6%82%E4%BD%95%E8%BF%99%E6%B2%A1%E6%9C%89%E6%98%BE%E7%A4%BA%E5%99%A8%E7%9A%84%E6%83%85%E5%86%B5%E4%B8%8B%E8%8E%B7%E5%8F%96%E6%A0%91%E8%8E%93%E6%B4%BEIP%EF%BC%9F/#%E6%9C%80%E5%AE%9E%E9%99%85%E9%83%BD%E5%8A%9E%E6%B3%95">如何这没有显示器的情况下获取树莓派IP？</a>这篇文章，或者用ipscan等局域网内IP扫描工具直接扫描所有IP。</p>
+<h2 id="启用WIFI"><a class="header-anchor" href="#启用WIFI"></a>启用WIFI</h2>
+<p>按照从网上找到的一些教程（例如<a href="https://www.cirmall.com/articles/27944">树莓派4B，3B+和3B，如何配置WiFi和蓝牙</a>），我在执行<code>sudo iwlist wlan0 scan</code>的时候遇到了类似<code>interface doesnt support scanning</code>的错误信息。在执行<code>sudo ifconfig wlan0 up</code>的时候，则遇到了<code>SIOCSIFFLAGS: Operation not possible due to RF-kill</code>的错误信息。据查rfkill是管理WIFI和蓝牙功能的一个软开关，跟控制耗电相关。根据<a href="https://blog.csdn.net/fickyou/article/details/50885824">SIOCSIFFLAGS: Operation not possible due to RF-kill</a>关闭了相关的设置后解决问题。</p>
+<h2 id="通过蓝牙SSH"><a class="header-anchor" href="#通过蓝牙SSH"></a>通过蓝牙SSH</h2>
+<p>参考了一下文章但目前暂时未能解决这个问题，主要的问题是我的笔记本检测不到树莓派的蓝牙信号，虽然我的手机能够检测到树莓派的蓝牙。通过蓝牙SSH并不是刚需，等以后如果我能解决这个问题的时候再补完这一部分。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/">https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/</a></p>
+]]></content>
+      <categories>
+        <category>树莓派</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>树莓派</tag>
+        <tag>Raspberry</tag>
       </tags>
   </entry>
   <entry>
@@ -1445,6 +1610,32 @@ XA 就是 X/Open DTP 定义的交易中间件与数据库之间的接口规范�
         <tag>VSCode</tag>
         <tag>Atom</tag>
         <tag>Markdown</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>为什么PostgreSQL要使用OS缓存？</title>
+    <url>/why-pg-uses-os-cache/</url>
+    <content><![CDATA[<p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
+<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
+<span id="more"></span>
+<p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
+<p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
+<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
+<p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
+<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
+<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
+<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
+]]></content>
+      <categories>
+        <category>DBMS</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>DBMS</tag>
+        <tag>PostgreSQL</tag>
+        <tag>PG</tag>
       </tags>
   </entry>
   <entry>
@@ -1504,197 +1695,6 @@ XA 就是 X/Open DTP 定义的交易中间件与数据库之间的接口规范�
         <tag>线程同步</tag>
         <tag>原子操作</tag>
         <tag>volatile</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>为什么PostgreSQL要使用OS缓存？</title>
-    <url>/why-pg-uses-os-cache/</url>
-    <content><![CDATA[<p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
-<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
-<span id="more"></span>
-<p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
-<p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
-<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
-<p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
-<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
-<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
-<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
-]]></content>
-      <categories>
-        <category>DBMS</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>DBMS</tag>
-        <tag>PostgreSQL</tag>
-        <tag>PG</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>Linux进程、内核及文件系统总结</title>
-    <url>/linux-process-kernel-and-file-system-summary/</url>
-    <content><![CDATA[<h2 id="fork"><a class="header-anchor" href="#fork"></a>fork</h2>
-<p><a href="http://www.ahlinux.com/start/kernel/10313.html">关于linux进程间的close-on-exec机制</a></p>
-<blockquote>
-<p>一般我们会调用exec执行另一个程序，此时会用全新的程序替换子进程的正文，数据，堆和栈等。此时保存文件描述符的变量当然也不存在 了，我们就无法关闭无用的文件描述符了。所以通常我们会fork子进程后在子进程中直接执行close关掉无用的文件描述符，然后再执行exec。<br>
-但是在复杂系统中，有时我们fork子进程时已经不知道打开了多少个文件描述符（包括socket句柄等），这此时进行逐一清理确实有很大难 度。我们期望的是能在fork子进程前打开某个文件句柄时就指定好：“这个句柄我在fork子进程后执行exec时就关闭”。其实时有这样的方法的：即所 谓 的 close-on-exec。<br>
-回到我们的应用场景中来，只要我们在创建socket的时候加上 SOCK_CLOEXEC标志，就能够达到我们要求的效果，在fork子进程中执行exec的时候，会清理掉父进程创建的socket。</p>
-</blockquote>
-<span id="more"></span>
-<p><a href="http://stackoverflow.com/questions/395877/are-child-processes-created-with-fork-automatically-killed-when-the-parent-is">Are child processes created with fork() automatically killed when the parent is killed?</a></p>
-<blockquote>
-<p>No. If the parent is killed, children become children of the init process (that has the process id 1 and is launched as the first user process by the kernel).<br>
-The init process checks periodically for new children, and kills them if they have exited (thus freeing resources that are allocated by their return value).</p>
-</blockquote>
-<p><a href="http://stackoverflow.com/questions/284325/how-to-make-child-process-die-after-parent-exits">How to make child process die after parent exits?</a></p>
-<blockquote>
-<p>Child can ask kernel to deliver SIGHUP (or other signal) when parent dies by specifying option PR_SET_PDEATHSIG in prctl() syscall like this:<br>
-prctl(PR_SET_PDEATHSIG, SIGHUP);<br>
-See man 2 prctl for details.</p>
-</blockquote>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-cn-nohup/">Linux 技巧：让进程在后台可靠运行的几种方法</a></p>
-<h2 id="线程实现"><a class="header-anchor" href="#线程实现"></a>线程实现</h2>
-<h3 id="LinuxThreads的不足"><a class="header-anchor" href="#LinuxThreads的不足"></a>LinuxThreads的不足</h3>
-<blockquote>
-<p>按照POSIX定义，同一进程的所有线程应该共享一个进程id和父进程id，这在目前的&quot;一对一&quot;模型下是无法实现的。<br>
-由于异步信号是内核以进程为单位分发的，而LinuxThreads的每个线程对内核来说都是一个进程，且没有实现&quot;线程组&quot;，因此，某些语义不符合POSIX标准，比如没有实现向进程中所有线程发送信号，README对此作了说明。<br>
-LinuxThreads将每个进程的线程最大数目定义为1024，但实际上这个数值还受到整个系统的总进程数限制，这又是由于线程其实是核心进程。<br>
-管理线程容易成为瓶颈，这是这种结构的通病；同时，管理线程又负责用户线程的清理工作，因此，尽管管理线程已经屏蔽了大部分的信号，但一旦管理线程死亡，用户线程就不得不手工清理了，而且用户线程并不知道管理线程的状态，之后的线程创建等请求将无人处理。<br>
-LinuxThreads中的线程同步很大程度上是建立在信号基础上的，这种通过内核复杂的信号处理机制的同步方式，效率一直是个问题。</p>
-</blockquote>
-<h3 id="其他的线程实现机制"><a class="header-anchor" href="#其他的线程实现机制"></a>其他的线程实现机制</h3>
-<blockquote>
-<p>LinuxThreads的问题，特别是兼容性上的问题，严重阻碍了Linux上的跨平台应用（如Apache）采用多线程设计，从而使得Linux上的线程应用一直保持在比较低的水平。在Linux社区中，已经有很多人在为改进线程性能而努力，其中既包括用户级线程库，也包括核心级和用户级配合改进的线程库。目前最为人看好的有两个项目，一个是RedHat公司牵头研发的NPTL（Native Posix Thread Library），另一个则是IBM投资开发的NGPT（Next Generation Posix Threading），二者都是围绕完全兼容POSIX 1003.1c，同时在核内和核外做工作以而实现多对多线程模型。这两种模型都在一定程度上弥补了LinuxThreads的缺点，且都是重起炉灶全新设计的。</p>
-</blockquote>
-<p><a href="http://www.ibm.com/developerworks/cn/linux/l-threading.html">Linux 线程模型的比较：LinuxThreads 和 NPTL</a></p>
-<blockquote>
-<p>LinuxThreads 的限制已经在 NPTL 以及 LinuxThreads 后期的一些版本中得到了克服。例如，最新的 LinuxThreads 实现使用了线程注册来定位线程本地数据；例如在 Intel® 处理器上，它就使用了 %fs 和 %gs 段寄存器来定位访问线程本地数据所使用的虚拟地址。尽管这个结果展示了 LinuxThreads 所采纳的一些修改的改进结果，但是它在更高负载和压力测试中，依然存在很多问题，因为它过分地依赖于一个管理线程，使用它来进行信号处理等操作。<br>
-您应该记住，在使用 LinuxThreads 构建库时，需要使用 -D_REENTRANT 编译时标志。这使得库线程是安全的。<br>
-最后，也许是最重要的事情，请记住 LinuxThreads 项目的创建者已经不再积极更新它了，他们认为 NPTL 会取代 LinuxThreads。<br>
-LinuxThreads 的缺点并不意味着 NPTL 就没有错误。作为一个面向 SMP 的设计，NPTL 也有一些缺点。我曾经看到过在最近的 Red Hat 内核上出现过这样的问题：一个简单线程在单处理器的机器上运行良好，但在 SMP 机器上却挂起了。我相信在 Linux 上还有更多工作要做才能使它具有更好的可伸缩性，从而满足高端应用程序的需求。</p>
-</blockquote>
-<h2 id="SIGNAL"><a class="header-anchor" href="#SIGNAL"></a>SIGNAL</h2>
-<p><a href="http://programmergamer.blogspot.jp/2013/05/clarification-on-sigint-sigterm-sigkill.html">Clarification on SIGKILL, SIGTERM, SIGINT, SIGQUIT, SIGSTP and SIGHUP</a></p>
-<blockquote>
-<ul>
-<li>SIGKILL: kill -9</li>
-<li>SIGTERM: kill</li>
-<li>SIGINT: Ctrl+C (The difference between SIGINT and SIGTERM is that the former can be sent from a terminal as input characters.)</li>
-<li>SIGQUIT Ctrl+\ (generates a core dump of the process and also cleans up resources held up by a process.)</li>
-<li>SIGSTP Ctrl+Z (Suspends a process. The process can be resumed by sending a SIGCONT signal.)</li>
-<li>SIGHUP Ctrl+D (Hangs up a process when the controlling terminal is disconnected.)</li>
-</ul>
-</blockquote>
-<p><a href="http://www.spongeliu.com/165.html">Linux内核信号处理机制介绍</a></p>
-<blockquote>
-<p>如果想要进程捕获某个信号，然后作出相应的处理，就需要注册信号处理函数。同中断类似，内核也为每个进程准备了一个信号向量表,信号向量表中记录着每个信号所对应的处理机制，默认情况下是调用默认处理机制。当进程为某个信号注册了信号处理程序后，发生该信号时，内核就会调用注册的函数。<br>
-信号是异步的，一个进程不可能等待信号的到来，也不知道信号会到来，那么，进程是如何发现和接受信号呢？实际上，信号的接收不是由用户进程来完成的，而是由内核代理。当一个进程P2向另一个进程P1发送信号后，内核接受到信号，并将其放在P1的信号队列当中。当P1再次陷入内核态时，会检查信号队列，并根据相应的信号调取相应的信号处理函数。</p>
-</blockquote>
-<h2 id="内核态与用户态"><a class="header-anchor" href="#内核态与用户态"></a><a href="http://jakielong.iteye.com/blog/771663">内核态与用户态</a></h2>
-<blockquote>
-<p>Intel x86架构的CPU来说一共有0~3四个特权级，0级最高，3级最低，硬件上在执行每条指令时都会对指令所具有的特权级做相应的检查，相关的概念有CPL、DPL和RPL<br>
-用户态切换到内核态的3种方式：系统调用、异常、外围设备的中断。其中系统调用可以认为是用户进程主动发起的，异常和外围设备中断则是被动的。<br>
-从触发方式上看，可以认为存在前述3种不同的类型，但是从最终实际完成由用户态到内核态的切换操作上来说，涉及的关键步骤是完全一致的，没有任何区别，都相当于执行了一个中断响应的过程，因为系统调用实际上最终是中断机制实现的，而异常和中断的处理机制基本上也是一致的。</p>
-<p>涉及到由用户态切换到内核态的步骤主要包括：</p>
-<ol>
-<li>从当前进程的描述符中提取其内核栈的ss0及esp0信息。</li>
-<li>使用ss0和esp0指向的内核栈将当前进程的cs,eip,eflags,ss,esp信息保存起来，这个过程也完成了由用户栈到内核栈的切换过程，同时保存了被暂停执行的程序的下一条指令。</li>
-<li>将先前由中断向量检索得到的中断处理程序的cs,eip信息装入相应的寄存器，开始执行中断处理程序，这时就转到了内核态的程序执行了。</li>
-</ol>
-<p>内核态程序执行完毕时如果要从内核态返回用户态，可以通过执行指令iret来完成，指令iret会将先前压栈的进入内核态前的cs,eip,eflags,ss,esp信息从栈里弹出，加载到各个对应的寄存器中，重新开始执行用户态的程序。</p>
-<p>处理器总处于以下状态中的一种：</p>
-<ol>
-<li>内核态，运行于进程上下文，内核代表进程运行于内核空间；</li>
-<li>内核态，运行于中断上下文，内核代表硬件运行于内核空间；</li>
-<li>用户态，运行于用户空间。</li>
-</ol>
-</blockquote>
-<h2 id="系统调用"><a class="header-anchor" href="#系统调用"></a>系统调用</h2>
-<p>strace常用来跟踪进程执行时的系统调用和所接收的信号。 在Linux世界，进程不能直接访问硬件设备，当进程需要访问硬件设备(比如读取磁盘文件，接收网络数据等等)时，必须由用户态模式切换至内核态模式，通过系统调用访问硬件设备。strace可以跟踪到一个进程产生的系统调用,包括参数，返回值，执行消耗的时间。<br>
-GDB则主要依赖一个系统函数ptrace。<br>
-Windows上的替代物则是WinDbg的Logger.exe和wt调试命令，以及Process Monitor则工具。</p>
-<h2 id="中断及IO调度"><a class="header-anchor" href="#中断及IO调度"></a>中断及IO调度</h2>
-<p><a href="http://blog.csdn.net/zqixiao_09/article/details/50876866">Linux 设备驱动开发 —— Tasklets 机制浅析</a></p>
-<blockquote>
-<p>tasklet是I/O驱动程序中实现可延迟函数的首选方法。</p>
-</blockquote>
-<p><a href="http://blog.chinaunix.net/uid-27177626-id-3438994.html">中断处理程序&amp;中断服务例程</a><br>
-<img src="http://blog.chinaunix.net/attachment/201212/13/27177626_1355390534Khaa.png" alt=""></p>
-<p><a href="https://stackoverflow.com/questions/13341870/signals-and-interrupts-a-comparison">Signals and interrupts a comparison</a></p>
-<blockquote>
-<p>Interrupts can be viewed as a mean of communication between the CPU and the OS kernel. Signals can be viewed as a mean of communication between the OS kernel and OS processes.<br>
-Interrupts may be initiated by the CPU (exceptions - e.g.: divide by zero, page fault), devices (hardware interrupts - e.g: input available), or by a CPU instruction (traps - e.g: syscalls, breakpoints). They are eventually managed by the CPU, which &quot;interrupts&quot; the current task, and invokes an OS-kernel provided ISR/interrupt handler.<br>
-Signals may be initiated by the OS kernel (e.g: SIGFPE, SIGSEGV, SIGIO), or by a process(kill()). They are eventually managed by the OS kernel, which delivers them to the target thread/process, invoking either a generic action (ignore, terminate, terminate and dump core) or a process-provided signal handler.<br>
-Hardware interrupts can also generate signals, like a keyboard interrupt generates SIGINT. Thus interrupts and signals are closely tied to each other.</p>
-</blockquote>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/kernel/interrupt/">Linux 2.4.x内核软中断机制</a></p>
-<p><a href="http://blog.csdn.net/zhangskd/article/details/21992933">硬中断、软中断</a></p>
-<blockquote>
-<p>中断：通常被定义成一个事件，该事件改变处理器执行的指令顺序。这样的事件与cpu芯片外部电路产生的电信号相对应。<br>
-中断的产生：每个能够发出中断请求的硬件设备控制器都有一条称为IRQ的输出线（中断线）。所有的IRQ线都与一个中断控制器的输入引脚相连，中断控制器与cpu的intr引脚相连。<br>
-中断向量：每个中断由0-255之间的一个8位数来标识。称为中断向量。<br>
-中断描述符表：IDT是一个系统表，它与每一个中断或者异常向量相联系，每一个向量在表中有相应的中断处理程 序的入口地址。cpu的idtr寄存器执行IDT表的物理基地址。<br>
-硬中断是由硬件产生的，比如，像磁盘，网卡，键盘，时钟等。每个设备或设备集都有它自己的IRQ（中断请求）。基于IRQ，CPU可以将相应的请求分发到对应的硬件驱动上（注：硬件驱动通常是内核中的一个子程序，而不是一个独立的进程）。<br>
-中断的硬件处理：在内核被init进程初始化后，cpu运行在保护模式下。当执行一条指令后，sc和eip这对寄存器包含了下一条将要执行的指令的逻辑地址。在执行这条指令之前，cpu控制单元会检查在运行前一条指令时是否发生了一个中断。如果发生了，cpu控制单元处理中断。<br>
-中断与信号的区别：软中断通常是硬中断服务程序对内核的中断。信号则是由内核或者其他进程对某个进程的中断。<br>
-硬中断可以直接中断CPU。它会引起内核中相关的代码被触发。对于那些需要花费一些时间去处理的进程，中断代码本身也可以被其他的硬中断中断。<br>
-对于时钟中断，内核调度代码会将当前正在运行的进程挂起，从而让其他的进程来运行。它的存在是为了让调度代码（或称为调度器）可以调度多任务。<br>
-软中断的处理非常像硬中断。然而，它们仅仅是由当前正在运行的进程所产生的。<br>
-软中断并不会直接中断CPU。也只有当前正在运行的代码（或进程）才会产生软中断。这种中断是一种需要内核为正在运行的进程去做一些事情（通常为I/O）的请求。有一个特殊的软中断是Yield调用，它的作用是请求内核调度器去查看是否有一些其他的进程可以运行。<br>
-int n - 触发软中断n。相应的中断处理函数的地址为：中断向量表地址 + 4 * n。软件中断处理程序是由操作系统提供的为保证系统异步执行的机制。如在linux下由用户态向内核态转换需要调用0x80软件中断。软中断是实现系统API函数调用的手段。<br>
-中断嵌套：Linux下硬中断是可以嵌套的，但是没有优先级的概念，也就是说任何一个新的中断都可以打断正在执行的中断，但同种中断除外。软中断不能嵌套，但相同类型的软中断可以在不同CPU上并行执行。</p>
-</blockquote>
-<h2 id="文件系统"><a class="header-anchor" href="#文件系统"></a>文件系统</h2>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/">Linux 文件系统剖析</a><br>
-<img src="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/figure1.gif" alt="Linux 文件系统组件的体系结构"></p>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-virtual-filesystem-switch/">Linux 虚拟系统文件交换器剖析</a></p>
-<p><a href="http://blog.chinaunix.net/uid-7828352-id-3233062.html">linux文件系统中superblock,inode,dentry及file的关系</a></p>
-<blockquote>
-<p>需要注意的几点如下所示：</p>
-<ol>
-<li>进程每打开一个文件，就会有一个file结构与之对应。同一个进程可以多次打开同一个文件而得到多个不同的file结构，file结构描述被打开文件的属性，如文件的当前偏移量等信息。</li>
-<li>两个不同的file结构可以对应同一个dentry结构。进程多次打开同一个文件时，对应的只有一个dentry结构。Dentry结构存储目录项和对应文件（inode）的信息。</li>
-<li>在存储介质中，每个文件对应唯一的inode结点，但是每个文件又可以有多个文件名。即可以通过不同的文件名访问同一个文件。这里多个文件名对应一个文件的关系在数据结构中表示就是dentry和inode的关系。</li>
-<li>Inode中不存储文件的名字，它只存储节点号；而dentry则保存有名字和与其对应的节点号，所以就可以通过不同的dentry访问同一个inode。</li>
-<li>不同的dentry则是同个文件链接（ln命令）来实现的。</li>
-</ol>
-</blockquote>
-<p><a href="https://superuser.com/questions/303040/how-do-file-permissions-apply-to-symlinks">How do file permissions apply to symlinks?</a><br>
-macos不考虑，一般的linux在chmod符号链接时其实作用于指向的文件本身，但chmod在有些情况下是会跳过涉及符号链接的情况的。</p>
-<p><a href="https://unix.stackexchange.com/questions/12769/symbolic-link-permissions">Symbolic link permissions</a><br>
-权限是记录在inode上的，符号链接最终指向的也是同一个inode。</p>
-<p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">EXT2 文件系统</a></p>
-<blockquote>
-<p>我们将 inode 与 block 区块用图解来说明一下，如下图所示，文件系统先格式化出 inode 与 block 的区块，假设某一个文件的属性与权限数据是放置到 inode 4 号(下图较小方格内)，而这个 inode 记录了文件数据的实际放置点为 2, 7, 13, 15 这四个 block 号码，此时我们的操作系统就能够据此来排列磁盘的阅读顺序，可以一口气将四个 block 内容读出来！ 那么数据的读取就如同下图中的箭头所指定的模样了。<br>
-<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="inode/block 数据存取示意图"></p>
-<p>这种数据存取的方法我们称为索引式文件系统(indexed allocation)。那有没有其他的惯用文件系统可以比较一下啊？ 有的，那就是我们惯用的闪盘(闪存)，闪盘使用的文件系统一般为 FAT 格式。FAT 这种格式的文件系统并没有 inode 存在，所以 FAT 没有办法将这个文件的所有 block 在一开始就读取出来。每个 block 号码都记录在前一个 block 当中， 他的读取方式有点像底下这样：<br>
-<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="FAT文件系统数据存取示意图"><br>
-上图中我们假设文件的数据依序写入1-&gt;7-&gt;4-&gt;15号这四个 block 号码中， 但这个文件系统没有办法一口气就知道四个 block 的号码，他得要一个一个的将 block 读出后，才会知道下一个 block 在何处。 如果同一个文件数据写入的 block 分散的太过厉害时，则我们的磁盘读取头将无法在磁盘转一圈就读到所有的数据， 因此磁盘就会多转好几圈才能完整的读取到这个文件的内容！</p>
-<p>常常会听到所谓的『碎片整理』吧？ 需要碎片整理的原因就是文件写入的 block 太过于离散了，此时文件读取的效能将会变的很差所致。 这个时候可以透过碎片整理将同一个文件所属的 blocks 汇整在一起，这样数据的读取会比较容易啊！ 想当然尔，FAT 的文件系统需要经常的碎片整理一下，那么 Ext2 是否需要磁盘重整呢？</p>
-<p>由于 Ext2 是索引式文件系统，基本上不太需要常常进行碎片整理的。但是如果文件系统使用太久， 常常删除/编辑/新增文件时，那么还是可能会造成文件数据太过于离散的问题，此时或许会需要进行重整一下的。</p>
-</blockquote>
-<p><a href="http://blog.csdn.net/cywosp/article/details/38965239">每天进步一点点——Linux中的文件描述符与打开文件之间的关系</a><br>
-<img src="http://img.blog.csdn.net/20140831224917875?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvY3l3b3Nw/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt=""></p>
-<p>SUID(Set UID)是让执行一个可执行程序的process拥有owner的权限，如passwd程序修改/etc/passwd文件。<br>
-SGID(Set GID)可以设置在目录上，也可以设置在文件上。设置在目录上是强制本目录下新建的（一级）文件和（一级）目录的group自动变为该目录的group。而设置在文件上，则是让执行一个可执行程序的process拥有该目录group的权限。<br>
-SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目录只有owner和root可以删除。</p>
-<p>Linux的chattr和lsattr可以达到和NTFS权限一样复杂的功能。</p>
-<p>The difference between fsync() and fdatasync() is that the later does not necessarily update the meta-data associated with a file – such as the “last modified” date – but only the file data.</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">https://xnerv.wang/linux-process-kernel-and-file-system-summary/</a></p>
-]]></content>
-      <categories>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>Linux</tag>
-        <tag>信号</tag>
-        <tag>中断</tag>
-        <tag>内核态与用户态</tag>
-        <tag>文件系统</tag>
       </tags>
   </entry>
   <entry>
