@@ -85,7 +85,7 @@
 
 <main id="main" class="main">
 
-<article class="post meta-inline has-toc toc-right">
+<article class="post meta-inline has-toc toc-float">
   <p class="post-kicker"><a href="/zh-tw/categories/Windows/">Windows</a><span class="sep" aria-hidden="true">·</span>No. 04</p>
   <h1 class="post-title">關於DLL的一些你不會想要知道的知識</h1>
   <div class="post-info">
@@ -98,8 +98,9 @@
   </div>
   <details class="toc-fold">
     <summary>目錄</summary>
-    <nav class="toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%BC%E5%87%BA%E5%92%8C%E5%AF%BC%E5%85%A5"><span class="toc-text">匯出和匯入</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#edata%E6%AE%B5"><span class="toc-text">.edata段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#idata%E6%AE%B5"><span class="toc-text">.idata段</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%AE%9E%E4%BE%8B"><span class="toc-text">應用例項</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BADLL"><span class="toc-text">構建DLL</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8DLL"><span class="toc-text">使用DLL</span></a></li></ol></li></ol></nav>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%BC%E5%87%BA%E5%92%8C%E5%AF%BC%E5%85%A5"><span class="toc-text">匯出和匯入</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#edata%E6%AE%B5"><span class="toc-text">.edata段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#idata%E6%AE%B5"><span class="toc-text">.idata段</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%AE%9E%E4%BE%8B"><span class="toc-text">應用例項</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BADLL"><span class="toc-text">構建DLL</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8DLL"><span class="toc-text">使用DLL</span></a></li></ol></li></ol></nav>
   </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><p>英文版本 <strong><a href="/zh-tw/everything-you-never-wanted-to-know-about-dlls/">Everything You Never Wanted To Know About DLLs</a></strong>.</p>
 <hr>
 <p>最近因為一些原因，我需要調研動態連結在Windows平臺上的實現細節。這篇文章主要是總結我在這個問題上所學到的知識，用於我將來的回顧和參考，但同時我也希望這篇文章對其他人所有幫助，因為我將要總結的這些內容，你可能需要東找西找才能找到。</p>
@@ -200,9 +201,6 @@
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/everything-you-never-wanted-to-know-about-dlls-cn/">https://xnerv.wang/zh-tw/everything-you-never-wanted-to-know-about-dlls-cn/</a></p>
 </div>
-  <aside class="post-side">
-    <nav class="toc-nav toc-side" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%BC%E5%87%BA%E5%92%8C%E5%AF%BC%E5%85%A5"><span class="toc-text">匯出和匯入</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#edata%E6%AE%B5"><span class="toc-text">.edata段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#idata%E6%AE%B5"><span class="toc-text">.idata段</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%AE%9E%E4%BE%8B"><span class="toc-text">應用例項</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BADLL"><span class="toc-text">構建DLL</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8DLL"><span class="toc-text">使用DLL</span></a></li></ol></li></ol></nav>
-  </aside>
   <nav class="post-nav">
     <a class="post-nav-older" href="/zh-tw/iocp-usage-and-inside/" rel="prev">
       <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 03</span>
@@ -239,7 +237,7 @@
   </div>
 </div>
 
-<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"zoom":{"close":"關閉"}}</script>
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"toc":{"label":"文章目錄","close":"關閉"},"zoom":{"close":"關閉"}}</script>
 <script src="/js/sphene.js" defer></script>
 </body>
 </html>

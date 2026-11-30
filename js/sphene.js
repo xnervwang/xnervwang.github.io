@@ -84,6 +84,165 @@
     });
   }
 
+  // Scrolls a list so that the top of one of its entries sits at its middle.
+  function centerIn(box, link) {
+    var top = link.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    box.scrollTop = Math.max(0, top - box.clientHeight / 2);
+  }
+
+  function headingOf(link) {
+    try {
+      return document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // Focuses a heading the reader jumped to, so that the keyboard carries on
+  // from there; the tabindex goes once focus moves on.
+  function focusHeading(heading) {
+    if (!heading.hasAttribute('tabindex')) {
+      heading.setAttribute('tabindex', '-1');
+      heading.addEventListener('blur', function() { heading.removeAttribute('tabindex'); }, { once: true });
+    }
+    heading.focus({ preventScroll: true });
+  }
+
+  // post.toc.position: float. A button above back-to-top, shown once the
+  // folded contents above the text are out of view, opens a drawer with a
+  // copy of them. Runs before setupToc, which then marks the current section
+  // in the copy too.
+  function setupTocDrawer() {
+    var strings = config.toc;
+    var fold = document.querySelector('.post.toc-float .toc-fold');
+    var source = fold && fold.querySelector('.toc-nav');
+    if (!strings || !source) return;
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toc-toggle' + (config.top ? '' : ' is-alone');
+    button.setAttribute('aria-label', strings.label);
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', 'toc-drawer');
+    button.title = strings.label;
+    button.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M2.5 4h.5M6 4h7.5M2.5 8h.5M6 8h7.5M2.5 12h.5M6 12h7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+    var drawer = document.createElement('div');
+    drawer.className = 'toc-drawer';
+    drawer.setAttribute('inert', '');
+    var backdrop = document.createElement('div');
+    backdrop.className = 'toc-drawer-backdrop';
+    var panel = document.createElement('div');
+    panel.className = 'toc-drawer-panel';
+    panel.id = 'toc-drawer';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'toc-drawer-title');
+    var head = document.createElement('div');
+    head.className = 'toc-drawer-head';
+    var title = document.createElement('p');
+    title.className = 'toc-drawer-title';
+    title.id = 'toc-drawer-title';
+    title.textContent = strings.label;
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'toc-drawer-close';
+    close.textContent = strings.close;
+    var nav = source.cloneNode(true);
+    nav.classList.add('toc-drawer-nav');
+    nav.removeAttribute('aria-label');
+    nav.setAttribute('aria-labelledby', 'toc-drawer-title');
+    head.appendChild(title);
+    head.appendChild(close);
+    panel.appendChild(head);
+    panel.appendChild(nav);
+    drawer.appendChild(backdrop);
+    drawer.appendChild(panel);
+    document.body.appendChild(drawer);
+    document.body.appendChild(button);
+
+    // Matches $narrow in _variables.styl: there the drawer covers nearly the
+    // whole page, so it closes once the reader picks a section.
+    var narrow = window.matchMedia ? window.matchMedia('(max-width: 719px)') : null;
+    var jumped = null;
+
+    function isOpen() {
+      return drawer.classList.contains('is-open');
+    }
+
+    function showButton() {
+      button.classList.toggle('is-visible', isOpen() || fold.getBoundingClientRect().bottom < 0);
+    }
+
+    function open() {
+      if (isOpen()) return;
+      jumped = null;
+      drawer.removeAttribute('inert');
+      drawer.classList.add('is-open');
+      button.setAttribute('aria-expanded', 'true');
+      showButton();
+      var link = nav.querySelector('.toc-link[aria-current]');
+      if (link) centerIn(nav, link);
+      else nav.scrollTop = 0;
+      (link || nav.querySelector('.toc-link') || close).focus({ preventScroll: true });
+    }
+
+    // Focus goes to the section the reader jumped to, else back to the
+    // button, or to the fold when the button hides again.
+    function shut() {
+      if (!isOpen()) return;
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('inert', '');
+      button.setAttribute('aria-expanded', 'false');
+      showButton();
+      if (jumped) focusHeading(jumped);
+      else if (button.classList.contains('is-visible')) button.focus({ preventScroll: true });
+      else fold.querySelector('summary').focus({ preventScroll: true });
+    }
+
+    button.addEventListener('click', function() {
+      if (isOpen()) shut(); else open();
+    });
+    close.addEventListener('click', shut);
+    backdrop.addEventListener('click', shut);
+
+    // Following the link moves focus to the page, so a drawer that stays open
+    // takes it back afterwards.
+    nav.addEventListener('click', function(event) {
+      var link = event.target.closest('a[href^="#"]');
+      var heading = link && headingOf(link);
+      if (!heading) return;
+      jumped = heading;
+      if (narrow && narrow.matches) {
+        shut();
+        return;
+      }
+      setTimeout(function() {
+        if (isOpen()) link.focus({ preventScroll: true });
+      }, 0);
+    });
+
+    panel.addEventListener('keydown', function(event) {
+      if (event.key !== 'Tab') return;
+      var items = toArray(panel.querySelectorAll('a[href], button'));
+      var first = items[0];
+      var last = items[items.length - 1];
+      if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    });
+
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape' && isOpen() && !event.defaultPrevented) {
+        event.preventDefault();
+        shut();
+      }
+    });
+
+    onScroll(showButton);
+  }
+
   function setupToc() {
     var links = toArray(document.querySelectorAll('.toc-nav .toc-link[href^="#"]'));
     if (!links.length) return;
@@ -91,14 +250,9 @@
     var byId = {};
     var headings = [];
     links.forEach(function(link) {
-      var id;
-      try {
-        id = decodeURIComponent(link.getAttribute('href').slice(1));
-      } catch (err) {
-        return;
-      }
-      var target = document.getElementById(id);
+      var target = headingOf(link);
       if (!target) return;
+      var id = target.id;
       if (!byId[id]) {
         byId[id] = [];
         headings.push(target);
@@ -110,16 +264,20 @@
       return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
     });
 
-    var side = document.querySelector('.toc-side');
+    var scrollers = toArray(document.querySelectorAll('.toc-side, .toc-drawer-nav'));
     var currentId = null;
 
     function activate(id) {
       if (id === currentId) return;
       currentId = id;
-      links.forEach(function(link) { link.classList.remove('active'); });
+      links.forEach(function(link) {
+        link.classList.remove('active');
+        link.removeAttribute('aria-current');
+      });
       if (!id) return;
       byId[id].forEach(function(link) {
         link.classList.add('active');
+        link.setAttribute('aria-current', 'location');
         var item = link.parentNode;
         while (item && item.classList && !item.classList.contains('toc-nav')) {
           if (item.tagName === 'LI') {
@@ -129,10 +287,11 @@
           item = item.parentNode;
         }
       });
-      if (side && side.scrollHeight > side.clientHeight) {
-        var inSide = byId[id].filter(function(link) { return side.contains(link); })[0];
-        if (inSide) side.scrollTop = Math.max(0, inSide.offsetTop - side.clientHeight / 2);
-      }
+      scrollers.forEach(function(box) {
+        if (box.scrollHeight <= box.clientHeight) return;
+        var inBox = byId[id].filter(function(link) { return box.contains(link); })[0];
+        if (inBox) centerIn(box, inBox);
+      });
     }
 
     function update() {
@@ -499,6 +658,7 @@
 
   setupCopyButtons();
   setupWrappedCode();
+  setupTocDrawer();
   setupToc();
   setupSearch();
   setupBackToTop();

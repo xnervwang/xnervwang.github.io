@@ -83,7 +83,7 @@
 
 <main id="main" class="main">
 
-<article class="post meta-inline has-toc toc-right">
+<article class="post meta-inline has-toc toc-float">
   <p class="post-kicker"><a href="/en/categories/Windows/">Windows</a><span class="sep" aria-hidden="true">·</span>No. 01<span class="sep" aria-hidden="true">·</span><span class="lang-only">Chinese only</span></p>
   <h1 class="post-title" lang="zh-Hans">Everything You Never Wanted To Know About DLLs（转载）</h1>
   <div class="post-info">
@@ -96,8 +96,9 @@
   </div>
   <details class="toc-fold">
     <summary>Contents</summary>
-    <nav class="toc-nav" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Export-and-import-directories"><span class="toc-text">Export and import directories</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#The-edata-section"><span class="toc-text">The .edata section</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#The-idata-section"><span class="toc-text">The .idata section</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Practical-example"><span class="toc-text">Practical example</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Building-a-DLL"><span class="toc-text">Building a DLL</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Using-the-DLL"><span class="toc-text">Using the DLL</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#How-auto-import-works"><span class="toc-text">How auto-import works</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#A-wrinkle"><span class="toc-text">A wrinkle</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conclusion"><span class="toc-text">Conclusion</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="Contents" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Export-and-import-directories"><span class="toc-text">Export and import directories</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#The-edata-section"><span class="toc-text">The .edata section</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#The-idata-section"><span class="toc-text">The .idata section</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Practical-example"><span class="toc-text">Practical example</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Building-a-DLL"><span class="toc-text">Building a DLL</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Using-the-DLL"><span class="toc-text">Using the DLL</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#How-auto-import-works"><span class="toc-text">How auto-import works</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#A-wrinkle"><span class="toc-text">A wrinkle</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conclusion"><span class="toc-text">Conclusion</span></a></li></ol></nav>
   </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap" lang="zh-Hans"><p>For the chinese translated version, please click <em><strong><a href="/en/everything-you-never-wanted-to-know-about-dlls-cn/">关于DLL的一些你不会想要知道的知识</a></strong></em>.</p>
 <hr>
 <p>I've recently had cause to investigate how dynamic linking is implemented on Windows. This post is basically a brain dump of everything I've learnt on the issue. This is mostly for my future reference, but I hope it will be useful to others too as I'm going to bring together lots of information you would otherwise have to hunt around for.</p>
@@ -240,9 +241,6 @@
 <p class="source-note">本文地址：<a href="https://xnerv.wang/en/everything-you-never-wanted-to-know-about-dlls/">https://xnerv.wang/en/everything-you-never-wanted-to-know-about-dlls/</a></p>
 <p class="source-note">转载自：<a href="http://blog.omega-prime.co.uk/2011/07/04/everything-you-never-wanted-to-know-about-dlls/">Everything You Never Wanted To Know About DLLs</a></p>
 </div>
-  <aside class="post-side">
-    <nav class="toc-nav toc-side" aria-label="Contents" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Export-and-import-directories"><span class="toc-text">Export and import directories</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#The-edata-section"><span class="toc-text">The .edata section</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#The-idata-section"><span class="toc-text">The .idata section</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Practical-example"><span class="toc-text">Practical example</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Building-a-DLL"><span class="toc-text">Building a DLL</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Using-the-DLL"><span class="toc-text">Using the DLL</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#How-auto-import-works"><span class="toc-text">How auto-import works</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#A-wrinkle"><span class="toc-text">A wrinkle</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conclusion"><span class="toc-text">Conclusion</span></a></li></ol></nav>
-  </aside>
   <nav class="post-nav">
     <a class="post-nav-newer" href="/en/cpp-bean-knowledge/" rel="next">
       <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 02</span>
@@ -275,7 +273,7 @@
   </div>
 </div>
 
-<script type="application/json" id="sphene-config">{"copy":{"copy":"Copy","copied":"Copied","failed":"Copy failed"},"search":{"path":"/en/search.xml","hotkey":true,"limit":30,"loading":"Loading…","empty":"No matching posts","hits":"Results: %s","failed":"Could not load the search index"},"top":{"label":"Back to top"},"zoom":{"close":"Close"}}</script>
+<script type="application/json" id="sphene-config">{"copy":{"copy":"Copy","copied":"Copied","failed":"Copy failed"},"search":{"path":"/en/search.xml","hotkey":true,"limit":30,"loading":"Loading…","empty":"No matching posts","hits":"Results: %s","failed":"Could not load the search index"},"top":{"label":"Back to top"},"toc":{"label":"Table of contents","close":"Close"},"zoom":{"close":"Close"}}</script>
 <script src="/js/sphene.js" defer></script>
 </body>
 </html>
