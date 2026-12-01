@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Notes and Guesses About MinGW and Cygwin | XNERV JOURNAL</title>
-<meta name="description" content="I&#39;ve been looking into the terms people use when they talk about MinGW and Cygwin. I wanted to clear up a few concepts that sound right but might not…">
+<meta name="description" content="I&#39;ve been looking into the terms people use when they talk about MinGW and Cygwin. I wanted to clear up a few concepts that sound right but aren&#39;t, an…">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -41,7 +41,7 @@
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
 <meta property="og:title" content="My Notes and Guesses About MinGW and Cygwin">
-<meta property="og:description" content="I&#39;ve been looking into the terms people use when they talk about MinGW and Cygwin. I wanted to clear up a few concepts that sound right but might not…">
+<meta property="og:description" content="I&#39;ve been looking into the terms people use when they talk about MinGW and Cygwin. I wanted to clear up a few concepts that sound right but aren&#39;t, an…">
 <meta property="og:url" content="https://xnerv.wang/en/mingw-cygwin-summary-and-thinking/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
@@ -97,7 +97,7 @@
   <p class="post-kicker"><a href="/en/categories/%E7%BC%96%E8%AF%91%E5%99%A8/">Compilers</a><span class="sep" aria-hidden="true">·</span>No. 59</p>
   <h1 class="post-title">My Notes and Guesses About MinGW and Cygwin</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2019-12-25T15:40:00-08:00">Dec 25, 2019 15:40:00</time><span>6 min read</span><span>1,123 words</span></p>
+    <p class="post-info-line"><time datetime="2019-12-25T15:40:00-08:00">Dec 25, 2019 15:40:00</time><span>6 min read</span><span>1,122 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/%E5%8E%9F%E5%88%9B/">Original</a></li>
       <li><a href="/en/tags/MinGW/">MinGW</a></li>
@@ -109,7 +109,7 @@
     <summary>Contents</summary>
     <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#How-MinGW-and-Cygwin-relate-to-each-other"><span class="toc-text">How MinGW and Cygwin relate to each other</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MinGW-and-MinGW-w64"><span class="toc-text">MinGW and MinGW-w64</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MSYS"><span class="toc-text">MSYS</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MSYS2"><span class="toc-text">MSYS2</span></a></li></ol></nav>
   </details>
-  <div class="post-body prose drop-cap"><p>I've been looking into the terms people use when they talk about MinGW and Cygwin. I wanted to clear up a few concepts that sound right but might not be, and write down what I've figured out, what I'm guessing at, and which details I still need to check. I did all of this on Windows.</p>
+  <div class="post-body prose drop-cap"><p>I've been looking into the terms people use when they talk about MinGW and Cygwin. I wanted to clear up a few concepts that sound right but aren't, and write down what I've figured out, what I'm guessing at, and which details I still need to check. I did all of this on Windows.</p>
 <h2 id="How-MinGW-and-Cygwin-relate-to-each-other"><a class="header-anchor" href="#How-MinGW-and-Cygwin-relate-to-each-other"></a>How MinGW and Cygwin relate to each other</h2>
 <p>Most of the articles that get copied and pasted from one blog to another discuss the differences between MinGW and Cygwin and the pros and cons of each. I'm more interested in how the two relate to each other and when you'd need both for cross-compilation.</p>
 <p>From the <a href="https://en.wikipedia.org/wiki/MinGW">Wikipedia article on MinGW</a>, it looks like Cygwin provides a POSIX emulation layer (cygwin1.dll). My guess is that Cygwin also provides a set of build tools that run on Cygwin. If you have Linux code you want to port, you can recompile it on Cygwin and get an exe that runs directly on Windows. The exe still calls POSIX-style APIs, and cygwin1.dll emulates those APIs. MinGW also provides a set of build tools, but MinGW-GCC replaces POSIX API calls in the code with the corresponding Windows API calls at compile time, so there's no need for a separate dll to translate them. It might do this by modifying some system library headers. It's very common for gcc to change which API gets called at compile time. For example, if you call open in a C++ program on 64-bit Linux, what the code calls after gcc compiles it is open64 in libc. You can check this by dumping the external symbol table with objdump. MinGW doesn't provide some of the POSIX APIs that are hard to implement with the Windows API, such as fork(), mmap(), and ioctl().</p>
@@ -122,7 +122,7 @@
 <p>According to the <a href="http://www.mingw.org/wiki/msys">description of MSYS on the MinGW website</a>, MSYS supplements MinGW with GNU build tools such as bash, make, gawk, and grep. From the introductory articles I've found online about compiling with MinGW, you can run MinGW's gcc from Windows cmd to compile a MinGW-based Windows program. You don't have to do it in bash, though I imagine you'd still need bash for things like bash scripts. I've also read that <a href="https://github.com/msys2/msys2/wiki/History">MSYS is a fork of Cygwin</a>, so my first guess was that a tool like gcc in MSYS would run on top of cygwin1.dll or a similarly named emulation dll. Then I checked gcc's dll dependencies:<br>
 <img src="/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png" alt=""></p>
 <p>It turns out that MinGW's gcc seems to depend directly on Windows dlls, with nothing like cygwin1.dll in between. That seemed odd. Could this gcc have been built by bootstrapping it with MinGW-GCC on Cygwin? I found an article about bootstrapping MinGW-x64, <a href="https://sourceforge.net/p/mingw-w64/wiki2/Native%20Win64%20compiler/">Creating a native Win64 compiler</a>. I wonder if MinGW bootstraps gcc in a similar way.</p>
-<p>Looking at bash, though, bash.exe does depend on msys1.0.dll and a few other dlls whose names start with msys. My guess is that these dlls provide an emulation layer like cygwin1.dll. MinGW and MSYS share an installer, so I figured gcc.exe belonged to MinGW, bash.exe belonged to MSYS, and only the MSYS tools needed the msys dlls. When I checked the installation paths, sure enough, gcc.exe was under <code>C:\MinGW\bin</code> and bash.exe was under <code>C:\MinGW\msys\1.0\bin</code>, which bore out my guess.<br>
+<p>Looking at bash, though, bash.exe does depend on msys1.0.dll and a few other dlls whose names start with msys. My guess is that these dlls provide an emulation layer like cygwin1.dll. MinGW and MSYS share an installer. I figured that since gcc.exe belonged to MinGW and bash.exe belonged to MSYS, only the MSYS tools needed the msys dlls. When I checked the installation paths, sure enough, gcc.exe was under <code>C:\MinGW\bin</code> and bash.exe was under <code>C:\MinGW\msys\1.0\bin</code>, which bore out my guess.<br>
 <img src="/assets/mingw-cygwin-summary-and-thinking/mingw-bash-dep.png" alt=""></p>
 <p>From the <a href="https://zh.wikipedia.org/wiki/MinGW">Chinese Wikipedia article on MinGW</a> and my own experience installing MinGW-w64, the i686 toolchain gives you a choice of two exception handling mechanisms: DWARF and SJLJ. With x86_64, the choice is between SEH and SJLJ.</p>
 <h2 id="MSYS2"><a class="header-anchor" href="#MSYS2"></a>MSYS2</h2>

@@ -99,7 +99,7 @@
   <p class="post-kicker"><a href="/en/categories/Linux/">Linux</a><span class="sep" aria-hidden="true">·</span>No. 48</p>
   <h1 class="post-title">Notes on Linux Processes, the Kernel, and File Systems</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2017-11-03T16:58:00-07:00">Nov 3, 2017 16:58:00</time><span>15 min read</span><span>2,984 words</span></p>
+    <p class="post-info-line"><time datetime="2017-11-03T16:58:00-07:00">Nov 3, 2017 16:58:00</time><span>15 min read</span><span>2,987 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/%E5%8E%9F%E5%88%9B/">Original</a></li>
       <li><a href="/en/tags/Linux/">Linux</a></li>
@@ -145,14 +145,14 @@ Thread synchronization in LinuxThreads relies heavily on signals. The cost of go
 </blockquote>
 <h3 id="Other-thread-implementations"><a class="header-anchor" href="#Other-thread-implementations"></a>Other thread implementations</h3>
 <blockquote>
-<p>The problems with LinuxThreads, especially its compatibility problems, have made it difficult for cross-platform applications such as Apache to adopt a multithreaded design on Linux. As a result, the use of threads on Linux has remained fairly limited. Many people in the Linux community have been working to improve thread performance. Some are working on user-space thread libraries; others are working on libraries that combine changes in the kernel and in user space. Two projects currently look the most promising: NPTL (Native Posix Thread Library), whose development Red Hat leads, and NGPT (Next Generation Posix Threading), whose development IBM funds. Both aim for full compatibility with POSIX 1003.1c and work both inside and outside the kernel to implement a many-to-many threading model. Both designs address some of the shortcomings of LinuxThreads, and both were built from scratch.</p>
+<p>The problems with LinuxThreads, especially its compatibility problems, have made it difficult for cross-platform applications such as Apache to adopt a multithreaded design on Linux. As a result, the use of threads on Linux has remained fairly limited. Many people in the Linux community have been working to improve thread performance. Some are working on user-space thread libraries; others are working on libraries that combine changes in the kernel and in user space. Two projects currently look the most promising: Red Hat leads development of NPTL (Native Posix Thread Library), and IBM funds work on NGPT (Next Generation Posix Threading). Both aim for full compatibility with POSIX 1003.1c and work both inside and outside the kernel to implement a many-to-many threading model. Each project started with a design from scratch that makes up for LinuxThreads' shortcomings to some extent.</p>
 </blockquote>
 <p><a href="http://www.ibm.com/developerworks/cn/linux/l-threading.html">Comparing Linux threading models: LinuxThreads and NPTL</a></p>
 <blockquote>
 <p>NPTL and some later versions of LinuxThreads have overcome limitations of LinuxThreads. For example, the latest LinuxThreads implementation uses thread registers to locate thread-local data. On Intel® processors, it uses the %fs and %gs segment registers to find the virtual address used to access that data. These changes have improved LinuxThreads, but it still has plenty of problems under heavier loads and in stress tests because it relies too heavily on a manager thread for operations such as signal handling.<br>
 When building a library with LinuxThreads, remember to use the -D_REENTRANT compile-time flag. This makes the library thread-safe.<br>
 Finally, and perhaps most importantly, remember that the creators of LinuxThreads are no longer actively updating it. They expect NPTL to replace it.<br>
-The shortcomings of LinuxThreads don't mean that NPTL is free of bugs. NPTL was designed for SMP, but it has shortcomings too. I've seen a simple thread run fine on a single-processor machine with a recent Red Hat kernel but hang on an SMP machine. I believe there's more work to do on Linux before it scales well enough to meet the needs of high-end applications.</p>
+The shortcomings of LinuxThreads don't mean that NPTL is free of bugs. NPTL was designed for SMP, but it has shortcomings too. On a recent Red Hat kernel, I saw a simple thread run fine on a single-processor machine but hang on an SMP machine. I believe there's more work to do on Linux before it scales well enough to meet the needs of high-end applications.</p>
 </blockquote>
 <h2 id="SIGNAL"><a class="header-anchor" href="#SIGNAL"></a>SIGNAL</h2>
 <p><a href="http://programmergamer.blogspot.jp/2013/05/clarification-on-sigint-sigterm-sigkill.html">Clarification on SIGKILL, SIGTERM, SIGINT, SIGQUIT, SIGSTP and SIGHUP</a></p>
@@ -168,14 +168,14 @@ The shortcomings of LinuxThreads don't mean that NPTL is free of bugs. NPTL was 
 </blockquote>
 <p><a href="http://www.spongeliu.com/165.html">How the Linux kernel handles signals</a></p>
 <blockquote>
-<p>For a process to catch a signal and act on it, it needs to register a signal handler. As with interrupts, the kernel sets up a signal vector table for each process. The table records how to handle each signal. By default, the kernel takes the default action. Once a process registers a handler for a signal, the kernel calls that function when the signal occurs.<br>
+<p>For a process to catch a signal and act on it, it needs to register a signal handler. As with interrupts, the kernel sets up a signal vector table for each process. The table records how to handle each signal. Unless the process has registered a handler for the signal, the kernel takes the default action. Once a process registers a handler for a signal, the kernel calls that function when the signal occurs.<br>
 Signals are asynchronous. A process can't sit waiting for a signal, and it doesn't know one is coming. So how does it notice and receive a signal? The kernel receives signals on behalf of the user process. When process P2 sends a signal to process P1, the kernel receives it and puts it in P1's signal queue. When P1 next traps into kernel mode, the kernel checks the queue and calls the handler for the signal.</p>
 </blockquote>
 <h2 id="Kernel-mode-and-user-mode"><a class="header-anchor" href="#Kernel-mode-and-user-mode"></a><a href="http://jakielong.iteye.com/blog/771663">Kernel mode and user mode</a></h2>
 <blockquote>
 <p>Intel x86 CPUs have four privilege levels, from 0 to 3. Level 0 is the highest and level 3 the lowest. The hardware checks the privilege level for each instruction it executes. Related concepts include CPL, DPL, and RPL.<br>
 There are three ways to switch from user mode to kernel mode: a system call, an exception, or an interrupt from a peripheral device. The user process can be said to initiate a system call, while exceptions and peripheral interrupts happen to it.<br>
-These are three different triggers, but the steps that switch the processor from user mode to kernel mode are exactly the same. All three amount to responding to an interrupt: system calls ultimately use the interrupt mechanism, and the mechanisms for handling exceptions and interrupts are much the same.</p>
+These are three different triggers, but the steps that switch the processor from user mode to kernel mode are exactly the same. Each amounts to responding to an interrupt: system calls ultimately use the interrupt mechanism, and the mechanisms for handling exceptions and interrupts are much the same.</p>
 <p>The main steps in switching from user mode to kernel mode are:</p>
 <ol>
 <li>Get ss0 and esp0 for the kernel stack from the current process's descriptor.</li>
@@ -191,7 +191,7 @@ These are three different triggers, but the steps that switch the processor from
 </ol>
 </blockquote>
 <h2 id="System-calls"><a class="header-anchor" href="#System-calls"></a>System calls</h2>
-<p>strace is often used to trace the system calls a process makes and the signals it receives as it runs. On Linux, a process can't access hardware devices directly. When it needs to access a device (for example, to read a file from disk or receive data from the network), it must switch from user mode to kernel mode and access the device through a system call. strace can trace the system calls a process makes, including their arguments, return values, and how long they take.<br>
+<p>strace is often used to trace the system calls a process makes and the signals it receives as it runs. On Linux, a process can't access hardware devices directly. When it needs to access a device (for example, to read a file from disk or receive data from the network), it must switch from user mode to kernel mode and access the device through a system call. For each call, strace can show the arguments, the return value, and how long the call takes.<br>
 GDB relies mainly on a system function called ptrace.<br>
 On Windows, alternatives include WinDbg's Logger.exe and wt debugger command, as well as Process Monitor.</p>
 <h2 id="Interrupts-and-I-O-scheduling"><a class="header-anchor" href="#Interrupts-and-I-O-scheduling"></a>Interrupts and I/O scheduling</h2>
@@ -246,12 +246,12 @@ Leaving macOS aside, on a typical Linux system, running chmod on a symbolic link
 Permissions are recorded in the inode, and the symbolic link ultimately points to that same inode.</p>
 <p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">The EXT2 file system</a></p>
 <blockquote>
-<p>The diagram below shows how inodes and blocks work. Formatting the file system sets aside space for inodes and blocks. Suppose a file's attributes and permissions are stored in inode 4 (one of the smaller squares below). The inode records where the file data lives: blocks 2, 7, 13, and 15. The operating system can use those numbers to plan the order of disk reads and read the contents of all four blocks in one go! The arrows show how the data is read.<br>
+<p>The diagram below shows how inodes and blocks work. Formatting the file system first lays out the inode and block areas. Suppose a file's attributes and permissions are stored in inode 4 (one of the smaller squares below). The inode records where the file data lives: blocks 2, 7, 13, and 15. The operating system can use those numbers to plan the order of disk reads and read the contents of all four blocks in one go! The arrows show how the data is read.<br>
 <img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="Diagram of inode/block data access"></p>
 <p>A file system that accesses data this way uses indexed allocation. Is there another common file system we can compare it with? Yes: the flash drives (flash memory) we use generally have a FAT file system. FAT has no inodes, so it can't read all of a file's blocks in one go from the start. Each block number is recorded in the previous block. Reading looks something like this:<br>
 <img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="Diagram of data access in the FAT file system"><br>
 In the diagram above, suppose the file data was written to four blocks in the order 1-&gt;7-&gt;4-&gt;15. The file system doesn't know all four block numbers up front. It has to read each block to find out where the next one is. If the blocks for one file are scattered too widely, the disk head can't read all the data in a single revolution. The disk has to spin several more times to read the whole file!</p>
-<p>You've probably heard the term &quot;defragmentation.&quot; When the blocks a file is written to are too widely scattered, reading the file gets very slow. That's why defragmentation is needed. It brings the blocks belonging to the same file together so the data is easier to read. So a FAT file system needs regular defragmentation. What about Ext2?</p>
+<p>You've probably heard the term &quot;defragmentation.&quot; Defragmentation is needed when a file's blocks are so widely scattered that reading the file becomes very slow. It brings the blocks belonging to the same file together so the data is easier to read. So a FAT file system needs regular defragmentation. What about Ext2?</p>
 <p>Since Ext2 uses indexed allocation, it generally doesn't need frequent defragmentation. But if a file system has been in use for a long time and files are often deleted, edited, or added, file data can still end up scattered too widely. Then it might need defragmenting.</p>
 </blockquote>
 <p><a href="http://blog.csdn.net/cywosp/article/details/38965239">A little progress every day: How file descriptors relate to open files in Linux</a><br>
@@ -267,7 +267,7 @@ SBIT (Sticky Bit) is set on a directory. Only the owner and root can delete file
   <nav class="post-nav">
     <a class="post-nav-older" href="/en/everything-you-never-wanted-to-know-about-dlls-cn/" rel="prev">
       <span class="post-nav-label">Previous<span class="sep" aria-hidden="true">·</span>No. 47</span>
-      <span class="post-nav-title">Everything You Never Wanted To Know About DLLs</span>
+      <span class="post-nav-title">Everything You Never Wanted To Know About DLLs (Chinese Translation)</span>
     </a>
     <a class="post-nav-newer" href="/en/all-truths-about-python-encoding-problem/" rel="next">
       <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 49</span>

@@ -98,7 +98,7 @@
   <p class="post-kicker"><a href="/en/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">Network Protocols</a><span class="sep" aria-hidden="true">·</span>No. 55</p>
   <h1 class="post-title">Notes on the TCP Model</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2019-11-16T17:02:00-08:00">Nov 16, 2019 17:02:00</time><span>17 min read</span><span>3,471 words</span></p>
+    <p class="post-info-line"><time datetime="2019-11-16T17:02:00-08:00">Nov 16, 2019 17:02:00</time><span>17 min read</span><span>3,468 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/%E5%8E%9F%E5%88%9B/">Original</a></li>
       <li><a href="/en/tags/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">Network Protocol</a></li>
@@ -169,7 +169,7 @@ Neither a TCP segment nor a UDP datagram has a field that gives its own length. 
 <li>Length: 2 bytes, the total length of the UDP user datagram in bytes.</li>
 <li>Checksum: 2 bytes, used to check the data field of the UDP datagram and the &quot;pseudo-header&quot; that includes the UDP datagram header. The calculation is the same as for the header checksum in an IP packet.</li>
 </ul>
-<p>The pseudo-header (Pseudo Header) is an extended header structure formed by adding 12 bytes before the header of a TCP segment or UDP datagram. These include the source IP address, destination IP address, the protocol field from the IP packet, and the total length of the TCP segment or UDP datagram. The pseudo-header is temporary. It is passed neither up nor down the stack; its only purpose is to allow a check that the socket is correct.</p>
+<p>The pseudo-header is an extended header structure formed by adding 12 bytes before the header of a TCP segment or UDP datagram. These include the source IP address, destination IP address, the protocol field from the IP packet, and the total length of the TCP segment or UDP datagram. The pseudo-header is temporary. It is passed neither up nor down the stack; its only purpose is to allow a check that the socket is correct.</p>
 </blockquote>
 <p>The UDP checksum is optional. A checksum of 0 means the sender didn't generate one. In that case the data section goes unchecked, since IP checks only the IP header.</p>
 <h4 id="RST"><a class="header-anchor" href="#RST"></a>RST</h4>
@@ -285,7 +285,7 @@ The main reason for a large number of connections in CLOSE_WAIT is that the peer
 When cwnd&gt;ssthresh, switch to congestion avoidance.<br>
 When cwnd=ssthresh, either algorithm can be used.</p>
 <h3 id="Fast-Retransmit-and-Fast-Recovery"><a class="header-anchor" href="#Fast-Retransmit-and-Fast-Recovery"></a>Fast Retransmit and Fast Recovery</h3>
-<p>Fast retransmit requires the receiver to send a duplicate acknowledgment as soon as it receives an out-of-order segment, so the sender learns early that a segment hasn't arrived. The receiver doesn't wait to piggyback the acknowledgment on its own data. When the sender receives three duplicate acknowledgments in a row, the fast retransmit algorithm calls for it to retransmit the missing segment immediately, without waiting for the retransmission timer to expire.</p>
+<p>Fast retransmit requires the receiver to send a duplicate acknowledgment as soon as it receives an out-of-order segment, so the sender learns early that a segment hasn't arrived. The receiver doesn't wait to piggyback the acknowledgment on its own data. The fast retransmit algorithm requires the sender to retransmit the missing segment as soon as it receives three duplicate acknowledgments in a row, without waiting for the retransmission timer to expire.</p>
 <p>The fast recovery algorithm is used with fast retransmit. It has two main points:</p>
 <ol>
 <li>When the sender receives three duplicate acknowledgments in a row, it applies &quot;multiplicative decrease&quot; and halves the ssthresh threshold. It doesn't go into slow start afterward.</li>
@@ -293,14 +293,14 @@ When cwnd=ssthresh, either algorithm can be used.</p>
 </ol>
 <p><img src="http://img.blog.csdn.net/20130801220556750?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="Fast retransmit diagram"></p>
 <h3 id="Random-Early-Detection-RED"><a class="header-anchor" href="#Random-Early-Detection-RED"></a><a href="http://blog.csdn.net/sicofield/article/details/9708383">Random Early Detection (RED)</a></h3>
-<p>A tail drop at a router can affect many TCP connections, causing them all to enter slow start at the same time. This is called global synchronization. With global synchronization, network traffic drops sharply, then rises sharply once the network returns to normal.<br>
+<p>A tail drop at a router can affect many TCP connections, causing them all to enter slow start at the same time. This is called global synchronization. It causes network traffic to drop sharply and then rise sharply once the network returns to normal.<br>
 Routers use random early detection (RED) to avoid global synchronization on the network.</p>
 <h3 id="The-Difference-Between-MSL-TTL-and-RTT"><a class="header-anchor" href="#The-Difference-Between-MSL-TTL-and-RTT"></a>The Difference Between MSL, TTL, and RTT</h3>
 <ol>
 <li>MSL stands for Maximum Segment Lifetime. It's the longest a segment can exist on the network. After that, it's discarded. RIP, for example, uses the maximum number of router hops as its MSL.</li>
 <li>The IP header has a TTL field. TTL stands for time to live. The source host sets its initial value, but the field doesn't store an amount of time. It stores the maximum number of routers an IP datagram can pass through. Each router that handles the datagram decrements the value by 1. When it reaches 0, the datagram is discarded and an ICMP message is sent to notify the source host. RFC 793 specifies an MSL of 2 minutes. Common values in practice are 30 seconds, 1 minute, and 2 minutes.<br>
 TTL and MSL are related, but they aren't simply equal. MSL must be greater than or equal to TTL.</li>
-<li>RTT is the time for a round trip from the client to the server and back (round-trip time, or RTT). TCP has an algorithm for estimating RTT dynamically. It keeps estimating RTT for a given connection because RTT changes as the level of network congestion changes.</li>
+<li>Round-trip time (RTT) is the time it takes to go from the client to the server and back. TCP has an algorithm for estimating RTT dynamically. TCP keeps updating its estimate for a given connection because RTT varies with the level of network congestion.</li>
 </ol>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/tcp-model-knowledge-summary/">https://xnerv.wang/en/tcp-model-knowledge-summary/</a></p>
@@ -312,7 +312,7 @@ TTL and MSL are related, but they aren't simply equal. MSL must be greater than 
     </a>
     <a class="post-nav-newer" href="/en/bilibili-lupangdeyexiu/" rel="next">
       <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 56</span>
-      <span class="post-nav-title">[Bilibili] Lupangdeyexiu</span>
+      <span class="post-nav-title">[Bilibili Creator] Lupang de Ye Xiu</span>
     </a>
   </nav>
 </article>
