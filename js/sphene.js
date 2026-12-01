@@ -108,15 +108,19 @@
     heading.focus({ preventScroll: true });
   }
 
-  // post.toc.position: float. A button above back-to-top, shown once the
-  // folded contents above the text are out of view, opens a drawer with a
-  // copy of them. Runs before setupToc, which then marks the current section
-  // in the copy too.
+  // post.toc.position: float. A seal above back-to-top, shown once the folded
+  // contents above the text are out of view, opens an index card with a copy
+  // of them. The seal's arc tracks reading progress and its centre shows the
+  // number of the chapter being read. Runs before setupToc, which then marks
+  // the current section in the copy too.
   function setupTocDrawer() {
     var strings = config.toc;
     var fold = document.querySelector('.post.toc-float .toc-fold');
     var source = fold && fold.querySelector('.toc-nav');
-    if (!strings || !source) return;
+    var body = document.querySelector('.post-body');
+    if (!strings || !source || !body) return;
+
+    var mark = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
 
     var button = document.createElement('button');
     button.type = 'button';
@@ -125,7 +129,12 @@
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', 'toc-drawer');
     button.title = strings.label;
-    button.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M2.5 4h.5M6 4h7.5M2.5 8h.5M6 8h7.5M2.5 12h.5M6 12h7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+    button.innerHTML =
+      '<svg class="toc-seal-ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
+      '<circle class="toc-seal-track" cx="24" cy="24" r="23.5"/>' +
+      '<circle class="toc-seal-arc" cx="24" cy="24" r="20" pathLength="100"/></svg>' +
+      '<span class="toc-seal-num" aria-hidden="true">§</span>' +
+      '<span class="toc-seal-x">' + mark + '</span>';
 
     var drawer = document.createElement('div');
     drawer.className = 'toc-drawer';
@@ -144,15 +153,21 @@
     title.className = 'toc-drawer-title';
     title.id = 'toc-drawer-title';
     title.textContent = strings.label;
+    var count = document.createElement('span');
+    count.className = 'toc-drawer-count';
+    count.setAttribute('aria-hidden', 'true');
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'toc-drawer-close';
-    close.textContent = strings.close;
+    close.innerHTML = mark;
+    close.setAttribute('aria-label', strings.close);
+    close.title = strings.close;
     var nav = source.cloneNode(true);
     nav.classList.add('toc-drawer-nav');
     nav.removeAttribute('aria-label');
     nav.setAttribute('aria-labelledby', 'toc-drawer-title');
     head.appendChild(title);
+    head.appendChild(count);
     head.appendChild(close);
     panel.appendChild(head);
     panel.appendChild(nav);
@@ -161,8 +176,14 @@
     document.body.appendChild(drawer);
     document.body.appendChild(button);
 
-    // Matches $narrow in _variables.styl: there the drawer covers nearly the
-    // whole page, so it closes once the reader picks a section.
+    // The chapters are the top-level entries; each knows its heading.
+    var chapters = toArray(fold.querySelectorAll('.toc-nav > .toc > .toc-item > .toc-link')).map(headingOf).filter(Boolean);
+    var arc = button.querySelector('.toc-seal-arc');
+    var num = button.querySelector('.toc-seal-num');
+    var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+
+    // Matches $narrow in _variables.styl: there the card covers nearly the
+    // whole width, so it closes once the reader picks a section.
     var narrow = window.matchMedia ? window.matchMedia('(max-width: 719px)') : null;
     var jumped = null;
 
@@ -172,6 +193,23 @@
 
     function showButton() {
       button.classList.toggle('is-visible', isOpen() || fold.getBoundingClientRect().bottom < 0);
+    }
+
+    // The arc, the seal's number and the count in the head follow the scroll.
+    // Progress is the reading bar's measure: from the top of the text to its
+    // end reaching the bottom of the window.
+    function seal() {
+      var current = 0;
+      for (var i = 0; i < chapters.length; i++) {
+        if (chapters[i].getBoundingClientRect().top - 96 <= 0) current = i + 1;
+        else break;
+      }
+      var rect = body.getBoundingClientRect();
+      var total = rect.height - window.innerHeight;
+      var done = Math.min(1, Math.max(0, total > 0 ? -rect.top / total : (rect.top < 0 ? 1 : 0)));
+      arc.style.strokeDashoffset = String(100 - done * 100);
+      num.textContent = current ? pad(current) : '§';
+      count.innerHTML = current ? '<b>' + pad(current) + '</b> / ' + pad(chapters.length) : pad(chapters.length);
     }
 
     function open() {
@@ -187,8 +225,8 @@
       (link || nav.querySelector('.toc-link') || close).focus({ preventScroll: true });
     }
 
-    // Focus goes to the section the reader jumped to, else back to the
-    // button, or to the fold when the button hides again.
+    // Focus goes to the section the reader jumped to, else back to the seal,
+    // or to the fold when the seal hides again.
     function shut() {
       if (!isOpen()) return;
       drawer.classList.remove('is-open');
@@ -206,20 +244,25 @@
     close.addEventListener('click', shut);
     backdrop.addEventListener('click', shut);
 
-    // Following the link moves focus to the page, so a drawer that stays open
-    // takes it back afterwards.
+    // Following the link moves focus into the page and, in a browser that
+    // takes the heading's default jump, out of the open card. Taking the jump
+    // over keeps the address, the scroll and the focus the same everywhere:
+    // the heading comes into view by its own scroll-margin, and the focus
+    // stays on the entry on wide screens, or moves to the heading as the
+    // narrow card closes.
     nav.addEventListener('click', function(event) {
       var link = event.target.closest('a[href^="#"]');
       var heading = link && headingOf(link);
       if (!heading) return;
+      event.preventDefault();
       jumped = heading;
+      history.pushState(null, '', link.getAttribute('href'));
+      heading.scrollIntoView();
       if (narrow && narrow.matches) {
         shut();
         return;
       }
-      setTimeout(function() {
-        if (isOpen()) link.focus({ preventScroll: true });
-      }, 0);
+      link.focus({ preventScroll: true });
     });
 
     panel.addEventListener('keydown', function(event) {
@@ -240,7 +283,135 @@
       }
     });
 
-    onScroll(showButton);
+    onScroll(function() {
+      showButton();
+      seal();
+    });
+  }
+
+  // post.toc.position: float on a wide screen with room in the margin: the
+  // contents dock to the right of the text as side notes once the folded copy
+  // above it is out of view, every chapter with the sections of the one being
+  // read. When the margin is too narrow the seal and card take over, so the
+  // list is built either way and the width decides which shows.
+  function setupTocDock() {
+    var strings = config.toc;
+    var fold = document.querySelector('.post.toc-float .toc-fold');
+    var body = document.querySelector('.post-body');
+    if (!strings || !fold || !body) return;
+    var root = document.documentElement;
+    var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+
+    function el(tag, cls, parent) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    var dock = el('nav', 'toc-dock', document.body);
+    dock.setAttribute('aria-label', strings.label);
+    var head = el('p', 'toc-dock-head', dock);
+    el('span', '', head).textContent = strings.label;
+    var pct = el('span', 'toc-dock-pct', head);
+    pct.setAttribute('aria-hidden', 'true');
+    var list = el('ol', 'toc-dock-list', dock);
+
+    // Each chapter carries its sections; a fourth-level entry counts towards
+    // the section above it.
+    var marks = [];
+    var chapters = [];
+    toArray(fold.querySelectorAll('.toc-nav > .toc > .toc-item')).forEach(function(item, i) {
+      var top = item.querySelector(':scope > .toc-link');
+      if (!top) return;
+      var li = el('li', 'toc-dock-chapter', list);
+      var link = el('a', '', li);
+      link.href = top.getAttribute('href');
+      el('span', 'toc-dock-num', link).textContent = pad(i + 1);
+      el('span', '', link).textContent = top.textContent;
+      chapters.push(li);
+      marks.push({ heading: headingOf(top), chapter: li, link: link });
+      var subs = toArray(item.querySelectorAll(':scope > .toc-child > .toc-item'));
+      if (!subs.length) return;
+      var ol = el('ol', 'toc-dock-sections', li);
+      subs.forEach(function(sub) {
+        var own = sub.querySelector(':scope > .toc-link');
+        if (!own) return;
+        var entry = el('a', '', el('li', '', ol));
+        entry.href = own.getAttribute('href');
+        entry.textContent = own.textContent;
+        // A section and anything nested under it share one entry.
+        toArray(sub.querySelectorAll('.toc-link')).forEach(function(inner) {
+          marks.push({ heading: headingOf(inner), chapter: li, link: entry });
+        });
+      });
+    });
+    marks = marks.filter(function(m) { return m.heading; });
+    marks.sort(function(a, b) {
+      return a.heading.compareDocumentPosition(b.heading) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+
+    // The dock fits when the margin right of the text holds a column wide
+    // enough to read; otherwise the seal and card take over.
+    function layout() {
+      var rect = body.getBoundingClientRect();
+      var x = Math.round(rect.right + 40);
+      var width = Math.min(240, window.innerWidth - x - 24);
+      root.classList.toggle('has-toc-dock', width >= 176);
+      dock.style.setProperty('--dock-x', x + 'px');
+      dock.style.setProperty('--dock-width', width + 'px');
+      update();
+    }
+
+    var currentLink = null;
+    function update() {
+      var rect = body.getBoundingClientRect();
+      var total = rect.height - window.innerHeight;
+      var done = Math.min(1, Math.max(0, total > 0 ? -rect.top / total : (rect.top < 0 ? 1 : 0)));
+      pct.textContent = Math.round(done * 100) + '%';
+      dock.classList.toggle('is-visible', fold.getBoundingClientRect().bottom < 0);
+      var current = null;
+      for (var i = 0; i < marks.length; i++) {
+        if (marks[i].heading.getBoundingClientRect().top - 96 <= 0) current = marks[i];
+        else break;
+      }
+      chapters.forEach(function(li) {
+        li.classList.toggle('is-current', !!current && current.chapter === li);
+      });
+      var link = current ? current.link : null;
+      if (link === currentLink) return;
+      if (currentLink) currentLink.removeAttribute('aria-current');
+      currentLink = link;
+      if (!link) return;
+      link.setAttribute('aria-current', 'location');
+      // Keep the entry in view when the list is taller than the window.
+      if (dock.scrollHeight > dock.clientHeight) {
+        var top = link.getBoundingClientRect().top - dock.getBoundingClientRect().top + dock.scrollTop;
+        dock.scrollTop = Math.max(0, top - dock.clientHeight / 2);
+      }
+    }
+
+    // As in the card, take the heading's default jump over so the address, the
+    // scroll and the focus land the same way in every browser.
+    dock.addEventListener('click', function(event) {
+      var link = event.target.closest('a[href^="#"]');
+      var heading = link && headingOf(link);
+      if (!heading) return;
+      event.preventDefault();
+      history.pushState(null, '', link.getAttribute('href'));
+      heading.scrollIntoView();
+      link.focus({ preventScroll: true });
+    });
+
+    var pending = false;
+    window.addEventListener('scroll', function() {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(function() { pending = false; update(); });
+    }, { passive: true });
+    window.addEventListener('resize', layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    layout();
   }
 
   function setupToc() {
@@ -542,6 +713,38 @@
     });
   }
 
+  // A code block or table wider than the text scrolls sideways; while it does,
+  // it takes focus so that keyboard users can scroll it with the arrow keys.
+  function setupScrollRegions() {
+    var regions = toArray(document.querySelectorAll('.prose figure.highlight, .prose pre, .prose table'))
+      .filter(function(node) {
+        if (node.tagName === 'TABLE') return !node.closest('figure.highlight');
+        return node.tagName !== 'PRE' || (!node.closest('figure.highlight') && !node.querySelector('figure.highlight'));
+      });
+    if (!regions.length) return;
+    var pending = false;
+    var update = function() {
+      pending = false;
+      regions.forEach(function(node) {
+        var scrolls = node.scrollWidth > node.clientWidth + 1;
+        if (scrolls && !node.hasAttribute('tabindex')) {
+          node.tabIndex = 0;
+          node.setAttribute('data-scroll-region', '');
+        } else if (!scrolls && node.hasAttribute('data-scroll-region')) {
+          node.removeAttribute('tabindex');
+          node.removeAttribute('data-scroll-region');
+        }
+      });
+    };
+    window.addEventListener('resize', function() {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(update);
+    });
+    window.addEventListener('load', update);
+    update();
+  }
+
   function onScroll(callback) {
     var pending = false;
     var run = function() {
@@ -658,7 +861,9 @@
 
   setupCopyButtons();
   setupWrappedCode();
+  setupScrollRegions();
   setupTocDrawer();
+  setupTocDock();
   setupToc();
   setupSearch();
   setupBackToTop();
