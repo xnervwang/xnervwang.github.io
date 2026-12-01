@@ -877,313 +877,6 @@
       </tags>
   </entry>
   <entry>
-    <title>【Agent Plus 系列 ②】主管：让一个对话照看其他对话</title>
-    <url>/agent-plus-supervisor/</url>
-    <content><![CDATA[<blockquote>
-<p>本系列涉及三个 VS Code 插件，每个都在 GitHub、VS Code 市场和 Open VSX 上：</p>
-<ul>
-<li><strong>Claude Code Plus</strong> — <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a></li>
-<li><strong>Codex Plus</strong> — <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a></li>
-<li><strong>OpenCode Agent Plus</strong> — <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a></li>
-</ul>
-</blockquote>
-<p>同时开着好几个 Claude Code 对话，有的还分在这台机器上不同的 VS Code 窗口里，想知道哪个在等你批准、哪个做完了，就得一个个切过去看。Supervisor（主管）是 Claude Code Plus 的功能：让一个 Claude Code 对话替你照看其他几个，并在你和它们之间两头传话。</p>
-<p>要让一个对话当主管，把它切到前台，在 VS Code 窗口底部的 Supervisor 面板里勾选你要它管的其他对话。主管还是一个普通的 Claude Code 对话，可以照常问它自己手上的事，它也有自己的 <a href="/agent-plus-work-plan/">Work plan（工作计划）</a>。</p>
-<p>下面讲的是 Claude Code Plus 1.13.0 和 Agent Plus 1.13.0。装 Claude Code Plus 时会连带装上它依赖的 Agent Plus，Conversations（会话列表）和工作计划视图就是 Agent Plus 提供的。整个系列的入口在 <a href="/agent-plus-series/">系列总览</a>，Claude Code Plus 本身的介绍和安装见 <a href="/claude-code-plus/">Claude Code Plus</a>。</p>
-<h2 id="让一个对话当主管"><a class="header-anchor" href="#让一个对话当主管"></a>让一个对话当主管</h2>
-<p>Supervisor 面板在 VS Code 窗口底部的面板区，和 Problems、Output、Terminal 并列。把一个 Claude Code 对话切到前台，在面板里勾上你要它管的其他对话，它就成了这些对话的主管。被勾的对话不必和它在同一个窗口。面板按窗口分组，列出这台机器上每个 VS Code 窗口里打开着的 Claude Code 对话。</p>
-<p>还有主管管着的对话不能当主管，主管自己也不会归别的主管管。所以在面板里，另一个主管那一行的勾选框是灰的，旁边写着 <code>a supervisor</code>。</p>
-<p>除了手动勾选，面板上还有两个开关，可以让主管自动接手对话。已有的勾选不动、只让它自动接手新对话，开 <code>New conversations</code>。</p>
-<table>
-<thead>
-<tr>
-<th>勾法</th>
-<th>已经开着的对话</th>
-<th>之后新开的对话</th>
-<th>还能手动勾吗</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>手动勾选</td>
-<td>只管勾上的</td>
-<td>不会自动加入</td>
-<td>能</td>
-</tr>
-<tr>
-<td><code>All, including new ones</code></td>
-<td>全部，别的主管除外</td>
-<td>全部，别的主管除外</td>
-<td>不能，勾选框不可用</td>
-</tr>
-<tr>
-<td><code>New conversations</code></td>
-<td>原来的勾选不变</td>
-<td>自动加入，当前和以前的主管除外</td>
-<td>能</td>
-</tr>
-</tbody>
-</table>
-<p>两个开关都关着时，一个主管管的最后一个对话被取消勾选，这个主管就不再是主管。</p>
-<p>主管在标签页标题和 <a href="/agent-plus-session-list/">Conversations（会话列表）</a>那一行的标题后面多一个皇冠（👑），一眼能认出哪个对话是主管。皇冠只是显示用的，不会进改名输入框。</p>
-<p>面板每一行都有状态点和状态文字。</p>
-<p><img src="/assets/agent-plus-supervisor/supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管着三个对话，一个在工作，一个在等你批准，一个空闲"></p>
-<p>绿点表示在工作（<code>working</code>），红点表示在等你（<code>waiting for you</code>），没有点是空闲（<code>idle</code>）。会话列表和标签页上用的是同样的点。</p>
-<p>你发给主管的每条消息，Claude Code Plus 都会附上它管的每个对话现在在做什么；问它情况怎样，主管当场读一遍，用一两行说每个对话的情况。</p>
-<h2 id="替你转话"><a class="header-anchor" href="#替你转话"></a>替你转话</h2>
-<p>一个对话被几个主管同时管着时，只有负责它的那个领头主管能给它转话，详见「几个主管管同一个对话：领头与旁观」一节。给主管的消息以 <code>@</code> 加对话名开头，或者明确说让它告诉某个对话一件事，它就会转过去。</p>
-<p>主管不会照抄你的原话，而是用自己的话给那个对话写这条消息：说清「它」指的是谁、那个对话不知道的情况（例如所有 VS Code 窗口刚重启过）、你要它做什么。每个对话单独一条，只有名字、数字、报错这类要原样的内容才照抄。</p>
-<p>消息由那个对话所在窗口的 Claude Code 面板直接发出，不动你在它输入框里打了一半的草稿。那个对话正在工作时，消息像你中途打的一样排队，Claude 在下一步读到。</p>
-<p>面板一时没回应（例如你的 Mac 屏幕关了）时，Claude Code Plus 先把消息留着，等面板恢复后最多每分钟重试一次。同一个主管给同一个对话的新消息会替换留着的那条；30 分钟还没发出去就丢掉，并通知主管一次。</p>
-<p>转过去的消息在那个对话里算你本人的消息，批准计划或批准改动的话也算。不过批准只能原样转，算你的消息也不等于能替你点别的窗口里的确认框，详见「主管不替你做的事」一节。</p>
-<h3 id="收到的对话里看到什么"><a class="header-anchor" href="#收到的对话里看到什么"></a>收到的对话里看到什么</h3>
-<p>Claude 读到的消息，第一行写明是哪个主管（标题和会话号）发的，面板把这行藏起来了。主管自己加的安排、自己查到的事实，要紧跟着标上 <code>（主管的安排）</code> 或 <code>（主管查到的）</code>，英文是 <code>(the supervisor's arrangement)</code> 和 <code>(what the supervisor found)</code>。没有标记的句子都算你说的。</p>
-<p>在收到消息的对话里，这条消息有一层淡紫色底，左边一条紫色竖条；主管自己加的那几句，底色是更浅的一档紫色。</p>
-<p><img src="/assets/agent-plus-supervisor/relayed-message.png" alt="被管对话里一条主管转来的消息：紫色竖条，中文标识，主管自己加的那句底色更浅"></p>
-<p>时间旁边是标识：指南针图标加 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁边是 <code>Open the supervisor ↗</code> 链接，点了打开主管对话；图里是同一个标识的中文版。面板很窄时，标识只剩指南针和标题，链接不显示。</p>
-<p>标识语言由设置项 <code>claudeCodePlus.supervisorBadgeLanguage</code> 决定：默认 <code>auto</code>，VS Code 显示语言是中文时用中文，否则用英文；也可以固定为 <code>chinese</code> 或 <code>english</code>。中文标识是 <code>主管「&lt;标题&gt;」的指示</code>，链接是 <code>打开主管对话 ↗</code>。</p>
-<h3 id="反方向：handoff"><a class="header-anchor" href="#反方向：handoff"></a>反方向：handoff</h3>
-<p>被管对话可以自己判断，把一条不属于它的消息交给主管（handoff）。比如你把话发错了对话，这件事和它手上的活无关，或者别的对话更适合做。你不用另外要求它交。</p>
-<p>主管收到后，先到那个对话里核对你的原话，再把它转给合适的对话或新对话，然后告诉你转去了哪里。原生 Windows 上不送 handoff，见「什么时候通知主管」一节。</p>
-<h2 id="改名、关闭、新开、重开和归档"><a class="header-anchor" href="#改名、关闭、新开、重开和归档"></a>改名、关闭、新开、重开和归档</h2>
-<p>转话之外，主管还能对它管的对话做下面几件事。改名、关闭、重开和归档跟转话一样，只有领头主管能做。</p>
-<table>
-<thead>
-<tr>
-<th>你让主管做的事</th>
-<th>要注意的</th>
-<th>结果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>给它管的对话改名</td>
-<td></td>
-<td>标签页和会话列表里的标题换成新名字</td>
-</tr>
-<tr>
-<td>关掉它管的对话</td>
-<td>对话在工作、在等回答或有<a href="/agent-plus-background-and-alerts/">后台工作</a>时，主管会再问你一次，你同意才关</td>
-<td>只关标签页，不删任何东西，之后能从会话列表重新打开</td>
-</tr>
-<tr>
-<td>在某个项目里开一个新对话</td>
-<td>那个项目要在某个 VS Code 窗口里开着，主管不会去开窗口；它自己提议新开时，要先得到你同意</td>
-<td>带上你给的第一条消息（算你的），新对话归这个主管管</td>
-</tr>
-<tr>
-<td>重新打开一个没有窗口在显示的对话</td>
-<td>正被终端、<code>claude --bg</code> 后台任务或 <code>claude -p</code> worker（非交互运行的 Claude Code 进程）运行着的对话不会打开，否则同一个对话会同时跑两份；主管只告诉你是哪个进程，也不去停它</td>
-<td>打开后把你要给它的消息转过去，对话归这个主管管</td>
-</tr>
-<tr>
-<td>归档它管的对话</td>
-<td>一次最多 50 个；这个请求要你在主管对话里亲手打</td>
-<td>对话从会话列表的分组里移出，并取消置顶；仍能打开、运行，也能取消归档</td>
-</tr>
-</tbody>
-</table>
-<p>归档的效果和在<a href="/agent-plus-session-list/">会话列表</a>里点对话那一行的 <code>Archive</code> 一样。</p>
-<h2 id="什么时候通知主管"><a class="header-anchor" href="#什么时候通知主管"></a>什么时候通知主管</h2>
-<p>被管对话有动静时，Claude Code Plus 先把情况写成一条通知，送进主管对话，这是第一层。通知以 <code>Supervisor notice from Claude Code Plus, not a message from the user</code> 开头，不算你的消息。第二层是主管对你说的话，它读完通知后，只在需要你时才开口。</p>
-<p>在原生 Windows 上，Claude Code Plus 不发通知，也不送 handoff。通知和 handoff 都要投进主管的收件 socket，投递要用 token，而原生 Windows 上这个 token 只有收件的那个会话自己持有。下表说的都是会发通知的情况。</p>
-<table>
-<thead>
-<tr>
-<th>情形</th>
-<th>谁收到</th>
-<th>通知里写什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>被管对话开始等你：权限确认，或工作计划里新加了问你的问题</td>
-<td>领头主管</td>
-<td>等的是哪条命令；问题的原文</td>
-</tr>
-<tr>
-<td>被管对话停下了（判定条件见表后）</td>
-<td>用一条消息开启这一轮的主管，以及自己计划里有一行未关闭、点名这个对话的主管</td>
-<td>它这一轮结束了，以及它现在的状态和正在做的事</td>
-</tr>
-<tr>
-<td>它的 <code>claude --bg</code> 后台会话或 <code>claude -p</code> worker 没做完就结束了</td>
-<td>领头主管</td>
-<td>哪一个没做完就结束了</td>
-</tr>
-<tr>
-<td>停了 20 分钟，计划里还有进行中的行，但没有问题、没有后台工作，也没有设好稍后唤醒自己的定时</td>
-<td>领头主管，每次停下只发一次</td>
-<td>最多五行进行中的行，停下的时间</td>
-</tr>
-<tr>
-<td>你 30 分钟内直接在这个对话里打过字，那一轮结束时，领头主管的计划点名了这个对话，或这个对话有问题要问你</td>
-<td>领头主管</td>
-<td>你打的第一行，加上对话的 brief（摘要和当前进展）；brief 比你的消息旧时换成它回复的开头几行</td>
-</tr>
-<tr>
-<td>Linux 上一个对话被两个进程同时在跑</td>
-<td>领头主管</td>
-<td>两个进程的 pid、启动时间和窗口</td>
-</tr>
-</tbody>
-</table>
-<p>最后一行里，如果旧进程空闲、窗口也已经不在了，Claude Code Plus 会自己把它停掉，再告诉主管。</p>
-<p>表里的“停下”，是指这一轮已经结束、没有剩下的<a href="/agent-plus-background-and-alerts/">后台工作</a>，并且两秒后仍是这样。等这两秒，是为了不把马上接着开下一轮的对话算成停下，比如它正在处理你在它工作时发的消息。</p>
-<h3 id="你会听到什么"><a class="header-anchor" href="#你会听到什么"></a>你会听到什么</h3>
-<p>被管对话每一轮都会知道它的领头主管是谁。它要问你的问题，写进自己的<a href="/agent-plus-work-plan/">工作计划</a>，不去给主管发消息。主管把问题按对话的原话转给你，因为改写时问题里的条件容易丢。对话名做成链接，点一下就跳到那个对话，在别的窗口里也行。</p>
-<p>想在某个对话做完时得到通知，跟主管说一声就行。它会在自己的工作计划里记一行点名那个对话，例如「对话 A 做完后告诉我」；那行没关闭时，被点名的对话一停下，主管就收到通知。</p>
-<p>只有被管对话做完了你在等的事、卡住了或需要你时，主管才开口，普通进展不报。通知里的事既不用你做、也不是你在等的结果时，它只回 <code>[[quiet]]</code> 或一个短横线。显示主管对话的 Claude Code 面板会把这种回复，连同它前面折叠起来的那排工具调用，一起藏掉。</p>
-<p>下图里，被管对话在等你批准运行 <code>npm test</code>，主管收到通知后回了一句，Supervisor 面板里那个对话的一行亮着红点。</p>
-<p><img src="/assets/agent-plus-supervisor/notice-reply.png" alt="被管对话在等你批准运行 npm test，主管收到通知后回了一句；Supervisor 面板里那个对话的一行亮着红点"></p>
-<p>图里没有通知本身。通知是经由主管的收件 socket 送进主管对话的，主管对话的 Claude Code 面板不显示这条通知，只显示主管的回复。</p>
-<h2 id="几个主管管同一个对话：领头与旁观"><a class="header-anchor" href="#几个主管管同一个对话：领头与旁观"></a>几个主管管同一个对话：领头与旁观</h2>
-<p>一个对话可以同时有几个主管。每个面板里的勾选只表示这个主管要不要照看它，在一个面板里勾，不影响别的面板。</p>
-<p>但每个被管对话只有一个领头主管（lead），只有它能对这个对话做事：转话、改名、关闭、重新打开、归档，还有预填一份答案草稿供你审阅，不会替你发出（详见「主管不替你做的事」一节）。</p>
-<p>其余管着它的主管是旁观者（observer），只读这个对话、向你报告它的情况。领头的是新开或重开了这个对话的那个主管；没有的话，是最先管它的那个。被管对话只知道自己的领头主管，不知道有哪些旁观者。</p>
-<p>在一个主管的面板里，它管着的每个对话那一行，勾选框后面写着 <code>Lead</code> 或 <code>Observer</code>。有别的主管也管着这个对话时，行尾还有一个比正文颜色浅的眼睛图标，旁边的数字是其他主管的个数。鼠标停在眼睛上，会列出这些主管的名字并标出谁是 lead，点名字就能打开那个主管的对话。</p>
-<p><img src="/assets/agent-plus-supervisor/observer-panel.png" alt="旁观的那一行：Observer 标签、Lead it from here 按钮，鼠标停在眼睛上时列出领头主管"></p>
-<p>主管转话时还有一道检查。如果另一个主管（例如之前的领头主管）在 30 分钟内给同一个对话发过消息，这一次发送会先被拦下，主管会看到那条早先的消息、是哪个主管发的、过了多久。内容不冲突它就照发，冲突就先问你。</p>
-<h3 id="怎么换领头主管"><a class="header-anchor" href="#怎么换领头主管"></a>怎么换领头主管</h3>
-<p>换领头有四条路。旁观的主管要自己当领头，只有你明确答应才行：你在它这里要求对某个对话做事，你可能本来想在另一个主管的窗口里说，所以接管前先问你。</p>
-<table>
-<thead>
-<tr>
-<th>怎么换</th>
-<th>谁发起</th>
-<th>要你确认吗</th>
-<th>什么时候生效</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>在旁观主管的面板里点 <code>Lead it from here</code></td>
-<td>你</td>
-<td>要，在确认框里选 <code>Take over</code></td>
-<td>原领头开在窗口里时，等原领头向被管对话发出交接说明，最多 10 分钟；没开着就立即</td>
-</tr>
-<tr>
-<td>在旁观主管的对话里请它接管</td>
-<td>你</td>
-<td>要，它会先问你是否确认接管，你下一条消息明确答应才算</td>
-<td>原领头开在窗口里时，等原领头向被管对话交接，最多 10 分钟；没开着就立即</td>
-</tr>
-<tr>
-<td>原领头的窗口关了 10 分钟，或它被归档</td>
-<td>自动</td>
-<td>不用</td>
-<td>窗口关满 10 分钟或归档时，另一个也管着这个被管对话的主管接任，并收到通知</td>
-</tr>
-<tr>
-<td>让主管把对话移交给另一个 Claude Code 对话，由它当主管</td>
-<td>你，在原主管的对话里亲手打</td>
-<td>你的请求本身就是指令</td>
-<td>移交完成时，接收的主管成为领头</td>
-</tr>
-</tbody>
-</table>
-<p>点 <code>Lead it from here</code> 之后，VS Code 弹出确认框，问要不要让这个主管领头、原来的领头主管变成旁观者：</p>
-<p><img src="/assets/agent-plus-supervisor/take-over-dialog.png" alt="点 Lead it from here 之后 VS Code 弹出的确认框"></p>
-<p>选 <code>Take over</code> 之后，原领头主管如果开在某个窗口里，会先交接：给对话发一条交接说明，写它交代过、还没完成的事，以及从现在起由另一个主管接手。</p>
-<p>移交的接收方可以是一个已有的 Claude Code 对话，也可以是原主管在你指定的项目里新开的对话；一次最多移交 100 个对话。</p>
-<p>原主管<a href="/agent-plus-work-plan/">工作计划</a>里点名这些对话的行（标题、状态、备注）会一起交过去。你不用在接收方打字，也不用动面板；接收的对话如果还不是主管，又有主管管着它，这些主管会先放手，然后它成为主管。</p>
-<h2 id="主管不替你做的事"><a class="header-anchor" href="#主管不替你做的事"></a>主管不替你做的事</h2>
-<p>主管只能把你给过的批准原样转过去，要你本人完成的批准它替不了。</p>
-<table>
-<thead>
-<tr>
-<th>情形</th>
-<th>主管能做的</th>
-<th>你在哪里完成</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>你在主管对话里说了你的批准</td>
-<td>原样转过去，在那边算你的话；拿不准你的意思就先问你</td>
-<td>不用再去那个对话说一遍，除非它被拦下（见最后一行）</td>
-</tr>
-<tr>
-<td>那个对话的窗口里弹着权限确认框或表单</td>
-<td>转过去的话答不了它</td>
-<td>你本人在那个窗口里点</td>
-</tr>
-<tr>
-<td>接收方的权限分类器把转来的批准拦下了</td>
-<td>让对话加一行问你，并预填答案草稿，见表下</td>
-<td>你在 Answer 视图（回答视图）里发出</td>
-</tr>
-</tbody>
-</table>
-<p>放宽访问或权限、添加登录凭据或 token、删除东西，接收方的权限分类器可能不认转来的批准，把操作拦下，防的是别的会话冒充你。主管会让那个对话在 Work plan 里加一行问你，批准本身它不改写，也不重发。如果你已经说过自己的意思，主管会在 <a href="/agent-plus-work-plan/">Answer 视图</a> 里预填一份答案草稿。你看过、改过再点 <code>Send</code>，答案才以你的名义发出。</p>
-<p>改主管自己的名单（开始或停止管某个对话、开启或关闭那两个开关）、归档、把对话移交给别的主管，都得是你在主管对话里亲手打的请求。来自通知、handoff、别的会话、子 agent 的不算，你在 Answer 视图里发的回答也不算；主管会告诉你它没改，名单你可以自己在面板里勾。</p>
-<p>转话、改名、开关对话这些命令，Claude Code Plus 只接受主管对话本身发出的，子 agent 和后台 agent 发的会被拒绝。</p>
-<p>任何 agent 都不能删除对话，包括主管，这是有意的设计。只有你能在 Agent Plus 的 Conversations（会话列表）里手动删。主管能做的是归档，归档的效果见「改名、关闭、新开、重开和归档」一节的表。</p>
-<h2 id="在-Codex-Plus-和-OpenCode-Agent-Plus-里"><a class="header-anchor" href="#在-Codex-Plus-和-OpenCode-Agent-Plus-里"></a>在 Codex Plus 和 OpenCode Agent Plus 里</h2>
-<p>Claude Code Plus 1.13.0 里，只有 Claude Code 对话能当主管。<a href="/opencode-agent-plus/">OpenCode Agent Plus</a> 的对话能被主管管，但发进它聊天里的只能是普通消息；<a href="/codex-plus/">Codex Plus</a> 里的 Codex 对话既不能当主管，也不能被管。</p>
-<table>
-<thead>
-<tr>
-<th>对话</th>
-<th>能当主管</th>
-<th>能被主管管</th>
-<th>主管能对它做的</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td>能</td>
-<td>能</td>
-<td>转话、改名、关闭、新开、重新打开、归档、预填答案草稿</td>
-</tr>
-<tr>
-<td>OpenCode Agent Plus</td>
-<td>不能</td>
-<td>能，主管所在的窗口要同时运行 OpenCode Agent Plus 和 Agent Plus 1.5.0 或更新版本</td>
-<td>只发普通消息、预填答案草稿；改名、关闭、重新打开要你在 OpenCode Agent Plus 里做</td>
-</tr>
-<tr>
-<td>Codex</td>
-<td>不能</td>
-<td>不能</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>面板把 OpenCode Agent Plus 对话统一放在列表最后，归在 OpenCode Agent Plus 名下。OpenCode Agent Plus 对话在前台时，面板隐藏列表，只说明它不能当主管，要你切到一个 Claude Code 对话再去勾它。</p>
-<p><img src="/assets/agent-plus-supervisor/opencode-in-supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管着两个 OpenCode Agent Plus 对话，它们排在列表最后一组，都标着 Lead"></p>
-<p>主管发给 OpenCode Agent Plus 对话的消息，由 Claude Code Plus 交给 Agent Plus 送进那个对话所在的窗口，在那里算你的消息。主管转来的消息在它的聊天页里也带同样的紫色竖条和标识，见「替你转话」一节。</p>
-<p><img src="/assets/agent-plus-supervisor/opencode-relayed-message.png" alt="OpenCode Agent Plus 聊天页里一条主管转来的消息：紫色竖条，中文标识和「打开主管 ↗」，带（主管的安排）的那句底色更浅"></p>
-<p>给它工作计划里的问题预填答案草稿也可以，草稿由你自己发出。</p>
-<p>它正在等你批准工具或回答问题时不接收主管的消息，主管会告诉你去那个窗口回应。它开始等你或停下时，主管收到通知的条件和 Claude Code 对话一样，原生 Windows 上的例外见「什么时候通知主管」一节。主管还能读它的工作计划、最新回复和你在那里最近打的话。</p>
-<p>提醒和转交的版本要求比被管更高：Agent Plus 1.6.0 或更新版本，加上 1.0.0 之后的 OpenCode Agent Plus。版本够了，被管的 OpenCode Agent Plus 对话每一轮都会被提醒有主管在照看，它开在某个 VS Code 窗口里时，也能把不属于它的消息交给主管。原生 Windows 上这种转交同样不送。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 与 OpenCode Agent Plus：系列总览</a></li>
-<li>主管：让一个对话照看其他对话</li>
-<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒：一眼看出哪个对话在跑、哪个在等你</a></li>
-<li><a href="/agent-plus-session-list/">会话列表：把 Claude Code、Codex 和 OpenCode 的对话放进一个侧栏</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：长对话不丢主线，各对话的问题集中回答</a></li>
-<li><a href="/claude-code-plus/">Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</a></li>
-<li><a href="/codex-plus/">Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</a></li>
-<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 标签页里和 OpenCode 对话</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-supervisor/">https://xnerv.wang/agent-plus-supervisor/</a></p>
-]]></content>
-      <categories>
-        <category>VS Code 插件</category>
-      </categories>
-      <tags>
-        <tag>Agent Plus</tag>
-        <tag>Claude Code Plus</tag>
-        <tag>Codex Plus</tag>
-        <tag>OpenCode Agent Plus</tag>
-        <tag>Supervisor</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>【Agent Plus 系列 ⑤】工作计划：长对话不丢主线，各对话的问题集中回答</title>
     <url>/agent-plus-work-plan/</url>
     <content><![CDATA[<blockquote>
@@ -1584,6 +1277,313 @@
       </tags>
   </entry>
   <entry>
+    <title>【Agent Plus 系列 ②】主管：让一个对话照看其他对话</title>
+    <url>/agent-plus-supervisor/</url>
+    <content><![CDATA[<blockquote>
+<p>本系列涉及三个 VS Code 插件，每个都在 GitHub、VS Code 市场和 Open VSX 上：</p>
+<ul>
+<li><strong>Claude Code Plus</strong> — <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a></li>
+<li><strong>Codex Plus</strong> — <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a></li>
+<li><strong>OpenCode Agent Plus</strong> — <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a></li>
+</ul>
+</blockquote>
+<p>同时开着好几个 Claude Code 对话，有的还分在这台机器上不同的 VS Code 窗口里，想知道哪个在等你批准、哪个做完了，就得一个个切过去看。Supervisor（主管）是 Claude Code Plus 的功能：让一个 Claude Code 对话替你照看其他几个，并在你和它们之间两头传话。</p>
+<p>要让一个对话当主管，把它切到前台，在 VS Code 窗口底部的 Supervisor 面板里勾选你要它管的其他对话。主管还是一个普通的 Claude Code 对话，可以照常问它自己手上的事，它也有自己的 <a href="/agent-plus-work-plan/">Work plan（工作计划）</a>。</p>
+<p>下面讲的是 Claude Code Plus 1.13.0 和 Agent Plus 1.13.0。装 Claude Code Plus 时会连带装上它依赖的 Agent Plus，Conversations（会话列表）和工作计划视图就是 Agent Plus 提供的。整个系列的入口在 <a href="/agent-plus-series/">系列总览</a>，Claude Code Plus 本身的介绍和安装见 <a href="/claude-code-plus/">Claude Code Plus</a>。</p>
+<h2 id="让一个对话当主管"><a class="header-anchor" href="#让一个对话当主管"></a>让一个对话当主管</h2>
+<p>Supervisor 面板在 VS Code 窗口底部的面板区，和 Problems、Output、Terminal 并列。把一个 Claude Code 对话切到前台，在面板里勾上你要它管的其他对话，它就成了这些对话的主管。被勾的对话不必和它在同一个窗口。面板按窗口分组，列出这台机器上每个 VS Code 窗口里打开着的 Claude Code 对话。</p>
+<p>还有主管管着的对话不能当主管，主管自己也不会归别的主管管。所以在面板里，另一个主管那一行的勾选框是灰的，旁边写着 <code>a supervisor</code>。</p>
+<p>除了手动勾选，面板上还有两个开关，可以让主管自动接手对话。已有的勾选不动、只让它自动接手新对话，开 <code>New conversations</code>。</p>
+<table>
+<thead>
+<tr>
+<th>勾法</th>
+<th>已经开着的对话</th>
+<th>之后新开的对话</th>
+<th>还能手动勾吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手动勾选</td>
+<td>只管勾上的</td>
+<td>不会自动加入</td>
+<td>能</td>
+</tr>
+<tr>
+<td><code>All, including new ones</code></td>
+<td>全部，别的主管除外</td>
+<td>全部，别的主管除外</td>
+<td>不能，勾选框不可用</td>
+</tr>
+<tr>
+<td><code>New conversations</code></td>
+<td>原来的勾选不变</td>
+<td>自动加入，当前和以前的主管除外</td>
+<td>能</td>
+</tr>
+</tbody>
+</table>
+<p>两个开关都关着时，一个主管管的最后一个对话被取消勾选，这个主管就不再是主管。</p>
+<p>主管在标签页标题和 <a href="/agent-plus-session-list/">Conversations（会话列表）</a>那一行的标题后面多一个皇冠（👑），一眼能认出哪个对话是主管。皇冠只是显示用的，不会进改名输入框。</p>
+<p>面板每一行都有状态点和状态文字。</p>
+<p><img src="/assets/agent-plus-supervisor/supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管着三个对话，一个在工作，一个在等你批准，一个空闲"></p>
+<p>绿点表示在工作（<code>working</code>），红点表示在等你（<code>waiting for you</code>），没有点是空闲（<code>idle</code>）。会话列表和标签页上用的是同样的点。</p>
+<p>你发给主管的每条消息，Claude Code Plus 都会附上它管的每个对话现在在做什么；问它情况怎样，主管当场读一遍，用一两行说每个对话的情况。</p>
+<h2 id="替你转话"><a class="header-anchor" href="#替你转话"></a>替你转话</h2>
+<p>一个对话被几个主管同时管着时，只有负责它的那个领头主管能给它转话，详见「几个主管管同一个对话：领头与旁观」一节。给主管的消息以 <code>@</code> 加对话名开头，或者明确说让它告诉某个对话一件事，它就会转过去。</p>
+<p>主管不会照抄你的原话，而是用自己的话给那个对话写这条消息：说清「它」指的是谁、那个对话不知道的情况（例如所有 VS Code 窗口刚重启过）、你要它做什么。每个对话单独一条，只有名字、数字、报错这类要原样的内容才照抄。</p>
+<p>消息由那个对话所在窗口的 Claude Code 面板直接发出，不动你在它输入框里打了一半的草稿。那个对话正在工作时，消息像你中途打的一样排队，Claude 在下一步读到。</p>
+<p>面板一时没回应（例如你的 Mac 屏幕关了）时，Claude Code Plus 先把消息留着，等面板恢复后最多每分钟重试一次。同一个主管给同一个对话的新消息会替换留着的那条；30 分钟还没发出去就丢掉，并通知主管一次。</p>
+<p>转过去的消息在那个对话里算你本人的消息，批准计划或批准改动的话也算。不过批准只能原样转，算你的消息也不等于能替你点别的窗口里的确认框，详见「主管不替你做的事」一节。</p>
+<h3 id="收到的对话里看到什么"><a class="header-anchor" href="#收到的对话里看到什么"></a>收到的对话里看到什么</h3>
+<p>Claude 读到的消息，第一行写明是哪个主管（标题和会话号）发的，面板把这行藏起来了。主管自己加的安排、自己查到的事实，要紧跟着标上 <code>（主管的安排）</code> 或 <code>（主管查到的）</code>，英文是 <code>(the supervisor's arrangement)</code> 和 <code>(what the supervisor found)</code>。没有标记的句子都算你说的。</p>
+<p>在收到消息的对话里，这条消息有一层淡紫色底，左边一条紫色竖条；主管自己加的那几句，底色是更浅的一档紫色。</p>
+<p><img src="/assets/agent-plus-supervisor/relayed-message.png" alt="被管对话里一条主管转来的消息：紫色竖条，中文标识，主管自己加的那句底色更浅"></p>
+<p>时间旁边是标识：指南针图标加 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁边是 <code>Open the supervisor ↗</code> 链接，点了打开主管对话；图里是同一个标识的中文版。面板很窄时，标识只剩指南针和标题，链接不显示。</p>
+<p>标识语言由设置项 <code>claudeCodePlus.supervisorBadgeLanguage</code> 决定：默认 <code>auto</code>，VS Code 显示语言是中文时用中文，否则用英文；也可以固定为 <code>chinese</code> 或 <code>english</code>。中文标识是 <code>主管「&lt;标题&gt;」的指示</code>，链接是 <code>打开主管对话 ↗</code>。</p>
+<h3 id="反方向：handoff"><a class="header-anchor" href="#反方向：handoff"></a>反方向：handoff</h3>
+<p>被管对话可以自己判断，把一条不属于它的消息交给主管（handoff）。比如你把话发错了对话，这件事和它手上的活无关，或者别的对话更适合做。你不用另外要求它交。</p>
+<p>主管收到后，先到那个对话里核对你的原话，再把它转给合适的对话或新对话，然后告诉你转去了哪里。原生 Windows 上不送 handoff，见「什么时候通知主管」一节。</p>
+<h2 id="改名、关闭、新开、重开和归档"><a class="header-anchor" href="#改名、关闭、新开、重开和归档"></a>改名、关闭、新开、重开和归档</h2>
+<p>转话之外，主管还能对它管的对话做下面几件事。改名、关闭、重开和归档跟转话一样，只有领头主管能做。</p>
+<table>
+<thead>
+<tr>
+<th>你让主管做的事</th>
+<th>要注意的</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>给它管的对话改名</td>
+<td></td>
+<td>标签页和会话列表里的标题换成新名字</td>
+</tr>
+<tr>
+<td>关掉它管的对话</td>
+<td>对话在工作、在等回答或有<a href="/agent-plus-background-and-alerts/">后台工作</a>时，主管会再问你一次，你同意才关</td>
+<td>只关标签页，不删任何东西，之后能从会话列表重新打开</td>
+</tr>
+<tr>
+<td>在某个项目里开一个新对话</td>
+<td>那个项目要在某个 VS Code 窗口里开着，主管不会去开窗口；它自己提议新开时，要先得到你同意</td>
+<td>带上你给的第一条消息（算你的），新对话归这个主管管</td>
+</tr>
+<tr>
+<td>重新打开一个没有窗口在显示的对话</td>
+<td>正被终端、<code>claude --bg</code> 后台任务或 <code>claude -p</code> worker（非交互运行的 Claude Code 进程）运行着的对话不会打开，否则同一个对话会同时跑两份；主管只告诉你是哪个进程，也不去停它</td>
+<td>打开后把你要给它的消息转过去，对话归这个主管管</td>
+</tr>
+<tr>
+<td>归档它管的对话</td>
+<td>一次最多 50 个；这个请求要你在主管对话里亲手打</td>
+<td>对话从会话列表的分组里移出，并取消置顶；仍能打开、运行，也能取消归档</td>
+</tr>
+</tbody>
+</table>
+<p>归档的效果和在<a href="/agent-plus-session-list/">会话列表</a>里点对话那一行的 <code>Archive</code> 一样。</p>
+<h2 id="什么时候通知主管"><a class="header-anchor" href="#什么时候通知主管"></a>什么时候通知主管</h2>
+<p>被管对话有动静时，Claude Code Plus 先把情况写成一条通知，送进主管对话，这是第一层。通知以 <code>Supervisor notice from Claude Code Plus, not a message from the user</code> 开头，不算你的消息。第二层是主管对你说的话，它读完通知后，只在需要你时才开口。</p>
+<p>在原生 Windows 上，Claude Code Plus 不发通知，也不送 handoff。通知和 handoff 都要投进主管的收件 socket，投递要用 token，而原生 Windows 上这个 token 只有收件的那个会话自己持有。下表说的都是会发通知的情况。</p>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>谁收到</th>
+<th>通知里写什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>被管对话开始等你：权限确认，或工作计划里新加了问你的问题</td>
+<td>领头主管</td>
+<td>等的是哪条命令；问题的原文</td>
+</tr>
+<tr>
+<td>被管对话停下了（判定条件见表后）</td>
+<td>用一条消息开启这一轮的主管，以及自己计划里有一行未关闭、点名这个对话的主管</td>
+<td>它这一轮结束了，以及它现在的状态和正在做的事</td>
+</tr>
+<tr>
+<td>它的 <code>claude --bg</code> 后台会话或 <code>claude -p</code> worker 没做完就结束了</td>
+<td>领头主管</td>
+<td>哪一个没做完就结束了</td>
+</tr>
+<tr>
+<td>停了 20 分钟，计划里还有进行中的行，但没有问题、没有后台工作，也没有设好稍后唤醒自己的定时</td>
+<td>领头主管，每次停下只发一次</td>
+<td>最多五行进行中的行，停下的时间</td>
+</tr>
+<tr>
+<td>你 30 分钟内直接在这个对话里打过字，那一轮结束时，领头主管的计划点名了这个对话，或这个对话有问题要问你</td>
+<td>领头主管</td>
+<td>你打的第一行，加上对话的 brief（摘要和当前进展）；brief 比你的消息旧时换成它回复的开头几行</td>
+</tr>
+<tr>
+<td>Linux 上一个对话被两个进程同时在跑</td>
+<td>领头主管</td>
+<td>两个进程的 pid、启动时间和窗口</td>
+</tr>
+</tbody>
+</table>
+<p>最后一行里，如果旧进程空闲、窗口也已经不在了，Claude Code Plus 会自己把它停掉，再告诉主管。</p>
+<p>表里的“停下”，是指这一轮已经结束、没有剩下的<a href="/agent-plus-background-and-alerts/">后台工作</a>，并且两秒后仍是这样。等这两秒，是为了不把马上接着开下一轮的对话算成停下，比如它正在处理你在它工作时发的消息。</p>
+<h3 id="你会听到什么"><a class="header-anchor" href="#你会听到什么"></a>你会听到什么</h3>
+<p>被管对话每一轮都会知道它的领头主管是谁。它要问你的问题，写进自己的<a href="/agent-plus-work-plan/">工作计划</a>，不去给主管发消息。主管把问题按对话的原话转给你，因为改写时问题里的条件容易丢。对话名做成链接，点一下就跳到那个对话，在别的窗口里也行。</p>
+<p>想在某个对话做完时得到通知，跟主管说一声就行。它会在自己的工作计划里记一行点名那个对话，例如「对话 A 做完后告诉我」；那行没关闭时，被点名的对话一停下，主管就收到通知。</p>
+<p>只有被管对话做完了你在等的事、卡住了或需要你时，主管才开口，普通进展不报。通知里的事既不用你做、也不是你在等的结果时，它只回 <code>[[quiet]]</code> 或一个短横线。显示主管对话的 Claude Code 面板会把这种回复，连同它前面折叠起来的那排工具调用，一起藏掉。</p>
+<p>下图里，被管对话在等你批准运行 <code>npm test</code>，主管收到通知后回了一句，Supervisor 面板里那个对话的一行亮着红点。</p>
+<p><img src="/assets/agent-plus-supervisor/notice-reply.png" alt="被管对话在等你批准运行 npm test，主管收到通知后回了一句；Supervisor 面板里那个对话的一行亮着红点"></p>
+<p>图里没有通知本身。通知是经由主管的收件 socket 送进主管对话的，主管对话的 Claude Code 面板不显示这条通知，只显示主管的回复。</p>
+<h2 id="几个主管管同一个对话：领头与旁观"><a class="header-anchor" href="#几个主管管同一个对话：领头与旁观"></a>几个主管管同一个对话：领头与旁观</h2>
+<p>一个对话可以同时有几个主管。每个面板里的勾选只表示这个主管要不要照看它，在一个面板里勾，不影响别的面板。</p>
+<p>但每个被管对话只有一个领头主管（lead），只有它能对这个对话做事：转话、改名、关闭、重新打开、归档，还有预填一份答案草稿供你审阅，不会替你发出（详见「主管不替你做的事」一节）。</p>
+<p>其余管着它的主管是旁观者（observer），只读这个对话、向你报告它的情况。领头的是新开或重开了这个对话的那个主管；没有的话，是最先管它的那个。被管对话只知道自己的领头主管，不知道有哪些旁观者。</p>
+<p>在一个主管的面板里，它管着的每个对话那一行，勾选框后面写着 <code>Lead</code> 或 <code>Observer</code>。有别的主管也管着这个对话时，行尾还有一个比正文颜色浅的眼睛图标，旁边的数字是其他主管的个数。鼠标停在眼睛上，会列出这些主管的名字并标出谁是 lead，点名字就能打开那个主管的对话。</p>
+<p><img src="/assets/agent-plus-supervisor/observer-panel.png" alt="旁观的那一行：Observer 标签、Lead it from here 按钮，鼠标停在眼睛上时列出领头主管"></p>
+<p>主管转话时还有一道检查。如果另一个主管（例如之前的领头主管）在 30 分钟内给同一个对话发过消息，这一次发送会先被拦下，主管会看到那条早先的消息、是哪个主管发的、过了多久。内容不冲突它就照发，冲突就先问你。</p>
+<h3 id="怎么换领头主管"><a class="header-anchor" href="#怎么换领头主管"></a>怎么换领头主管</h3>
+<p>换领头有四条路。旁观的主管要自己当领头，只有你明确答应才行：你在它这里要求对某个对话做事，你可能本来想在另一个主管的窗口里说，所以接管前先问你。</p>
+<table>
+<thead>
+<tr>
+<th>怎么换</th>
+<th>谁发起</th>
+<th>要你确认吗</th>
+<th>什么时候生效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在旁观主管的面板里点 <code>Lead it from here</code></td>
+<td>你</td>
+<td>要，在确认框里选 <code>Take over</code></td>
+<td>原领头开在窗口里时，等原领头向被管对话发出交接说明，最多 10 分钟；没开着就立即</td>
+</tr>
+<tr>
+<td>在旁观主管的对话里请它接管</td>
+<td>你</td>
+<td>要，它会先问你是否确认接管，你下一条消息明确答应才算</td>
+<td>原领头开在窗口里时，等原领头向被管对话交接，最多 10 分钟；没开着就立即</td>
+</tr>
+<tr>
+<td>原领头的窗口关了 10 分钟，或它被归档</td>
+<td>自动</td>
+<td>不用</td>
+<td>窗口关满 10 分钟或归档时，另一个也管着这个被管对话的主管接任，并收到通知</td>
+</tr>
+<tr>
+<td>让主管把对话移交给另一个 Claude Code 对话，由它当主管</td>
+<td>你，在原主管的对话里亲手打</td>
+<td>你的请求本身就是指令</td>
+<td>移交完成时，接收的主管成为领头</td>
+</tr>
+</tbody>
+</table>
+<p>点 <code>Lead it from here</code> 之后，VS Code 弹出确认框，问要不要让这个主管领头、原来的领头主管变成旁观者：</p>
+<p><img src="/assets/agent-plus-supervisor/take-over-dialog.png" alt="点 Lead it from here 之后 VS Code 弹出的确认框"></p>
+<p>选 <code>Take over</code> 之后，原领头主管如果开在某个窗口里，会先交接：给对话发一条交接说明，写它交代过、还没完成的事，以及从现在起由另一个主管接手。</p>
+<p>移交的接收方可以是一个已有的 Claude Code 对话，也可以是原主管在你指定的项目里新开的对话；一次最多移交 100 个对话。</p>
+<p>原主管<a href="/agent-plus-work-plan/">工作计划</a>里点名这些对话的行（标题、状态、备注）会一起交过去。你不用在接收方打字，也不用动面板；接收的对话如果还不是主管，又有主管管着它，这些主管会先放手，然后它成为主管。</p>
+<h2 id="主管不替你做的事"><a class="header-anchor" href="#主管不替你做的事"></a>主管不替你做的事</h2>
+<p>主管只能把你给过的批准原样转过去，要你本人完成的批准它替不了。</p>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>主管能做的</th>
+<th>你在哪里完成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>你在主管对话里说了你的批准</td>
+<td>原样转过去，在那边算你的话；拿不准你的意思就先问你</td>
+<td>不用再去那个对话说一遍，除非它被拦下（见最后一行）</td>
+</tr>
+<tr>
+<td>那个对话的窗口里弹着权限确认框或表单</td>
+<td>转过去的话答不了它</td>
+<td>你本人在那个窗口里点</td>
+</tr>
+<tr>
+<td>接收方的权限分类器把转来的批准拦下了</td>
+<td>让对话加一行问你，并预填答案草稿，见表下</td>
+<td>你在 Answer 视图（回答视图）里发出</td>
+</tr>
+</tbody>
+</table>
+<p>放宽访问或权限、添加登录凭据或 token、删除东西，接收方的权限分类器可能不认转来的批准，把操作拦下，防的是别的会话冒充你。主管会让那个对话在 Work plan 里加一行问你，批准本身它不改写，也不重发。如果你已经说过自己的意思，主管会在 <a href="/agent-plus-work-plan/">Answer 视图</a> 里预填一份答案草稿。你看过、改过再点 <code>Send</code>，答案才以你的名义发出。</p>
+<p>改主管自己的名单（开始或停止管某个对话、开启或关闭那两个开关）、归档、把对话移交给别的主管，都得是你在主管对话里亲手打的请求。来自通知、handoff、别的会话、子 agent 的不算，你在 Answer 视图里发的回答也不算；主管会告诉你它没改，名单你可以自己在面板里勾。</p>
+<p>转话、改名、开关对话这些命令，Claude Code Plus 只接受主管对话本身发出的，子 agent 和后台 agent 发的会被拒绝。</p>
+<p>任何 agent 都不能删除对话，包括主管，这是有意的设计。只有你能在 Agent Plus 的 Conversations（会话列表）里手动删。主管能做的是归档，归档的效果见「改名、关闭、新开、重开和归档」一节的表。</p>
+<h2 id="在-Codex-Plus-和-OpenCode-Agent-Plus-里"><a class="header-anchor" href="#在-Codex-Plus-和-OpenCode-Agent-Plus-里"></a>在 Codex Plus 和 OpenCode Agent Plus 里</h2>
+<p>Claude Code Plus 1.13.0 里，只有 Claude Code 对话能当主管。<a href="/opencode-agent-plus/">OpenCode Agent Plus</a> 的对话能被主管管，但发进它聊天里的只能是普通消息；<a href="/codex-plus/">Codex Plus</a> 里的 Codex 对话既不能当主管，也不能被管。</p>
+<table>
+<thead>
+<tr>
+<th>对话</th>
+<th>能当主管</th>
+<th>能被主管管</th>
+<th>主管能对它做的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>能</td>
+<td>能</td>
+<td>转话、改名、关闭、新开、重新打开、归档、预填答案草稿</td>
+</tr>
+<tr>
+<td>OpenCode Agent Plus</td>
+<td>不能</td>
+<td>能，主管所在的窗口要同时运行 OpenCode Agent Plus 和 Agent Plus 1.5.0 或更新版本</td>
+<td>只发普通消息、预填答案草稿；改名、关闭、重新打开要你在 OpenCode Agent Plus 里做</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>不能</td>
+<td>不能</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>面板把 OpenCode Agent Plus 对话统一放在列表最后，归在 OpenCode Agent Plus 名下。OpenCode Agent Plus 对话在前台时，面板隐藏列表，只说明它不能当主管，要你切到一个 Claude Code 对话再去勾它。</p>
+<p><img src="/assets/agent-plus-supervisor/opencode-in-supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管着两个 OpenCode Agent Plus 对话，它们排在列表最后一组，都标着 Lead"></p>
+<p>主管发给 OpenCode Agent Plus 对话的消息，由 Claude Code Plus 交给 Agent Plus 送进那个对话所在的窗口，在那里算你的消息。主管转来的消息在它的聊天页里也带同样的紫色竖条和标识，见「替你转话」一节。</p>
+<p><img src="/assets/agent-plus-supervisor/opencode-relayed-message.png" alt="OpenCode Agent Plus 聊天页里一条主管转来的消息：紫色竖条，中文标识和「打开主管 ↗」，带（主管的安排）的那句底色更浅"></p>
+<p>给它工作计划里的问题预填答案草稿也可以，草稿由你自己发出。</p>
+<p>它正在等你批准工具或回答问题时不接收主管的消息，主管会告诉你去那个窗口回应。它开始等你或停下时，主管收到通知的条件和 Claude Code 对话一样，原生 Windows 上的例外见「什么时候通知主管」一节。主管还能读它的工作计划、最新回复和你在那里最近打的话。</p>
+<p>提醒和转交的版本要求比被管更高：Agent Plus 1.6.0 或更新版本，加上 1.0.0 之后的 OpenCode Agent Plus。版本够了，被管的 OpenCode Agent Plus 对话每一轮都会被提醒有主管在照看，它开在某个 VS Code 窗口里时，也能把不属于它的消息交给主管。原生 Windows 上这种转交同样不送。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 与 OpenCode Agent Plus：系列总览</a></li>
+<li>主管：让一个对话照看其他对话</li>
+<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒：一眼看出哪个对话在跑、哪个在等你</a></li>
+<li><a href="/agent-plus-session-list/">会话列表：把 Claude Code、Codex 和 OpenCode 的对话放进一个侧栏</a></li>
+<li><a href="/agent-plus-work-plan/">工作计划：长对话不丢主线，各对话的问题集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</a></li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 标签页里和 OpenCode 对话</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-supervisor/">https://xnerv.wang/agent-plus-supervisor/</a></p>
+]]></content>
+      <categories>
+        <category>VS Code 插件</category>
+      </categories>
+      <tags>
+        <tag>Agent Plus</tag>
+        <tag>Claude Code Plus</tag>
+        <tag>Codex Plus</tag>
+        <tag>OpenCode Agent Plus</tag>
+        <tag>Supervisor</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>【美国生活】不知不觉到西雅图已经一年多了。。。</title>
     <url>/americanlife-arrived1year/</url>
     <content><![CDATA[<p>不知不觉，从去年9月到西雅图开始工作，到现在已经过去一年多了。2019年这一页又即将翻过去，想着应该留下一些文字记录过去这一年多的生活上的总结和感受，但却总是因为工作上的忙碌而一直未能动笔。不过幸而在年关将至之前顺利地完成了职级晋级，终于能够将久悬的心放下来。因此就简略地做一些记录吧，为了也许能够看到这一篇小文的朋友们。</p>
@@ -1891,32 +1891,6 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
-    <title>由梦见把笔吞了而想到的</title>
-    <url>/blog-20091125/</url>
-    <content><![CDATA[<style type="text/css">
-#textbody p{
-text-indent: 2em; /*首行缩进*/
-}
-</style>
-<div id="textbody">
-<p>昨夜楼外拆迁工地上的卡车是忙了一宿，可怜我等天生听觉超常感觉灵敏的可怜虫聆听着引擎富有节奏的轰鸣声躺在两米高的床上望着结满蜘蛛丝的天花板一直发呆到凌晨四点然后伴着终于迟来的卡车远去声姗姗入眠。正所谓生前何必久睡死后自会长眠等等之类完全不相干的名言，睡前经历了如果轰轰烈烈的狂风暴雨，也就注定了梦中必定会遇到种种离奇夸张奇妙乱套不可思议无法想象的场景。于是，预言变成了现实，梦中的我好似模仿思想者站在一支笔前石化了若干个小时，然后临近每天早上寝室那位仁兄准时吵醒我的时刻，我终于以迅雷不及掩耳盗铃之势将那支长啥样我等现在已经忘了的笔给吞了下去。嘈杂声，走路声，咆哮声，我醒了。</p>
-<p>洗脸，刷牙，桌下找书，照例空腹以亚音速奔赴教室。一路上我小心翼翼地确认着笔还躺在右边口袋里，谆谆告诫自己再穷不能穷教育，再饿不能吞钢笔。坐在教室靠窗那排倒数第二个位置上，心里始终对吞笔一事念念不忘。台上的老师依然是一副菩萨模样苦口婆心地弘扬佛法，台下的芸芸众生早已七零八散东倒西歪欲会周公。唯独我努力瞪着双眼盯着屏幕一动不动。老师估计是很少见这么认真的学生心里正在感叹时运不济命途多舛踏破铁鞋终于寻得一良才正用饱含孺子可教也的眼神普照着我，当然我也不好意思破坏她的意境老实告诉她我正在思考钢笔与油条的相同点与不同点。课间虚心请教了一下盘坐在旁边正在与诸佛祖进行心灵沟通的黄大仙，幸得大仙升仙前给了我一道神谕：“笔者，所以言论抒情沟通也。吞笔，实为苍天有意告之君，知音难觅，知君者已远行，君宜封笔！”。顿时有如醍醐灌顶茅塞顿开，正所谓，听君一席话，胜烧十柱香；有友如大仙者，更夫复何求！</p>
-<p>这是一个礼尚往来的世界...最近好像对这个成语情有独钟，饭前饭后课中课余念念不忘的总是这个词。认识的人向我打招呼，我客气地向他回了一个招呼，这是礼尚往来；不认识的人对我露出微笑，我礼貌地向她表示礼节性的微笑，这还是礼尚往来.聊天是一种礼尚往来，谈心是一种礼尚往来，交往是一种礼尚往来。正如原子构成了这个世界的基本物质一样，礼尚往来支配着这个社会的基本规律。同学之间的礼尚往来，朋友之间的礼尚往来，恋人之间的礼尚往来，一切的一切，不都无一例外地源自礼尚往来，归于礼尚往来么？</p>
-<p>说到这不得不想起寝室某位友人长挂嘴边的那句常常可在我等寝室闻耳的“最爱你的人是我...“。古人云：每逢佳节倍思亲；鄙人云：每逢此时我就疑。可能是被高考数学逼得染上了对没有证明过的命题一律质疑的怪癖，每次听到这首歌我就忧心忡忡，何为最爱？又如何证得自己是”最爱你“的那个人？...看似无解，实则仍无解。故我等建议，诸君之后若有心仪者欲表白，应摒弃“我爱你到永远”等等无法证明的NP完全问题，宜改为“我尽量久地爱你”。天长地久有时尽，海枯石烂未可信，面对此情此景，我唯有高歌一曲：“天冷加衣!”。</p>
-<p>最近突然发现一条生活的经验，听情歌应在离别时。牵手之前，少年不知愁滋味，为赋新词强说愁，实在有大材小用之嫌；分手之后，而今尝尽愁滋味，却道天凉好个秋，此时听伤心曲调实属天时地利人和。所以，为了听到更多的好歌，或者说为了更好地听更多的歌，让我们抓紧时间失恋吧。当然，失恋之前先找个人好好恋爱吧<sub>_</sub></p>
-<p>萝卜白菜，唯我所爱。据说富士山下是最适宜种大白菜的地方，是么？若果真如此，那后半生有望矣。忘得有日能在上下购得一栖息小地，茅屋一间，薄土一块，撒得大小白菜种子若干，每日浇水施肥，细心呵护，待得白菜成熟日，亦是我等乘风时。所有悲伤，所有快乐，所有过去，所有未来，化作四声大笑，回荡于山腰之侧，神隐于天地之间。</p>
-</div>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091125/">https://xnerv.wang/blog-20091125/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>白色相簿</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>犹怀念雨的印记</title>
     <url>/blog-20091205/</url>
     <content><![CDATA[<style type="text/css">
@@ -1948,6 +1922,32 @@ text-indent: 2em; /*首行缩进*/
 </div>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091205/">https://xnerv.wang/blog-20091205/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>白色相簿</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>由梦见把笔吞了而想到的</title>
+    <url>/blog-20091125/</url>
+    <content><![CDATA[<style type="text/css">
+#textbody p{
+text-indent: 2em; /*首行缩进*/
+}
+</style>
+<div id="textbody">
+<p>昨夜楼外拆迁工地上的卡车是忙了一宿，可怜我等天生听觉超常感觉灵敏的可怜虫聆听着引擎富有节奏的轰鸣声躺在两米高的床上望着结满蜘蛛丝的天花板一直发呆到凌晨四点然后伴着终于迟来的卡车远去声姗姗入眠。正所谓生前何必久睡死后自会长眠等等之类完全不相干的名言，睡前经历了如果轰轰烈烈的狂风暴雨，也就注定了梦中必定会遇到种种离奇夸张奇妙乱套不可思议无法想象的场景。于是，预言变成了现实，梦中的我好似模仿思想者站在一支笔前石化了若干个小时，然后临近每天早上寝室那位仁兄准时吵醒我的时刻，我终于以迅雷不及掩耳盗铃之势将那支长啥样我等现在已经忘了的笔给吞了下去。嘈杂声，走路声，咆哮声，我醒了。</p>
+<p>洗脸，刷牙，桌下找书，照例空腹以亚音速奔赴教室。一路上我小心翼翼地确认着笔还躺在右边口袋里，谆谆告诫自己再穷不能穷教育，再饿不能吞钢笔。坐在教室靠窗那排倒数第二个位置上，心里始终对吞笔一事念念不忘。台上的老师依然是一副菩萨模样苦口婆心地弘扬佛法，台下的芸芸众生早已七零八散东倒西歪欲会周公。唯独我努力瞪着双眼盯着屏幕一动不动。老师估计是很少见这么认真的学生心里正在感叹时运不济命途多舛踏破铁鞋终于寻得一良才正用饱含孺子可教也的眼神普照着我，当然我也不好意思破坏她的意境老实告诉她我正在思考钢笔与油条的相同点与不同点。课间虚心请教了一下盘坐在旁边正在与诸佛祖进行心灵沟通的黄大仙，幸得大仙升仙前给了我一道神谕：“笔者，所以言论抒情沟通也。吞笔，实为苍天有意告之君，知音难觅，知君者已远行，君宜封笔！”。顿时有如醍醐灌顶茅塞顿开，正所谓，听君一席话，胜烧十柱香；有友如大仙者，更夫复何求！</p>
+<p>这是一个礼尚往来的世界...最近好像对这个成语情有独钟，饭前饭后课中课余念念不忘的总是这个词。认识的人向我打招呼，我客气地向他回了一个招呼，这是礼尚往来；不认识的人对我露出微笑，我礼貌地向她表示礼节性的微笑，这还是礼尚往来.聊天是一种礼尚往来，谈心是一种礼尚往来，交往是一种礼尚往来。正如原子构成了这个世界的基本物质一样，礼尚往来支配着这个社会的基本规律。同学之间的礼尚往来，朋友之间的礼尚往来，恋人之间的礼尚往来，一切的一切，不都无一例外地源自礼尚往来，归于礼尚往来么？</p>
+<p>说到这不得不想起寝室某位友人长挂嘴边的那句常常可在我等寝室闻耳的“最爱你的人是我...“。古人云：每逢佳节倍思亲；鄙人云：每逢此时我就疑。可能是被高考数学逼得染上了对没有证明过的命题一律质疑的怪癖，每次听到这首歌我就忧心忡忡，何为最爱？又如何证得自己是”最爱你“的那个人？...看似无解，实则仍无解。故我等建议，诸君之后若有心仪者欲表白，应摒弃“我爱你到永远”等等无法证明的NP完全问题，宜改为“我尽量久地爱你”。天长地久有时尽，海枯石烂未可信，面对此情此景，我唯有高歌一曲：“天冷加衣!”。</p>
+<p>最近突然发现一条生活的经验，听情歌应在离别时。牵手之前，少年不知愁滋味，为赋新词强说愁，实在有大材小用之嫌；分手之后，而今尝尽愁滋味，却道天凉好个秋，此时听伤心曲调实属天时地利人和。所以，为了听到更多的好歌，或者说为了更好地听更多的歌，让我们抓紧时间失恋吧。当然，失恋之前先找个人好好恋爱吧<sub>_</sub></p>
+<p>萝卜白菜，唯我所爱。据说富士山下是最适宜种大白菜的地方，是么？若果真如此，那后半生有望矣。忘得有日能在上下购得一栖息小地，茅屋一间，薄土一块，撒得大小白菜种子若干，每日浇水施肥，细心呵护，待得白菜成熟日，亦是我等乘风时。所有悲伤，所有快乐，所有过去，所有未来，化作四声大笑，回荡于山腰之侧，神隐于天地之间。</p>
+</div>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091125/">https://xnerv.wang/blog-20091125/</a></p>
 ]]></content>
       <categories>
         <category>散文随笔</category>
@@ -4764,56 +4764,6 @@ Zdzisław Beksiński (24 February 1929 – 21 February 2005) was a renowned Poli
       </tags>
   </entry>
   <entry>
-    <title>或许……冬马NE才是WA2CC真正的结局</title>
-    <url>/sina-blog-4035fdfd0100yrcx/</url>
-    <content><![CDATA[<p>也许这条路线被雪菜党称作背叛<br>
-也许这条路线被冬马党视作妥协<br>
-也许这条路线被更多人当做批判春哥的重要证据</p>
-<p>可是我还是想说。。。这条线既是冬马NE，也是雪菜NE，甚至可以说是CODA的NE。只是我的内心中他更是有着另一种意义：如果，WA2CC依旧像IC一样一条主线到底。</p>
-<p>那么，或许，冬马NE才是他真正的结局。</p>
-<p>雪菜TE幸福圆满，可却美好的太过虚假。<br>
-冬马TE勇敢担当，可却残酷的实在可怕。</p>
-<p>虽然冬马除了自己的那个狭小的世界之外确实没有其他立足之处，可我却不愿看到一直帅气的她被动的走出末日的重围。</p>
-<p>也许雪菜拥有太过敏锐的嗅觉和暗藏七窍玲珑的复杂心机，可我却不愿想象那个在被破坏的人生中走向绝路的女子。</p>
-<p>三人是一个整体，这是从IC就开始决定了的，不得不承认“三人永远都在一起，永远都要幸福”也许确实是一个伪善的谎言，可这至少也是一个甜蜜的愿望。春哥也好，冬马也罢，雪菜也然，谁都不可能无视任何一角的缺失，谁都不想被排除在三角圈之外。</p>
-<p>可是曲终人散终有时，这一出三人的现代童话也终须告一段落了。</p>
-<p>不要批判春哥的摇摆不定，不忠不实。初恋是那样的刻骨铭心，是那样的动人心魄，他是不受时间限制永恒完美的东西。有时让人悸动沉醉，可有时也如毒药般让人沉沦。</p>
-<p>不要苛责冬马狡猾如恶魔般的引诱。这是被思念和寂寞催生出的执念。他让人疯狂，无法抵挡，哪怕百般克制，面对所爱之人也一样一溃千里。</p>
-<p>更不要妄自用恶意去揣测雪菜的隐忍和善良。只有一点是必须承认的，春哥是雪菜在这个世界上的全部，仅仅只是为了维系这个看似平静的幌子，她也得默认这个心痛的谎言，暗自乞求上天赐予她相信他的勇气。</p>
-<p>在那些个梦幻般的日日夜夜中，</p>
-<p>他抱着记忆中那个火热的她，却时刻想着另一个温柔明朗的她，他痛苦，却只能用欲望麻痹自己。</p>
-<p>在那些个催心般的分分秒秒中。</p>
-<p>她承受着怀念中的完美的他，却从来都得不到半分的安宁与平静。她绝望，可必须得靠欲望支撑自己。</p>
-<p>幸好她率先清醒了过来，单纯的欲望构筑的幸福是泡沫，虚假谎言编织的快乐没有未来。他是她一生中最重要的，或许更是唯一的所爱，她不想看到他跟着她一起堕入地狱，他有着自己完整的人生和爱他的人，他不应该在这个静止的或者说崩坏的世界中毁灭。所以她离开了他，用极为残忍和狡猾的话语伤透了他的心。他痛苦他哀嚎，可她却知道这是必须的，阵痛是一时的，一旦伤口结成了疤，他依然健康完整，甚至比之前更强大。</p>
-<p>她走了，用一场完美的音乐会得到了升华。她失去了可能是仅有的恋爱和幸福，可却给了爱人美好的未来，给友人一个她应得的馈赠。</p>
-<p>他神伤，可幸好他不是孤独的，回眸间，那个一直等待着他的温柔女子悄然的张开双手拥抱着他的冰冷的身躯，或许他现在还不能走出离别的阴影，可至少，在这个温柔明朗的女孩的怀里能得到丝丝的温暖。</p>
-<p>三人的故事曲终人散，它历经5年，起起落落，反反复复，终于用一场刻骨铭心的离别拉上了它的帷幕，或许他们三人今后永远不会再聚集到一起，可是，该说的都已经说了，该作的也尽可能的做到了。</p>
-<p>往后，<br>
-她会和亲人一起在异国的土地上努力的向音乐世界攀登。<br>
-他会和另一个她在故乡平静的生活下去，组成一个并不特别富裕却和乐的家庭。</p>
-<p>再后来，<br>
-她或许一直孓然一生，用毕生的热情去追求音符的至高荣誉。也或许在许多年后，寻寻觅觅间终于找到一个安静祥和属于她自己的家。<br>
-直到再也按不动音键的那时，她会坐在壁炉前深深的追寻着那个遥远的故乡。</p>
-<p>有时他们两个可能会做梦，<br>
-在梦里，那个男孩记得他有一个可爱的新娘，<br>
-在梦里，那个女孩记得她有一个优秀的丈夫，<br>
-他们相敬如宾，恩爱无间。<br>
-多么甜美的一个梦~~~~</p>
-<p>相见不如怀念。。。。。。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/sina-blog-4035fdfd0100yrcx/">https://xnerv.wang/sina-blog-4035fdfd0100yrcx/</a></p>
-<p class="source-note">转载自：<a href="http://blog.sina.com.cn/s/blog_4035fdfd0100yrcx.html">或许，，冬马NE才是WA2CC真正的结局</a></p>
-]]></content>
-      <categories>
-        <category>游戏人生</category>
-      </categories>
-      <tags>
-        <tag>转载</tag>
-        <tag>游戏人生</tag>
-        <tag>白色相簿2</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>你真的只在乎情感不在乎外表吗？所谓的人外真的无所谓？</title>
     <url>/sina-blog-4035fdfd01013xuj/</url>
     <content><![CDATA[<p>许仙从来都是一个谨小慎微无啥大长处也没什么阴暗缺陷的孩子，长的一般，读书一般，家里也没啥背景，就一个当捕快勉强混上编制的姐夫。总之就是一个看上去和所有GAL男主一样站在桥上都会有天降软妹凑上来，幸运值莫名奇高的迟钝男。可也就是这样一个模板男主却因为一次的失误举动而担上千古骂名，即使没有被做成跪像，却依然逃不了万千宅男的口水攻击。</p>
@@ -4873,6 +4823,56 @@ Zdzisław Beksiński (24 February 1929 – 21 February 2005) was a renowned Poli
       <tags>
         <tag>转载</tag>
         <tag>游戏人生</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>或许……冬马NE才是WA2CC真正的结局</title>
+    <url>/sina-blog-4035fdfd0100yrcx/</url>
+    <content><![CDATA[<p>也许这条路线被雪菜党称作背叛<br>
+也许这条路线被冬马党视作妥协<br>
+也许这条路线被更多人当做批判春哥的重要证据</p>
+<p>可是我还是想说。。。这条线既是冬马NE，也是雪菜NE，甚至可以说是CODA的NE。只是我的内心中他更是有着另一种意义：如果，WA2CC依旧像IC一样一条主线到底。</p>
+<p>那么，或许，冬马NE才是他真正的结局。</p>
+<p>雪菜TE幸福圆满，可却美好的太过虚假。<br>
+冬马TE勇敢担当，可却残酷的实在可怕。</p>
+<p>虽然冬马除了自己的那个狭小的世界之外确实没有其他立足之处，可我却不愿看到一直帅气的她被动的走出末日的重围。</p>
+<p>也许雪菜拥有太过敏锐的嗅觉和暗藏七窍玲珑的复杂心机，可我却不愿想象那个在被破坏的人生中走向绝路的女子。</p>
+<p>三人是一个整体，这是从IC就开始决定了的，不得不承认“三人永远都在一起，永远都要幸福”也许确实是一个伪善的谎言，可这至少也是一个甜蜜的愿望。春哥也好，冬马也罢，雪菜也然，谁都不可能无视任何一角的缺失，谁都不想被排除在三角圈之外。</p>
+<p>可是曲终人散终有时，这一出三人的现代童话也终须告一段落了。</p>
+<p>不要批判春哥的摇摆不定，不忠不实。初恋是那样的刻骨铭心，是那样的动人心魄，他是不受时间限制永恒完美的东西。有时让人悸动沉醉，可有时也如毒药般让人沉沦。</p>
+<p>不要苛责冬马狡猾如恶魔般的引诱。这是被思念和寂寞催生出的执念。他让人疯狂，无法抵挡，哪怕百般克制，面对所爱之人也一样一溃千里。</p>
+<p>更不要妄自用恶意去揣测雪菜的隐忍和善良。只有一点是必须承认的，春哥是雪菜在这个世界上的全部，仅仅只是为了维系这个看似平静的幌子，她也得默认这个心痛的谎言，暗自乞求上天赐予她相信他的勇气。</p>
+<p>在那些个梦幻般的日日夜夜中，</p>
+<p>他抱着记忆中那个火热的她，却时刻想着另一个温柔明朗的她，他痛苦，却只能用欲望麻痹自己。</p>
+<p>在那些个催心般的分分秒秒中。</p>
+<p>她承受着怀念中的完美的他，却从来都得不到半分的安宁与平静。她绝望，可必须得靠欲望支撑自己。</p>
+<p>幸好她率先清醒了过来，单纯的欲望构筑的幸福是泡沫，虚假谎言编织的快乐没有未来。他是她一生中最重要的，或许更是唯一的所爱，她不想看到他跟着她一起堕入地狱，他有着自己完整的人生和爱他的人，他不应该在这个静止的或者说崩坏的世界中毁灭。所以她离开了他，用极为残忍和狡猾的话语伤透了他的心。他痛苦他哀嚎，可她却知道这是必须的，阵痛是一时的，一旦伤口结成了疤，他依然健康完整，甚至比之前更强大。</p>
+<p>她走了，用一场完美的音乐会得到了升华。她失去了可能是仅有的恋爱和幸福，可却给了爱人美好的未来，给友人一个她应得的馈赠。</p>
+<p>他神伤，可幸好他不是孤独的，回眸间，那个一直等待着他的温柔女子悄然的张开双手拥抱着他的冰冷的身躯，或许他现在还不能走出离别的阴影，可至少，在这个温柔明朗的女孩的怀里能得到丝丝的温暖。</p>
+<p>三人的故事曲终人散，它历经5年，起起落落，反反复复，终于用一场刻骨铭心的离别拉上了它的帷幕，或许他们三人今后永远不会再聚集到一起，可是，该说的都已经说了，该作的也尽可能的做到了。</p>
+<p>往后，<br>
+她会和亲人一起在异国的土地上努力的向音乐世界攀登。<br>
+他会和另一个她在故乡平静的生活下去，组成一个并不特别富裕却和乐的家庭。</p>
+<p>再后来，<br>
+她或许一直孓然一生，用毕生的热情去追求音符的至高荣誉。也或许在许多年后，寻寻觅觅间终于找到一个安静祥和属于她自己的家。<br>
+直到再也按不动音键的那时，她会坐在壁炉前深深的追寻着那个遥远的故乡。</p>
+<p>有时他们两个可能会做梦，<br>
+在梦里，那个男孩记得他有一个可爱的新娘，<br>
+在梦里，那个女孩记得她有一个优秀的丈夫，<br>
+他们相敬如宾，恩爱无间。<br>
+多么甜美的一个梦~~~~</p>
+<p>相见不如怀念。。。。。。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/sina-blog-4035fdfd0100yrcx/">https://xnerv.wang/sina-blog-4035fdfd0100yrcx/</a></p>
+<p class="source-note">转载自：<a href="http://blog.sina.com.cn/s/blog_4035fdfd0100yrcx.html">或许，，冬马NE才是WA2CC真正的结局</a></p>
+]]></content>
+      <categories>
+        <category>游戏人生</category>
+      </categories>
+      <tags>
+        <tag>转载</tag>
+        <tag>游戏人生</tag>
+        <tag>白色相簿2</tag>
       </tags>
   </entry>
   <entry>
@@ -5544,6 +5544,22 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
       </tags>
   </entry>
   <entry>
+    <title>为什么Docker能运行不同的Linux发行版？</title>
+    <url>/why-docker-has-ability-to-run-different-linux-distribution/</url>
+    <content><![CDATA[<p>结合<a href="https://stackoverflow.com/questions/18786209/what-is-the-relationship-between-the-docker-host-os-and-the-container-base-image">What is the relationship between the docker host OS and the container base image OS?</a>、<a href="https://stackoverflow.com/questions/32841982/how-can-docker-run-distros-with-different-kernels">How can Docker run distros with different kernels?</a>和[Why docker has ability to run different linux distribution?(<a href="https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution">https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution</a>)这几篇文章看来，Docker实例和Host OS之间通讯的唯一桥梁就是Host OS的内核。挡在Fedora上跑一个Ubuntu 16.04的Docker实例时，Docker实例用的内核仍然是Fedora的内核，而不是Ubuntu 16.04所对应的的内核，因此有可能和原生的Ubuntu 16.04有一些内核上的区别。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/">https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/</a></p>
+]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>Docker</tag>
+        <tag>Linux</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>用VSCode代替Atom作为Markdown编辑器</title>
     <url>/use-vscode-instead-of-atom-as-markdown/</url>
     <content><![CDATA[<p>从大学开始我就有做编程笔记的习惯。最开始是写在txt文件中直接放本地硬盘，也因此由于不小心格式化硬盘而丢了一些原始的笔记。后来在云笔记开始兴起之后，使用过几年的为知笔记。再加上为知笔记有直接保存网页的插件，因此我也将浏览器收藏夹中收集的一些技术网页直接保存到了为知笔记中，避免了网页失效而造成的知识丢失（其实现在的技术博客会被套娃式地转载好多次，就算删除原始文章也基本能找到了。。。）。随着积累的没看过的网页越来越多，消耗的速度完全跟不上增长的速度，也慢慢开始总结和消化收集的网页上的知识，记录下要点并标注来源URL，因此开始转向了Markdown。我喜欢上Markdown的另一个原因是我有点很多码农都有的编程洁癖，对于富文本总是想调整好每一处的格式、颜色和字体，因此支持富文本的Word、网络云笔记啥的简直就是我的噩梦，而Markdown则拯救了我这样的强迫症。</p>
@@ -5574,52 +5590,10 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
         <category>程序员生活</category>
       </categories>
       <tags>
-        <tag>程序员生活</tag>
         <tag>VSCode</tag>
         <tag>Atom</tag>
         <tag>Markdown</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>为什么Docker能运行不同的Linux发行版？</title>
-    <url>/why-docker-has-ability-to-run-different-linux-distribution/</url>
-    <content><![CDATA[<p>结合<a href="https://stackoverflow.com/questions/18786209/what-is-the-relationship-between-the-docker-host-os-and-the-container-base-image">What is the relationship between the docker host OS and the container base image OS?</a>、<a href="https://stackoverflow.com/questions/32841982/how-can-docker-run-distros-with-different-kernels">How can Docker run distros with different kernels?</a>和[Why docker has ability to run different linux distribution?(<a href="https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution">https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution</a>)这几篇文章看来，Docker实例和Host OS之间通讯的唯一桥梁就是Host OS的内核。挡在Fedora上跑一个Ubuntu 16.04的Docker实例时，Docker实例用的内核仍然是Fedora的内核，而不是Ubuntu 16.04所对应的的内核，因此有可能和原生的Ubuntu 16.04有一些内核上的区别。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/">https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/</a></p>
-]]></content>
-      <categories>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>Docker</tag>
-        <tag>Linux</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>为什么PostgreSQL要使用OS缓存？</title>
-    <url>/why-pg-uses-os-cache/</url>
-    <content><![CDATA[<p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
-<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
-<span id="more"></span>
-<p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
-<p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
-<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
-<p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
-<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
-<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
-<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
-]]></content>
-      <categories>
-        <category>DBMS</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>DBMS</tag>
-        <tag>PostgreSQL</tag>
-        <tag>PG</tag>
+        <tag>程序员生活</tag>
       </tags>
   </entry>
   <entry>
@@ -5700,6 +5674,32 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
         <tag>Windows XP</tag>
         <tag>番茄花园</tag>
         <tag>音乐</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>为什么PostgreSQL要使用OS缓存？</title>
+    <url>/why-pg-uses-os-cache/</url>
+    <content><![CDATA[<p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
+<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
+<span id="more"></span>
+<p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
+<p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
+<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
+<p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
+<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
+<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
+<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
+]]></content>
+      <categories>
+        <category>DBMS</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>DBMS</tag>
+        <tag>PostgreSQL</tag>
+        <tag>PG</tag>
       </tags>
   </entry>
 </search>
