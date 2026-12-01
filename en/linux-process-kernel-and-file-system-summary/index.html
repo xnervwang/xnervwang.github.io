@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linux进程、内核及文件系统总结 | XNERV JOURNAL</title>
-<meta name="description" content="fork 关于linux进程间的close-on-exec机制 一般我们会调用exec执行另一个程序，此时会用全新的程序替换子进程的正文，数据，堆和栈等。此时保存文件描述符的变量当然也不存在 了，我们就无法关闭无用的文件描述符了。所以通常我们会fork子进程后在子进程中直接执行close关掉无用的文…">
+<title>Notes on Linux Processes, the Kernel, and File Systems | XNERV JOURNAL</title>
+<meta name="description" content="fork The close-on-exec mechanism in Linux processes We usually call exec to run another program. The new program replaces the child process&#39;s text, da…">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -28,8 +28,11 @@
   if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
 })({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/linux-process-kernel-and-file-system-summary/","zh-TW":"/zh-tw/linux-process-kernel-and-file-system-summary/","en":"/en/linux-process-kernel-and-file-system-summary/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
 <meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">
+<link rel="canonical" href="https://xnerv.wang/en/linux-process-kernel-and-file-system-summary/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/linux-process-kernel-and-file-system-summary/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/linux-process-kernel-and-file-system-summary/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">
 <meta name="theme-color" content="#f5f0e6">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -37,9 +40,9 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Linux进程、内核及文件系统总结">
-<meta property="og:description" content="fork 关于linux进程间的close-on-exec机制 一般我们会调用exec执行另一个程序，此时会用全新的程序替换子进程的正文，数据，堆和栈等。此时保存文件描述符的变量当然也不存在 了，我们就无法关闭无用的文件描述符了。所以通常我们会fork子进程后在子进程中直接执行close关掉无用的文…">
-<meta property="og:url" content="https://xnerv.wang/linux-process-kernel-and-file-system-summary/">
+<meta property="og:title" content="Notes on Linux Processes, the Kernel, and File Systems">
+<meta property="og:description" content="fork The close-on-exec mechanism in Linux processes We usually call exec to run another program. The new program replaces the child process&#39;s text, da…">
+<meta property="og:url" content="https://xnerv.wang/en/linux-process-kernel-and-file-system-summary/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
 <meta property="og:image" content="http://blog.chinaunix.net/attachment/201212/13/27177626_1355390534Khaa.png">
@@ -93,10 +96,10 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><a href="/en/categories/Linux/">Linux</a><span class="sep" aria-hidden="true">·</span>No. 48<span class="sep" aria-hidden="true">·</span><span class="lang-only">Chinese only</span></p>
-  <h1 class="post-title" lang="zh-Hans">Linux进程、内核及文件系统总结</h1>
+  <p class="post-kicker"><a href="/en/categories/Linux/">Linux</a><span class="sep" aria-hidden="true">·</span>No. 48</p>
+  <h1 class="post-title">Notes on Linux Processes, the Kernel, and File Systems</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2017-11-03T16:58:00-07:00">Nov 3, 2017 16:58:00</time><span>17 min read</span><span>4,264 CJK characters</span><span>654 words</span></p>
+    <p class="post-info-line"><time datetime="2017-11-03T16:58:00-07:00">Nov 3, 2017 16:58:00</time><span>15 min read</span><span>2,984 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/%E5%8E%9F%E5%88%9B/">原创</a></li>
       <li><a href="/en/tags/Linux/">Linux</a></li>
@@ -108,15 +111,15 @@
   </div>
   <details class="toc-fold">
     <summary>Contents</summary>
-    <nav class="toc-nav" aria-label="Contents" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#fork"><span class="toc-text">fork</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%E5%AE%9E%E7%8E%B0"><span class="toc-text">线程实现</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#LinuxThreads%E7%9A%84%E4%B8%8D%E8%B6%B3"><span class="toc-text">LinuxThreads的不足</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E7%9A%84%E7%BA%BF%E7%A8%8B%E5%AE%9E%E7%8E%B0%E6%9C%BA%E5%88%B6"><span class="toc-text">其他的线程实现机制</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SIGNAL"><span class="toc-text">SIGNAL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E6%A0%B8%E6%80%81%E4%B8%8E%E7%94%A8%E6%88%B7%E6%80%81"><span class="toc-text">内核态与用户态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8"><span class="toc-text">系统调用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%AD%E6%96%AD%E5%8F%8AIO%E8%B0%83%E5%BA%A6"><span class="toc-text">中断及IO调度</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F"><span class="toc-text">文件系统</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#fork"><span class="toc-text">fork</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Thread-implementations"><span class="toc-text">Thread implementations</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Limitations-of-LinuxThreads"><span class="toc-text">Limitations of LinuxThreads</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Other-thread-implementations"><span class="toc-text">Other thread implementations</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SIGNAL"><span class="toc-text">SIGNAL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Kernel-mode-and-user-mode"><span class="toc-text">Kernel mode and user mode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#System-calls"><span class="toc-text">System calls</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Interrupts-and-I-O-scheduling"><span class="toc-text">Interrupts and I&#x2F;O scheduling</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#File-systems"><span class="toc-text">File systems</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
-  <div class="post-body prose drop-cap" lang="zh-Hans"><h2 id="fork"><a class="header-anchor" href="#fork"></a>fork</h2>
-<p><a href="http://www.ahlinux.com/start/kernel/10313.html">关于linux进程间的close-on-exec机制</a></p>
+  <div class="post-body prose drop-cap"><h2 id="fork"><a class="header-anchor" href="#fork"></a>fork</h2>
+<p><a href="http://www.ahlinux.com/start/kernel/10313.html">The close-on-exec mechanism in Linux processes</a></p>
 <blockquote>
-<p>一般我们会调用exec执行另一个程序，此时会用全新的程序替换子进程的正文，数据，堆和栈等。此时保存文件描述符的变量当然也不存在 了，我们就无法关闭无用的文件描述符了。所以通常我们会fork子进程后在子进程中直接执行close关掉无用的文件描述符，然后再执行exec。<br>
-但是在复杂系统中，有时我们fork子进程时已经不知道打开了多少个文件描述符（包括socket句柄等），这此时进行逐一清理确实有很大难 度。我们期望的是能在fork子进程前打开某个文件句柄时就指定好：“这个句柄我在fork子进程后执行exec时就关闭”。其实时有这样的方法的：即所 谓 的 close-on-exec。<br>
-回到我们的应用场景中来，只要我们在创建socket的时候加上 SOCK_CLOEXEC标志，就能够达到我们要求的效果，在fork子进程中执行exec的时候，会清理掉父进程创建的socket。</p>
+<p>We usually call exec to run another program. The new program replaces the child process's text, data, heap, stack, and so on. The variables that held the file descriptors are gone too, so we can no longer close the file descriptors we don't need. That's why we usually fork a child process, call close in the child to close the file descriptors we don't need, and then call exec.<br>
+In a complex system, by the time we fork a child process, we may no longer know how many file descriptors are open (including socket handles). It's hard to clean them up one by one. What we'd like to do when we open a file handle, before we fork, is say: &quot;Close this handle when I call exec in the child.&quot; There's a way to do that: close-on-exec.<br>
+In our case, we just need to set the SOCK_CLOEXEC flag when we create the socket. When the forked child calls exec, the socket its parent created is closed in the child.</p>
 </blockquote>
 <span id="more"></span>
 <p><a href="http://stackoverflow.com/questions/395877/are-child-processes-created-with-fork-automatically-killed-when-the-parent-is">Are child processes created with fork() automatically killed when the parent is killed?</a></p>
@@ -130,26 +133,26 @@ The init process checks periodically for new children, and kills them if they ha
 prctl(PR_SET_PDEATHSIG, SIGHUP);<br>
 See man 2 prctl for details.</p>
 </blockquote>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-cn-nohup/">Linux 技巧：让进程在后台可靠运行的几种方法</a></p>
-<h2 id="线程实现"><a class="header-anchor" href="#线程实现"></a>线程实现</h2>
-<h3 id="LinuxThreads的不足"><a class="header-anchor" href="#LinuxThreads的不足"></a>LinuxThreads的不足</h3>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-cn-nohup/">Linux tips: Ways to keep a process running reliably in the background</a></p>
+<h2 id="Thread-implementations"><a class="header-anchor" href="#Thread-implementations"></a>Thread implementations</h2>
+<h3 id="Limitations-of-LinuxThreads"><a class="header-anchor" href="#Limitations-of-LinuxThreads"></a>Limitations of LinuxThreads</h3>
 <blockquote>
-<p>按照POSIX定义，同一进程的所有线程应该共享一个进程id和父进程id，这在目前的&quot;一对一&quot;模型下是无法实现的。<br>
-由于异步信号是内核以进程为单位分发的，而LinuxThreads的每个线程对内核来说都是一个进程，且没有实现&quot;线程组&quot;，因此，某些语义不符合POSIX标准，比如没有实现向进程中所有线程发送信号，README对此作了说明。<br>
-LinuxThreads将每个进程的线程最大数目定义为1024，但实际上这个数值还受到整个系统的总进程数限制，这又是由于线程其实是核心进程。<br>
-管理线程容易成为瓶颈，这是这种结构的通病；同时，管理线程又负责用户线程的清理工作，因此，尽管管理线程已经屏蔽了大部分的信号，但一旦管理线程死亡，用户线程就不得不手工清理了，而且用户线程并不知道管理线程的状态，之后的线程创建等请求将无人处理。<br>
-LinuxThreads中的线程同步很大程度上是建立在信号基础上的，这种通过内核复杂的信号处理机制的同步方式，效率一直是个问题。</p>
+<p>POSIX specifies that all threads in a process should share a process ID and a parent process ID. That's not possible with the current &quot;one-to-one&quot; model.<br>
+The kernel delivers asynchronous signals to processes. To the kernel, each LinuxThreads thread is a process, and LinuxThreads doesn't implement &quot;thread groups.&quot; As a result, some of its behavior doesn't meet the POSIX standard. For example, it doesn't implement sending a signal to all threads in a process. The README explains this.<br>
+LinuxThreads sets the maximum number of threads per process at 1024, but the system-wide process limit also constrains that number, again because the kernel treats threads as processes.<br>
+The manager thread can easily become a bottleneck, a common problem with this design. It also cleans up user threads. Although the manager thread blocks most signals, if it dies, the user threads have to be cleaned up by hand. The user threads don't know the state of the manager thread, and there's nothing left to handle requests to create threads or perform similar operations.<br>
+Thread synchronization in LinuxThreads relies heavily on signals. The cost of going through the kernel's complex signal handling mechanism has long been a problem.</p>
 </blockquote>
-<h3 id="其他的线程实现机制"><a class="header-anchor" href="#其他的线程实现机制"></a>其他的线程实现机制</h3>
+<h3 id="Other-thread-implementations"><a class="header-anchor" href="#Other-thread-implementations"></a>Other thread implementations</h3>
 <blockquote>
-<p>LinuxThreads的问题，特别是兼容性上的问题，严重阻碍了Linux上的跨平台应用（如Apache）采用多线程设计，从而使得Linux上的线程应用一直保持在比较低的水平。在Linux社区中，已经有很多人在为改进线程性能而努力，其中既包括用户级线程库，也包括核心级和用户级配合改进的线程库。目前最为人看好的有两个项目，一个是RedHat公司牵头研发的NPTL（Native Posix Thread Library），另一个则是IBM投资开发的NGPT（Next Generation Posix Threading），二者都是围绕完全兼容POSIX 1003.1c，同时在核内和核外做工作以而实现多对多线程模型。这两种模型都在一定程度上弥补了LinuxThreads的缺点，且都是重起炉灶全新设计的。</p>
+<p>The problems with LinuxThreads, especially its compatibility problems, have made it difficult for cross-platform applications such as Apache to adopt a multithreaded design on Linux. As a result, the use of threads on Linux has remained fairly limited. Many people in the Linux community have been working to improve thread performance. Some are working on user-space thread libraries; others are working on libraries that combine changes in the kernel and in user space. Two projects currently look the most promising: NPTL (Native Posix Thread Library), whose development Red Hat leads, and NGPT (Next Generation Posix Threading), whose development IBM funds. Both aim for full compatibility with POSIX 1003.1c and work both inside and outside the kernel to implement a many-to-many threading model. Both designs address some of the shortcomings of LinuxThreads, and both were built from scratch.</p>
 </blockquote>
-<p><a href="http://www.ibm.com/developerworks/cn/linux/l-threading.html">Linux 线程模型的比较：LinuxThreads 和 NPTL</a></p>
+<p><a href="http://www.ibm.com/developerworks/cn/linux/l-threading.html">Comparing Linux threading models: LinuxThreads and NPTL</a></p>
 <blockquote>
-<p>LinuxThreads 的限制已经在 NPTL 以及 LinuxThreads 后期的一些版本中得到了克服。例如，最新的 LinuxThreads 实现使用了线程注册来定位线程本地数据；例如在 Intel® 处理器上，它就使用了 %fs 和 %gs 段寄存器来定位访问线程本地数据所使用的虚拟地址。尽管这个结果展示了 LinuxThreads 所采纳的一些修改的改进结果，但是它在更高负载和压力测试中，依然存在很多问题，因为它过分地依赖于一个管理线程，使用它来进行信号处理等操作。<br>
-您应该记住，在使用 LinuxThreads 构建库时，需要使用 -D_REENTRANT 编译时标志。这使得库线程是安全的。<br>
-最后，也许是最重要的事情，请记住 LinuxThreads 项目的创建者已经不再积极更新它了，他们认为 NPTL 会取代 LinuxThreads。<br>
-LinuxThreads 的缺点并不意味着 NPTL 就没有错误。作为一个面向 SMP 的设计，NPTL 也有一些缺点。我曾经看到过在最近的 Red Hat 内核上出现过这样的问题：一个简单线程在单处理器的机器上运行良好，但在 SMP 机器上却挂起了。我相信在 Linux 上还有更多工作要做才能使它具有更好的可伸缩性，从而满足高端应用程序的需求。</p>
+<p>NPTL and some later versions of LinuxThreads have overcome limitations of LinuxThreads. For example, the latest LinuxThreads implementation uses thread registers to locate thread-local data. On Intel® processors, it uses the %fs and %gs segment registers to find the virtual address used to access that data. These changes have improved LinuxThreads, but it still has plenty of problems under heavier loads and in stress tests because it relies too heavily on a manager thread for operations such as signal handling.<br>
+When building a library with LinuxThreads, remember to use the -D_REENTRANT compile-time flag. This makes the library thread-safe.<br>
+Finally, and perhaps most importantly, remember that the creators of LinuxThreads are no longer actively updating it. They expect NPTL to replace it.<br>
+The shortcomings of LinuxThreads don't mean that NPTL is free of bugs. NPTL was designed for SMP, but it has shortcomings too. I've seen a simple thread run fine on a single-processor machine with a recent Red Hat kernel but hang on an SMP machine. I believe there's more work to do on Linux before it scales well enough to meet the needs of high-end applications.</p>
 </blockquote>
 <h2 id="SIGNAL"><a class="header-anchor" href="#SIGNAL"></a>SIGNAL</h2>
 <p><a href="http://programmergamer.blogspot.jp/2013/05/clarification-on-sigint-sigterm-sigkill.html">Clarification on SIGKILL, SIGTERM, SIGINT, SIGQUIT, SIGSTP and SIGHUP</a></p>
@@ -163,40 +166,40 @@ LinuxThreads 的缺点并不意味着 NPTL 就没有错误。作为一个面向 
 <li>SIGHUP Ctrl+D (Hangs up a process when the controlling terminal is disconnected.)</li>
 </ul>
 </blockquote>
-<p><a href="http://www.spongeliu.com/165.html">Linux内核信号处理机制介绍</a></p>
+<p><a href="http://www.spongeliu.com/165.html">How the Linux kernel handles signals</a></p>
 <blockquote>
-<p>如果想要进程捕获某个信号，然后作出相应的处理，就需要注册信号处理函数。同中断类似，内核也为每个进程准备了一个信号向量表,信号向量表中记录着每个信号所对应的处理机制，默认情况下是调用默认处理机制。当进程为某个信号注册了信号处理程序后，发生该信号时，内核就会调用注册的函数。<br>
-信号是异步的，一个进程不可能等待信号的到来，也不知道信号会到来，那么，进程是如何发现和接受信号呢？实际上，信号的接收不是由用户进程来完成的，而是由内核代理。当一个进程P2向另一个进程P1发送信号后，内核接受到信号，并将其放在P1的信号队列当中。当P1再次陷入内核态时，会检查信号队列，并根据相应的信号调取相应的信号处理函数。</p>
+<p>For a process to catch a signal and act on it, it needs to register a signal handler. As with interrupts, the kernel sets up a signal vector table for each process. The table records how to handle each signal. By default, the kernel takes the default action. Once a process registers a handler for a signal, the kernel calls that function when the signal occurs.<br>
+Signals are asynchronous. A process can't sit waiting for a signal, and it doesn't know one is coming. So how does it notice and receive a signal? The kernel receives signals on behalf of the user process. When process P2 sends a signal to process P1, the kernel receives it and puts it in P1's signal queue. When P1 next traps into kernel mode, the kernel checks the queue and calls the handler for the signal.</p>
 </blockquote>
-<h2 id="内核态与用户态"><a class="header-anchor" href="#内核态与用户态"></a><a href="http://jakielong.iteye.com/blog/771663">内核态与用户态</a></h2>
+<h2 id="Kernel-mode-and-user-mode"><a class="header-anchor" href="#Kernel-mode-and-user-mode"></a><a href="http://jakielong.iteye.com/blog/771663">Kernel mode and user mode</a></h2>
 <blockquote>
-<p>Intel x86架构的CPU来说一共有0~3四个特权级，0级最高，3级最低，硬件上在执行每条指令时都会对指令所具有的特权级做相应的检查，相关的概念有CPL、DPL和RPL<br>
-用户态切换到内核态的3种方式：系统调用、异常、外围设备的中断。其中系统调用可以认为是用户进程主动发起的，异常和外围设备中断则是被动的。<br>
-从触发方式上看，可以认为存在前述3种不同的类型，但是从最终实际完成由用户态到内核态的切换操作上来说，涉及的关键步骤是完全一致的，没有任何区别，都相当于执行了一个中断响应的过程，因为系统调用实际上最终是中断机制实现的，而异常和中断的处理机制基本上也是一致的。</p>
-<p>涉及到由用户态切换到内核态的步骤主要包括：</p>
+<p>Intel x86 CPUs have four privilege levels, from 0 to 3. Level 0 is the highest and level 3 the lowest. The hardware checks the privilege level for each instruction it executes. Related concepts include CPL, DPL, and RPL.<br>
+There are three ways to switch from user mode to kernel mode: a system call, an exception, or an interrupt from a peripheral device. The user process can be said to initiate a system call, while exceptions and peripheral interrupts happen to it.<br>
+These are three different triggers, but the steps that switch the processor from user mode to kernel mode are exactly the same. All three amount to responding to an interrupt: system calls ultimately use the interrupt mechanism, and the mechanisms for handling exceptions and interrupts are much the same.</p>
+<p>The main steps in switching from user mode to kernel mode are:</p>
 <ol>
-<li>从当前进程的描述符中提取其内核栈的ss0及esp0信息。</li>
-<li>使用ss0和esp0指向的内核栈将当前进程的cs,eip,eflags,ss,esp信息保存起来，这个过程也完成了由用户栈到内核栈的切换过程，同时保存了被暂停执行的程序的下一条指令。</li>
-<li>将先前由中断向量检索得到的中断处理程序的cs,eip信息装入相应的寄存器，开始执行中断处理程序，这时就转到了内核态的程序执行了。</li>
+<li>Get ss0 and esp0 for the kernel stack from the current process's descriptor.</li>
+<li>Save the current process's cs, eip, eflags, ss, and esp on the kernel stack pointed to by ss0 and esp0. This also switches from the user stack to the kernel stack and saves the address of the next instruction in the suspended program.</li>
+<li>Load the interrupt handler's cs and eip, looked up earlier using the interrupt vector, into the corresponding registers and start executing the handler. The processor is now running kernel-mode code.</li>
 </ol>
-<p>内核态程序执行完毕时如果要从内核态返回用户态，可以通过执行指令iret来完成，指令iret会将先前压栈的进入内核态前的cs,eip,eflags,ss,esp信息从栈里弹出，加载到各个对应的寄存器中，重新开始执行用户态的程序。</p>
-<p>处理器总处于以下状态中的一种：</p>
+<p>When the kernel-mode code finishes, it can return to user mode by executing iret. This instruction pops the cs, eip, eflags, ss, and esp values saved on entry to kernel mode off the stack, loads them into their respective registers, and resumes the user-mode program.</p>
+<p>The processor is always in one of the following states:</p>
 <ol>
-<li>内核态，运行于进程上下文，内核代表进程运行于内核空间；</li>
-<li>内核态，运行于中断上下文，内核代表硬件运行于内核空间；</li>
-<li>用户态，运行于用户空间。</li>
+<li>Kernel mode, in process context: the kernel runs in kernel space on behalf of a process;</li>
+<li>Kernel mode, in interrupt context: the kernel runs in kernel space on behalf of the hardware;</li>
+<li>User mode, running in user space.</li>
 </ol>
 </blockquote>
-<h2 id="系统调用"><a class="header-anchor" href="#系统调用"></a>系统调用</h2>
-<p>strace常用来跟踪进程执行时的系统调用和所接收的信号。 在Linux世界，进程不能直接访问硬件设备，当进程需要访问硬件设备(比如读取磁盘文件，接收网络数据等等)时，必须由用户态模式切换至内核态模式，通过系统调用访问硬件设备。strace可以跟踪到一个进程产生的系统调用,包括参数，返回值，执行消耗的时间。<br>
-GDB则主要依赖一个系统函数ptrace。<br>
-Windows上的替代物则是WinDbg的Logger.exe和wt调试命令，以及Process Monitor则工具。</p>
-<h2 id="中断及IO调度"><a class="header-anchor" href="#中断及IO调度"></a>中断及IO调度</h2>
-<p><a href="http://blog.csdn.net/zqixiao_09/article/details/50876866">Linux 设备驱动开发 —— Tasklets 机制浅析</a></p>
+<h2 id="System-calls"><a class="header-anchor" href="#System-calls"></a>System calls</h2>
+<p>strace is often used to trace the system calls a process makes and the signals it receives as it runs. On Linux, a process can't access hardware devices directly. When it needs to access a device (for example, to read a file from disk or receive data from the network), it must switch from user mode to kernel mode and access the device through a system call. strace can trace the system calls a process makes, including their arguments, return values, and how long they take.<br>
+GDB relies mainly on a system function called ptrace.<br>
+On Windows, alternatives include WinDbg's Logger.exe and wt debugger command, as well as Process Monitor.</p>
+<h2 id="Interrupts-and-I-O-scheduling"><a class="header-anchor" href="#Interrupts-and-I-O-scheduling"></a>Interrupts and I/O scheduling</h2>
+<p><a href="http://blog.csdn.net/zqixiao_09/article/details/50876866">Linux device driver development: A look at tasklets</a></p>
 <blockquote>
-<p>tasklet是I/O驱动程序中实现可延迟函数的首选方法。</p>
+<p>A tasklet is the preferred way to implement deferrable functions in an I/O driver.</p>
 </blockquote>
-<p><a href="http://blog.chinaunix.net/uid-27177626-id-3438994.html">中断处理程序&amp;中断服务例程</a><br>
+<p><a href="http://blog.chinaunix.net/uid-27177626-id-3438994.html">Interrupt handlers and interrupt service routines</a><br>
 <img src="http://blog.chinaunix.net/attachment/201212/13/27177626_1355390534Khaa.png" alt=""></p>
 <p><a href="https://stackoverflow.com/questions/13341870/signals-and-interrupts-a-comparison">Signals and interrupts a comparison</a></p>
 <blockquote>
@@ -205,61 +208,61 @@ Interrupts may be initiated by the CPU (exceptions - e.g.: divide by zero, page 
 Signals may be initiated by the OS kernel (e.g: SIGFPE, SIGSEGV, SIGIO), or by a process(kill()). They are eventually managed by the OS kernel, which delivers them to the target thread/process, invoking either a generic action (ignore, terminate, terminate and dump core) or a process-provided signal handler.<br>
 Hardware interrupts can also generate signals, like a keyboard interrupt generates SIGINT. Thus interrupts and signals are closely tied to each other.</p>
 </blockquote>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/kernel/interrupt/">Linux 2.4.x内核软中断机制</a></p>
-<p><a href="http://blog.csdn.net/zhangskd/article/details/21992933">硬中断、软中断</a></p>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/kernel/interrupt/">Soft interrupts in the Linux 2.4.x kernel</a></p>
+<p><a href="http://blog.csdn.net/zhangskd/article/details/21992933">Hardware interrupts and software interrupts</a></p>
 <blockquote>
-<p>中断：通常被定义成一个事件，该事件改变处理器执行的指令顺序。这样的事件与cpu芯片外部电路产生的电信号相对应。<br>
-中断的产生：每个能够发出中断请求的硬件设备控制器都有一条称为IRQ的输出线（中断线）。所有的IRQ线都与一个中断控制器的输入引脚相连，中断控制器与cpu的intr引脚相连。<br>
-中断向量：每个中断由0-255之间的一个8位数来标识。称为中断向量。<br>
-中断描述符表：IDT是一个系统表，它与每一个中断或者异常向量相联系，每一个向量在表中有相应的中断处理程 序的入口地址。cpu的idtr寄存器执行IDT表的物理基地址。<br>
-硬中断是由硬件产生的，比如，像磁盘，网卡，键盘，时钟等。每个设备或设备集都有它自己的IRQ（中断请求）。基于IRQ，CPU可以将相应的请求分发到对应的硬件驱动上（注：硬件驱动通常是内核中的一个子程序，而不是一个独立的进程）。<br>
-中断的硬件处理：在内核被init进程初始化后，cpu运行在保护模式下。当执行一条指令后，sc和eip这对寄存器包含了下一条将要执行的指令的逻辑地址。在执行这条指令之前，cpu控制单元会检查在运行前一条指令时是否发生了一个中断。如果发生了，cpu控制单元处理中断。<br>
-中断与信号的区别：软中断通常是硬中断服务程序对内核的中断。信号则是由内核或者其他进程对某个进程的中断。<br>
-硬中断可以直接中断CPU。它会引起内核中相关的代码被触发。对于那些需要花费一些时间去处理的进程，中断代码本身也可以被其他的硬中断中断。<br>
-对于时钟中断，内核调度代码会将当前正在运行的进程挂起，从而让其他的进程来运行。它的存在是为了让调度代码（或称为调度器）可以调度多任务。<br>
-软中断的处理非常像硬中断。然而，它们仅仅是由当前正在运行的进程所产生的。<br>
-软中断并不会直接中断CPU。也只有当前正在运行的代码（或进程）才会产生软中断。这种中断是一种需要内核为正在运行的进程去做一些事情（通常为I/O）的请求。有一个特殊的软中断是Yield调用，它的作用是请求内核调度器去查看是否有一些其他的进程可以运行。<br>
-int n - 触发软中断n。相应的中断处理函数的地址为：中断向量表地址 + 4 * n。软件中断处理程序是由操作系统提供的为保证系统异步执行的机制。如在linux下由用户态向内核态转换需要调用0x80软件中断。软中断是实现系统API函数调用的手段。<br>
-中断嵌套：Linux下硬中断是可以嵌套的，但是没有优先级的概念，也就是说任何一个新的中断都可以打断正在执行的中断，但同种中断除外。软中断不能嵌套，但相同类型的软中断可以在不同CPU上并行执行。</p>
+<p>Interrupt: usually defined as an event that changes the order in which the processor executes instructions. Such an event corresponds to an electrical signal from circuitry outside the CPU chip.<br>
+How interrupts are generated: each hardware device controller that can issue an interrupt request has an output line called an IRQ (interrupt line). All IRQ lines connect to input pins on an interrupt controller, which in turn connects to the CPU's intr pin.<br>
+Interrupt vector: each interrupt is identified by an 8-bit number from 0 to 255 called an interrupt vector.<br>
+Interrupt descriptor table: the IDT is a system table with an entry for each interrupt or exception vector. The entry gives the address of the corresponding interrupt handler. The CPU's idtr register points to the physical base address of the IDT.<br>
+Hardware interrupts come from devices such as disks, network cards, keyboards, and clocks. Each device or set of devices has its own IRQ (interrupt request). The CPU uses the IRQ to dispatch the request to the corresponding hardware driver (a hardware driver is usually a subroutine in the kernel, not a separate process).<br>
+How the hardware handles an interrupt: after the init process initializes the kernel, the CPU runs in protected mode. After an instruction executes, the sc and eip register pair holds the logical address of the next instruction. Before executing that instruction, the CPU's control unit checks whether an interrupt occurred while the previous instruction was running. If one did, the control unit handles it.<br>
+Interrupts and signals: a soft interrupt is usually a hardware interrupt service routine interrupting the kernel. A signal is the kernel or another process interrupting a particular process.<br>
+A hardware interrupt can interrupt the CPU directly. This triggers the corresponding kernel code. If the processing takes some time, another hardware interrupt can interrupt the handler itself.<br>
+On a clock interrupt, the kernel's scheduling code suspends the current process so that another process can run. The clock interrupt lets the scheduling code (the scheduler) schedule multiple tasks.<br>
+Software interrupts are handled much like hardware interrupts. However, only the currently running process generates them.<br>
+A software interrupt doesn't interrupt the CPU directly. Only the code (or process) currently running can generate one. It's a request for the kernel to do something (usually I/O) for the running process. One special software interrupt is the Yield call, which asks the kernel scheduler to check whether another process can run.<br>
+int n triggers software interrupt n. The address of the corresponding interrupt handler is: interrupt vector table address + 4 * n. The operating system provides software interrupt handlers so that the system can execute asynchronously. For example, switching from user mode to kernel mode on Linux requires invoking software interrupt 0x80. Software interrupts are a way to implement system API calls.<br>
+Nested interrupts: on Linux, hardware interrupts can nest, but there is no notion of priority. Any new interrupt can interrupt a handler that's already running, unless both interrupts are of the same type. Soft interrupts can't nest, but soft interrupts of the same type can run in parallel on different CPUs.</p>
 </blockquote>
-<h2 id="文件系统"><a class="header-anchor" href="#文件系统"></a>文件系统</h2>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/">Linux 文件系统剖析</a><br>
+<h2 id="File-systems"><a class="header-anchor" href="#File-systems"></a>File systems</h2>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/">Anatomy of the Linux file system</a><br>
 <img src="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/figure1.gif" alt="Linux 文件系统组件的体系结构"></p>
-<p><a href="https://www.ibm.com/developerworks/cn/linux/l-virtual-filesystem-switch/">Linux 虚拟系统文件交换器剖析</a></p>
-<p><a href="http://blog.chinaunix.net/uid-7828352-id-3233062.html">linux文件系统中superblock,inode,dentry及file的关系</a></p>
+<p><a href="https://www.ibm.com/developerworks/cn/linux/l-virtual-filesystem-switch/">Anatomy of the Linux virtual file system switch</a></p>
+<p><a href="http://blog.chinaunix.net/uid-7828352-id-3233062.html">How superblock, inode, dentry, and file relate in the Linux file system</a></p>
 <blockquote>
-<p>需要注意的几点如下所示：</p>
+<p>A few things to note:</p>
 <ol>
-<li>进程每打开一个文件，就会有一个file结构与之对应。同一个进程可以多次打开同一个文件而得到多个不同的file结构，file结构描述被打开文件的属性，如文件的当前偏移量等信息。</li>
-<li>两个不同的file结构可以对应同一个dentry结构。进程多次打开同一个文件时，对应的只有一个dentry结构。Dentry结构存储目录项和对应文件（inode）的信息。</li>
-<li>在存储介质中，每个文件对应唯一的inode结点，但是每个文件又可以有多个文件名。即可以通过不同的文件名访问同一个文件。这里多个文件名对应一个文件的关系在数据结构中表示就是dentry和inode的关系。</li>
-<li>Inode中不存储文件的名字，它只存储节点号；而dentry则保存有名字和与其对应的节点号，所以就可以通过不同的dentry访问同一个inode。</li>
-<li>不同的dentry则是同个文件链接（ln命令）来实现的。</li>
+<li>Every time a process opens a file, it gets a corresponding file structure. A process can open the same file several times and get a different file structure each time. The file structure describes properties of the open file, such as its current offset.</li>
+<li>Two different file structures can refer to the same dentry structure. When a process opens the same file several times, there is only one corresponding dentry. The dentry structure holds information about the directory entry and the corresponding file (inode).</li>
+<li>On the storage medium, each file has a unique inode, but it can have several names. You can access the same file under different names. The relationship between multiple names and one file is represented in the data structures by the relationship between dentry and inode.</li>
+<li>The inode doesn't store the file name, only the inode number. The dentry stores the name and its corresponding inode number, so different dentries can give access to the same inode.</li>
+<li>You get these different dentries by linking to the same file (the ln command).</li>
 </ol>
 </blockquote>
 <p><a href="https://superuser.com/questions/303040/how-do-file-permissions-apply-to-symlinks">How do file permissions apply to symlinks?</a><br>
-macos不考虑，一般的linux在chmod符号链接时其实作用于指向的文件本身，但chmod在有些情况下是会跳过涉及符号链接的情况的。</p>
+Leaving macOS aside, on a typical Linux system, running chmod on a symbolic link changes the permissions on the file it points to, though chmod skips symbolic links in some circumstances.</p>
 <p><a href="https://unix.stackexchange.com/questions/12769/symbolic-link-permissions">Symbolic link permissions</a><br>
-权限是记录在inode上的，符号链接最终指向的也是同一个inode。</p>
-<p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">EXT2 文件系统</a></p>
+Permissions are recorded in the inode, and the symbolic link ultimately points to that same inode.</p>
+<p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">The EXT2 file system</a></p>
 <blockquote>
-<p>我们将 inode 与 block 区块用图解来说明一下，如下图所示，文件系统先格式化出 inode 与 block 的区块，假设某一个文件的属性与权限数据是放置到 inode 4 号(下图较小方格内)，而这个 inode 记录了文件数据的实际放置点为 2, 7, 13, 15 这四个 block 号码，此时我们的操作系统就能够据此来排列磁盘的阅读顺序，可以一口气将四个 block 内容读出来！ 那么数据的读取就如同下图中的箭头所指定的模样了。<br>
+<p>The diagram below shows how inodes and blocks work. Formatting the file system sets aside space for inodes and blocks. Suppose a file's attributes and permissions are stored in inode 4 (one of the smaller squares below). The inode records where the file data lives: blocks 2, 7, 13, and 15. The operating system can use those numbers to plan the order of disk reads and read the contents of all four blocks in one go! The arrows show how the data is read.<br>
 <img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="inode/block 数据存取示意图"></p>
-<p>这种数据存取的方法我们称为索引式文件系统(indexed allocation)。那有没有其他的惯用文件系统可以比较一下啊？ 有的，那就是我们惯用的闪盘(闪存)，闪盘使用的文件系统一般为 FAT 格式。FAT 这种格式的文件系统并没有 inode 存在，所以 FAT 没有办法将这个文件的所有 block 在一开始就读取出来。每个 block 号码都记录在前一个 block 当中， 他的读取方式有点像底下这样：<br>
+<p>A file system that accesses data this way uses indexed allocation. Is there another common file system we can compare it with? Yes: the flash drives (flash memory) we use generally have a FAT file system. FAT has no inodes, so it can't read all of a file's blocks in one go from the start. Each block number is recorded in the previous block. Reading looks something like this:<br>
 <img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="FAT文件系统数据存取示意图"><br>
-上图中我们假设文件的数据依序写入1-&gt;7-&gt;4-&gt;15号这四个 block 号码中， 但这个文件系统没有办法一口气就知道四个 block 的号码，他得要一个一个的将 block 读出后，才会知道下一个 block 在何处。 如果同一个文件数据写入的 block 分散的太过厉害时，则我们的磁盘读取头将无法在磁盘转一圈就读到所有的数据， 因此磁盘就会多转好几圈才能完整的读取到这个文件的内容！</p>
-<p>常常会听到所谓的『碎片整理』吧？ 需要碎片整理的原因就是文件写入的 block 太过于离散了，此时文件读取的效能将会变的很差所致。 这个时候可以透过碎片整理将同一个文件所属的 blocks 汇整在一起，这样数据的读取会比较容易啊！ 想当然尔，FAT 的文件系统需要经常的碎片整理一下，那么 Ext2 是否需要磁盘重整呢？</p>
-<p>由于 Ext2 是索引式文件系统，基本上不太需要常常进行碎片整理的。但是如果文件系统使用太久， 常常删除/编辑/新增文件时，那么还是可能会造成文件数据太过于离散的问题，此时或许会需要进行重整一下的。</p>
+In the diagram above, suppose the file data was written to four blocks in the order 1-&gt;7-&gt;4-&gt;15. The file system doesn't know all four block numbers up front. It has to read each block to find out where the next one is. If the blocks for one file are scattered too widely, the disk head can't read all the data in a single revolution. The disk has to spin several more times to read the whole file!</p>
+<p>You've probably heard the term &quot;defragmentation.&quot; When the blocks a file is written to are too widely scattered, reading the file gets very slow. That's why defragmentation is needed. It brings the blocks belonging to the same file together so the data is easier to read. So a FAT file system needs regular defragmentation. What about Ext2?</p>
+<p>Since Ext2 uses indexed allocation, it generally doesn't need frequent defragmentation. But if a file system has been in use for a long time and files are often deleted, edited, or added, file data can still end up scattered too widely. Then it might need defragmenting.</p>
 </blockquote>
-<p><a href="http://blog.csdn.net/cywosp/article/details/38965239">每天进步一点点——Linux中的文件描述符与打开文件之间的关系</a><br>
+<p><a href="http://blog.csdn.net/cywosp/article/details/38965239">A little progress every day: How file descriptors relate to open files in Linux</a><br>
 <img src="http://img.blog.csdn.net/20140831224917875?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvY3l3b3Nw/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt=""></p>
-<p>SUID(Set UID)是让执行一个可执行程序的process拥有owner的权限，如passwd程序修改/etc/passwd文件。<br>
-SGID(Set GID)可以设置在目录上，也可以设置在文件上。设置在目录上是强制本目录下新建的（一级）文件和（一级）目录的group自动变为该目录的group。而设置在文件上，则是让执行一个可执行程序的process拥有该目录group的权限。<br>
-SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目录只有owner和root可以删除。</p>
-<p>Linux的chattr和lsattr可以达到和NTFS权限一样复杂的功能。</p>
-<p>The difference between fsync() and fdatasync() is that the later does not necessarily update the meta-data associated with a file – such as the “last modified” date – but only the file data.</p>
+<p>SUID (Set UID) gives a process running an executable the permissions of the executable's owner. For example, passwd uses it to modify /etc/passwd.<br>
+SGID (Set GID) can be set on a directory or a file. On a directory, it forces files and subdirectories created directly inside it to inherit its group. On a file, it gives a process running the executable the permissions of the directory's group.<br>
+SBIT (Sticky Bit) is set on a directory. Only the owner and root can delete files and subdirectories directly inside it.</p>
+<p>Linux's chattr and lsattr can provide controls as complex as NTFS permissions.</p>
+<p>The difference between fsync() and fdatasync() is that the later does not necessarily update the meta-data associated with a file – such as the &quot;last modified&quot; date – but only the file data.</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/en/linux-process-kernel-and-file-system-summary/">https://xnerv.wang/en/linux-process-kernel-and-file-system-summary/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/linux-process-kernel-and-file-system-summary/">https://xnerv.wang/en/linux-process-kernel-and-file-system-summary/</a></p>
 </div>
   <nav class="post-nav">
     <a class="post-nav-older" href="/en/everything-you-never-wanted-to-know-about-dlls-cn/" rel="prev">
@@ -268,7 +271,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
     </a>
     <a class="post-nav-newer" href="/en/all-truths-about-python-encoding-problem/" rel="next">
       <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 49</span>
-      <span class="post-nav-title" lang="zh-Hans">彻底研究Python的编码问题</span>
+      <span class="post-nav-title">A Thorough Study of Python&#39;s Encoding Problems</span>
     </a>
   </nav>
 </article>
