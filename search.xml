@@ -877,6 +877,313 @@
       </tags>
   </entry>
   <entry>
+    <title>【Agent Plus 系列 ②】主管：让一个对话照看其他对话</title>
+    <url>/agent-plus-supervisor/</url>
+    <content><![CDATA[<blockquote>
+<p>本系列涉及三个 VS Code 插件，每个都在 GitHub、VS Code 市场和 Open VSX 上：</p>
+<ul>
+<li><strong>Claude Code Plus</strong> — <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a></li>
+<li><strong>Codex Plus</strong> — <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a></li>
+<li><strong>OpenCode Agent Plus</strong> — <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a></li>
+</ul>
+</blockquote>
+<p>同时开着好几个 Claude Code 对话，有的还分在这台机器上不同的 VS Code 窗口里，想知道哪个在等你批准、哪个做完了，就得一个个切过去看。Supervisor（主管）是 Claude Code Plus 的功能：让一个 Claude Code 对话替你照看其他几个，并在你和它们之间两头传话。</p>
+<p>要让一个对话当主管，把它切到前台，在 VS Code 窗口底部的 Supervisor 面板里勾选你要它管的其他对话。主管还是一个普通的 Claude Code 对话，可以照常问它自己手上的事，它也有自己的 <a href="/agent-plus-work-plan/">Work plan（工作计划）</a>。</p>
+<p>下面讲的是 Claude Code Plus 1.13.0 和 Agent Plus 1.13.0。装 Claude Code Plus 时会连带装上它依赖的 Agent Plus，Conversations（会话列表）和工作计划视图就是 Agent Plus 提供的。整个系列的入口在 <a href="/agent-plus-series/">系列总览</a>，Claude Code Plus 本身的介绍和安装见 <a href="/claude-code-plus/">Claude Code Plus</a>。</p>
+<h2 id="让一个对话当主管"><a class="header-anchor" href="#让一个对话当主管"></a>让一个对话当主管</h2>
+<p>Supervisor 面板在 VS Code 窗口底部的面板区，和 Problems、Output、Terminal 并列。把一个 Claude Code 对话切到前台，在面板里勾上你要它管的其他对话，它就成了这些对话的主管。被勾的对话不必和它在同一个窗口。面板按窗口分组，列出这台机器上每个 VS Code 窗口里打开着的 Claude Code 对话。</p>
+<p>还有主管管着的对话不能当主管，主管自己也不会归别的主管管。所以在面板里，另一个主管那一行的勾选框是灰的，旁边写着 <code>a supervisor</code>。</p>
+<p>除了手动勾选，面板上还有两个开关，可以让主管自动接手对话。已有的勾选不动、只让它自动接手新对话，开 <code>New conversations</code>。</p>
+<table>
+<thead>
+<tr>
+<th>勾法</th>
+<th>已经开着的对话</th>
+<th>之后新开的对话</th>
+<th>还能手动勾吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手动勾选</td>
+<td>只管勾上的</td>
+<td>不会自动加入</td>
+<td>能</td>
+</tr>
+<tr>
+<td><code>All, including new ones</code></td>
+<td>全部，别的主管除外</td>
+<td>全部，别的主管除外</td>
+<td>不能，勾选框不可用</td>
+</tr>
+<tr>
+<td><code>New conversations</code></td>
+<td>原来的勾选不变</td>
+<td>自动加入，当前和以前的主管除外</td>
+<td>能</td>
+</tr>
+</tbody>
+</table>
+<p>两个开关都关着时，一个主管管的最后一个对话被取消勾选，这个主管就不再是主管。</p>
+<p>主管在标签页标题和 <a href="/agent-plus-session-list/">Conversations（会话列表）</a>那一行的标题后面多一个皇冠（👑），一眼能认出哪个对话是主管。皇冠只是显示用的，不会进改名输入框。</p>
+<p>面板每一行都有状态点和状态文字。</p>
+<p><img src="/assets/agent-plus-supervisor/supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管着三个对话，一个在工作，一个在等你批准，一个空闲"></p>
+<p>绿点表示在工作（<code>working</code>），红点表示在等你（<code>waiting for you</code>），没有点是空闲（<code>idle</code>）。会话列表和标签页上用的是同样的点。</p>
+<p>你发给主管的每条消息，Claude Code Plus 都会附上它管的每个对话现在在做什么；问它情况怎样，主管当场读一遍，用一两行说每个对话的情况。</p>
+<h2 id="替你转话"><a class="header-anchor" href="#替你转话"></a>替你转话</h2>
+<p>一个对话被几个主管同时管着时，只有负责它的那个领头主管能给它转话，详见「几个主管管同一个对话：领头与旁观」一节。给主管的消息以 <code>@</code> 加对话名开头，或者明确说让它告诉某个对话一件事，它就会转过去。</p>
+<p>主管不会照抄你的原话，而是用自己的话给那个对话写这条消息：说清「它」指的是谁、那个对话不知道的情况（例如所有 VS Code 窗口刚重启过）、你要它做什么。每个对话单独一条，只有名字、数字、报错这类要原样的内容才照抄。</p>
+<p>消息由那个对话所在窗口的 Claude Code 面板直接发出，不动你在它输入框里打了一半的草稿。那个对话正在工作时，消息像你中途打的一样排队，Claude 在下一步读到。</p>
+<p>面板一时没回应（例如你的 Mac 屏幕关了）时，Claude Code Plus 先把消息留着，等面板恢复后最多每分钟重试一次。同一个主管给同一个对话的新消息会替换留着的那条；30 分钟还没发出去就丢掉，并通知主管一次。</p>
+<p>转过去的消息在那个对话里算你本人的消息，批准计划或批准改动的话也算。不过批准只能原样转，算你的消息也不等于能替你点别的窗口里的确认框，详见「主管不替你做的事」一节。</p>
+<h3 id="收到的对话里看到什么"><a class="header-anchor" href="#收到的对话里看到什么"></a>收到的对话里看到什么</h3>
+<p>Claude 读到的消息，第一行写明是哪个主管（标题和会话号）发的，面板把这行藏起来了。主管自己加的安排、自己查到的事实，要紧跟着标上 <code>（主管的安排）</code> 或 <code>（主管查到的）</code>，英文是 <code>(the supervisor's arrangement)</code> 和 <code>(what the supervisor found)</code>。没有标记的句子都算你说的。</p>
+<p>在收到消息的对话里，这条消息有一层淡紫色底，左边一条紫色竖条；主管自己加的那几句，底色是更浅的一档紫色。</p>
+<p><img src="/assets/agent-plus-supervisor/relayed-message.png" alt="被管对话里一条主管转来的消息：紫色竖条，中文标识，主管自己加的那句底色更浅"></p>
+<p>时间旁边是标识：指南针图标加 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁边是 <code>Open the supervisor ↗</code> 链接，点了打开主管对话；图里是同一个标识的中文版。面板很窄时，标识只剩指南针和标题，链接不显示。</p>
+<p>标识语言由设置项 <code>claudeCodePlus.supervisorBadgeLanguage</code> 决定：默认 <code>auto</code>，VS Code 显示语言是中文时用中文，否则用英文；也可以固定为 <code>chinese</code> 或 <code>english</code>。中文标识是 <code>主管「&lt;标题&gt;」的指示</code>，链接是 <code>打开主管对话 ↗</code>。</p>
+<h3 id="反方向：handoff"><a class="header-anchor" href="#反方向：handoff"></a>反方向：handoff</h3>
+<p>被管对话可以自己判断，把一条不属于它的消息交给主管（handoff）。比如你把话发错了对话，这件事和它手上的活无关，或者别的对话更适合做。你不用另外要求它交。</p>
+<p>主管收到后，先到那个对话里核对你的原话，再把它转给合适的对话或新对话，然后告诉你转去了哪里。原生 Windows 上不送 handoff，见「什么时候通知主管」一节。</p>
+<h2 id="改名、关闭、新开、重开和归档"><a class="header-anchor" href="#改名、关闭、新开、重开和归档"></a>改名、关闭、新开、重开和归档</h2>
+<p>转话之外，主管还能对它管的对话做下面几件事。改名、关闭、重开和归档跟转话一样，只有领头主管能做。</p>
+<table>
+<thead>
+<tr>
+<th>你让主管做的事</th>
+<th>要注意的</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>给它管的对话改名</td>
+<td></td>
+<td>标签页和会话列表里的标题换成新名字</td>
+</tr>
+<tr>
+<td>关掉它管的对话</td>
+<td>对话在工作、在等回答或有<a href="/agent-plus-background-and-alerts/">后台工作</a>时，主管会再问你一次，你同意才关</td>
+<td>只关标签页，不删任何东西，之后能从会话列表重新打开</td>
+</tr>
+<tr>
+<td>在某个项目里开一个新对话</td>
+<td>那个项目要在某个 VS Code 窗口里开着，主管不会去开窗口；它自己提议新开时，要先得到你同意</td>
+<td>带上你给的第一条消息（算你的），新对话归这个主管管</td>
+</tr>
+<tr>
+<td>重新打开一个没有窗口在显示的对话</td>
+<td>正被终端、<code>claude --bg</code> 后台任务或 <code>claude -p</code> worker（非交互运行的 Claude Code 进程）运行着的对话不会打开，否则同一个对话会同时跑两份；主管只告诉你是哪个进程，也不去停它</td>
+<td>打开后把你要给它的消息转过去，对话归这个主管管</td>
+</tr>
+<tr>
+<td>归档它管的对话</td>
+<td>一次最多 50 个；这个请求要你在主管对话里亲手打</td>
+<td>对话从会话列表的分组里移出，并取消置顶；仍能打开、运行，也能取消归档</td>
+</tr>
+</tbody>
+</table>
+<p>归档的效果和在<a href="/agent-plus-session-list/">会话列表</a>里点对话那一行的 <code>Archive</code> 一样。</p>
+<h2 id="什么时候通知主管"><a class="header-anchor" href="#什么时候通知主管"></a>什么时候通知主管</h2>
+<p>被管对话有动静时，Claude Code Plus 先把情况写成一条通知，送进主管对话，这是第一层。通知以 <code>Supervisor notice from Claude Code Plus, not a message from the user</code> 开头，不算你的消息。第二层是主管对你说的话，它读完通知后，只在需要你时才开口。</p>
+<p>在原生 Windows 上，Claude Code Plus 不发通知，也不送 handoff。通知和 handoff 都要投进主管的收件 socket，投递要用 token，而原生 Windows 上这个 token 只有收件的那个会话自己持有。下表说的都是会发通知的情况。</p>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>谁收到</th>
+<th>通知里写什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>被管对话开始等你：权限确认，或工作计划里新加了问你的问题</td>
+<td>领头主管</td>
+<td>等的是哪条命令；问题的原文</td>
+</tr>
+<tr>
+<td>被管对话停下了（判定条件见表后）</td>
+<td>用一条消息开启这一轮的主管，以及自己计划里有一行未关闭、点名这个对话的主管</td>
+<td>它这一轮结束了，以及它现在的状态和正在做的事</td>
+</tr>
+<tr>
+<td>它的 <code>claude --bg</code> 后台会话或 <code>claude -p</code> worker 没做完就结束了</td>
+<td>领头主管</td>
+<td>哪一个没做完就结束了</td>
+</tr>
+<tr>
+<td>停了 20 分钟，计划里还有进行中的行，但没有问题、没有后台工作，也没有设好稍后唤醒自己的定时</td>
+<td>领头主管，每次停下只发一次</td>
+<td>最多五行进行中的行，停下的时间</td>
+</tr>
+<tr>
+<td>你 30 分钟内直接在这个对话里打过字，那一轮结束时，领头主管的计划点名了这个对话，或这个对话有问题要问你</td>
+<td>领头主管</td>
+<td>你打的第一行，加上对话的 brief（摘要和当前进展）；brief 比你的消息旧时换成它回复的开头几行</td>
+</tr>
+<tr>
+<td>Linux 上一个对话被两个进程同时在跑</td>
+<td>领头主管</td>
+<td>两个进程的 pid、启动时间和窗口</td>
+</tr>
+</tbody>
+</table>
+<p>最后一行里，如果旧进程空闲、窗口也已经不在了，Claude Code Plus 会自己把它停掉，再告诉主管。</p>
+<p>表里的“停下”，是指这一轮已经结束、没有剩下的<a href="/agent-plus-background-and-alerts/">后台工作</a>，并且两秒后仍是这样。等这两秒，是为了不把马上接着开下一轮的对话算成停下，比如它正在处理你在它工作时发的消息。</p>
+<h3 id="你会听到什么"><a class="header-anchor" href="#你会听到什么"></a>你会听到什么</h3>
+<p>被管对话每一轮都会知道它的领头主管是谁。它要问你的问题，写进自己的<a href="/agent-plus-work-plan/">工作计划</a>，不去给主管发消息。主管把问题按对话的原话转给你，因为改写时问题里的条件容易丢。对话名做成链接，点一下就跳到那个对话，在别的窗口里也行。</p>
+<p>想在某个对话做完时得到通知，跟主管说一声就行。它会在自己的工作计划里记一行点名那个对话，例如「对话 A 做完后告诉我」；那行没关闭时，被点名的对话一停下，主管就收到通知。</p>
+<p>只有被管对话做完了你在等的事、卡住了或需要你时，主管才开口，普通进展不报。通知里的事既不用你做、也不是你在等的结果时，它只回 <code>[[quiet]]</code> 或一个短横线。显示主管对话的 Claude Code 面板会把这种回复，连同它前面折叠起来的那排工具调用，一起藏掉。</p>
+<p>下图里，被管对话在等你批准运行 <code>npm test</code>，主管收到通知后回了一句，Supervisor 面板里那个对话的一行亮着红点。</p>
+<p><img src="/assets/agent-plus-supervisor/notice-reply.png" alt="被管对话在等你批准运行 npm test，主管收到通知后回了一句；Supervisor 面板里那个对话的一行亮着红点"></p>
+<p>图里没有通知本身。通知是经由主管的收件 socket 送进主管对话的，主管对话的 Claude Code 面板不显示这条通知，只显示主管的回复。</p>
+<h2 id="几个主管管同一个对话：领头与旁观"><a class="header-anchor" href="#几个主管管同一个对话：领头与旁观"></a>几个主管管同一个对话：领头与旁观</h2>
+<p>一个对话可以同时有几个主管。每个面板里的勾选只表示这个主管要不要照看它，在一个面板里勾，不影响别的面板。</p>
+<p>但每个被管对话只有一个领头主管（lead），只有它能对这个对话做事：转话、改名、关闭、重新打开、归档，还有预填一份答案草稿供你审阅，不会替你发出（详见「主管不替你做的事」一节）。</p>
+<p>其余管着它的主管是旁观者（observer），只读这个对话、向你报告它的情况。领头的是新开或重开了这个对话的那个主管；没有的话，是最先管它的那个。被管对话只知道自己的领头主管，不知道有哪些旁观者。</p>
+<p>在一个主管的面板里，它管着的每个对话那一行，勾选框后面写着 <code>Lead</code> 或 <code>Observer</code>。有别的主管也管着这个对话时，行尾还有一个比正文颜色浅的眼睛图标，旁边的数字是其他主管的个数。鼠标停在眼睛上，会列出这些主管的名字并标出谁是 lead，点名字就能打开那个主管的对话。</p>
+<p><img src="/assets/agent-plus-supervisor/observer-panel.png" alt="旁观的那一行：Observer 标签、Lead it from here 按钮，鼠标停在眼睛上时列出领头主管"></p>
+<p>主管转话时还有一道检查。如果另一个主管（例如之前的领头主管）在 30 分钟内给同一个对话发过消息，这一次发送会先被拦下，主管会看到那条早先的消息、是哪个主管发的、过了多久。内容不冲突它就照发，冲突就先问你。</p>
+<h3 id="怎么换领头主管"><a class="header-anchor" href="#怎么换领头主管"></a>怎么换领头主管</h3>
+<p>换领头有四条路。旁观的主管要自己当领头，只有你明确答应才行：你在它这里要求对某个对话做事，你可能本来想在另一个主管的窗口里说，所以接管前先问你。</p>
+<table>
+<thead>
+<tr>
+<th>怎么换</th>
+<th>谁发起</th>
+<th>要你确认吗</th>
+<th>什么时候生效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在旁观主管的面板里点 <code>Lead it from here</code></td>
+<td>你</td>
+<td>要，在确认框里选 <code>Take over</code></td>
+<td>原领头开在窗口里时，等原领头向被管对话发出交接说明，最多 10 分钟；没开着就立即</td>
+</tr>
+<tr>
+<td>在旁观主管的对话里请它接管</td>
+<td>你</td>
+<td>要，它会先问你是否确认接管，你下一条消息明确答应才算</td>
+<td>原领头开在窗口里时，等原领头向被管对话交接，最多 10 分钟；没开着就立即</td>
+</tr>
+<tr>
+<td>原领头的窗口关了 10 分钟，或它被归档</td>
+<td>自动</td>
+<td>不用</td>
+<td>窗口关满 10 分钟或归档时，另一个也管着这个被管对话的主管接任，并收到通知</td>
+</tr>
+<tr>
+<td>让主管把对话移交给另一个 Claude Code 对话，由它当主管</td>
+<td>你，在原主管的对话里亲手打</td>
+<td>你的请求本身就是指令</td>
+<td>移交完成时，接收的主管成为领头</td>
+</tr>
+</tbody>
+</table>
+<p>点 <code>Lead it from here</code> 之后，VS Code 弹出确认框，问要不要让这个主管领头、原来的领头主管变成旁观者：</p>
+<p><img src="/assets/agent-plus-supervisor/take-over-dialog.png" alt="点 Lead it from here 之后 VS Code 弹出的确认框"></p>
+<p>选 <code>Take over</code> 之后，原领头主管如果开在某个窗口里，会先交接：给对话发一条交接说明，写它交代过、还没完成的事，以及从现在起由另一个主管接手。</p>
+<p>移交的接收方可以是一个已有的 Claude Code 对话，也可以是原主管在你指定的项目里新开的对话；一次最多移交 100 个对话。</p>
+<p>原主管<a href="/agent-plus-work-plan/">工作计划</a>里点名这些对话的行（标题、状态、备注）会一起交过去。你不用在接收方打字，也不用动面板；接收的对话如果还不是主管，又有主管管着它，这些主管会先放手，然后它成为主管。</p>
+<h2 id="主管不替你做的事"><a class="header-anchor" href="#主管不替你做的事"></a>主管不替你做的事</h2>
+<p>主管只能把你给过的批准原样转过去，要你本人完成的批准它替不了。</p>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>主管能做的</th>
+<th>你在哪里完成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>你在主管对话里说了你的批准</td>
+<td>原样转过去，在那边算你的话；拿不准你的意思就先问你</td>
+<td>不用再去那个对话说一遍，除非它被拦下（见最后一行）</td>
+</tr>
+<tr>
+<td>那个对话的窗口里弹着权限确认框或表单</td>
+<td>转过去的话答不了它</td>
+<td>你本人在那个窗口里点</td>
+</tr>
+<tr>
+<td>接收方的权限分类器把转来的批准拦下了</td>
+<td>让对话加一行问你，并预填答案草稿，见表下</td>
+<td>你在 Answer 视图（回答视图）里发出</td>
+</tr>
+</tbody>
+</table>
+<p>放宽访问或权限、添加登录凭据或 token、删除东西，接收方的权限分类器可能不认转来的批准，把操作拦下，防的是别的会话冒充你。主管会让那个对话在 Work plan 里加一行问你，批准本身它不改写，也不重发。如果你已经说过自己的意思，主管会在 <a href="/agent-plus-work-plan/">Answer 视图</a> 里预填一份答案草稿。你看过、改过再点 <code>Send</code>，答案才以你的名义发出。</p>
+<p>改主管自己的名单（开始或停止管某个对话、开启或关闭那两个开关）、归档、把对话移交给别的主管，都得是你在主管对话里亲手打的请求。来自通知、handoff、别的会话、子 agent 的不算，你在 Answer 视图里发的回答也不算；主管会告诉你它没改，名单你可以自己在面板里勾。</p>
+<p>转话、改名、开关对话这些命令，Claude Code Plus 只接受主管对话本身发出的，子 agent 和后台 agent 发的会被拒绝。</p>
+<p>任何 agent 都不能删除对话，包括主管，这是有意的设计。只有你能在 Agent Plus 的 Conversations（会话列表）里手动删。主管能做的是归档，归档的效果见「改名、关闭、新开、重开和归档」一节的表。</p>
+<h2 id="在-Codex-Plus-和-OpenCode-Agent-Plus-里"><a class="header-anchor" href="#在-Codex-Plus-和-OpenCode-Agent-Plus-里"></a>在 Codex Plus 和 OpenCode Agent Plus 里</h2>
+<p>Claude Code Plus 1.13.0 里，只有 Claude Code 对话能当主管。<a href="/opencode-agent-plus/">OpenCode Agent Plus</a> 的对话能被主管管，但发进它聊天里的只能是普通消息；<a href="/codex-plus/">Codex Plus</a> 里的 Codex 对话既不能当主管，也不能被管。</p>
+<table>
+<thead>
+<tr>
+<th>对话</th>
+<th>能当主管</th>
+<th>能被主管管</th>
+<th>主管能对它做的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>能</td>
+<td>能</td>
+<td>转话、改名、关闭、新开、重新打开、归档、预填答案草稿</td>
+</tr>
+<tr>
+<td>OpenCode Agent Plus</td>
+<td>不能</td>
+<td>能，主管所在的窗口要同时运行 OpenCode Agent Plus 和 Agent Plus 1.5.0 或更新版本</td>
+<td>只发普通消息、预填答案草稿；改名、关闭、重新打开要你在 OpenCode Agent Plus 里做</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>不能</td>
+<td>不能</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>面板把 OpenCode Agent Plus 对话统一放在列表最后，归在 OpenCode Agent Plus 名下。OpenCode Agent Plus 对话在前台时，面板隐藏列表，只说明它不能当主管，要你切到一个 Claude Code 对话再去勾它。</p>
+<p><img src="/assets/agent-plus-supervisor/opencode-in-supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管着两个 OpenCode Agent Plus 对话，它们排在列表最后一组，都标着 Lead"></p>
+<p>主管发给 OpenCode Agent Plus 对话的消息，由 Claude Code Plus 交给 Agent Plus 送进那个对话所在的窗口，在那里算你的消息。主管转来的消息在它的聊天页里也带同样的紫色竖条和标识，见「替你转话」一节。</p>
+<p><img src="/assets/agent-plus-supervisor/opencode-relayed-message.png" alt="OpenCode Agent Plus 聊天页里一条主管转来的消息：紫色竖条，中文标识和「打开主管 ↗」，带（主管的安排）的那句底色更浅"></p>
+<p>给它工作计划里的问题预填答案草稿也可以，草稿由你自己发出。</p>
+<p>它正在等你批准工具或回答问题时不接收主管的消息，主管会告诉你去那个窗口回应。它开始等你或停下时，主管收到通知的条件和 Claude Code 对话一样，原生 Windows 上的例外见「什么时候通知主管」一节。主管还能读它的工作计划、最新回复和你在那里最近打的话。</p>
+<p>提醒和转交的版本要求比被管更高：Agent Plus 1.6.0 或更新版本，加上 1.0.0 之后的 OpenCode Agent Plus。版本够了，被管的 OpenCode Agent Plus 对话每一轮都会被提醒有主管在照看，它开在某个 VS Code 窗口里时，也能把不属于它的消息交给主管。原生 Windows 上这种转交同样不送。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 与 OpenCode Agent Plus：系列总览</a></li>
+<li>主管：让一个对话照看其他对话</li>
+<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒：一眼看出哪个对话在跑、哪个在等你</a></li>
+<li><a href="/agent-plus-session-list/">会话列表：把 Claude Code、Codex 和 OpenCode 的对话放进一个侧栏</a></li>
+<li><a href="/agent-plus-work-plan/">工作计划：长对话不丢主线，各对话的问题集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</a></li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 标签页里和 OpenCode 对话</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-supervisor/">https://xnerv.wang/agent-plus-supervisor/</a></p>
+]]></content>
+      <categories>
+        <category>VS Code 插件</category>
+      </categories>
+      <tags>
+        <tag>Agent Plus</tag>
+        <tag>Claude Code Plus</tag>
+        <tag>Codex Plus</tag>
+        <tag>OpenCode Agent Plus</tag>
+        <tag>Supervisor</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>【Agent Plus 系列 ⑤】工作计划：长对话不丢主线，各对话的问题集中回答</title>
     <url>/agent-plus-work-plan/</url>
     <content><![CDATA[<blockquote>
@@ -1277,343 +1584,6 @@
       </tags>
   </entry>
   <entry>
-    <title>【Agent Plus 系列 ②】主管：让一个对话照看其他对话</title>
-    <url>/agent-plus-supervisor/</url>
-    <content><![CDATA[<blockquote>
-<p>本系列涉及三个 VS Code 插件，每个都在 GitHub、VS Code 市场和 Open VSX 上：</p>
-<ul>
-<li><strong>Claude Code Plus</strong> — <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a></li>
-<li><strong>Codex Plus</strong> — <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a></li>
-<li><strong>OpenCode Agent Plus</strong> — <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a></li>
-</ul>
-</blockquote>
-<p>同时开着好几个 Claude Code 对话，有的还分在这台机器上不同的 VS Code 窗口里，想知道哪个在等你批准、哪个做完了，就得一个个切过去看。Supervisor（主管）是 Claude Code Plus 的功能：让一个 Claude Code 对话替你照看其他几个，并在你和它们之间两头传话。</p>
-<p>要让一个对话当主管，把它切到前台，在 VS Code 窗口底部的 Supervisor 面板里勾选你要它管的其他对话。主管还是一个普通的 Claude Code 对话，可以照常问它自己手上的事，它也有自己的 <a href="/agent-plus-work-plan/">Work plan（工作计划）</a>。</p>
-<p>下面讲的是 Claude Code Plus 1.13.0 和 Agent Plus 1.13.0。装 Claude Code Plus 时会连带装上它依赖的 Agent Plus，Conversations（会话列表）和工作计划视图就是 Agent Plus 提供的。整个系列的入口在 <a href="/agent-plus-series/">系列总览</a>，Claude Code Plus 本身的介绍和安装见 <a href="/claude-code-plus/">Claude Code Plus</a>。</p>
-<h2 id="让一个对话当主管"><a class="header-anchor" href="#让一个对话当主管"></a>让一个对话当主管</h2>
-<p>Supervisor 面板在 VS Code 窗口底部的面板区，和 Problems、Output、Terminal 并列。把一个 Claude Code 对话切到前台，在面板里勾上你要它管的其他对话，它就成了这些对话的主管。被勾的对话不必和它在同一个窗口。面板按窗口分组，列出这台机器上每个 VS Code 窗口里打开着的 Claude Code 对话。</p>
-<p>还有主管管着的对话不能当主管，主管自己也不会归别的主管管。所以在面板里，另一个主管那一行的勾选框是灰的，旁边写着 <code>a supervisor</code>。</p>
-<p>除了手动勾选，面板上还有两个开关，可以让主管自动接手对话。已有的勾选不动、只让它自动接手新对话，开 <code>New conversations</code>。</p>
-<table>
-<thead>
-<tr>
-<th>勾法</th>
-<th>已经开着的对话</th>
-<th>之后新开的对话</th>
-<th>还能手动勾吗</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>手动勾选</td>
-<td>只管勾上的</td>
-<td>不会自动加入</td>
-<td>能</td>
-</tr>
-<tr>
-<td><code>All, including new ones</code></td>
-<td>全部，别的主管除外</td>
-<td>全部，别的主管除外</td>
-<td>不能，勾选框不可用</td>
-</tr>
-<tr>
-<td><code>New conversations</code></td>
-<td>原来的勾选不变</td>
-<td>自动加入，当前和以前的主管除外</td>
-<td>能</td>
-</tr>
-</tbody>
-</table>
-<p>两个开关都关着时，一个主管管的最后一个对话被取消勾选，这个主管就不再是主管。</p>
-<p>主管在标签页标题和 <a href="/agent-plus-session-list/">Conversations（会话列表）</a>那一行的标题后面多一个皇冠（👑），一眼能认出哪个对话是主管。皇冠只是显示用的，不会进改名输入框。</p>
-<p>面板每一行都有状态点和状态文字。</p>
-<p><img src="/assets/agent-plus-supervisor/supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管着三个对话，一个在工作，一个在等你批准，一个空闲"></p>
-<p>绿点表示在工作（<code>working</code>），红点表示在等你（<code>waiting for you</code>），没有点是空闲（<code>idle</code>）。会话列表和标签页上用的是同样的点。</p>
-<p>你发给主管的每条消息，Claude Code Plus 都会附上它管的每个对话现在在做什么；问它情况怎样，主管当场读一遍，用一两行说每个对话的情况。</p>
-<h2 id="替你转话"><a class="header-anchor" href="#替你转话"></a>替你转话</h2>
-<p>一个对话被几个主管同时管着时，只有负责它的那个领头主管能给它转话，详见「几个主管管同一个对话：领头与旁观」一节。给主管的消息以 <code>@</code> 加对话名开头，或者明确说让它告诉某个对话一件事，它就会转过去。</p>
-<p>主管不会照抄你的原话，而是用自己的话给那个对话写这条消息：说清「它」指的是谁、那个对话不知道的情况（例如所有 VS Code 窗口刚重启过）、你要它做什么。每个对话单独一条，只有名字、数字、报错这类要原样的内容才照抄。</p>
-<p>消息由那个对话所在窗口的 Claude Code 面板直接发出，不动你在它输入框里打了一半的草稿。那个对话正在工作时，消息像你中途打的一样排队，Claude 在下一步读到。</p>
-<p>面板一时没回应（例如你的 Mac 屏幕关了）时，Claude Code Plus 先把消息留着，等面板恢复后最多每分钟重试一次。同一个主管给同一个对话的新消息会替换留着的那条；30 分钟还没发出去就丢掉，并通知主管一次。</p>
-<p>转过去的消息在那个对话里算你本人的消息，批准计划或批准改动的话也算。不过批准只能原样转，算你的消息也不等于能替你点别的窗口里的确认框，详见「主管不替你做的事」一节。</p>
-<h3 id="收到的对话里看到什么"><a class="header-anchor" href="#收到的对话里看到什么"></a>收到的对话里看到什么</h3>
-<p>Claude 读到的消息，第一行写明是哪个主管（标题和会话号）发的，面板把这行藏起来了。主管自己加的安排、自己查到的事实，要紧跟着标上 <code>（主管的安排）</code> 或 <code>（主管查到的）</code>，英文是 <code>(the supervisor's arrangement)</code> 和 <code>(what the supervisor found)</code>。没有标记的句子都算你说的。</p>
-<p>在收到消息的对话里，这条消息有一层淡紫色底，左边一条紫色竖条；主管自己加的那几句，底色是更浅的一档紫色。</p>
-<p><img src="/assets/agent-plus-supervisor/relayed-message.png" alt="被管对话里一条主管转来的消息：紫色竖条，中文标识，主管自己加的那句底色更浅"></p>
-<p>时间旁边是标识：指南针图标加 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁边是 <code>Open the supervisor ↗</code> 链接，点了打开主管对话；图里是同一个标识的中文版。面板很窄时，标识只剩指南针和标题，链接不显示。</p>
-<p>标识语言由设置项 <code>claudeCodePlus.supervisorBadgeLanguage</code> 决定：默认 <code>auto</code>，VS Code 显示语言是中文时用中文，否则用英文；也可以固定为 <code>chinese</code> 或 <code>english</code>。中文标识是 <code>主管「&lt;标题&gt;」的指示</code>，链接是 <code>打开主管对话 ↗</code>。</p>
-<h3 id="反方向：handoff"><a class="header-anchor" href="#反方向：handoff"></a>反方向：handoff</h3>
-<p>被管对话可以自己判断，把一条不属于它的消息交给主管（handoff）。比如你把话发错了对话，这件事和它手上的活无关，或者别的对话更适合做。你不用另外要求它交。</p>
-<p>主管收到后，先到那个对话里核对你的原话，再把它转给合适的对话或新对话，然后告诉你转去了哪里。原生 Windows 上不送 handoff，见「什么时候通知主管」一节。</p>
-<h2 id="改名、关闭、新开、重开和归档"><a class="header-anchor" href="#改名、关闭、新开、重开和归档"></a>改名、关闭、新开、重开和归档</h2>
-<p>转话之外，主管还能对它管的对话做下面几件事。改名、关闭、重开和归档跟转话一样，只有领头主管能做。</p>
-<table>
-<thead>
-<tr>
-<th>你让主管做的事</th>
-<th>要注意的</th>
-<th>结果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>给它管的对话改名</td>
-<td></td>
-<td>标签页和会话列表里的标题换成新名字</td>
-</tr>
-<tr>
-<td>关掉它管的对话</td>
-<td>对话在工作、在等回答或有<a href="/agent-plus-background-and-alerts/">后台工作</a>时，主管会再问你一次，你同意才关</td>
-<td>只关标签页，不删任何东西，之后能从会话列表重新打开</td>
-</tr>
-<tr>
-<td>在某个项目里开一个新对话</td>
-<td>那个项目要在某个 VS Code 窗口里开着，主管不会去开窗口；它自己提议新开时，要先得到你同意</td>
-<td>带上你给的第一条消息（算你的），新对话归这个主管管</td>
-</tr>
-<tr>
-<td>重新打开一个没有窗口在显示的对话</td>
-<td>正被终端、<code>claude --bg</code> 后台任务或 <code>claude -p</code> worker（非交互运行的 Claude Code 进程）运行着的对话不会打开，否则同一个对话会同时跑两份；主管只告诉你是哪个进程，也不去停它</td>
-<td>打开后把你要给它的消息转过去，对话归这个主管管</td>
-</tr>
-<tr>
-<td>归档它管的对话</td>
-<td>一次最多 50 个；这个请求要你在主管对话里亲手打</td>
-<td>对话从会话列表的分组里移出，并取消置顶；仍能打开、运行，也能取消归档</td>
-</tr>
-</tbody>
-</table>
-<p>归档的效果和在<a href="/agent-plus-session-list/">会话列表</a>里点对话那一行的 <code>Archive</code> 一样。</p>
-<h2 id="什么时候通知主管"><a class="header-anchor" href="#什么时候通知主管"></a>什么时候通知主管</h2>
-<p>被管对话有动静时，Claude Code Plus 先把情况写成一条通知，送进主管对话，这是第一层。通知以 <code>Supervisor notice from Claude Code Plus, not a message from the user</code> 开头，不算你的消息。第二层是主管对你说的话，它读完通知后，只在需要你时才开口。</p>
-<p>在原生 Windows 上，Claude Code Plus 不发通知，也不送 handoff。通知和 handoff 都要投进主管的收件 socket，投递要用 token，而原生 Windows 上这个 token 只有收件的那个会话自己持有。下表说的都是会发通知的情况。</p>
-<table>
-<thead>
-<tr>
-<th>情形</th>
-<th>谁收到</th>
-<th>通知里写什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>被管对话开始等你：权限确认，或工作计划里新加了问你的问题</td>
-<td>领头主管</td>
-<td>等的是哪条命令；问题的原文</td>
-</tr>
-<tr>
-<td>被管对话停下了（判定条件见表后）</td>
-<td>用一条消息开启这一轮的主管，以及自己计划里有一行未关闭、点名这个对话的主管</td>
-<td>它这一轮结束了，以及它现在的状态和正在做的事</td>
-</tr>
-<tr>
-<td>它的 <code>claude --bg</code> 后台会话或 <code>claude -p</code> worker 没做完就结束了</td>
-<td>领头主管</td>
-<td>哪一个没做完就结束了</td>
-</tr>
-<tr>
-<td>停了 20 分钟，计划里还有进行中的行，但没有问题、没有后台工作，也没有设好稍后唤醒自己的定时</td>
-<td>领头主管，每次停下只发一次</td>
-<td>最多五行进行中的行，停下的时间</td>
-</tr>
-<tr>
-<td>你 30 分钟内直接在这个对话里打过字，那一轮结束时，领头主管的计划点名了这个对话，或这个对话有问题要问你</td>
-<td>领头主管</td>
-<td>你打的第一行，加上对话的 brief（摘要和当前进展）；brief 比你的消息旧时换成它回复的开头几行</td>
-</tr>
-<tr>
-<td>Linux 上一个对话被两个进程同时在跑</td>
-<td>领头主管</td>
-<td>两个进程的 pid、启动时间和窗口</td>
-</tr>
-</tbody>
-</table>
-<p>最后一行里，如果旧进程空闲、窗口也已经不在了，Claude Code Plus 会自己把它停掉，再告诉主管。</p>
-<p>表里的“停下”，是指这一轮已经结束、没有剩下的<a href="/agent-plus-background-and-alerts/">后台工作</a>，并且两秒后仍是这样。等这两秒，是为了不把马上接着开下一轮的对话算成停下，比如它正在处理你在它工作时发的消息。</p>
-<h3 id="你会听到什么"><a class="header-anchor" href="#你会听到什么"></a>你会听到什么</h3>
-<p>被管对话每一轮都会知道它的领头主管是谁。它要问你的问题，写进自己的<a href="/agent-plus-work-plan/">工作计划</a>，不去给主管发消息。主管把问题按对话的原话转给你，因为改写时问题里的条件容易丢。对话名做成链接，点一下就跳到那个对话，在别的窗口里也行。</p>
-<p>想在某个对话做完时得到通知，跟主管说一声就行。它会在自己的工作计划里记一行点名那个对话，例如「对话 A 做完后告诉我」；那行没关闭时，被点名的对话一停下，主管就收到通知。</p>
-<p>只有被管对话做完了你在等的事、卡住了或需要你时，主管才开口，普通进展不报。通知里的事既不用你做、也不是你在等的结果时，它只回 <code>[[quiet]]</code> 或一个短横线。显示主管对话的 Claude Code 面板会把这种回复，连同它前面折叠起来的那排工具调用，一起藏掉。</p>
-<p>下图里，被管对话在等你批准运行 <code>npm test</code>，主管收到通知后回了一句，Supervisor 面板里那个对话的一行亮着红点。</p>
-<p><img src="/assets/agent-plus-supervisor/notice-reply.png" alt="被管对话在等你批准运行 npm test，主管收到通知后回了一句；Supervisor 面板里那个对话的一行亮着红点"></p>
-<p>图里没有通知本身。通知是经由主管的收件 socket 送进主管对话的，主管对话的 Claude Code 面板不显示这条通知，只显示主管的回复。</p>
-<h2 id="几个主管管同一个对话：领头与旁观"><a class="header-anchor" href="#几个主管管同一个对话：领头与旁观"></a>几个主管管同一个对话：领头与旁观</h2>
-<p>一个对话可以同时有几个主管。每个面板里的勾选只表示这个主管要不要照看它，在一个面板里勾，不影响别的面板。</p>
-<p>但每个被管对话只有一个领头主管（lead），只有它能对这个对话做事：转话、改名、关闭、重新打开、归档，还有预填一份答案草稿供你审阅，不会替你发出（详见「主管不替你做的事」一节）。</p>
-<p>其余管着它的主管是旁观者（observer），只读这个对话、向你报告它的情况。领头的是新开或重开了这个对话的那个主管；没有的话，是最先管它的那个。被管对话只知道自己的领头主管，不知道有哪些旁观者。</p>
-<p>在一个主管的面板里，它管着的每个对话那一行，勾选框后面写着 <code>Lead</code> 或 <code>Observer</code>。有别的主管也管着这个对话时，行尾还有一个比正文颜色浅的眼睛图标，旁边的数字是其他主管的个数。鼠标停在眼睛上，会列出这些主管的名字并标出谁是 lead，点名字就能打开那个主管的对话。</p>
-<p><img src="/assets/agent-plus-supervisor/observer-panel.png" alt="旁观的那一行：Observer 标签、Lead it from here 按钮，鼠标停在眼睛上时列出领头主管"></p>
-<p>主管转话时还有一道检查。如果另一个主管（例如之前的领头主管）在 30 分钟内给同一个对话发过消息，这一次发送会先被拦下，主管会看到那条早先的消息、是哪个主管发的、过了多久。内容不冲突它就照发，冲突就先问你。</p>
-<h3 id="怎么换领头主管"><a class="header-anchor" href="#怎么换领头主管"></a>怎么换领头主管</h3>
-<p>换领头有四条路。旁观的主管要自己当领头，只有你明确答应才行：你在它这里要求对某个对话做事，你可能本来想在另一个主管的窗口里说，所以接管前先问你。</p>
-<table>
-<thead>
-<tr>
-<th>怎么换</th>
-<th>谁发起</th>
-<th>要你确认吗</th>
-<th>什么时候生效</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>在旁观主管的面板里点 <code>Lead it from here</code></td>
-<td>你</td>
-<td>要，在确认框里选 <code>Take over</code></td>
-<td>原领头开在窗口里时，等原领头向被管对话发出交接说明，最多 10 分钟；没开着就立即</td>
-</tr>
-<tr>
-<td>在旁观主管的对话里请它接管</td>
-<td>你</td>
-<td>要，它会先问你是否确认接管，你下一条消息明确答应才算</td>
-<td>原领头开在窗口里时，等原领头向被管对话交接，最多 10 分钟；没开着就立即</td>
-</tr>
-<tr>
-<td>原领头的窗口关了 10 分钟，或它被归档</td>
-<td>自动</td>
-<td>不用</td>
-<td>窗口关满 10 分钟或归档时，另一个也管着这个被管对话的主管接任，并收到通知</td>
-</tr>
-<tr>
-<td>让主管把对话移交给另一个 Claude Code 对话，由它当主管</td>
-<td>你，在原主管的对话里亲手打</td>
-<td>你的请求本身就是指令</td>
-<td>移交完成时，接收的主管成为领头</td>
-</tr>
-</tbody>
-</table>
-<p>点 <code>Lead it from here</code> 之后，VS Code 弹出确认框，问要不要让这个主管领头、原来的领头主管变成旁观者：</p>
-<p><img src="/assets/agent-plus-supervisor/take-over-dialog.png" alt="点 Lead it from here 之后 VS Code 弹出的确认框"></p>
-<p>选 <code>Take over</code> 之后，原领头主管如果开在某个窗口里，会先交接：给对话发一条交接说明，写它交代过、还没完成的事，以及从现在起由另一个主管接手。</p>
-<p>移交的接收方可以是一个已有的 Claude Code 对话，也可以是原主管在你指定的项目里新开的对话；一次最多移交 100 个对话。</p>
-<p>原主管<a href="/agent-plus-work-plan/">工作计划</a>里点名这些对话的行（标题、状态、备注）会一起交过去。你不用在接收方打字，也不用动面板；接收的对话如果还不是主管，又有主管管着它，这些主管会先放手，然后它成为主管。</p>
-<h2 id="主管不替你做的事"><a class="header-anchor" href="#主管不替你做的事"></a>主管不替你做的事</h2>
-<p>主管只能把你给过的批准原样转过去，要你本人完成的批准它替不了。</p>
-<table>
-<thead>
-<tr>
-<th>情形</th>
-<th>主管能做的</th>
-<th>你在哪里完成</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>你在主管对话里说了你的批准</td>
-<td>原样转过去，在那边算你的话；拿不准你的意思就先问你</td>
-<td>不用再去那个对话说一遍，除非它被拦下（见最后一行）</td>
-</tr>
-<tr>
-<td>那个对话的窗口里弹着权限确认框或表单</td>
-<td>转过去的话答不了它</td>
-<td>你本人在那个窗口里点</td>
-</tr>
-<tr>
-<td>接收方的权限分类器把转来的批准拦下了</td>
-<td>让对话加一行问你，并预填答案草稿，见表下</td>
-<td>你在 Answer 视图（回答视图）里发出</td>
-</tr>
-</tbody>
-</table>
-<p>放宽访问或权限、添加登录凭据或 token、删除东西，接收方的权限分类器可能不认转来的批准，把操作拦下，防的是别的会话冒充你。主管会让那个对话在 Work plan 里加一行问你，批准本身它不改写，也不重发。如果你已经说过自己的意思，主管会在 <a href="/agent-plus-work-plan/">Answer 视图</a> 里预填一份答案草稿。你看过、改过再点 <code>Send</code>，答案才以你的名义发出。</p>
-<p>改主管自己的名单（开始或停止管某个对话、开启或关闭那两个开关）、归档、把对话移交给别的主管，都得是你在主管对话里亲手打的请求。来自通知、handoff、别的会话、子 agent 的不算，你在 Answer 视图里发的回答也不算；主管会告诉你它没改，名单你可以自己在面板里勾。</p>
-<p>转话、改名、开关对话这些命令，Claude Code Plus 只接受主管对话本身发出的，子 agent 和后台 agent 发的会被拒绝。</p>
-<p>任何 agent 都不能删除对话，包括主管，这是有意的设计。只有你能在 Agent Plus 的 Conversations（会话列表）里手动删。主管能做的是归档，归档的效果见「改名、关闭、新开、重开和归档」一节的表。</p>
-<h2 id="在-Codex-Plus-和-OpenCode-Agent-Plus-里"><a class="header-anchor" href="#在-Codex-Plus-和-OpenCode-Agent-Plus-里"></a>在 Codex Plus 和 OpenCode Agent Plus 里</h2>
-<p>Claude Code Plus 1.13.0 里，只有 Claude Code 对话能当主管。<a href="/opencode-agent-plus/">OpenCode Agent Plus</a> 的对话能被主管管，但发进它聊天里的只能是普通消息；<a href="/codex-plus/">Codex Plus</a> 里的 Codex 对话既不能当主管，也不能被管。</p>
-<table>
-<thead>
-<tr>
-<th>对话</th>
-<th>能当主管</th>
-<th>能被主管管</th>
-<th>主管能对它做的</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td>能</td>
-<td>能</td>
-<td>转话、改名、关闭、新开、重新打开、归档、预填答案草稿</td>
-</tr>
-<tr>
-<td>OpenCode Agent Plus</td>
-<td>不能</td>
-<td>能，主管所在的窗口要同时运行 OpenCode Agent Plus 和 Agent Plus 1.5.0 或更新版本</td>
-<td>只发普通消息、预填答案草稿；改名、关闭、重新打开要你在 OpenCode Agent Plus 里做</td>
-</tr>
-<tr>
-<td>Codex</td>
-<td>不能</td>
-<td>不能</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>面板把 OpenCode Agent Plus 对话统一放在列表最后，归在 OpenCode Agent Plus 名下。OpenCode Agent Plus 对话在前台时，面板隐藏列表，只说明它不能当主管，要你切到一个 Claude Code 对话再去勾它。</p>
-<p><img src="/assets/agent-plus-supervisor/opencode-in-supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管着两个 OpenCode Agent Plus 对话，它们排在列表最后一组，都标着 Lead"></p>
-<p>主管发给 OpenCode Agent Plus 对话的消息，由 Claude Code Plus 交给 Agent Plus 送进那个对话所在的窗口，在那里算你的消息。主管转来的消息在它的聊天页里也带同样的紫色竖条和标识，见「替你转话」一节。</p>
-<p><img src="/assets/agent-plus-supervisor/opencode-relayed-message.png" alt="OpenCode Agent Plus 聊天页里一条主管转来的消息：紫色竖条，中文标识和「打开主管 ↗」，带（主管的安排）的那句底色更浅"></p>
-<p>给它工作计划里的问题预填答案草稿也可以，草稿由你自己发出。</p>
-<p>它正在等你批准工具或回答问题时不接收主管的消息，主管会告诉你去那个窗口回应。它开始等你或停下时，主管收到通知的条件和 Claude Code 对话一样，原生 Windows 上的例外见「什么时候通知主管」一节。主管还能读它的工作计划、最新回复和你在那里最近打的话。</p>
-<p>提醒和转交的版本要求比被管更高：Agent Plus 1.6.0 或更新版本，加上 1.0.0 之后的 OpenCode Agent Plus。版本够了，被管的 OpenCode Agent Plus 对话每一轮都会被提醒有主管在照看，它开在某个 VS Code 窗口里时，也能把不属于它的消息交给主管。原生 Windows 上这种转交同样不送。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 与 OpenCode Agent Plus：系列总览</a></li>
-<li>主管：让一个对话照看其他对话</li>
-<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒：一眼看出哪个对话在跑、哪个在等你</a></li>
-<li><a href="/agent-plus-session-list/">会话列表：把 Claude Code、Codex 和 OpenCode 的对话放进一个侧栏</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：长对话不丢主线，各对话的问题集中回答</a></li>
-<li><a href="/claude-code-plus/">Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</a></li>
-<li><a href="/codex-plus/">Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</a></li>
-<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 标签页里和 OpenCode 对话</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-supervisor/">https://xnerv.wang/agent-plus-supervisor/</a></p>
-]]></content>
-      <categories>
-        <category>VS Code 插件</category>
-      </categories>
-      <tags>
-        <tag>Agent Plus</tag>
-        <tag>Claude Code Plus</tag>
-        <tag>Codex Plus</tag>
-        <tag>OpenCode Agent Plus</tag>
-        <tag>Supervisor</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>【美国生活】不知不觉到西雅图已经一年多了。。。</title>
-    <url>/americanlife-arrived1year/</url>
-    <content><![CDATA[<p>不知不觉，从去年9月到西雅图开始工作，到现在已经过去一年多了。2019年这一页又即将翻过去，想着应该留下一些文字记录过去这一年多的生活上的总结和感受，但却总是因为工作上的忙碌而一直未能动笔。不过幸而在年关将至之前顺利地完成了职级晋级，终于能够将久悬的心放下来。因此就简略地做一些记录吧，为了也许能够看到这一篇小文的朋友们。</p>
-<p>在2016年拿到驾照后，在国内开车的次数，用一只手来数都嫌多。在去年上飞机前的一个月，找同事陪练了一天并且终于第一次上了高架桥，之后又陆陆续续练过一两次，然后就直接从美国开始了我的新手驾驶生涯。得益于之前在上海的计时制驾校的严格训练，虽然从驾校毕业后的两年内没开过几次车，但技术上还是能过关的，要面对的主要是内心的恐惧，尤其是作为一名新手驾驶，却要在疯狂的美国道路上狂奔。。。</p>
-<p>但总的而言，在西雅图开车虽然速度快，大多数普通马路时速是40英里（64公里），高速则是60英里（96公里）起步，但是因为美国人整体素质高一点，所以在开车上整体还是比国内省心一点的，也少见行人乱穿马路这种行为。开车时看见行人也会主动礼让，交叉路口的优先顺序也有明确的规定，听见消防车的声音马上想的第一件事情是靠边停让出道路。在Redmond和Kirkland这种郊区地方，也不用担心停车位的问题，这个即使是在上海郊区也是个奢望。但是总体而言，我觉得这个还是大西雅图地区人口密度比较小的原因。在西雅图市区，或者在纽约这样的大城市，停车和堵车的问题和国内比应该也是半斤八两。人口密度一大，各种问题都会随之而来。</p>
-<p>然后就谈到美国的手机信号问题。网络上的言论倾向于两个极端化。要么就是将美国描述成天堂，仿佛来了美国就是重新投胎做了生活的主人。要么就是将美国描述成地狱，正所谓自由美利坚枪战每一天。情绪化是人类的特权，但也往往让大量的时间浪费在一些仿佛形而上学但又毫无意义的争论上面。美国的手机信号以及网络覆盖的确不如中国，稍微人烟稀少的地方，基本上就没有4G信号了。如果是周末去一些周边几十英里内的森林中的湖泊或者山峰，基本上连通讯信号也没了。所以没错，为什么美剧和美国电影中的主角们经常没有信号（例如《致命ID》中那个在motel到处找手机信号最后惨死的女演员），因为手机没信号就是美国人民的生活常态。基站一般只有人口稍微多的地方才会有，而4G信号基本只有城区才有。公知们可能会说这恰好是自由民主的体现。。。但说到底的确还是造成了生活上的不便，至少是习惯了国内生活的人的不便。</p>
-<p>因此，在导航地图app上的选择就是一件需要慎重考量的事情了。国内的百度地图在西雅图的市区好像也能导航，虽然基本上只有一些大的地标，很多地标都是缺失的。谷歌地图应该是很多人的选择，而且谷歌地图支持离线地图，在美国这个信号覆盖率还不如中国小区植被覆盖率的国家，离线地图能救你的命，因此我强烈推荐一定要安装并保持更新本地区的离线地图。但谷歌地图的最大问题，在于提示不及时和不够详细。如果用惯了百度地图等国内地图的小伙伴，应该很清楚国内的地图导航，会细致到应该走哪条道，还有多远要出高速，从哪个出口出。来西雅图后的前两个月，我也是用谷歌地图导航，好几次都是app提示我应该下高速时，我已经差不多快过这个高速出口了，并且此时我正在最左侧车道上。。。</p>
-<p>因此在有网络信号的地方，我还是建议用苹果地图。苹果地图在导航体验上更接近于国内的地图app，提示详细且及时，能避免很多开错路的情况。尤其是西雅图城区的错综复杂的道路情况，即使是在美国住了五、六年的老司机，用谷歌地图还是时常开错路。但苹果地图最大的问题在于不支持离线地图，在没有网络信号的地方没法导航。所以一旦出了城区，还是需要配合谷歌地图使用的。</p>
-<p>然后再谈谈关于美国的车险。西雅图这边的车险是每半年重新续期。作为刚来美国的人，因为驾驶记录为0，所以车险费用比较高。我选的是Progressive，原因一方面是这是几家大保险公司之一，一方面是压根就几家保险公司愿意和我这个新人签保险合同，而Progressive是这几家中价格最低的（虽然也很贵）。从网上看到的经验，以及自己的亲身体验，每半年可以尝试重新quote一次，即使是和同一家保险公司quote。我第一次续期时Progressive给了一个续期价，我抱着试一试的心态重新quote了一把，结果发现比给的续期价还便宜差不多100刀。。。</p>
-<p>另外就是Progressive的snapshot设备。这是一种插在行车电脑借口上的小设备，用来读取行驶数据，据官方说法是如果驾驶习惯好（没有太多急刹车急加速啥的），下次续费可以有一些费用减免。但我在实际使用半年后，官网虽然提示给了我一百多刀的折扣，但却无法在续费付款时使用，咨询了客服却最终还是不了了之。因此个人建议是可以试试，但不要期待什么，更何况很可能你半年之后重新一quote，会发现还是走重新quote的方式价格更低。</p>
-<p>最后再说说关于美国的医疗。没错，你在国内的网上所了解到的关于美国医疗的负面新闻，大部分都是真的。即使像我这样有非常好的公司医保，预约难，药物贵，还看不好病。所以很多中国人感冒发烧啥的基本就是喝热水躺家里等自愈，或者拖得更严重。我现在还是靠国内出差过来的同事帮我捎带一些国内的抗生素等药品，然后攒一攒病打包等下次回上海治疗。对美国的医疗，我没有任何可以赞美或者持中立态度的方面。</p>
-<p>另外就是推荐另一个博主写的西一列关于来美国就职前后需要准备和知道的一些东西：<a href="http://www.icefish.net/2008/04/03/%e5%be%ae%e8%bd%af%e8%b0%83%e5%8a%a8%e8%a3%85%e5%a4%87%e5%ae%9d%e5%85%b8%e4%b9%8b%e5%89%8d%e8%a8%80-%e7%be%8e%e5%9b%bd%e8%a5%bf%e9%9b%85%e5%9b%beseattleredmond/">微软调动装备宝典</a>。文章还是2008年写的，但是放到今天也依然适用。感觉美国可能跟日本一样，也逐渐陷入社会发展停滞了……</p>
-<p>西雅图有半年的雨季，这半年几乎没法去附近逛逛，除非出远门去其他州。但一旦过了雨季，雷尼尔雪山，奥林匹克国家公园，101公路与漫长海岸，都绝对是在国内生活无法享受到的美景，更不是像十一黄金周那样不管去哪个景点都能看人头。虽然现在正是雨季，但我已经开始期盼明年的旅程了！</p>
-<p><img src="/assets/americanlife-arrived1year/1.jpg" alt=""></p>
-<p><img src="/assets/americanlife-arrived1year/2.jpg" alt=""></p>
-<p><img src="/assets/americanlife-arrived1year/3.jpg" alt=""></p>
-<p><img src="/assets/americanlife-arrived1year/4.jpg" alt=""></p>
-<p><img src="/assets/americanlife-arrived1year/5.jpg" alt=""></p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/americanlife-arrived1year/">https://xnerv.wang/americanlife-arrived1year/</a></p>
-]]></content>
-      <categories>
-        <category>美国生活</category>
-      </categories>
-      <tags>
-        <tag>美国生活</tag>
-        <tag>西雅图</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>【美国生活】跟银行相关的一些豆知识</title>
     <url>/americanlife-bank-bean-knowledge/</url>
     <content><![CDATA[<h2 id="如何完成信用卡开卡奖励任务"><a class="header-anchor" href="#如何完成信用卡开卡奖励任务"></a>如何完成信用卡开卡奖励任务</h2>
@@ -1891,6 +1861,62 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
+    <title>由梦见把笔吞了而想到的</title>
+    <url>/blog-20091125/</url>
+    <content><![CDATA[<style type="text/css">
+#textbody p{
+text-indent: 2em; /*首行缩进*/
+}
+</style>
+<div id="textbody">
+<p>昨夜楼外拆迁工地上的卡车是忙了一宿，可怜我等天生听觉超常感觉灵敏的可怜虫聆听着引擎富有节奏的轰鸣声躺在两米高的床上望着结满蜘蛛丝的天花板一直发呆到凌晨四点然后伴着终于迟来的卡车远去声姗姗入眠。正所谓生前何必久睡死后自会长眠等等之类完全不相干的名言，睡前经历了如果轰轰烈烈的狂风暴雨，也就注定了梦中必定会遇到种种离奇夸张奇妙乱套不可思议无法想象的场景。于是，预言变成了现实，梦中的我好似模仿思想者站在一支笔前石化了若干个小时，然后临近每天早上寝室那位仁兄准时吵醒我的时刻，我终于以迅雷不及掩耳盗铃之势将那支长啥样我等现在已经忘了的笔给吞了下去。嘈杂声，走路声，咆哮声，我醒了。</p>
+<p>洗脸，刷牙，桌下找书，照例空腹以亚音速奔赴教室。一路上我小心翼翼地确认着笔还躺在右边口袋里，谆谆告诫自己再穷不能穷教育，再饿不能吞钢笔。坐在教室靠窗那排倒数第二个位置上，心里始终对吞笔一事念念不忘。台上的老师依然是一副菩萨模样苦口婆心地弘扬佛法，台下的芸芸众生早已七零八散东倒西歪欲会周公。唯独我努力瞪着双眼盯着屏幕一动不动。老师估计是很少见这么认真的学生心里正在感叹时运不济命途多舛踏破铁鞋终于寻得一良才正用饱含孺子可教也的眼神普照着我，当然我也不好意思破坏她的意境老实告诉她我正在思考钢笔与油条的相同点与不同点。课间虚心请教了一下盘坐在旁边正在与诸佛祖进行心灵沟通的黄大仙，幸得大仙升仙前给了我一道神谕：“笔者，所以言论抒情沟通也。吞笔，实为苍天有意告之君，知音难觅，知君者已远行，君宜封笔！”。顿时有如醍醐灌顶茅塞顿开，正所谓，听君一席话，胜烧十柱香；有友如大仙者，更夫复何求！</p>
+<p>这是一个礼尚往来的世界...最近好像对这个成语情有独钟，饭前饭后课中课余念念不忘的总是这个词。认识的人向我打招呼，我客气地向他回了一个招呼，这是礼尚往来；不认识的人对我露出微笑，我礼貌地向她表示礼节性的微笑，这还是礼尚往来.聊天是一种礼尚往来，谈心是一种礼尚往来，交往是一种礼尚往来。正如原子构成了这个世界的基本物质一样，礼尚往来支配着这个社会的基本规律。同学之间的礼尚往来，朋友之间的礼尚往来，恋人之间的礼尚往来，一切的一切，不都无一例外地源自礼尚往来，归于礼尚往来么？</p>
+<p>说到这不得不想起寝室某位友人长挂嘴边的那句常常可在我等寝室闻耳的“最爱你的人是我...“。古人云：每逢佳节倍思亲；鄙人云：每逢此时我就疑。可能是被高考数学逼得染上了对没有证明过的命题一律质疑的怪癖，每次听到这首歌我就忧心忡忡，何为最爱？又如何证得自己是”最爱你“的那个人？...看似无解，实则仍无解。故我等建议，诸君之后若有心仪者欲表白，应摒弃“我爱你到永远”等等无法证明的NP完全问题，宜改为“我尽量久地爱你”。天长地久有时尽，海枯石烂未可信，面对此情此景，我唯有高歌一曲：“天冷加衣!”。</p>
+<p>最近突然发现一条生活的经验，听情歌应在离别时。牵手之前，少年不知愁滋味，为赋新词强说愁，实在有大材小用之嫌；分手之后，而今尝尽愁滋味，却道天凉好个秋，此时听伤心曲调实属天时地利人和。所以，为了听到更多的好歌，或者说为了更好地听更多的歌，让我们抓紧时间失恋吧。当然，失恋之前先找个人好好恋爱吧<sub>_</sub></p>
+<p>萝卜白菜，唯我所爱。据说富士山下是最适宜种大白菜的地方，是么？若果真如此，那后半生有望矣。忘得有日能在上下购得一栖息小地，茅屋一间，薄土一块，撒得大小白菜种子若干，每日浇水施肥，细心呵护，待得白菜成熟日，亦是我等乘风时。所有悲伤，所有快乐，所有过去，所有未来，化作四声大笑，回荡于山腰之侧，神隐于天地之间。</p>
+</div>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091125/">https://xnerv.wang/blog-20091125/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>白色相簿</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>【美国生活】不知不觉到西雅图已经一年多了。。。</title>
+    <url>/americanlife-arrived1year/</url>
+    <content><![CDATA[<p>不知不觉，从去年9月到西雅图开始工作，到现在已经过去一年多了。2019年这一页又即将翻过去，想着应该留下一些文字记录过去这一年多的生活上的总结和感受，但却总是因为工作上的忙碌而一直未能动笔。不过幸而在年关将至之前顺利地完成了职级晋级，终于能够将久悬的心放下来。因此就简略地做一些记录吧，为了也许能够看到这一篇小文的朋友们。</p>
+<p>在2016年拿到驾照后，在国内开车的次数，用一只手来数都嫌多。在去年上飞机前的一个月，找同事陪练了一天并且终于第一次上了高架桥，之后又陆陆续续练过一两次，然后就直接从美国开始了我的新手驾驶生涯。得益于之前在上海的计时制驾校的严格训练，虽然从驾校毕业后的两年内没开过几次车，但技术上还是能过关的，要面对的主要是内心的恐惧，尤其是作为一名新手驾驶，却要在疯狂的美国道路上狂奔。。。</p>
+<p>但总的而言，在西雅图开车虽然速度快，大多数普通马路时速是40英里（64公里），高速则是60英里（96公里）起步，但是因为美国人整体素质高一点，所以在开车上整体还是比国内省心一点的，也少见行人乱穿马路这种行为。开车时看见行人也会主动礼让，交叉路口的优先顺序也有明确的规定，听见消防车的声音马上想的第一件事情是靠边停让出道路。在Redmond和Kirkland这种郊区地方，也不用担心停车位的问题，这个即使是在上海郊区也是个奢望。但是总体而言，我觉得这个还是大西雅图地区人口密度比较小的原因。在西雅图市区，或者在纽约这样的大城市，停车和堵车的问题和国内比应该也是半斤八两。人口密度一大，各种问题都会随之而来。</p>
+<p>然后就谈到美国的手机信号问题。网络上的言论倾向于两个极端化。要么就是将美国描述成天堂，仿佛来了美国就是重新投胎做了生活的主人。要么就是将美国描述成地狱，正所谓自由美利坚枪战每一天。情绪化是人类的特权，但也往往让大量的时间浪费在一些仿佛形而上学但又毫无意义的争论上面。美国的手机信号以及网络覆盖的确不如中国，稍微人烟稀少的地方，基本上就没有4G信号了。如果是周末去一些周边几十英里内的森林中的湖泊或者山峰，基本上连通讯信号也没了。所以没错，为什么美剧和美国电影中的主角们经常没有信号（例如《致命ID》中那个在motel到处找手机信号最后惨死的女演员），因为手机没信号就是美国人民的生活常态。基站一般只有人口稍微多的地方才会有，而4G信号基本只有城区才有。公知们可能会说这恰好是自由民主的体现。。。但说到底的确还是造成了生活上的不便，至少是习惯了国内生活的人的不便。</p>
+<p>因此，在导航地图app上的选择就是一件需要慎重考量的事情了。国内的百度地图在西雅图的市区好像也能导航，虽然基本上只有一些大的地标，很多地标都是缺失的。谷歌地图应该是很多人的选择，而且谷歌地图支持离线地图，在美国这个信号覆盖率还不如中国小区植被覆盖率的国家，离线地图能救你的命，因此我强烈推荐一定要安装并保持更新本地区的离线地图。但谷歌地图的最大问题，在于提示不及时和不够详细。如果用惯了百度地图等国内地图的小伙伴，应该很清楚国内的地图导航，会细致到应该走哪条道，还有多远要出高速，从哪个出口出。来西雅图后的前两个月，我也是用谷歌地图导航，好几次都是app提示我应该下高速时，我已经差不多快过这个高速出口了，并且此时我正在最左侧车道上。。。</p>
+<p>因此在有网络信号的地方，我还是建议用苹果地图。苹果地图在导航体验上更接近于国内的地图app，提示详细且及时，能避免很多开错路的情况。尤其是西雅图城区的错综复杂的道路情况，即使是在美国住了五、六年的老司机，用谷歌地图还是时常开错路。但苹果地图最大的问题在于不支持离线地图，在没有网络信号的地方没法导航。所以一旦出了城区，还是需要配合谷歌地图使用的。</p>
+<p>然后再谈谈关于美国的车险。西雅图这边的车险是每半年重新续期。作为刚来美国的人，因为驾驶记录为0，所以车险费用比较高。我选的是Progressive，原因一方面是这是几家大保险公司之一，一方面是压根就几家保险公司愿意和我这个新人签保险合同，而Progressive是这几家中价格最低的（虽然也很贵）。从网上看到的经验，以及自己的亲身体验，每半年可以尝试重新quote一次，即使是和同一家保险公司quote。我第一次续期时Progressive给了一个续期价，我抱着试一试的心态重新quote了一把，结果发现比给的续期价还便宜差不多100刀。。。</p>
+<p>另外就是Progressive的snapshot设备。这是一种插在行车电脑借口上的小设备，用来读取行驶数据，据官方说法是如果驾驶习惯好（没有太多急刹车急加速啥的），下次续费可以有一些费用减免。但我在实际使用半年后，官网虽然提示给了我一百多刀的折扣，但却无法在续费付款时使用，咨询了客服却最终还是不了了之。因此个人建议是可以试试，但不要期待什么，更何况很可能你半年之后重新一quote，会发现还是走重新quote的方式价格更低。</p>
+<p>最后再说说关于美国的医疗。没错，你在国内的网上所了解到的关于美国医疗的负面新闻，大部分都是真的。即使像我这样有非常好的公司医保，预约难，药物贵，还看不好病。所以很多中国人感冒发烧啥的基本就是喝热水躺家里等自愈，或者拖得更严重。我现在还是靠国内出差过来的同事帮我捎带一些国内的抗生素等药品，然后攒一攒病打包等下次回上海治疗。对美国的医疗，我没有任何可以赞美或者持中立态度的方面。</p>
+<p>另外就是推荐另一个博主写的西一列关于来美国就职前后需要准备和知道的一些东西：<a href="http://www.icefish.net/2008/04/03/%e5%be%ae%e8%bd%af%e8%b0%83%e5%8a%a8%e8%a3%85%e5%a4%87%e5%ae%9d%e5%85%b8%e4%b9%8b%e5%89%8d%e8%a8%80-%e7%be%8e%e5%9b%bd%e8%a5%bf%e9%9b%85%e5%9b%beseattleredmond/">微软调动装备宝典</a>。文章还是2008年写的，但是放到今天也依然适用。感觉美国可能跟日本一样，也逐渐陷入社会发展停滞了……</p>
+<p>西雅图有半年的雨季，这半年几乎没法去附近逛逛，除非出远门去其他州。但一旦过了雨季，雷尼尔雪山，奥林匹克国家公园，101公路与漫长海岸，都绝对是在国内生活无法享受到的美景，更不是像十一黄金周那样不管去哪个景点都能看人头。虽然现在正是雨季，但我已经开始期盼明年的旅程了！</p>
+<p><img src="/assets/americanlife-arrived1year/1.jpg" alt=""></p>
+<p><img src="/assets/americanlife-arrived1year/2.jpg" alt=""></p>
+<p><img src="/assets/americanlife-arrived1year/3.jpg" alt=""></p>
+<p><img src="/assets/americanlife-arrived1year/4.jpg" alt=""></p>
+<p><img src="/assets/americanlife-arrived1year/5.jpg" alt=""></p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/americanlife-arrived1year/">https://xnerv.wang/americanlife-arrived1year/</a></p>
+]]></content>
+      <categories>
+        <category>美国生活</category>
+      </categories>
+      <tags>
+        <tag>美国生活</tag>
+        <tag>西雅图</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>犹怀念雨的印记</title>
     <url>/blog-20091205/</url>
     <content><![CDATA[<style type="text/css">
@@ -1922,32 +1948,6 @@ text-indent: 2em; /*首行缩进*/
 </div>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091205/">https://xnerv.wang/blog-20091205/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>白色相簿</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>由梦见把笔吞了而想到的</title>
-    <url>/blog-20091125/</url>
-    <content><![CDATA[<style type="text/css">
-#textbody p{
-text-indent: 2em; /*首行缩进*/
-}
-</style>
-<div id="textbody">
-<p>昨夜楼外拆迁工地上的卡车是忙了一宿，可怜我等天生听觉超常感觉灵敏的可怜虫聆听着引擎富有节奏的轰鸣声躺在两米高的床上望着结满蜘蛛丝的天花板一直发呆到凌晨四点然后伴着终于迟来的卡车远去声姗姗入眠。正所谓生前何必久睡死后自会长眠等等之类完全不相干的名言，睡前经历了如果轰轰烈烈的狂风暴雨，也就注定了梦中必定会遇到种种离奇夸张奇妙乱套不可思议无法想象的场景。于是，预言变成了现实，梦中的我好似模仿思想者站在一支笔前石化了若干个小时，然后临近每天早上寝室那位仁兄准时吵醒我的时刻，我终于以迅雷不及掩耳盗铃之势将那支长啥样我等现在已经忘了的笔给吞了下去。嘈杂声，走路声，咆哮声，我醒了。</p>
-<p>洗脸，刷牙，桌下找书，照例空腹以亚音速奔赴教室。一路上我小心翼翼地确认着笔还躺在右边口袋里，谆谆告诫自己再穷不能穷教育，再饿不能吞钢笔。坐在教室靠窗那排倒数第二个位置上，心里始终对吞笔一事念念不忘。台上的老师依然是一副菩萨模样苦口婆心地弘扬佛法，台下的芸芸众生早已七零八散东倒西歪欲会周公。唯独我努力瞪着双眼盯着屏幕一动不动。老师估计是很少见这么认真的学生心里正在感叹时运不济命途多舛踏破铁鞋终于寻得一良才正用饱含孺子可教也的眼神普照着我，当然我也不好意思破坏她的意境老实告诉她我正在思考钢笔与油条的相同点与不同点。课间虚心请教了一下盘坐在旁边正在与诸佛祖进行心灵沟通的黄大仙，幸得大仙升仙前给了我一道神谕：“笔者，所以言论抒情沟通也。吞笔，实为苍天有意告之君，知音难觅，知君者已远行，君宜封笔！”。顿时有如醍醐灌顶茅塞顿开，正所谓，听君一席话，胜烧十柱香；有友如大仙者，更夫复何求！</p>
-<p>这是一个礼尚往来的世界...最近好像对这个成语情有独钟，饭前饭后课中课余念念不忘的总是这个词。认识的人向我打招呼，我客气地向他回了一个招呼，这是礼尚往来；不认识的人对我露出微笑，我礼貌地向她表示礼节性的微笑，这还是礼尚往来.聊天是一种礼尚往来，谈心是一种礼尚往来，交往是一种礼尚往来。正如原子构成了这个世界的基本物质一样，礼尚往来支配着这个社会的基本规律。同学之间的礼尚往来，朋友之间的礼尚往来，恋人之间的礼尚往来，一切的一切，不都无一例外地源自礼尚往来，归于礼尚往来么？</p>
-<p>说到这不得不想起寝室某位友人长挂嘴边的那句常常可在我等寝室闻耳的“最爱你的人是我...“。古人云：每逢佳节倍思亲；鄙人云：每逢此时我就疑。可能是被高考数学逼得染上了对没有证明过的命题一律质疑的怪癖，每次听到这首歌我就忧心忡忡，何为最爱？又如何证得自己是”最爱你“的那个人？...看似无解，实则仍无解。故我等建议，诸君之后若有心仪者欲表白，应摒弃“我爱你到永远”等等无法证明的NP完全问题，宜改为“我尽量久地爱你”。天长地久有时尽，海枯石烂未可信，面对此情此景，我唯有高歌一曲：“天冷加衣!”。</p>
-<p>最近突然发现一条生活的经验，听情歌应在离别时。牵手之前，少年不知愁滋味，为赋新词强说愁，实在有大材小用之嫌；分手之后，而今尝尽愁滋味，却道天凉好个秋，此时听伤心曲调实属天时地利人和。所以，为了听到更多的好歌，或者说为了更好地听更多的歌，让我们抓紧时间失恋吧。当然，失恋之前先找个人好好恋爱吧<sub>_</sub></p>
-<p>萝卜白菜，唯我所爱。据说富士山下是最适宜种大白菜的地方，是么？若果真如此，那后半生有望矣。忘得有日能在上下购得一栖息小地，茅屋一间，薄土一块，撒得大小白菜种子若干，每日浇水施肥，细心呵护，待得白菜成熟日，亦是我等乘风时。所有悲伤，所有快乐，所有过去，所有未来，化作四声大笑，回荡于山腰之侧，神隐于天地之间。</p>
-</div>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091125/">https://xnerv.wang/blog-20091125/</a></p>
 ]]></content>
       <categories>
         <category>散文随笔</category>
@@ -2828,484 +2828,6 @@ text-indent: 2em; /*首行缩进*/
       <tags>
         <tag>Agent Plus</tag>
         <tag>Claude Code Plus</tag>
-        <tag>Agent map</tag>
-        <tag>Supervisor</tag>
-        <tag>Work plan</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>【Agent Plus 系列 ⑦】Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</title>
-    <url>/codex-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>本系列涉及三个 VS Code 插件，每个都在 GitHub、VS Code 市场和 Open VSX 上：</p>
-<ul>
-<li><strong>Claude Code Plus</strong> — <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a></li>
-<li><strong>Codex Plus</strong> — <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a></li>
-<li><strong>OpenCode Agent Plus</strong> — <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a></li>
-</ul>
-</blockquote>
-<p>Codex Plus 是一个 VS Code 扩展，给 OpenAI 的 Codex VS Code 扩展（扩展 ID <code>openai.chatgpt</code>）加功能。本文讲 1.10.0，也就是 2026 年 11 月 Open VSX 和 VS Code Marketplace 上的版本。</p>
-<p>装上之后，Codex 里多了几样东西：你自己的发言在对话右边缘排成一列，点一下就跳回那条；显示这个对话<a href="/agent-plus-work-plan/">工作计划</a>的计划条占输入框上方的一行；对话在干活或在等你时，Codex 标签页的 logo 上有一个点，标签页在后台时收到回复，标题后面多一个信封。</p>
-<p>每条消息上方的时间改用你所在的时区，回复旁边还写上下文占用和模型；上下文用量表换成了新的，点一下就像 <code>/compact</code> 一样压缩对话。</p>
-<p>从任一市场装 Codex Plus，它的伴随扩展 Agent Plus 会跟着装上。Codex Plus 启动时自动给 Codex 打补丁，你要做的是信任它装的 hooks、重载一次窗口，细节见「安装与撤销」一节。为什么做这几个插件、它们彼此是什么关系，见<a href="/agent-plus-series/">系列总览</a>。</p>
-<p><img src="/assets/codex-plus/overview.png" alt="左边是 Agent Plus 的 Work plan 视图，列着给记账小工具 expense-tracker 加“导入银行流水”功能的工作计划，右边是 Codex 的对话标签页。"></p>
-<h2 id="安装与撤销"><a class="header-anchor" href="#安装与撤销"></a>安装与撤销</h2>
-<h3 id="安装"><a class="header-anchor" href="#安装"></a>安装</h3>
-<p>两个市场都能装：<a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a> 和 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code Marketplace</a>。扩展名是 Codex Plus，ID 是 <code>xnervwang.codex-plus</code>。</p>
-<p>Codex Plus 的 <code>package.json</code> 声明依赖两个扩展：<code>openai.chatgpt</code>（Codex）和 <code>xnervwang.agent-plus</code>（Agent Plus）。从市场装 Codex Plus 时，VS Code 会把 Agent Plus 一起装上。源码在 <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a>。在 Remote SSH 窗口里用时，Codex Plus 和 Agent Plus 都装在远端。</p>
-<p>Codex Plus 启动时不会先问你，直接把工作计划插件装进 Codex，并修改 Codex 已安装的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code> 这三个文件。Codex Plus 的 README 把这些修改叫作补丁（the patch）；Codex 页面、输入框和标签页上画出来的东西，大多要靠它。</p>
-<ol>
-<li>Codex 问你要不要信任工作计划插件的 hooks 时，选信任。hooks 是 Codex 在固定时机运行的脚本，比如你发出一条消息时，或者 Codex 做完一轮（turn）时。一轮就是你的一条消息加上 Codex 为它做的全部工作。也可以以后在 Codex 的 Settings &gt; Hooks 里信任。</li>
-<li>弹出重载窗口的提示后，点一次就行。Codex 的页面会一直运行它打开时那份脚本，所以补丁要重载窗口才生效。</li>
-</ol>
-<p>在 VS Code 的受限模式（Restricted Mode）下，Codex Plus 不会往 Codex 里装东西或写文件，补丁也不会打。</p>
-<h3 id="检查与排错"><a class="header-anchor" href="#检查与排错"></a>检查与排错</h3>
-<p><code>Codex Plus: Show Status</code> 往 Codex Plus 的输出面板写一份报告，列出装了什么、补丁打在哪里、在 Agent Plus 登记了什么。报告里还会说明你装的 Codex 构建有没有被这个版本的 Codex Plus 核对过。附加功能被关掉、补丁被移除、插件装了却没加载、缺 Python 时，也会写明。</p>
-<p>Agent Plus 的 Work plan（工作计划）视图顶上的提示一次只显示一个问题，先显示下表里排在前面的；问题解决后提示消失。</p>
-<table>
-<thead>
-<tr>
-<th>提示说的问题</th>
-<th>点它会做什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>安装失败</td>
-<td>重试安装</td>
-</tr>
-<tr>
-<td>找不到 Python</td>
-<td>Windows 上下载 Python 并重装插件；其他系统上，在你装好 Python 3.7 或更高版本之后重装插件</td>
-</tr>
-<tr>
-<td>hooks 还没被信任</td>
-<td>信任 hooks</td>
-</tr>
-</tbody>
-</table>
-<p>工作计划插件的 hooks 和它的 MCP 服务需要 Python 3.7 或更高版本。找不到 Python 时，插件照样装进 Codex，但不带 hooks、MCP 服务和 skill，工作计划会一直是空的。Windows 上按 <code>py -3</code>、<code>python</code>、<code>python3</code> 的顺序找，其他系统是 <code>python3</code>、<code>python</code>。</p>
-<p>在 Windows 上点「找不到 Python」那条提示，Codex Plus 会把 <a href="http://python.org">python.org</a> 的嵌入版 Python（11 MB）下载到自己的存储目录，核对事先记录的 SHA-256，再重装插件。它不做系统级安装，你点按钮之前也不会下载任何东西。<a href="http://python.org">python.org</a> 只为 Windows 发布嵌入版，其他系统得自己装 Python 3，装好后点那条提示重装插件，也可以直接运行 <code>Codex Plus: Install the Work Plan Plugin into Codex</code>。</p>
-<h3 id="更新"><a class="header-anchor" href="#更新"></a>更新</h3>
-<p>Codex 大约每周发一个新构建。对 Codex Plus 没核对过的构建，只要补丁要改的每一处都能找到，照样打补丁；缺一处就不打。这时 <code>Codex Plus: Show Status</code> 里会写明，还会弹一条提示，说这个 Codex 版本还不支持。提示文字跟随 VS Code 的显示语言，有英文、简体中文和繁体中文三种。点提示上的 Show Details，就会运行 <code>Codex Plus: Show Status</code>。</p>
-<p>Codex Plus 自己更新后，几秒内会用新补丁覆盖 Codex 里的旧补丁，并弹出重载窗口的提示，点一下就行。你移除过补丁的话，更新后仍然不会打。补丁写在这台机器上所有窗口共用的那份 Codex 里，别的窗口下次获得焦点时也会提示重载一次。</p>
-<h3 id="关掉、移除补丁和卸载"><a class="header-anchor" href="#关掉、移除补丁和卸载"></a>关掉、移除补丁和卸载</h3>
-<p>哪些功能能往 Codex 发给模型的内容里加字，由 Agent Plus 的 token 模式设置决定，下表里会用到。</p>
-<table>
-<thead>
-<tr>
-<th>想做什么</th>
-<th>命令或设置</th>
-<th>改变什么</th>
-<th>留下什么</th>
-<th>怎么恢复</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>不再在 Codex 页面和标签页上画 Codex Plus 加的东西</td>
-<td><code>Codex Plus: Turn Off</code>（或 <code>Codex Plus: Toggle On/Off</code>、设置 <code>codexPlus.enabled</code>）</td>
-<td>时间、发言列表、配色、提示音、按钮、用量表、标签页上的点和信封都不再画</td>
-<td>已打的补丁留在 Codex 的文件里；各项设置不变</td>
-<td><code>Codex Plus: Turn On</code></td>
-</tr>
-<tr>
-<td>不让 Codex Plus 往 Codex 发给模型的内容里加字</td>
-<td>把 token 模式（<code>agentPlus.tokenMode</code>）设成 Interface features</td>
-<td>Codex Plus 不再往发给模型的内容里加任何字（见「token 模式」一节）</td>
-<td>工作计划插件、它在 Codex 里的登记、你对它 hooks 的信任</td>
-<td>换回别的档位</td>
-</tr>
-<tr>
-<td>还原 Codex 自己的文件</td>
-<td><code>Codex Plus: Remove the Patch from Codex</code>，然后重载窗口</td>
-<td>还原 Codex 的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code></td>
-<td>Codex Plus 记住你移除过，不会自己再打补丁</td>
-<td><code>Codex Plus: Turn On</code> 或 <code>Codex Plus: Toggle On/Off</code>，会重新打补丁并提示重载</td>
-</tr>
-</tbody>
-</table>
-<p>卸载 Codex Plus 时，Codex 的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code> 也会还原。机器上最后一个装着 Codex Plus 的编辑器卸载它之后，工作计划插件也会从 Codex 里移除。计划在移除前拷到 Codex 主目录（<code>CODEX_HOME</code>，默认 <code>~/.codex</code>）下的 <code>agent-work-plan-plans-&lt;时间&gt;</code>。</p>
-<h2 id="对话页上多出来的东西"><a class="header-anchor" href="#对话页上多出来的东西"></a>对话页上多出来的东西</h2>
-<p><img src="/assets/codex-plus/conversation.png" alt="标有 1 到 6 编号的对话页截图"></p>
-<ol>
-<li>你的消息上方的时间。</li>
-<li>回复上方的时间和回合数据（见「时间和回合数据」）。</li>
-<li>你的消息左侧的竖条和浅色底。</li>
-<li>对话右边缘发言列表的按钮。</li>
-<li>计划条（见「输入框一带」）。</li>
-<li>输入框工具栏里 Codex Plus 加的控件：信息按钮、提示音按钮、上下文用量表和 Agent map 按钮。</li>
-</ol>
-<p>看不到这些变化时，先看「安装与撤销」里的「检查与排错」。</p>
-<h3 id="时间和回合数据"><a class="header-anchor" href="#时间和回合数据"></a>时间和回合数据</h3>
-<p>每条消息、每个回复块上方都有时间，按你自己的时区显示。一轮正在运行时你发出的消息也有。它取代了 Codex 原来显示在回复下方和你消息旁边的时间。</p>
-<p>有没有秒，要看时间是从哪读到的：</p>
-<ul>
-<li>从对话记录读到的，带秒，写成 <code>HH:MM:SS</code>。</li>
-<li>从 Codex 页面上的时钟读到的，只到分钟。</li>
-</ul>
-<p>别的日子的消息，时间以 <code>MM/DD HH:MM:SS</code> 开头，不是今年的还带年份（<code>YYYY/MM/DD</code>）。</p>
-<p>回复的时间旁边写着这轮占上下文窗口的比例、模型和推理强度，比如 <code>14:02:11  ctx 33% · gpt-6.1-sol high</code>。上图里那条回复写的是 <code>11/10 02:03:07 ctx 53% · gpt-6.1-sol ultra</code>。</p>
-<p>Codex 的 &quot;Worked for&quot; 只在回复之前做过事的轮里才有。没有 &quot;Worked for&quot; 的轮，时间后面补上这轮的耗时，比如 <code>14:02:11  9s · ctx 33% · …</code>。</p>
-<p>时间、回合数据、耗时分别对应 <code>codexPlus.timestamps</code>、<code>codexPlus.turnFigures</code>、<code>codexPlus.replyDuration</code>。关掉 <code>codexPlus.turnFigures</code> 时，输入框下方那一行里正在运行的工具调用和仍在运行的命令数也不再显示（见「输入框下方那一行」）。</p>
-<h3 id="你自己的消息"><a class="header-anchor" href="#你自己的消息"></a>你自己的消息</h3>
-<p>对话右边缘有一列，列出你自己的每条消息，每行是时间加开头几个字，也标出 Codex 压缩上下文的位置。压缩（compaction）指上下文快满时，Codex 把之前的对话换成一份摘要。</p>
-<p>点一行就滚到那条消息。用方向键或 <code>,</code> 和 <code>.</code> 一条条走；也能过滤，或直接跳到最上或最下。</p>
-<p>列表宽 280 px，每行 44 个字符，和 Claude Code Plus 的一样。鼠标停在一行上，旁边的框里显示那条消息的时间和前 220 个字符。</p>
-<p>跳过去以后，Codex 的内容还要变动一秒左右，视图在这段时间里固定在那条消息上；一用滚轮、触摸或按键，就不再固定。</p>
-<p>开头几个字是从页面里读的，只显示在页面里，不会发到任何地方。关掉 <code>codexPlus.conversationNavigation</code> 就没有这一列。</p>
-<p><img src="/assets/codex-plus/navigation.png" alt="展开的发言列表里有三条消息，鼠标停在 02:05:36 那条上，左边的框显示它的全文"></p>
-<p>你的消息左侧有一条竖条，用主题的焦点色，再配一层主题蓝色的浅底。竖条和浅底共用一个开关 <code>codexPlus.userMessageEdge</code>，关掉就都没有了。</p>
-<p><code>codexPlus.userMessageColor</code> 设文字颜色，填 CSS 颜色，比如 <code>#90EE90</code>、<code>lightgreen</code>。留空（默认）就用 Codex 的颜色。</p>
-<h3 id="折叠起来的-hook-提示和通知"><a class="header-anchor" href="#折叠起来的-hook-提示和通知"></a>折叠起来的 hook 提示和通知</h3>
-<p>Stop hook 可以给 Codex 一段提示，让它把这轮接着做下去。Codex 把这段提示画在你消息所在的那一侧，下面写着 &quot;Hook feedback&quot;。工作计划插件在一轮结束时就用这个办法提醒 Codex 更新计划，提示有好几行。</p>
-<p>Codex Plus 把这种气泡折成一行暗色的字，去掉气泡底色，也不加你消息的竖条和文字颜色。点这一行展开全文，再点一次折回去。折叠没有单独的开关。</p>
-<p>在对话里用 <code>nohup</code> 或 <code>setsid</code> 把命令放到后台脱离运行，命令停下时，Codex Plus 会往这个对话里排一条通知。对话起的后台 Claude Code 会话（<code>claude --bg</code>）完成、失败、等待回答或停止时也一样。Codex 收到的通知是一条用户消息。通知以 &quot;Codex Plus notice, not a message from the user&quot; 开头，折叠和展开的方式和 Stop hook 的提示一样。</p>
-<p>Codex Plus 靠读 <code>/proc</code> 找到脱离运行的命令，所以脱离命令停下的通知只在 Linux 上有。两种通知都要求 token 模式是 All features，或者是 Custom 并开着 <code>codexPlus.detachedEndNotices</code>，见「token 模式」一节。</p>
-<p><img src="/assets/codex-plus/hook-fold.png" alt="后台 sleep 结束后，Codex Plus 发来的通知折成一行，下面是 Codex 的回复"></p>
-<h3 id="主管发来的消息"><a class="header-anchor" href="#主管发来的消息"></a>主管发来的消息</h3>
-<p>主管（Supervisor）是你指定来照看这个 Codex 对话的另一个对话，比如 Claude Code 里的一个。主管由 Claude Code Plus 管理，Agent Plus 列出每个对话有哪些主管。主管怎么工作见 <a href="/agent-plus-supervisor/">主管</a>。</p>
-<p>主管可以把你的话转给 Codex。Codex Plus 不经过输入框，直接把它当作一条用户消息发出去，所以你在输入框里没写完的草稿不受影响。正在运行的一轮会直接收到这条消息。</p>
-<p>这条消息以 <code>Sent by the supervisor &quot;&lt;title&gt;&quot; (&lt;session id&gt;) for the user:</code> 开头，模型读到的是整条消息，包括这行。页面上 Codex Plus 把这行藏起来，在消息时间下面放一个标记：一个小指南针图标，后面是 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁边是链接 <code>Open the supervisor ↗</code>。中文版写成 <code>主管「&lt;标题&gt;」的指示</code>，旁边是 <code>打开主管 ↗</code>。用哪种语言由 <code>codexPlus.supervisorBadgeLanguage</code> 决定，默认 <code>auto</code>，跟着 VS Code 的显示语言。</p>
-<p><img src="/assets/codex-plus/supervisor.png" alt="标题为 &quot;Weekly review&quot; 的演示主管转来的消息，最后一句带着 (the supervisor's arrangement)，下面是 Codex 的回复"></p>
-<p>点链接，Agent Plus 会在主管所属的 agent（比如 Claude Code）里打开主管的对话。</p>
-<p>主管的消息用紫色竖条和淡紫底，代替你自己消息的竖条和蓝底。主管标成自己的安排或自己查到的结论的那一句，用更深一点的紫色高亮。识别的依据是句末的 <code>(the supervisor's arrangement)</code>、<code>(what the supervisor found)</code>、<code>（主管的安排）</code> 或 <code>（主管查到的）</code>。</p>
-<p>页面宽度在 560 px 以内时（包括窄的 Codex 侧栏），标记只剩指南针和主管标题，链接藏起来，点标记本身就打开主管的对话。</p>
-<h3 id="回复里提到别的对话"><a class="header-anchor" href="#回复里提到别的对话"></a>回复里提到别的对话</h3>
-<p>回复里写到你另一个对话的标题或 ID 时，Codex Plus 把它画成链接，用主题的链接颜色。能链的对话由 Agent Plus 提供。它知道的所有 agent 的对话都算，包括 Claude Code。</p>
-<p>这几类文字不会变成链接：</p>
-<ul>
-<li>当前这个对话。</li>
-<li>&quot;untitled&quot; 和 &quot;New chat&quot; 这类占位标题。</li>
-<li>代码块里的内容。</li>
-<li>已经是链接的文字。</li>
-</ul>
-<p>行内代码里只有对话 ID 能变成链接，标题不行。紧挨着斜杠、或后面跟着文件扩展名的 ID 也不算。</p>
-<p>剩下的文字按下表判断：</p>
-<table>
-<thead>
-<tr>
-<th>写法</th>
-<th>什么时候算</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>写在「和」之间的完整标题</td>
-<td>至少 4 个字符，或至少 2 个中日韩文字</td>
-</tr>
-<tr>
-<td>不加括号的完整标题</td>
-<td>至少 10 个字符宽（一个中日韩文字算两个），前后紧挨着的不是字母或数字</td>
-</tr>
-<tr>
-<td>完整的对话 ID</td>
-<td>除上面排除的以外都算</td>
-</tr>
-<tr>
-<td>对话 ID 的前 8 个字符</td>
-<td>没有别的对话的 ID 以这 8 个字符开头时</td>
-</tr>
-</tbody>
-</table>
-<p>表里这些下限，是为了不让短标题撞上普通的词。</p>
-<p>Codex 写回复的过程中，Codex Plus 不去改动内容。回复写完、Codex 重画之后大约半秒，链接才加上去。</p>
-<p>鼠标停在链接上，悬停框里显示那个对话的标题、所属的 agent、ID 的前 8 个字符和最近一次活跃距今多久。好几个对话同名时，链接打开最近活跃的那个，悬停框列出其余的。</p>
-<p>点链接，通过 Agent Plus 打开那个对话。已经有 VS Code 窗口显示着它，就把那个窗口带到前面。</p>
-<p>链接不往 Codex 发给模型的内容里加任何东西。<code>codexPlus.conversationLinks</code> 默认开着。</p>
-<p><img src="/assets/codex-plus/conversation-links.png" alt="回复里的「Add a dry-run flag to the cleanup script」是同一工作区里另一个演示对话的标题，已经变成链接，鼠标停在上面时弹出悬停框"></p>
-<h3 id="回复里的图片"><a class="header-anchor" href="#回复里的图片"></a>回复里的图片</h3>
-<p>Codex 的 VS Code 面板能显示回复里用绝对本地路径、<code>file://</code> URL 或 <code>data:</code> URL 链接的图片，相对路径显示不出来。</p>
-<p><code>codexPlus.replyImages</code> 开着时（默认开），工作计划插件会在面板里的对话开始时和每次压缩之后，给模型发一段约 450 字符的说明：</p>
-<ul>
-<li>面板能显示图片。</li>
-<li>请把 PNG 或 SVG 存到这个对话的文件夹里，文件名只用 ASCII，回复里用绝对路径链接这个文件。</li>
-<li>网页上的图先下载到那个文件夹。</li>
-</ul>
-<p>token 模式是 Interface features 时不发这段说明，见「token 模式」一节。</p>
-<p>反过来，关掉 <code>codexPlus.replyImages</code> 后，补丁把回复里的图片（网页图片除外）显示成 <code>[Image]</code>，悬停显示路径。之前发过说明的对话，下一条消息会告诉模型面板不再显示图片。</p>
-<p>显示尺寸也改了。Codex 原本把回复里的图片画成最高 10rem 的缩略图，补丁改成按图的原尺寸显示，必要时缩小到 640×480 像素以内，并且不超过面板高度的 70%。</p>
-<p>网页图片一律显示成普通链接，Codex Plus 不去取它。</p>
-<p><img src="/assets/codex-plus/images-in-replies.png" alt="演示对话的回复里直接显示着十月分类开销的柱状图（PNG）"></p>
-<h2 id="输入框一带"><a class="header-anchor" href="#输入框一带"></a>输入框一带</h2>
-<h3 id="计划条"><a class="header-anchor" href="#计划条"></a>计划条</h3>
-<p>工作计划是一列编号行，有的嵌在别的行下面，每行有一个状态，由 Codex 通过工作计划插件的工具维护。完整介绍见<a href="/agent-plus-work-plan/">工作计划</a>。</p>
-<p>计划条在输入框正上方，占一行，和输入框一样宽，计划一变它就更新。没有工作计划的对话没有计划条。它让对话区少占 32 px，不盖住对话，也不盖住 Codex 的提问卡片和审批卡片。</p>
-<p>从左到右依次是：</p>
-<ul>
-<li>列表图标和 “Plan”。</li>
-<li>状态气泡按 doing、waiting、discussing、to do 的顺序排，哪个状态还有未完成的行，就有它的气泡，里面是状态图标和行数。parked 的行没有气泡；全部做完时气泡换成绿色对勾和 “All rows done”。</li>
-<li>“N to decide”：琥珀色底的标签，数这个对话里等你回答的计划问题。</li>
-<li>最后是一个箭头。</li>
-</ul>
-<p>宽度不到 400 px 时（比如在 Codex 侧栏里），省掉 “Plan” 和箭头，“N to decide” 只显示数字。</p>
-<p>鼠标在计划条上停 350 ms，上方弹出一个列表。列表的内容看鼠标停在哪：状态气泡上是这个状态的行，“N to decide” 上是等你回答的问题，其他地方则先给出嵌得最深的那个 doing 行的完整标题，再列最多 30 个未完成的行。</p>
-<p>点计划条，在 Agent Plus 的 Work plan 视图里打开这个对话的计划；点 “N to decide”，打开 Answer 视图（回答视图）里第一个等你回答的问题。</p>
-<p>不想要计划条，把 <code>codexPlus.planBar</code> 关掉。</p>
-<p><img src="/assets/codex-plus/plan-bar.png" alt="演示对话里的计划条：18 行是 to do，1 个问题等你决定"></p>
-<h3 id="信息按钮和提示音"><a class="header-anchor" href="#信息按钮和提示音"></a>信息按钮和提示音</h3>
-<p>信息按钮（i）显示当前对话的下列信息，点哪一项就复制哪一项：</p>
-<ul>
-<li>当前对话的 ID（thread ID）</li>
-<li>这个窗口的 Codex app-server 进程号</li>
-<li>文件夹</li>
-<li>对话日志和它的大小</li>
-<li>上下文窗口用量</li>
-<li>用掉的 token</li>
-<li>账号和 token 模式</li>
-</ul>
-<p><code>codexPlus.infoButton</code> 可以隐藏这个按钮。</p>
-<p>声音用的是 Claude Code Plus 的那三种：一轮结束时是上行，模型提问等你回答时是下行，Codex 停下等你许可时是三个一样长的音。声音在显示这个对话的页面里播放：这个窗口里的 Codex 标签页，或 Codex 侧栏；两边都在显示时只有标签页响。</p>
-<p>信息按钮旁边的音符按钮开关提示音，关着时音符上有一道删除线。<code>codexPlus.chime</code> 关掉提示音本身，<code>codexPlus.chimeButton</code> 只隐藏这个按钮。</p>
-<p>对话停下等你许可时，Agent Plus 里显示为等待中，并弹一条 VS Code 通知（Codex 自己不弹），标签页上也会出现红点（各种标记的意思见下文「标签页」一节）。这条通知可以用 <code>agentPlus.notifications.waiting</code> 关掉。</p>
-<h3 id="上下文用量表和压缩"><a class="header-anchor" href="#上下文用量表和压缩"></a>上下文用量表和压缩</h3>
-<p>用量表在输入框工具栏里、模型选择器的左边，用圆环和百分比表示已用的上下文窗口。它显示时，Codex 自己的用量表会藏起来，一行里只有一个读数。</p>
-<p>鼠标停在上面，悬停框里有：</p>
-<ul>
-<li>用的是哪个上下文窗口、这个窗口大小从哪来</li>
-<li>已用和剩余的 token</li>
-<li>Codex 在哪里自动压缩、还差多远</li>
-<li>对话的输入、缓存输入、输出和推理 token</li>
-<li>模型和推理强度</li>
-<li>自上次压缩以来工作计划往上下文里加的内容（见「token 模式」）：次数、字符数，以及约占已用上下文的比例</li>
-</ul>
-<p>点用量表就立即压缩，发出的请求和 Codex 的 <code>/compact</code> 是同一个。Codex 只在输入框为空时才给你 <code>/compact</code>；用量表不碰输入框，草稿留着。一轮正在运行或正在等审批时点击会被拒绝，Codex 的 <code>/compact</code> 这时也一样。</p>
-<p>用量表上的百分比怎么读：</p>
-<table>
-<thead>
-<tr>
-<th>用量表读数</th>
-<th>意思</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>100%</td>
-<td>Codex 报告的上下文窗口，等于模型完整窗口的 95%</td>
-</tr>
-<tr>
-<td>80% 及以上</td>
-<td>用量表外面加一圈描边（80% 时离自动压缩约 15 个百分点）</td>
-</tr>
-<tr>
-<td>约 94.7%</td>
-<td>Codex 自动压缩，等于模型完整窗口的 90%（Codex 的 <code>config.toml</code> 里的 <code>model_auto_compact_token_limit</code> 更低时以它为准）</td>
-</tr>
-</tbody>
-</table>
-<p>Codex 的用量表和这个可能对不上。Codex 用上一次模型调用的输入加输出去除以窗口，这个只用输入，算法和回复旁边的数一样。这个用量表每 3 秒从对话日志读一次。</p>
-<p><code>codexPlus.contextWindow</code> 可以给你在这个设置里列出的每个模型指定一个上下文窗口，代替 Codex 的默认值。另外两个设置：<code>codexPlus.contextMeter</code> 关掉用量表，Codex 自己的用量表就回来了；<code>codexPlus.lowContextOutline</code> 控制 80% 以上的描边。</p>
-<p><img src="/assets/codex-plus/context-meter.png" alt="用量表的悬停框：model_context_window 在 config.toml 里设为 500.0k，窗口是它的 95%，即 475.0k；已用 57.7k（12%），用到 450.0k（94.7%）时自动压缩"></p>
-<h3 id="Agent-map"><a class="header-anchor" href="#Agent-map"></a>Agent map</h3>
-<p>只要对话有子 agent、唤醒或目标（唤醒和目标见下文），或者对话起的工作还在运行，输入框工具栏里就会出现一个 Agent map 按钮，样子像 Claude Code 的那个，比如 <code>2 agents · 1 detached · 1 terminal · 1 timer · goal</code>，其中 timer 指唤醒。</p>
-<p>按钮上的点：有工作在跑时是绿的，全部结束后变灰；红点表示有子 agent 在等你。</p>
-<p>点按钮打开一个对话框，按 Esc 或点外面关掉。对话框里自上而下的区块如下，空的区块不显示：</p>
-<table>
-<thead>
-<tr>
-<th>区块</th>
-<th>显示什么</th>
-<th>能做什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>This conversation</td>
-<td>对话标题、它标签页上的点、模型、上下文里的 token 数</td>
-<td></td>
-</tr>
-<tr>
-<td>SUB-AGENTS</td>
-<td>每个子 agent 的名字、有没读回复时的信封、上次活跃时间</td>
-<td>点卡片在标签页里打开这个子 agent</td>
-</tr>
-<tr>
-<td>WORK LEFT RUNNING</td>
-<td>脱离运行的命令、后台终端、<code>codex exec</code>、<code>claude -p</code>、<code>claude --bg</code>；标题是命令行，第二行是种类、PID（<code>claude --bg</code> 是任务 ID）和开始时间，还在跑的带绿点</td>
-<td>悬停看完整命令行</td>
-</tr>
-<tr>
-<td>WAKE-UPS</td>
-<td>唤醒提示的第一行、间隔、下次唤醒时间、到期时间</td>
-<td>点卡片看完整提示；Remove 删掉唤醒</td>
-</tr>
-<tr>
-<td>GOAL</td>
-<td>目标的第一行、状态、用掉的 token</td>
-<td>点卡片看完整目标；Pause、Resume、Clear</td>
-</tr>
-</tbody>
-</table>
-<p>唤醒（wake-up）是模型用工作计划插件的 <code>set_wakeup</code> 工具设的：对话空闲时，Codex Plus 按模型定的间隔把一段提示发进对话，让没做完的活接着做。它只在 token 模式是 All features、或 Custom 并开着 <code>codexPlus.wakeUps</code> 时才发（token 模式见后面一节）。</p>
-<p>你让 Codex 在对话里设了目标（goal）后，只要对话空闲且目标还在进行，Codex 就再开一轮。</p>
-<p><img src="/assets/codex-plus/agent-map.png" alt="演示对话的 Agent map，列出一条脱离运行的 sleep 1800 和一个每 60 分钟一次的唤醒（分别在 WORK LEFT RUNNING 和 WAKE-UPS 区块）"></p>
-<p>后台工作和提醒这类 Claude Code Plus、Codex Plus 和 OpenCode Agent Plus 共有的部分，见<a href="/agent-plus-background-and-alerts/">后台工作和提醒</a>。</p>
-<h3 id="输入框下方那一行"><a class="header-anchor" href="#输入框下方那一行"></a>输入框下方那一行</h3>
-<p>对话里 Codex 自己显示正在运行的工具调用的那一行滚出视野后，Codex Plus 在输入框下方加的新行，右端会显示这个工具调用，比如 <code>exec_command running for 2m55s (since 11:11:18)</code>。</p>
-<p>Codex 启动的命令如果还在跑（比如留在后台的构建或 <code>sleep</code>），这里也会计数，直到 Codex 报告进程结束。<code>Codex Plus: Show Status</code> 逐条列出这些命令、开始时间和所属的对话。</p>
-<p>只有工具栏放不下信息按钮、提示音按钮、上下文用量表和 Agent map 按钮这四个控件，输入框里又腾不出单独一行时，它们才会挪到这行。</p>
-<p>这一行归 <code>codexPlus.turnFigures</code> 管，这个设置在上文「时间和回合数据」一节讲过。</p>
-<h2 id="标签页"><a class="header-anchor" href="#标签页"></a>标签页</h2>
-<p>Codex 标签页用对话名当标题，新开的对话也一样。</p>
-<h3 id="状态点和信封"><a class="header-anchor" href="#状态点和信封"></a>状态点和信封</h3>
-<p>Codex 标签页 logo 上的点，颜色和大小跟 Claude Code Plus 的一样。标签页上会出现的标记都在下表里：</p>
-<table>
-<thead>
-<tr>
-<th>标记</th>
-<th>什么时候出现</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>绿点</td>
-<td>一轮正在运行</td>
-</tr>
-<tr>
-<td>绿环</td>
-<td>这一轮结束了，但对话起的工作还在跑</td>
-</tr>
-<tr>
-<td>红点</td>
-<td>在等你的许可或回答；或者一轮在你上一条消息之后往工作计划里加了一个给你的问题，这一轮结束之后</td>
-</tr>
-<tr>
-<td>没有点</td>
-<td>对话停着，logo 是 Codex 原来的样子</td>
-</tr>
-<tr>
-<td>标题后的信封（📩）</td>
-<td>有没读过的回复；它表示未读，和上面几种运行状态无关</td>
-</tr>
-</tbody>
-</table>
-<p>标签页上的点，和这个对话在 Agent Plus 会话列表里那一行的点一致。</p>
-<p>有没读过的回复时，标题末尾加一个信封（📩），浅色主题里换成文本样式的 ✉︎。信封只画在屏幕上，不是对话名的一部分：重命名时输入框里不带信封，你自己输进去的信封也不会存进名字。</p>
-<p>回复所在的一轮结束得比你上次看这个对话更晚，这条回复就算“没读过”。看有两种：有焦点的窗口里显示着它的标签页，或者显示着它的 Codex 侧栏。</p>
-<p><img src="/assets/codex-plus/tabs.png" alt="Codex 标签页的三种状态，自上而下：演示对话正在跑一轮，logo 是绿点；Codex 停下等你允许运行一条命令，变成红点；切到 README.md 后对话在后台结束了一轮，标题后面多了信封。"></p>
-<p>Codex 标签页和 Claude Code 标签页的右键菜单里都有 Rename 和 Mark as Unread。Codex 标签页上的这两个命令，作用于你右键点的那个对话，哪怕当前显示在前面的是别的标签页。</p>
-<h3 id="标签栏按钮和重新打开"><a class="header-anchor" href="#标签栏按钮和重新打开"></a>标签栏按钮和重新打开</h3>
-<p>补丁生效后，编辑器标签栏上的 Codex 按钮换成 Codex Plus 的。默认在标签页里开一个新对话；把 <code>codexPlus.tabBarButton</code> 设成 <code>sidebar</code> 后，改为打开 Codex 侧栏。悬停提示跟着变，设成 <code>sidebar</code> 时是 Open Codex Sidebar，默认的见下图。</p>
-<p><img src="/assets/codex-plus/tab-button.png" alt="鼠标停在标签栏右边的 Codex Plus 按钮上，悬停提示是 “Codex Plus: New Codex Conversation in a Tab”。"></p>
-<p>新对话的标签页按下面的顺序找位置，找到就放进去：</p>
-<ol>
-<li>只有 Codex 标签页的编辑器组</li>
-<li>有 Codex 标签页的编辑器组</li>
-<li>第一个编辑器组</li>
-</ol>
-<p>它不会新开分栏。打过补丁的 <code>Codex: New Codex Agent</code> 命令每次都开一个单独的标签页。</p>
-<p>Ctrl+Shift+T（Mac 上 Cmd+Shift+T）在你最后关掉的是 Codex 标签页时重新打开那个对话，其他情况下仍是 VS Code 自己的 Reopen Closed Editor。不想要这个行为，把 <code>codexPlus.reopenClosedSessionShortcut</code> 关掉。</p>
-<p>VS Code 重新连上远端机器后，有些 Codex 标签页没有被恢复，Codex Plus 会把它们重新打开（<code>codexPlus.reopenDroppedTabs</code>）。</p>
-<p>Codex 自己的报错，Codex Plus 也会处理下面这些：</p>
-<ul>
-<li>Codex 有时报告一个对话 “open in another app”，窗口重载后也会。Codex Plus 替你点这条提示上的 Retry，最多点两分钟。</li>
-<li>Codex Plus 会在同一个标签页里重新加载页面，触发条件是页面的一部分没加载成功，Codex 把整页换成了 “ChatGPT hit a snag”。</li>
-</ul>
-<h3 id="临时对话"><a class="header-anchor" href="#临时对话"></a>临时对话</h3>
-<p>临时对话由 Agent Plus 记录：会话列表的所有视图里都不显示它，你关掉后默认 10 分钟就会去删它，时长由 <code>agentPlus.temporaryConversations.deleteAfterMinutes</code> 设置。</p>
-<p>在标签页里开临时 Codex 对话有两个入口：会话列表里 New 旁边的沙漏，或者 Agent Plus 的 New Temporary Conversation 命令。还没打字，标签页标题就以 ⏳ 开头。不过 Codex 要等你发出第一条消息才给对话分配 ID，Codex Plus 也是这时把它登记成临时对话。Agent Plus 还把它当临时对话时，标题里一直有沙漏，重命名时它不显示，也不存进名字。</p>
-<p><img src="/assets/codex-plus/temporary.png" alt="标签页标题是 ⏳ 加上第一条消息开头的几个字。"></p>
-<p>关掉临时对话时，Agent Plus 弹一条通知。选 Keep 就去掉沙漏，对话变成普通对话。</p>
-<p>不选 Keep，到时间 Codex Plus 要先检查：这个对话和它的子 agent 都没在这个窗口里打开或运行，也没在别的 VS Code 窗口或 Codex 进程里打开。有一条不满足就不删，原因告诉 Agent Plus，之后再试。检查通过后，删掉的是对话和子 agent 的日志，以及工作计划、唤醒等记录。仓库里的文件、对话建的 git worktree、它起的脱离命令和 <code>claude --bg</code> 会话都不动。</p>
-<p>会话列表本身怎么用，见 <a href="/agent-plus-session-list/">会话列表</a> 那篇。</p>
-<h2 id="token-模式"><a class="header-anchor" href="#token-模式"></a>token 模式</h2>
-<p>Codex Plus 往 Codex 发给模型的内容里加的文字，统一由 Agent Plus 的 token 模式管。设置项是 <code>agentPlus.tokenMode</code>，也可以点状态栏里 Agent Plus 的入口来选。一共四档：Interface features、Essential features、All features（默认）和 Custom。</p>
-<p><img src="/assets/codex-plus/token-mode.png" alt="Agent Plus 的 token 模式列表，当前选的是默认的 All features。"></p>
-<p>Codex Plus 和 Agent Plus 在 VS Code 里画出来的东西，都不发给模型。你在 VS Code 里点的操作中，只有两个会让 Codex 调用模型：一个是点用量表压缩，另一个是 Resume Goal（让目标接着跑新的一轮）。</p>
-<table>
-<thead>
-<tr>
-<th>功能</th>
-<th>Interface features</th>
-<th>Essential features</th>
-<th>All features</th>
-<th>Custom</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>工作计划</td>
-<td>关，不加载插件</td>
-<td>开</td>
-<td>开</td>
-<td><code>codexPlus.workPlan</code></td>
-</tr>
-<tr>
-<td>时区说明（见下文）</td>
-<td>关</td>
-<td>开</td>
-<td>开</td>
-<td><code>codexPlus.tellCodexYourTimeZone</code></td>
-</tr>
-<tr>
-<td>对话简报（见下文）</td>
-<td>关</td>
-<td>关</td>
-<td>开</td>
-<td><code>codexPlus.conversationBrief</code></td>
-</tr>
-<tr>
-<td>唤醒</td>
-<td>关</td>
-<td>关</td>
-<td>开</td>
-<td><code>codexPlus.wakeUps</code></td>
-</tr>
-<tr>
-<td>脱离运行的命令结束、<code>claude --bg</code> 会话变化时的通知</td>
-<td>关</td>
-<td>关</td>
-<td>开</td>
-<td><code>codexPlus.detachedEndNotices</code>（两种通知共用）</td>
-</tr>
-<tr>
-<td>回复里图片的说明</td>
-<td>关，不加载插件</td>
-<td>跟着 <code>codexPlus.replyImages</code>（不受档位开关）</td>
-<td>跟着 <code>codexPlus.replyImages</code>（不受档位开关）</td>
-<td><code>codexPlus.replyImages</code></td>
-</tr>
-</tbody>
-</table>
-<p>Custom 那一列写的是各项对应的设置名，选了 Custom 才由它们决定开关。除了图片说明那一行，在别的档位下这些设置不起作用，切换档位也不会改动它们的值。</p>
-<p>计划里有没完成的行时，每条消息都会带上工作计划的文字：</p>
-<ul>
-<li>工作计划文字第一次出现的那条消息，以及每次压缩后的第一条消息，附完整版：各个状态是什么意思，怎么改一行。</li>
-<li>之后计划的行有变化时，带上没完成的行，前面加个简短的头。</li>
-<li>行都没变时，消息只带一行字：doing 和 waiting 各有几行，后面跟着计划文件的路径。</li>
-</ul>
-<p>整块文字最多 6,000 个字符。</p>
-<p>Codex 跑在另一台机器上时，时区说明由工作计划插件发出，内容是你的时区、那台机器的时区和当前时间。自上次压缩以来，Codex 自己的页面如果已经给过你的时区，就不再发这段说明。</p>
-<p>对话简报（brief）是 Codex 为每个对话写的摘要和现状，token 模式是 All features、或是 Custom 并开着 <code>codexPlus.conversationBrief</code> 时才写。想看某个对话的简报，在 Agent Plus 面板的 Conversations（会话列表）里点它，简报显示在 Answer 视图（回答视图）里。</p>
-<p>每一项最多加多少字符，列在 Codex Plus 仓库的 <a href="https://github.com/xnervwang/vscode-codex-plus/blob/v1.10.0/docs/token-costs.md"><code>docs/token-costs.md</code></a>。</p>
-<h2 id="和另外两个插件共用的功能"><a class="header-anchor" href="#和另外两个插件共用的功能"></a>和另外两个插件共用的功能</h2>
-<p>Codex Plus 把 Codex 的对话放进 Agent Plus 的 Conversations 和 Work plan 视图。Claude Code Plus 和 OpenCode Agent Plus 也用 Agent Plus，所以下面的功能三个插件里都有，各有一篇文章：</p>
-<ul>
-<li><a href="/agent-plus-supervisor/">Supervisor（主管）</a>：让一个对话照看别的对话，替你把话转给它们。</li>
-<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒</a>：后台对话在干活、干完、等你时，状态分别显示在哪里。</li>
-<li><a href="/agent-plus-session-list/">Conversations（会话列表）</a>：在同一个列表里找这个工作区各个 agent 的对话。</li>
-<li><a href="/agent-plus-work-plan/">Work plan（工作计划）</a>：看对话的计划，其中的问题也在这里回答。</li>
-</ul>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 与 OpenCode Agent Plus：系列总览</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒：一眼看出哪个对话在跑、哪个在等你</a></li>
-<li><a href="/agent-plus-session-list/">会话列表：把 Claude Code、Codex 和 OpenCode 的对话放进一个侧栏</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：长对话不丢主线，各对话的问题集中回答</a></li>
-<li><a href="/claude-code-plus/">Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</a></li>
-<li>Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</li>
-<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 标签页里和 OpenCode 对话</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
-]]></content>
-      <categories>
-        <category>VS Code 插件</category>
-      </categories>
-      <tags>
-        <tag>Agent Plus</tag>
-        <tag>Codex Plus</tag>
         <tag>Agent map</tag>
         <tag>Supervisor</tag>
         <tag>Work plan</tag>
@@ -4764,6 +4286,534 @@ Zdzisław Beksiński (24 February 1929 – 21 February 2005) was a renowned Poli
       </tags>
   </entry>
   <entry>
+    <title>【Agent Plus 系列 ⑦】Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</title>
+    <url>/codex-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>本系列涉及三个 VS Code 插件，每个都在 GitHub、VS Code 市场和 Open VSX 上：</p>
+<ul>
+<li><strong>Claude Code Plus</strong> — <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a></li>
+<li><strong>Codex Plus</strong> — <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a></li>
+<li><strong>OpenCode Agent Plus</strong> — <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a></li>
+</ul>
+</blockquote>
+<p>Codex Plus 是一个 VS Code 扩展，给 OpenAI 的 Codex VS Code 扩展（扩展 ID <code>openai.chatgpt</code>）加功能。本文讲 1.10.0，也就是 2026 年 11 月 Open VSX 和 VS Code Marketplace 上的版本。</p>
+<p>装上之后，Codex 里多了几样东西：你自己的发言在对话右边缘排成一列，点一下就跳回那条；显示这个对话<a href="/agent-plus-work-plan/">工作计划</a>的计划条占输入框上方的一行；对话在干活或在等你时，Codex 标签页的 logo 上有一个点，标签页在后台时收到回复，标题后面多一个信封。</p>
+<p>每条消息上方的时间改用你所在的时区，回复旁边还写上下文占用和模型；上下文用量表换成了新的，点一下就像 <code>/compact</code> 一样压缩对话。</p>
+<p>从任一市场装 Codex Plus，它的伴随扩展 Agent Plus 会跟着装上。Codex Plus 启动时自动给 Codex 打补丁，你要做的是信任它装的 hooks、重载一次窗口，细节见「安装与撤销」一节。为什么做这几个插件、它们彼此是什么关系，见<a href="/agent-plus-series/">系列总览</a>。</p>
+<p><img src="/assets/codex-plus/overview.png" alt="左边是 Agent Plus 的 Work plan 视图，列着给记账小工具 expense-tracker 加“导入银行流水”功能的工作计划，右边是 Codex 的对话标签页。"></p>
+<h2 id="安装与撤销"><a class="header-anchor" href="#安装与撤销"></a>安装与撤销</h2>
+<h3 id="安装"><a class="header-anchor" href="#安装"></a>安装</h3>
+<p>两个市场都能装：<a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a> 和 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code Marketplace</a>。扩展名是 Codex Plus，ID 是 <code>xnervwang.codex-plus</code>。</p>
+<p>Codex Plus 的 <code>package.json</code> 声明依赖两个扩展：<code>openai.chatgpt</code>（Codex）和 <code>xnervwang.agent-plus</code>（Agent Plus）。从市场装 Codex Plus 时，VS Code 会把 Agent Plus 一起装上。源码在 <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a>。在 Remote SSH 窗口里用时，Codex Plus 和 Agent Plus 都装在远端。</p>
+<p>Codex Plus 启动时不会先问你，直接把工作计划插件装进 Codex，并修改 Codex 已安装的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code> 这三个文件。Codex Plus 的 README 把这些修改叫作补丁（the patch）；Codex 页面、输入框和标签页上画出来的东西，大多要靠它。</p>
+<ol>
+<li>Codex 问你要不要信任工作计划插件的 hooks 时，选信任。hooks 是 Codex 在固定时机运行的脚本，比如你发出一条消息时，或者 Codex 做完一轮（turn）时。一轮就是你的一条消息加上 Codex 为它做的全部工作。也可以以后在 Codex 的 Settings &gt; Hooks 里信任。</li>
+<li>弹出重载窗口的提示后，点一次就行。Codex 的页面会一直运行它打开时那份脚本，所以补丁要重载窗口才生效。</li>
+</ol>
+<p>在 VS Code 的受限模式（Restricted Mode）下，Codex Plus 不会往 Codex 里装东西或写文件，补丁也不会打。</p>
+<h3 id="检查与排错"><a class="header-anchor" href="#检查与排错"></a>检查与排错</h3>
+<p><code>Codex Plus: Show Status</code> 往 Codex Plus 的输出面板写一份报告，列出装了什么、补丁打在哪里、在 Agent Plus 登记了什么。报告里还会说明你装的 Codex 构建有没有被这个版本的 Codex Plus 核对过。附加功能被关掉、补丁被移除、插件装了却没加载、缺 Python 时，也会写明。</p>
+<p>Agent Plus 的 Work plan（工作计划）视图顶上的提示一次只显示一个问题，先显示下表里排在前面的；问题解决后提示消失。</p>
+<table>
+<thead>
+<tr>
+<th>提示说的问题</th>
+<th>点它会做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>安装失败</td>
+<td>重试安装</td>
+</tr>
+<tr>
+<td>找不到 Python</td>
+<td>Windows 上下载 Python 并重装插件；其他系统上，在你装好 Python 3.7 或更高版本之后重装插件</td>
+</tr>
+<tr>
+<td>hooks 还没被信任</td>
+<td>信任 hooks</td>
+</tr>
+</tbody>
+</table>
+<p>工作计划插件的 hooks 和它的 MCP 服务需要 Python 3.7 或更高版本。找不到 Python 时，插件照样装进 Codex，但不带 hooks、MCP 服务和 skill，工作计划会一直是空的。Windows 上按 <code>py -3</code>、<code>python</code>、<code>python3</code> 的顺序找，其他系统是 <code>python3</code>、<code>python</code>。</p>
+<p>在 Windows 上点「找不到 Python」那条提示，Codex Plus 会把 <a href="http://python.org">python.org</a> 的嵌入版 Python（11 MB）下载到自己的存储目录，核对事先记录的 SHA-256，再重装插件。它不做系统级安装，你点按钮之前也不会下载任何东西。<a href="http://python.org">python.org</a> 只为 Windows 发布嵌入版，其他系统得自己装 Python 3，装好后点那条提示重装插件，也可以直接运行 <code>Codex Plus: Install the Work Plan Plugin into Codex</code>。</p>
+<h3 id="更新"><a class="header-anchor" href="#更新"></a>更新</h3>
+<p>Codex 大约每周发一个新构建。对 Codex Plus 没核对过的构建，只要补丁要改的每一处都能找到，照样打补丁；缺一处就不打。这时 <code>Codex Plus: Show Status</code> 里会写明，还会弹一条提示，说这个 Codex 版本还不支持。提示文字跟随 VS Code 的显示语言，有英文、简体中文和繁体中文三种。点提示上的 Show Details，就会运行 <code>Codex Plus: Show Status</code>。</p>
+<p>Codex Plus 自己更新后，几秒内会用新补丁覆盖 Codex 里的旧补丁，并弹出重载窗口的提示，点一下就行。你移除过补丁的话，更新后仍然不会打。补丁写在这台机器上所有窗口共用的那份 Codex 里，别的窗口下次获得焦点时也会提示重载一次。</p>
+<h3 id="关掉、移除补丁和卸载"><a class="header-anchor" href="#关掉、移除补丁和卸载"></a>关掉、移除补丁和卸载</h3>
+<p>哪些功能能往 Codex 发给模型的内容里加字，由 Agent Plus 的 token 模式设置决定，下表里会用到。</p>
+<table>
+<thead>
+<tr>
+<th>想做什么</th>
+<th>命令或设置</th>
+<th>改变什么</th>
+<th>留下什么</th>
+<th>怎么恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不再在 Codex 页面和标签页上画 Codex Plus 加的东西</td>
+<td><code>Codex Plus: Turn Off</code>（或 <code>Codex Plus: Toggle On/Off</code>、设置 <code>codexPlus.enabled</code>）</td>
+<td>时间、发言列表、配色、提示音、按钮、用量表、标签页上的点和信封都不再画</td>
+<td>已打的补丁留在 Codex 的文件里；各项设置不变</td>
+<td><code>Codex Plus: Turn On</code></td>
+</tr>
+<tr>
+<td>不让 Codex Plus 往 Codex 发给模型的内容里加字</td>
+<td>把 token 模式（<code>agentPlus.tokenMode</code>）设成 Interface features</td>
+<td>Codex Plus 不再往发给模型的内容里加任何字（见「token 模式」一节）</td>
+<td>工作计划插件、它在 Codex 里的登记、你对它 hooks 的信任</td>
+<td>换回别的档位</td>
+</tr>
+<tr>
+<td>还原 Codex 自己的文件</td>
+<td><code>Codex Plus: Remove the Patch from Codex</code>，然后重载窗口</td>
+<td>还原 Codex 的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code></td>
+<td>Codex Plus 记住你移除过，不会自己再打补丁</td>
+<td><code>Codex Plus: Turn On</code> 或 <code>Codex Plus: Toggle On/Off</code>，会重新打补丁并提示重载</td>
+</tr>
+</tbody>
+</table>
+<p>卸载 Codex Plus 时，Codex 的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code> 也会还原。机器上最后一个装着 Codex Plus 的编辑器卸载它之后，工作计划插件也会从 Codex 里移除。计划在移除前拷到 Codex 主目录（<code>CODEX_HOME</code>，默认 <code>~/.codex</code>）下的 <code>agent-work-plan-plans-&lt;时间&gt;</code>。</p>
+<h2 id="对话页上多出来的东西"><a class="header-anchor" href="#对话页上多出来的东西"></a>对话页上多出来的东西</h2>
+<p><img src="/assets/codex-plus/conversation.png" alt="标有 1 到 6 编号的对话页截图"></p>
+<ol>
+<li>你的消息上方的时间。</li>
+<li>回复上方的时间和回合数据（见「时间和回合数据」）。</li>
+<li>你的消息左侧的竖条和浅色底。</li>
+<li>对话右边缘发言列表的按钮。</li>
+<li>计划条（见「输入框一带」）。</li>
+<li>输入框工具栏里 Codex Plus 加的控件：信息按钮、提示音按钮、上下文用量表和 Agent map 按钮。</li>
+</ol>
+<p>看不到这些变化时，先看「安装与撤销」里的「检查与排错」。</p>
+<h3 id="时间和回合数据"><a class="header-anchor" href="#时间和回合数据"></a>时间和回合数据</h3>
+<p>每条消息、每个回复块上方都有时间，按你自己的时区显示。一轮正在运行时你发出的消息也有。它取代了 Codex 原来显示在回复下方和你消息旁边的时间。</p>
+<p>有没有秒，要看时间是从哪读到的：</p>
+<ul>
+<li>从对话记录读到的，带秒，写成 <code>HH:MM:SS</code>。</li>
+<li>从 Codex 页面上的时钟读到的，只到分钟。</li>
+</ul>
+<p>别的日子的消息，时间以 <code>MM/DD HH:MM:SS</code> 开头，不是今年的还带年份（<code>YYYY/MM/DD</code>）。</p>
+<p>回复的时间旁边写着这轮占上下文窗口的比例、模型和推理强度，比如 <code>14:02:11  ctx 33% · gpt-6.1-sol high</code>。上图里那条回复写的是 <code>11/10 02:03:07 ctx 53% · gpt-6.1-sol ultra</code>。</p>
+<p>Codex 的 &quot;Worked for&quot; 只在回复之前做过事的轮里才有。没有 &quot;Worked for&quot; 的轮，时间后面补上这轮的耗时，比如 <code>14:02:11  9s · ctx 33% · …</code>。</p>
+<p>时间、回合数据、耗时分别对应 <code>codexPlus.timestamps</code>、<code>codexPlus.turnFigures</code>、<code>codexPlus.replyDuration</code>。关掉 <code>codexPlus.turnFigures</code> 时，输入框下方那一行里正在运行的工具调用和仍在运行的命令数也不再显示（见「输入框下方那一行」）。</p>
+<h3 id="你自己的消息"><a class="header-anchor" href="#你自己的消息"></a>你自己的消息</h3>
+<p>对话右边缘有一列，列出你自己的每条消息，每行是时间加开头几个字，也标出 Codex 压缩上下文的位置。压缩（compaction）指上下文快满时，Codex 把之前的对话换成一份摘要。</p>
+<p>点一行就滚到那条消息。用方向键或 <code>,</code> 和 <code>.</code> 一条条走；也能过滤，或直接跳到最上或最下。</p>
+<p>列表宽 280 px，每行 44 个字符，和 Claude Code Plus 的一样。鼠标停在一行上，旁边的框里显示那条消息的时间和前 220 个字符。</p>
+<p>跳过去以后，Codex 的内容还要变动一秒左右，视图在这段时间里固定在那条消息上；一用滚轮、触摸或按键，就不再固定。</p>
+<p>开头几个字是从页面里读的，只显示在页面里，不会发到任何地方。关掉 <code>codexPlus.conversationNavigation</code> 就没有这一列。</p>
+<p><img src="/assets/codex-plus/navigation.png" alt="展开的发言列表里有三条消息，鼠标停在 02:05:36 那条上，左边的框显示它的全文"></p>
+<p>你的消息左侧有一条竖条，用主题的焦点色，再配一层主题蓝色的浅底。竖条和浅底共用一个开关 <code>codexPlus.userMessageEdge</code>，关掉就都没有了。</p>
+<p><code>codexPlus.userMessageColor</code> 设文字颜色，填 CSS 颜色，比如 <code>#90EE90</code>、<code>lightgreen</code>。留空（默认）就用 Codex 的颜色。</p>
+<h3 id="折叠起来的-hook-提示和通知"><a class="header-anchor" href="#折叠起来的-hook-提示和通知"></a>折叠起来的 hook 提示和通知</h3>
+<p>Stop hook 可以给 Codex 一段提示，让它把这轮接着做下去。Codex 把这段提示画在你消息所在的那一侧，下面写着 &quot;Hook feedback&quot;。工作计划插件在一轮结束时就用这个办法提醒 Codex 更新计划，提示有好几行。</p>
+<p>Codex Plus 把这种气泡折成一行暗色的字，去掉气泡底色，也不加你消息的竖条和文字颜色。点这一行展开全文，再点一次折回去。折叠没有单独的开关。</p>
+<p>在对话里用 <code>nohup</code> 或 <code>setsid</code> 把命令放到后台脱离运行，命令停下时，Codex Plus 会往这个对话里排一条通知。对话起的后台 Claude Code 会话（<code>claude --bg</code>）完成、失败、等待回答或停止时也一样。Codex 收到的通知是一条用户消息。通知以 &quot;Codex Plus notice, not a message from the user&quot; 开头，折叠和展开的方式和 Stop hook 的提示一样。</p>
+<p>Codex Plus 靠读 <code>/proc</code> 找到脱离运行的命令，所以脱离命令停下的通知只在 Linux 上有。两种通知都要求 token 模式是 All features，或者是 Custom 并开着 <code>codexPlus.detachedEndNotices</code>，见「token 模式」一节。</p>
+<p><img src="/assets/codex-plus/hook-fold.png" alt="后台 sleep 结束后，Codex Plus 发来的通知折成一行，下面是 Codex 的回复"></p>
+<h3 id="主管发来的消息"><a class="header-anchor" href="#主管发来的消息"></a>主管发来的消息</h3>
+<p>主管（Supervisor）是你指定来照看这个 Codex 对话的另一个对话，比如 Claude Code 里的一个。主管由 Claude Code Plus 管理，Agent Plus 列出每个对话有哪些主管。主管怎么工作见 <a href="/agent-plus-supervisor/">主管</a>。</p>
+<p>主管可以把你的话转给 Codex。Codex Plus 不经过输入框，直接把它当作一条用户消息发出去，所以你在输入框里没写完的草稿不受影响。正在运行的一轮会直接收到这条消息。</p>
+<p>这条消息以 <code>Sent by the supervisor &quot;&lt;title&gt;&quot; (&lt;session id&gt;) for the user:</code> 开头，模型读到的是整条消息，包括这行。页面上 Codex Plus 把这行藏起来，在消息时间下面放一个标记：一个小指南针图标，后面是 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁边是链接 <code>Open the supervisor ↗</code>。中文版写成 <code>主管「&lt;标题&gt;」的指示</code>，旁边是 <code>打开主管 ↗</code>。用哪种语言由 <code>codexPlus.supervisorBadgeLanguage</code> 决定，默认 <code>auto</code>，跟着 VS Code 的显示语言。</p>
+<p><img src="/assets/codex-plus/supervisor.png" alt="标题为 &quot;Weekly review&quot; 的演示主管转来的消息，最后一句带着 (the supervisor's arrangement)，下面是 Codex 的回复"></p>
+<p>点链接，Agent Plus 会在主管所属的 agent（比如 Claude Code）里打开主管的对话。</p>
+<p>主管的消息用紫色竖条和淡紫底，代替你自己消息的竖条和蓝底。主管标成自己的安排或自己查到的结论的那一句，用更深一点的紫色高亮。识别的依据是句末的 <code>(the supervisor's arrangement)</code>、<code>(what the supervisor found)</code>、<code>（主管的安排）</code> 或 <code>（主管查到的）</code>。</p>
+<p>页面宽度在 560 px 以内时（包括窄的 Codex 侧栏），标记只剩指南针和主管标题，链接藏起来，点标记本身就打开主管的对话。</p>
+<h3 id="回复里提到别的对话"><a class="header-anchor" href="#回复里提到别的对话"></a>回复里提到别的对话</h3>
+<p>回复里写到你另一个对话的标题或 ID 时，Codex Plus 把它画成链接，用主题的链接颜色。能链的对话由 Agent Plus 提供。它知道的所有 agent 的对话都算，包括 Claude Code。</p>
+<p>这几类文字不会变成链接：</p>
+<ul>
+<li>当前这个对话。</li>
+<li>&quot;untitled&quot; 和 &quot;New chat&quot; 这类占位标题。</li>
+<li>代码块里的内容。</li>
+<li>已经是链接的文字。</li>
+</ul>
+<p>行内代码里只有对话 ID 能变成链接，标题不行。紧挨着斜杠、或后面跟着文件扩展名的 ID 也不算。</p>
+<p>剩下的文字按下表判断：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>什么时候算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写在「和」之间的完整标题</td>
+<td>至少 4 个字符，或至少 2 个中日韩文字</td>
+</tr>
+<tr>
+<td>不加括号的完整标题</td>
+<td>至少 10 个字符宽（一个中日韩文字算两个），前后紧挨着的不是字母或数字</td>
+</tr>
+<tr>
+<td>完整的对话 ID</td>
+<td>除上面排除的以外都算</td>
+</tr>
+<tr>
+<td>对话 ID 的前 8 个字符</td>
+<td>没有别的对话的 ID 以这 8 个字符开头时</td>
+</tr>
+</tbody>
+</table>
+<p>表里这些下限，是为了不让短标题撞上普通的词。</p>
+<p>Codex 写回复的过程中，Codex Plus 不去改动内容。回复写完、Codex 重画之后大约半秒，链接才加上去。</p>
+<p>鼠标停在链接上，悬停框里显示那个对话的标题、所属的 agent、ID 的前 8 个字符和最近一次活跃距今多久。好几个对话同名时，链接打开最近活跃的那个，悬停框列出其余的。</p>
+<p>点链接，通过 Agent Plus 打开那个对话。已经有 VS Code 窗口显示着它，就把那个窗口带到前面。</p>
+<p>链接不往 Codex 发给模型的内容里加任何东西。<code>codexPlus.conversationLinks</code> 默认开着。</p>
+<p><img src="/assets/codex-plus/conversation-links.png" alt="回复里的「Add a dry-run flag to the cleanup script」是同一工作区里另一个演示对话的标题，已经变成链接，鼠标停在上面时弹出悬停框"></p>
+<h3 id="回复里的图片"><a class="header-anchor" href="#回复里的图片"></a>回复里的图片</h3>
+<p>Codex 的 VS Code 面板能显示回复里用绝对本地路径、<code>file://</code> URL 或 <code>data:</code> URL 链接的图片，相对路径显示不出来。</p>
+<p><code>codexPlus.replyImages</code> 开着时（默认开），工作计划插件会在面板里的对话开始时和每次压缩之后，给模型发一段约 450 字符的说明：</p>
+<ul>
+<li>面板能显示图片。</li>
+<li>请把 PNG 或 SVG 存到这个对话的文件夹里，文件名只用 ASCII，回复里用绝对路径链接这个文件。</li>
+<li>网页上的图先下载到那个文件夹。</li>
+</ul>
+<p>token 模式是 Interface features 时不发这段说明，见「token 模式」一节。</p>
+<p>反过来，关掉 <code>codexPlus.replyImages</code> 后，补丁把回复里的图片（网页图片除外）显示成 <code>[Image]</code>，悬停显示路径。之前发过说明的对话，下一条消息会告诉模型面板不再显示图片。</p>
+<p>显示尺寸也改了。Codex 原本把回复里的图片画成最高 10rem 的缩略图，补丁改成按图的原尺寸显示，必要时缩小到 640×480 像素以内，并且不超过面板高度的 70%。</p>
+<p>网页图片一律显示成普通链接，Codex Plus 不去取它。</p>
+<p><img src="/assets/codex-plus/images-in-replies.png" alt="演示对话的回复里直接显示着十月分类开销的柱状图（PNG）"></p>
+<h2 id="输入框一带"><a class="header-anchor" href="#输入框一带"></a>输入框一带</h2>
+<h3 id="计划条"><a class="header-anchor" href="#计划条"></a>计划条</h3>
+<p>工作计划是一列编号行，有的嵌在别的行下面，每行有一个状态，由 Codex 通过工作计划插件的工具维护。完整介绍见<a href="/agent-plus-work-plan/">工作计划</a>。</p>
+<p>计划条在输入框正上方，占一行，和输入框一样宽，计划一变它就更新。没有工作计划的对话没有计划条。它让对话区少占 32 px，不盖住对话，也不盖住 Codex 的提问卡片和审批卡片。</p>
+<p>从左到右依次是：</p>
+<ul>
+<li>列表图标和 “Plan”。</li>
+<li>状态气泡按 doing、waiting、discussing、to do 的顺序排，哪个状态还有未完成的行，就有它的气泡，里面是状态图标和行数。parked 的行没有气泡；全部做完时气泡换成绿色对勾和 “All rows done”。</li>
+<li>“N to decide”：琥珀色底的标签，数这个对话里等你回答的计划问题。</li>
+<li>最后是一个箭头。</li>
+</ul>
+<p>宽度不到 400 px 时（比如在 Codex 侧栏里），省掉 “Plan” 和箭头，“N to decide” 只显示数字。</p>
+<p>鼠标在计划条上停 350 ms，上方弹出一个列表。列表的内容看鼠标停在哪：状态气泡上是这个状态的行，“N to decide” 上是等你回答的问题，其他地方则先给出嵌得最深的那个 doing 行的完整标题，再列最多 30 个未完成的行。</p>
+<p>点计划条，在 Agent Plus 的 Work plan 视图里打开这个对话的计划；点 “N to decide”，打开 Answer 视图（回答视图）里第一个等你回答的问题。</p>
+<p>不想要计划条，把 <code>codexPlus.planBar</code> 关掉。</p>
+<p><img src="/assets/codex-plus/plan-bar.png" alt="演示对话里的计划条：18 行是 to do，1 个问题等你决定"></p>
+<h3 id="信息按钮和提示音"><a class="header-anchor" href="#信息按钮和提示音"></a>信息按钮和提示音</h3>
+<p>信息按钮（i）显示当前对话的下列信息，点哪一项就复制哪一项：</p>
+<ul>
+<li>当前对话的 ID（thread ID）</li>
+<li>这个窗口的 Codex app-server 进程号</li>
+<li>文件夹</li>
+<li>对话日志和它的大小</li>
+<li>上下文窗口用量</li>
+<li>用掉的 token</li>
+<li>账号和 token 模式</li>
+</ul>
+<p><code>codexPlus.infoButton</code> 可以隐藏这个按钮。</p>
+<p>声音用的是 Claude Code Plus 的那三种：一轮结束时是上行，模型提问等你回答时是下行，Codex 停下等你许可时是三个一样长的音。声音在显示这个对话的页面里播放：这个窗口里的 Codex 标签页，或 Codex 侧栏；两边都在显示时只有标签页响。</p>
+<p>信息按钮旁边的音符按钮开关提示音，关着时音符上有一道删除线。<code>codexPlus.chime</code> 关掉提示音本身，<code>codexPlus.chimeButton</code> 只隐藏这个按钮。</p>
+<p>对话停下等你许可时，Agent Plus 里显示为等待中，并弹一条 VS Code 通知（Codex 自己不弹），标签页上也会出现红点（各种标记的意思见下文「标签页」一节）。这条通知可以用 <code>agentPlus.notifications.waiting</code> 关掉。</p>
+<h3 id="上下文用量表和压缩"><a class="header-anchor" href="#上下文用量表和压缩"></a>上下文用量表和压缩</h3>
+<p>用量表在输入框工具栏里、模型选择器的左边，用圆环和百分比表示已用的上下文窗口。它显示时，Codex 自己的用量表会藏起来，一行里只有一个读数。</p>
+<p>鼠标停在上面，悬停框里有：</p>
+<ul>
+<li>用的是哪个上下文窗口、这个窗口大小从哪来</li>
+<li>已用和剩余的 token</li>
+<li>Codex 在哪里自动压缩、还差多远</li>
+<li>对话的输入、缓存输入、输出和推理 token</li>
+<li>模型和推理强度</li>
+<li>自上次压缩以来工作计划往上下文里加的内容（见「token 模式」）：次数、字符数，以及约占已用上下文的比例</li>
+</ul>
+<p>点用量表就立即压缩，发出的请求和 Codex 的 <code>/compact</code> 是同一个。Codex 只在输入框为空时才给你 <code>/compact</code>；用量表不碰输入框，草稿留着。一轮正在运行或正在等审批时点击会被拒绝，Codex 的 <code>/compact</code> 这时也一样。</p>
+<p>用量表上的百分比怎么读：</p>
+<table>
+<thead>
+<tr>
+<th>用量表读数</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100%</td>
+<td>Codex 报告的上下文窗口，等于模型完整窗口的 95%</td>
+</tr>
+<tr>
+<td>80% 及以上</td>
+<td>用量表外面加一圈描边（80% 时离自动压缩约 15 个百分点）</td>
+</tr>
+<tr>
+<td>约 94.7%</td>
+<td>Codex 自动压缩，等于模型完整窗口的 90%（Codex 的 <code>config.toml</code> 里的 <code>model_auto_compact_token_limit</code> 更低时以它为准）</td>
+</tr>
+</tbody>
+</table>
+<p>Codex 的用量表和这个可能对不上。Codex 用上一次模型调用的输入加输出去除以窗口，这个只用输入，算法和回复旁边的数一样。这个用量表每 3 秒从对话日志读一次。</p>
+<p><code>codexPlus.contextWindow</code> 可以给你在这个设置里列出的每个模型指定一个上下文窗口，代替 Codex 的默认值。另外两个设置：<code>codexPlus.contextMeter</code> 关掉用量表，Codex 自己的用量表就回来了；<code>codexPlus.lowContextOutline</code> 控制 80% 以上的描边。</p>
+<p><img src="/assets/codex-plus/context-meter.png" alt="用量表的悬停框：model_context_window 在 config.toml 里设为 500.0k，窗口是它的 95%，即 475.0k；已用 57.7k（12%），用到 450.0k（94.7%）时自动压缩"></p>
+<h3 id="Agent-map"><a class="header-anchor" href="#Agent-map"></a>Agent map</h3>
+<p>只要对话有子 agent、唤醒或目标（唤醒和目标见下文），或者对话起的工作还在运行，输入框工具栏里就会出现一个 Agent map 按钮，样子像 Claude Code 的那个，比如 <code>2 agents · 1 detached · 1 terminal · 1 timer · goal</code>，其中 timer 指唤醒。</p>
+<p>按钮上的点：有工作在跑时是绿的，全部结束后变灰；红点表示有子 agent 在等你。</p>
+<p>点按钮打开一个对话框，按 Esc 或点外面关掉。对话框里自上而下的区块如下，空的区块不显示：</p>
+<table>
+<thead>
+<tr>
+<th>区块</th>
+<th>显示什么</th>
+<th>能做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This conversation</td>
+<td>对话标题、它标签页上的点、模型、上下文里的 token 数</td>
+<td></td>
+</tr>
+<tr>
+<td>SUB-AGENTS</td>
+<td>每个子 agent 的名字、有没读回复时的信封、上次活跃时间</td>
+<td>点卡片在标签页里打开这个子 agent</td>
+</tr>
+<tr>
+<td>WORK LEFT RUNNING</td>
+<td>脱离运行的命令、后台终端、<code>codex exec</code>、<code>claude -p</code>、<code>claude --bg</code>；标题是命令行，第二行是种类、PID（<code>claude --bg</code> 是任务 ID）和开始时间，还在跑的带绿点</td>
+<td>悬停看完整命令行</td>
+</tr>
+<tr>
+<td>WAKE-UPS</td>
+<td>唤醒提示的第一行、间隔、下次唤醒时间、到期时间</td>
+<td>点卡片看完整提示；Remove 删掉唤醒</td>
+</tr>
+<tr>
+<td>GOAL</td>
+<td>目标的第一行、状态、用掉的 token</td>
+<td>点卡片看完整目标；Pause、Resume、Clear</td>
+</tr>
+</tbody>
+</table>
+<p>唤醒（wake-up）是模型用工作计划插件的 <code>set_wakeup</code> 工具设的：对话空闲时，Codex Plus 按模型定的间隔把一段提示发进对话，让没做完的活接着做。它只在 token 模式是 All features、或 Custom 并开着 <code>codexPlus.wakeUps</code> 时才发（token 模式见后面一节）。</p>
+<p>你让 Codex 在对话里设了目标（goal）后，只要对话空闲且目标还在进行，Codex 就再开一轮。</p>
+<p><img src="/assets/codex-plus/agent-map.png" alt="演示对话的 Agent map，列出一条脱离运行的 sleep 1800 和一个每 60 分钟一次的唤醒（分别在 WORK LEFT RUNNING 和 WAKE-UPS 区块）"></p>
+<p>后台工作和提醒这类 Claude Code Plus、Codex Plus 和 OpenCode Agent Plus 共有的部分，见<a href="/agent-plus-background-and-alerts/">后台工作和提醒</a>。</p>
+<h3 id="输入框下方那一行"><a class="header-anchor" href="#输入框下方那一行"></a>输入框下方那一行</h3>
+<p>对话里 Codex 自己显示正在运行的工具调用的那一行滚出视野后，Codex Plus 在输入框下方加的新行，右端会显示这个工具调用，比如 <code>exec_command running for 2m55s (since 11:11:18)</code>。</p>
+<p>Codex 启动的命令如果还在跑（比如留在后台的构建或 <code>sleep</code>），这里也会计数，直到 Codex 报告进程结束。<code>Codex Plus: Show Status</code> 逐条列出这些命令、开始时间和所属的对话。</p>
+<p>只有工具栏放不下信息按钮、提示音按钮、上下文用量表和 Agent map 按钮这四个控件，输入框里又腾不出单独一行时，它们才会挪到这行。</p>
+<p>这一行归 <code>codexPlus.turnFigures</code> 管，这个设置在上文「时间和回合数据」一节讲过。</p>
+<h2 id="标签页"><a class="header-anchor" href="#标签页"></a>标签页</h2>
+<p>Codex 标签页用对话名当标题，新开的对话也一样。</p>
+<h3 id="状态点和信封"><a class="header-anchor" href="#状态点和信封"></a>状态点和信封</h3>
+<p>Codex 标签页 logo 上的点，颜色和大小跟 Claude Code Plus 的一样。标签页上会出现的标记都在下表里：</p>
+<table>
+<thead>
+<tr>
+<th>标记</th>
+<th>什么时候出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>绿点</td>
+<td>一轮正在运行</td>
+</tr>
+<tr>
+<td>绿环</td>
+<td>这一轮结束了，但对话起的工作还在跑</td>
+</tr>
+<tr>
+<td>红点</td>
+<td>在等你的许可或回答；或者一轮在你上一条消息之后往工作计划里加了一个给你的问题，这一轮结束之后</td>
+</tr>
+<tr>
+<td>没有点</td>
+<td>对话停着，logo 是 Codex 原来的样子</td>
+</tr>
+<tr>
+<td>标题后的信封（📩）</td>
+<td>有没读过的回复；它表示未读，和上面几种运行状态无关</td>
+</tr>
+</tbody>
+</table>
+<p>标签页上的点，和这个对话在 Agent Plus 会话列表里那一行的点一致。</p>
+<p>有没读过的回复时，标题末尾加一个信封（📩），浅色主题里换成文本样式的 ✉︎。信封只画在屏幕上，不是对话名的一部分：重命名时输入框里不带信封，你自己输进去的信封也不会存进名字。</p>
+<p>回复所在的一轮结束得比你上次看这个对话更晚，这条回复就算“没读过”。看有两种：有焦点的窗口里显示着它的标签页，或者显示着它的 Codex 侧栏。</p>
+<p><img src="/assets/codex-plus/tabs.png" alt="Codex 标签页的三种状态，自上而下：演示对话正在跑一轮，logo 是绿点；Codex 停下等你允许运行一条命令，变成红点；切到 README.md 后对话在后台结束了一轮，标题后面多了信封。"></p>
+<p>Codex 标签页和 Claude Code 标签页的右键菜单里都有 Rename 和 Mark as Unread。Codex 标签页上的这两个命令，作用于你右键点的那个对话，哪怕当前显示在前面的是别的标签页。</p>
+<h3 id="标签栏按钮和重新打开"><a class="header-anchor" href="#标签栏按钮和重新打开"></a>标签栏按钮和重新打开</h3>
+<p>补丁生效后，编辑器标签栏上的 Codex 按钮换成 Codex Plus 的。默认在标签页里开一个新对话；把 <code>codexPlus.tabBarButton</code> 设成 <code>sidebar</code> 后，改为打开 Codex 侧栏。悬停提示跟着变，设成 <code>sidebar</code> 时是 Open Codex Sidebar，默认的见下图。</p>
+<p><img src="/assets/codex-plus/tab-button.png" alt="鼠标停在标签栏右边的 Codex Plus 按钮上，悬停提示是 “Codex Plus: New Codex Conversation in a Tab”。"></p>
+<p>新对话的标签页按下面的顺序找位置，找到就放进去：</p>
+<ol>
+<li>只有 Codex 标签页的编辑器组</li>
+<li>有 Codex 标签页的编辑器组</li>
+<li>第一个编辑器组</li>
+</ol>
+<p>它不会新开分栏。打过补丁的 <code>Codex: New Codex Agent</code> 命令每次都开一个单独的标签页。</p>
+<p>Ctrl+Shift+T（Mac 上 Cmd+Shift+T）在你最后关掉的是 Codex 标签页时重新打开那个对话，其他情况下仍是 VS Code 自己的 Reopen Closed Editor。不想要这个行为，把 <code>codexPlus.reopenClosedSessionShortcut</code> 关掉。</p>
+<p>VS Code 重新连上远端机器后，有些 Codex 标签页没有被恢复，Codex Plus 会把它们重新打开（<code>codexPlus.reopenDroppedTabs</code>）。</p>
+<p>Codex 自己的报错，Codex Plus 也会处理下面这些：</p>
+<ul>
+<li>Codex 有时报告一个对话 “open in another app”，窗口重载后也会。Codex Plus 替你点这条提示上的 Retry，最多点两分钟。</li>
+<li>Codex Plus 会在同一个标签页里重新加载页面，触发条件是页面的一部分没加载成功，Codex 把整页换成了 “ChatGPT hit a snag”。</li>
+</ul>
+<h3 id="临时对话"><a class="header-anchor" href="#临时对话"></a>临时对话</h3>
+<p>临时对话由 Agent Plus 记录：会话列表的所有视图里都不显示它，你关掉后默认 10 分钟就会去删它，时长由 <code>agentPlus.temporaryConversations.deleteAfterMinutes</code> 设置。</p>
+<p>在标签页里开临时 Codex 对话有两个入口：会话列表里 New 旁边的沙漏，或者 Agent Plus 的 New Temporary Conversation 命令。还没打字，标签页标题就以 ⏳ 开头。不过 Codex 要等你发出第一条消息才给对话分配 ID，Codex Plus 也是这时把它登记成临时对话。Agent Plus 还把它当临时对话时，标题里一直有沙漏，重命名时它不显示，也不存进名字。</p>
+<p><img src="/assets/codex-plus/temporary.png" alt="标签页标题是 ⏳ 加上第一条消息开头的几个字。"></p>
+<p>关掉临时对话时，Agent Plus 弹一条通知。选 Keep 就去掉沙漏，对话变成普通对话。</p>
+<p>不选 Keep，到时间 Codex Plus 要先检查：这个对话和它的子 agent 都没在这个窗口里打开或运行，也没在别的 VS Code 窗口或 Codex 进程里打开。有一条不满足就不删，原因告诉 Agent Plus，之后再试。检查通过后，删掉的是对话和子 agent 的日志，以及工作计划、唤醒等记录。仓库里的文件、对话建的 git worktree、它起的脱离命令和 <code>claude --bg</code> 会话都不动。</p>
+<p>会话列表本身怎么用，见 <a href="/agent-plus-session-list/">会话列表</a> 那篇。</p>
+<h2 id="token-模式"><a class="header-anchor" href="#token-模式"></a>token 模式</h2>
+<p>Codex Plus 往 Codex 发给模型的内容里加的文字，统一由 Agent Plus 的 token 模式管。设置项是 <code>agentPlus.tokenMode</code>，也可以点状态栏里 Agent Plus 的入口来选。一共四档：Interface features、Essential features、All features（默认）和 Custom。</p>
+<p><img src="/assets/codex-plus/token-mode.png" alt="Agent Plus 的 token 模式列表，当前选的是默认的 All features。"></p>
+<p>Codex Plus 和 Agent Plus 在 VS Code 里画出来的东西，都不发给模型。你在 VS Code 里点的操作中，只有两个会让 Codex 调用模型：一个是点用量表压缩，另一个是 Resume Goal（让目标接着跑新的一轮）。</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>Interface features</th>
+<th>Essential features</th>
+<th>All features</th>
+<th>Custom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作计划</td>
+<td>关，不加载插件</td>
+<td>开</td>
+<td>开</td>
+<td><code>codexPlus.workPlan</code></td>
+</tr>
+<tr>
+<td>时区说明（见下文）</td>
+<td>关</td>
+<td>开</td>
+<td>开</td>
+<td><code>codexPlus.tellCodexYourTimeZone</code></td>
+</tr>
+<tr>
+<td>对话简报（见下文）</td>
+<td>关</td>
+<td>关</td>
+<td>开</td>
+<td><code>codexPlus.conversationBrief</code></td>
+</tr>
+<tr>
+<td>唤醒</td>
+<td>关</td>
+<td>关</td>
+<td>开</td>
+<td><code>codexPlus.wakeUps</code></td>
+</tr>
+<tr>
+<td>脱离运行的命令结束、<code>claude --bg</code> 会话变化时的通知</td>
+<td>关</td>
+<td>关</td>
+<td>开</td>
+<td><code>codexPlus.detachedEndNotices</code>（两种通知共用）</td>
+</tr>
+<tr>
+<td>回复里图片的说明</td>
+<td>关，不加载插件</td>
+<td>跟着 <code>codexPlus.replyImages</code>（不受档位开关）</td>
+<td>跟着 <code>codexPlus.replyImages</code>（不受档位开关）</td>
+<td><code>codexPlus.replyImages</code></td>
+</tr>
+</tbody>
+</table>
+<p>Custom 那一列写的是各项对应的设置名，选了 Custom 才由它们决定开关。除了图片说明那一行，在别的档位下这些设置不起作用，切换档位也不会改动它们的值。</p>
+<p>计划里有没完成的行时，每条消息都会带上工作计划的文字：</p>
+<ul>
+<li>工作计划文字第一次出现的那条消息，以及每次压缩后的第一条消息，附完整版：各个状态是什么意思，怎么改一行。</li>
+<li>之后计划的行有变化时，带上没完成的行，前面加个简短的头。</li>
+<li>行都没变时，消息只带一行字：doing 和 waiting 各有几行，后面跟着计划文件的路径。</li>
+</ul>
+<p>整块文字最多 6,000 个字符。</p>
+<p>Codex 跑在另一台机器上时，时区说明由工作计划插件发出，内容是你的时区、那台机器的时区和当前时间。自上次压缩以来，Codex 自己的页面如果已经给过你的时区，就不再发这段说明。</p>
+<p>对话简报（brief）是 Codex 为每个对话写的摘要和现状，token 模式是 All features、或是 Custom 并开着 <code>codexPlus.conversationBrief</code> 时才写。想看某个对话的简报，在 Agent Plus 面板的 Conversations（会话列表）里点它，简报显示在 Answer 视图（回答视图）里。</p>
+<p>每一项最多加多少字符，列在 Codex Plus 仓库的 <a href="https://github.com/xnervwang/vscode-codex-plus/blob/v1.10.0/docs/token-costs.md"><code>docs/token-costs.md</code></a>。</p>
+<h2 id="和另外两个插件共用的功能"><a class="header-anchor" href="#和另外两个插件共用的功能"></a>和另外两个插件共用的功能</h2>
+<p>Codex Plus 把 Codex 的对话放进 Agent Plus 的 Conversations 和 Work plan 视图。Claude Code Plus 和 OpenCode Agent Plus 也用 Agent Plus，所以下面的功能三个插件里都有，各有一篇文章：</p>
+<ul>
+<li><a href="/agent-plus-supervisor/">Supervisor（主管）</a>：让一个对话照看别的对话，替你把话转给它们。</li>
+<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒</a>：后台对话在干活、干完、等你时，状态分别显示在哪里。</li>
+<li><a href="/agent-plus-session-list/">Conversations（会话列表）</a>：在同一个列表里找这个工作区各个 agent 的对话。</li>
+<li><a href="/agent-plus-work-plan/">Work plan（工作计划）</a>：看对话的计划，其中的问题也在这里回答。</li>
+</ul>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 与 OpenCode Agent Plus：系列总览</a></li>
+<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
+<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒：一眼看出哪个对话在跑、哪个在等你</a></li>
+<li><a href="/agent-plus-session-list/">会话列表：把 Claude Code、Codex 和 OpenCode 的对话放进一个侧栏</a></li>
+<li><a href="/agent-plus-work-plan/">工作计划：长对话不丢主线，各对话的问题集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</a></li>
+<li>Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 标签页里和 OpenCode 对话</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
+]]></content>
+      <categories>
+        <category>VS Code 插件</category>
+      </categories>
+      <tags>
+        <tag>Agent Plus</tag>
+        <tag>Codex Plus</tag>
+        <tag>Agent map</tag>
+        <tag>Supervisor</tag>
+        <tag>Work plan</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>或许……冬马NE才是WA2CC真正的结局</title>
+    <url>/sina-blog-4035fdfd0100yrcx/</url>
+    <content><![CDATA[<p>也许这条路线被雪菜党称作背叛<br>
+也许这条路线被冬马党视作妥协<br>
+也许这条路线被更多人当做批判春哥的重要证据</p>
+<p>可是我还是想说。。。这条线既是冬马NE，也是雪菜NE，甚至可以说是CODA的NE。只是我的内心中他更是有着另一种意义：如果，WA2CC依旧像IC一样一条主线到底。</p>
+<p>那么，或许，冬马NE才是他真正的结局。</p>
+<p>雪菜TE幸福圆满，可却美好的太过虚假。<br>
+冬马TE勇敢担当，可却残酷的实在可怕。</p>
+<p>虽然冬马除了自己的那个狭小的世界之外确实没有其他立足之处，可我却不愿看到一直帅气的她被动的走出末日的重围。</p>
+<p>也许雪菜拥有太过敏锐的嗅觉和暗藏七窍玲珑的复杂心机，可我却不愿想象那个在被破坏的人生中走向绝路的女子。</p>
+<p>三人是一个整体，这是从IC就开始决定了的，不得不承认“三人永远都在一起，永远都要幸福”也许确实是一个伪善的谎言，可这至少也是一个甜蜜的愿望。春哥也好，冬马也罢，雪菜也然，谁都不可能无视任何一角的缺失，谁都不想被排除在三角圈之外。</p>
+<p>可是曲终人散终有时，这一出三人的现代童话也终须告一段落了。</p>
+<p>不要批判春哥的摇摆不定，不忠不实。初恋是那样的刻骨铭心，是那样的动人心魄，他是不受时间限制永恒完美的东西。有时让人悸动沉醉，可有时也如毒药般让人沉沦。</p>
+<p>不要苛责冬马狡猾如恶魔般的引诱。这是被思念和寂寞催生出的执念。他让人疯狂，无法抵挡，哪怕百般克制，面对所爱之人也一样一溃千里。</p>
+<p>更不要妄自用恶意去揣测雪菜的隐忍和善良。只有一点是必须承认的，春哥是雪菜在这个世界上的全部，仅仅只是为了维系这个看似平静的幌子，她也得默认这个心痛的谎言，暗自乞求上天赐予她相信他的勇气。</p>
+<p>在那些个梦幻般的日日夜夜中，</p>
+<p>他抱着记忆中那个火热的她，却时刻想着另一个温柔明朗的她，他痛苦，却只能用欲望麻痹自己。</p>
+<p>在那些个催心般的分分秒秒中。</p>
+<p>她承受着怀念中的完美的他，却从来都得不到半分的安宁与平静。她绝望，可必须得靠欲望支撑自己。</p>
+<p>幸好她率先清醒了过来，单纯的欲望构筑的幸福是泡沫，虚假谎言编织的快乐没有未来。他是她一生中最重要的，或许更是唯一的所爱，她不想看到他跟着她一起堕入地狱，他有着自己完整的人生和爱他的人，他不应该在这个静止的或者说崩坏的世界中毁灭。所以她离开了他，用极为残忍和狡猾的话语伤透了他的心。他痛苦他哀嚎，可她却知道这是必须的，阵痛是一时的，一旦伤口结成了疤，他依然健康完整，甚至比之前更强大。</p>
+<p>她走了，用一场完美的音乐会得到了升华。她失去了可能是仅有的恋爱和幸福，可却给了爱人美好的未来，给友人一个她应得的馈赠。</p>
+<p>他神伤，可幸好他不是孤独的，回眸间，那个一直等待着他的温柔女子悄然的张开双手拥抱着他的冰冷的身躯，或许他现在还不能走出离别的阴影，可至少，在这个温柔明朗的女孩的怀里能得到丝丝的温暖。</p>
+<p>三人的故事曲终人散，它历经5年，起起落落，反反复复，终于用一场刻骨铭心的离别拉上了它的帷幕，或许他们三人今后永远不会再聚集到一起，可是，该说的都已经说了，该作的也尽可能的做到了。</p>
+<p>往后，<br>
+她会和亲人一起在异国的土地上努力的向音乐世界攀登。<br>
+他会和另一个她在故乡平静的生活下去，组成一个并不特别富裕却和乐的家庭。</p>
+<p>再后来，<br>
+她或许一直孓然一生，用毕生的热情去追求音符的至高荣誉。也或许在许多年后，寻寻觅觅间终于找到一个安静祥和属于她自己的家。<br>
+直到再也按不动音键的那时，她会坐在壁炉前深深的追寻着那个遥远的故乡。</p>
+<p>有时他们两个可能会做梦，<br>
+在梦里，那个男孩记得他有一个可爱的新娘，<br>
+在梦里，那个女孩记得她有一个优秀的丈夫，<br>
+他们相敬如宾，恩爱无间。<br>
+多么甜美的一个梦~~~~</p>
+<p>相见不如怀念。。。。。。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/sina-blog-4035fdfd0100yrcx/">https://xnerv.wang/sina-blog-4035fdfd0100yrcx/</a></p>
+<p class="source-note">转载自：<a href="http://blog.sina.com.cn/s/blog_4035fdfd0100yrcx.html">或许，，冬马NE才是WA2CC真正的结局</a></p>
+]]></content>
+      <categories>
+        <category>游戏人生</category>
+      </categories>
+      <tags>
+        <tag>转载</tag>
+        <tag>游戏人生</tag>
+        <tag>白色相簿2</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>你真的只在乎情感不在乎外表吗？所谓的人外真的无所谓？</title>
     <url>/sina-blog-4035fdfd01013xuj/</url>
     <content><![CDATA[<p>许仙从来都是一个谨小慎微无啥大长处也没什么阴暗缺陷的孩子，长的一般，读书一般，家里也没啥背景，就一个当捕快勉强混上编制的姐夫。总之就是一个看上去和所有GAL男主一样站在桥上都会有天降软妹凑上来，幸运值莫名奇高的迟钝男。可也就是这样一个模板男主却因为一次的失误举动而担上千古骂名，即使没有被做成跪像，却依然逃不了万千宅男的口水攻击。</p>
@@ -4823,56 +4873,6 @@ Zdzisław Beksiński (24 February 1929 – 21 February 2005) was a renowned Poli
       <tags>
         <tag>转载</tag>
         <tag>游戏人生</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>或许……冬马NE才是WA2CC真正的结局</title>
-    <url>/sina-blog-4035fdfd0100yrcx/</url>
-    <content><![CDATA[<p>也许这条路线被雪菜党称作背叛<br>
-也许这条路线被冬马党视作妥协<br>
-也许这条路线被更多人当做批判春哥的重要证据</p>
-<p>可是我还是想说。。。这条线既是冬马NE，也是雪菜NE，甚至可以说是CODA的NE。只是我的内心中他更是有着另一种意义：如果，WA2CC依旧像IC一样一条主线到底。</p>
-<p>那么，或许，冬马NE才是他真正的结局。</p>
-<p>雪菜TE幸福圆满，可却美好的太过虚假。<br>
-冬马TE勇敢担当，可却残酷的实在可怕。</p>
-<p>虽然冬马除了自己的那个狭小的世界之外确实没有其他立足之处，可我却不愿看到一直帅气的她被动的走出末日的重围。</p>
-<p>也许雪菜拥有太过敏锐的嗅觉和暗藏七窍玲珑的复杂心机，可我却不愿想象那个在被破坏的人生中走向绝路的女子。</p>
-<p>三人是一个整体，这是从IC就开始决定了的，不得不承认“三人永远都在一起，永远都要幸福”也许确实是一个伪善的谎言，可这至少也是一个甜蜜的愿望。春哥也好，冬马也罢，雪菜也然，谁都不可能无视任何一角的缺失，谁都不想被排除在三角圈之外。</p>
-<p>可是曲终人散终有时，这一出三人的现代童话也终须告一段落了。</p>
-<p>不要批判春哥的摇摆不定，不忠不实。初恋是那样的刻骨铭心，是那样的动人心魄，他是不受时间限制永恒完美的东西。有时让人悸动沉醉，可有时也如毒药般让人沉沦。</p>
-<p>不要苛责冬马狡猾如恶魔般的引诱。这是被思念和寂寞催生出的执念。他让人疯狂，无法抵挡，哪怕百般克制，面对所爱之人也一样一溃千里。</p>
-<p>更不要妄自用恶意去揣测雪菜的隐忍和善良。只有一点是必须承认的，春哥是雪菜在这个世界上的全部，仅仅只是为了维系这个看似平静的幌子，她也得默认这个心痛的谎言，暗自乞求上天赐予她相信他的勇气。</p>
-<p>在那些个梦幻般的日日夜夜中，</p>
-<p>他抱着记忆中那个火热的她，却时刻想着另一个温柔明朗的她，他痛苦，却只能用欲望麻痹自己。</p>
-<p>在那些个催心般的分分秒秒中。</p>
-<p>她承受着怀念中的完美的他，却从来都得不到半分的安宁与平静。她绝望，可必须得靠欲望支撑自己。</p>
-<p>幸好她率先清醒了过来，单纯的欲望构筑的幸福是泡沫，虚假谎言编织的快乐没有未来。他是她一生中最重要的，或许更是唯一的所爱，她不想看到他跟着她一起堕入地狱，他有着自己完整的人生和爱他的人，他不应该在这个静止的或者说崩坏的世界中毁灭。所以她离开了他，用极为残忍和狡猾的话语伤透了他的心。他痛苦他哀嚎，可她却知道这是必须的，阵痛是一时的，一旦伤口结成了疤，他依然健康完整，甚至比之前更强大。</p>
-<p>她走了，用一场完美的音乐会得到了升华。她失去了可能是仅有的恋爱和幸福，可却给了爱人美好的未来，给友人一个她应得的馈赠。</p>
-<p>他神伤，可幸好他不是孤独的，回眸间，那个一直等待着他的温柔女子悄然的张开双手拥抱着他的冰冷的身躯，或许他现在还不能走出离别的阴影，可至少，在这个温柔明朗的女孩的怀里能得到丝丝的温暖。</p>
-<p>三人的故事曲终人散，它历经5年，起起落落，反反复复，终于用一场刻骨铭心的离别拉上了它的帷幕，或许他们三人今后永远不会再聚集到一起，可是，该说的都已经说了，该作的也尽可能的做到了。</p>
-<p>往后，<br>
-她会和亲人一起在异国的土地上努力的向音乐世界攀登。<br>
-他会和另一个她在故乡平静的生活下去，组成一个并不特别富裕却和乐的家庭。</p>
-<p>再后来，<br>
-她或许一直孓然一生，用毕生的热情去追求音符的至高荣誉。也或许在许多年后，寻寻觅觅间终于找到一个安静祥和属于她自己的家。<br>
-直到再也按不动音键的那时，她会坐在壁炉前深深的追寻着那个遥远的故乡。</p>
-<p>有时他们两个可能会做梦，<br>
-在梦里，那个男孩记得他有一个可爱的新娘，<br>
-在梦里，那个女孩记得她有一个优秀的丈夫，<br>
-他们相敬如宾，恩爱无间。<br>
-多么甜美的一个梦~~~~</p>
-<p>相见不如怀念。。。。。。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/sina-blog-4035fdfd0100yrcx/">https://xnerv.wang/sina-blog-4035fdfd0100yrcx/</a></p>
-<p class="source-note">转载自：<a href="http://blog.sina.com.cn/s/blog_4035fdfd0100yrcx.html">或许，，冬马NE才是WA2CC真正的结局</a></p>
-]]></content>
-      <categories>
-        <category>游戏人生</category>
-      </categories>
-      <tags>
-        <tag>转载</tag>
-        <tag>游戏人生</tag>
-        <tag>白色相簿2</tag>
       </tags>
   </entry>
   <entry>
@@ -5544,22 +5544,6 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
       </tags>
   </entry>
   <entry>
-    <title>为什么Docker能运行不同的Linux发行版？</title>
-    <url>/why-docker-has-ability-to-run-different-linux-distribution/</url>
-    <content><![CDATA[<p>结合<a href="https://stackoverflow.com/questions/18786209/what-is-the-relationship-between-the-docker-host-os-and-the-container-base-image">What is the relationship between the docker host OS and the container base image OS?</a>、<a href="https://stackoverflow.com/questions/32841982/how-can-docker-run-distros-with-different-kernels">How can Docker run distros with different kernels?</a>和[Why docker has ability to run different linux distribution?(<a href="https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution">https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution</a>)这几篇文章看来，Docker实例和Host OS之间通讯的唯一桥梁就是Host OS的内核。挡在Fedora上跑一个Ubuntu 16.04的Docker实例时，Docker实例用的内核仍然是Fedora的内核，而不是Ubuntu 16.04所对应的的内核，因此有可能和原生的Ubuntu 16.04有一些内核上的区别。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/">https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/</a></p>
-]]></content>
-      <categories>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>Docker</tag>
-        <tag>Linux</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>用VSCode代替Atom作为Markdown编辑器</title>
     <url>/use-vscode-instead-of-atom-as-markdown/</url>
     <content><![CDATA[<p>从大学开始我就有做编程笔记的习惯。最开始是写在txt文件中直接放本地硬盘，也因此由于不小心格式化硬盘而丢了一些原始的笔记。后来在云笔记开始兴起之后，使用过几年的为知笔记。再加上为知笔记有直接保存网页的插件，因此我也将浏览器收藏夹中收集的一些技术网页直接保存到了为知笔记中，避免了网页失效而造成的知识丢失（其实现在的技术博客会被套娃式地转载好多次，就算删除原始文章也基本能找到了。。。）。随着积累的没看过的网页越来越多，消耗的速度完全跟不上增长的速度，也慢慢开始总结和消化收集的网页上的知识，记录下要点并标注来源URL，因此开始转向了Markdown。我喜欢上Markdown的另一个原因是我有点很多码农都有的编程洁癖，对于富文本总是想调整好每一处的格式、颜色和字体，因此支持富文本的Word、网络云笔记啥的简直就是我的噩梦，而Markdown则拯救了我这样的强迫症。</p>
@@ -5590,10 +5574,52 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
         <category>程序员生活</category>
       </categories>
       <tags>
+        <tag>程序员生活</tag>
         <tag>VSCode</tag>
         <tag>Atom</tag>
         <tag>Markdown</tag>
-        <tag>程序员生活</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>为什么Docker能运行不同的Linux发行版？</title>
+    <url>/why-docker-has-ability-to-run-different-linux-distribution/</url>
+    <content><![CDATA[<p>结合<a href="https://stackoverflow.com/questions/18786209/what-is-the-relationship-between-the-docker-host-os-and-the-container-base-image">What is the relationship between the docker host OS and the container base image OS?</a>、<a href="https://stackoverflow.com/questions/32841982/how-can-docker-run-distros-with-different-kernels">How can Docker run distros with different kernels?</a>和[Why docker has ability to run different linux distribution?(<a href="https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution">https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution</a>)这几篇文章看来，Docker实例和Host OS之间通讯的唯一桥梁就是Host OS的内核。挡在Fedora上跑一个Ubuntu 16.04的Docker实例时，Docker实例用的内核仍然是Fedora的内核，而不是Ubuntu 16.04所对应的的内核，因此有可能和原生的Ubuntu 16.04有一些内核上的区别。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/">https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/</a></p>
+]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>Docker</tag>
+        <tag>Linux</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>为什么PostgreSQL要使用OS缓存？</title>
+    <url>/why-pg-uses-os-cache/</url>
+    <content><![CDATA[<p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
+<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
+<span id="more"></span>
+<p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
+<p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
+<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
+<p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
+<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
+<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
+<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
+]]></content>
+      <categories>
+        <category>DBMS</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>DBMS</tag>
+        <tag>PostgreSQL</tag>
+        <tag>PG</tag>
       </tags>
   </entry>
   <entry>
@@ -5674,32 +5700,6 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
         <tag>Windows XP</tag>
         <tag>番茄花园</tag>
         <tag>音乐</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>为什么PostgreSQL要使用OS缓存？</title>
-    <url>/why-pg-uses-os-cache/</url>
-    <content><![CDATA[<p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
-<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
-<span id="more"></span>
-<p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
-<p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
-<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
-<p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
-<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
-<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
-<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/why-pg-uses-os-cache/">https://xnerv.wang/why-pg-uses-os-cache/</a></p>
-]]></content>
-      <categories>
-        <category>DBMS</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>DBMS</tag>
-        <tag>PostgreSQL</tag>
-        <tag>PG</tag>
       </tags>
   </entry>
 </search>
