@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>分布式理论及架构的一些整理 | XNERV JOURNAL</title>
-<meta name="description" content="CAP理论及BASE理论 分布式系统的CAP理论 一个分布式系统最多只能同时满足一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）这三项中的两项。 麻省理工学院的Seth Gilbert和Nancy Lynch从理论上证明了CA…">
+<title>Some Notes on Distributed Systems Theory and Architecture | XNERV JOURNAL</title>
+<meta name="description" content="The CAP Theorem and BASE 分布式系统的CAP理论 A distributed system can provide at most two of three properties at the same time: consistency, availability, and…">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -28,8 +28,11 @@
   if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
 })({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/summary-of-distributed-theory-and-architecture/","zh-TW":"/zh-tw/summary-of-distributed-theory-and-architecture/","en":"/en/summary-of-distributed-theory-and-architecture/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
 <meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">
+<link rel="canonical" href="https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/summary-of-distributed-theory-and-architecture/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">
 <meta name="theme-color" content="#f5f0e6">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -37,9 +40,9 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="分布式理论及架构的一些整理">
-<meta property="og:description" content="CAP理论及BASE理论 分布式系统的CAP理论 一个分布式系统最多只能同时满足一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）这三项中的两项。 麻省理工学院的Seth Gilbert和Nancy Lynch从理论上证明了CA…">
-<meta property="og:url" content="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">
+<meta property="og:title" content="Some Notes on Distributed Systems Theory and Architecture">
+<meta property="og:description" content="The CAP Theorem and BASE 分布式系统的CAP理论 A distributed system can provide at most two of three properties at the same time: consistency, availability, and…">
+<meta property="og:url" content="https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
 <meta property="og:image" content="http://www.hollischuang.com/wp-content/uploads/2015/12/cap.jpg">
@@ -91,10 +94,10 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><a href="/en/categories/%E5%88%86%E5%B8%83%E5%BC%8F%E5%8F%8A%E5%AD%98%E5%82%A8/">分布式及存储</a><span class="sep" aria-hidden="true">·</span>No. 51<span class="sep" aria-hidden="true">·</span><span class="lang-only">Chinese only</span></p>
-  <h1 class="post-title" lang="zh-Hans">分布式理论及架构的一些整理</h1>
+  <p class="post-kicker"><a href="/en/categories/%E5%88%86%E5%B8%83%E5%BC%8F%E5%8F%8A%E5%AD%98%E5%82%A8/">分布式及存储</a><span class="sep" aria-hidden="true">·</span>No. 51</p>
+  <h1 class="post-title">Some Notes on Distributed Systems Theory and Architecture</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2017-11-26T15:19:00-08:00">Nov 26, 2017 15:19:00</time><span>7 min read</span><span>1,985 CJK characters</span><span>163 words</span></p>
+    <p class="post-info-line"><time datetime="2017-11-26T15:19:00-08:00">Nov 26, 2017 15:19:00</time><span>6 min read</span><span>80 CJK characters</span><span>1,187 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/%E5%8E%9F%E5%88%9B/">原创</a></li>
       <li><a href="/en/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E5%8F%8A%E5%AD%98%E5%82%A8/">分布式及存储</a></li>
@@ -104,83 +107,83 @@
   </div>
   <details class="toc-fold">
     <summary>Contents</summary>
-    <nav class="toc-nav" aria-label="Contents" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#CAP%E7%90%86%E8%AE%BA%E5%8F%8ABASE%E7%90%86%E8%AE%BA"><span class="toc-text">CAP理论及BASE理论</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84CAP%E7%90%86%E8%AE%BA"><span class="toc-text">分布式系统的CAP理论</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84BASE%E7%90%86%E8%AE%BA"><span class="toc-text">分布式系统的BASE理论</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1%E3%80%81%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4%E5%8D%8F%E8%AE%AE%E3%80%81%E4%B8%89%E9%98%B6%E6%8F%90%E4%BA%A4%E5%8D%8F%E8%AE%AE"><span class="toc-text">关于分布式事务、两阶段提交协议、三阶提交协议</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%842PC%E5%92%8C3PC"><span class="toc-text">深入理解分布式系统的2PC和3PC</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#XA%E4%BA%8B%E5%8A%A1"><span class="toc-text">XA事务</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98"><span class="toc-text">拜占庭将军问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E6%BA%90%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F"><span class="toc-text">开源分布式系统</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#HBase"><span class="toc-text"></span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%9E%90%E5%85%A8%E7%90%83%E7%BA%A7%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93Google-Spanner"><span class="toc-text">解析全球级分布式数据库Google Spanner</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OceanBase"><span class="toc-text">OceanBase</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TFS%EF%BC%88Taobao-FileSystem%EF%BC%89"><span class="toc-text">TFS（Taobao !FileSystem）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Tair"><span class="toc-text">Tair</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#tair%E7%9A%84%E6%80%BB%E4%BD%93%E7%BB%93%E6%9E%84"><span class="toc-text">tair的总体结构</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#tair%E7%9A%84%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E7%AE%97%E6%B3%95"><span class="toc-text">tair的负载均衡算法</span></a></li></ol></li></ol></li></ol></nav>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#The-CAP-Theorem-and-BASE"><span class="toc-text">The CAP Theorem and BASE</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84CAP%E7%90%86%E8%AE%BA"><span class="toc-text">分布式系统的CAP理论</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84BASE%E7%90%86%E8%AE%BA"><span class="toc-text">分布式系统的BASE理论</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1%E3%80%81%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4%E5%8D%8F%E8%AE%AE%E3%80%81%E4%B8%89%E9%98%B6%E6%8F%90%E4%BA%A4%E5%8D%8F%E8%AE%AE"><span class="toc-text">关于分布式事务、两阶段提交协议、三阶提交协议</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%842PC%E5%92%8C3PC"><span class="toc-text">深入理解分布式系统的2PC和3PC</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#XA-Transactions"><span class="toc-text">XA Transactions</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98"><span class="toc-text">拜占庭将军问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Open-Source-Distributed-Systems"><span class="toc-text">Open Source Distributed Systems</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#HBase"><span class="toc-text"></span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%9E%90%E5%85%A8%E7%90%83%E7%BA%A7%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93Google-Spanner"><span class="toc-text">解析全球级分布式数据库Google Spanner</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OceanBase"><span class="toc-text">OceanBase</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TFS%EF%BC%88Taobao-FileSystem%EF%BC%89"><span class="toc-text">TFS（Taobao !FileSystem）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Tair"><span class="toc-text">Tair</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Tair-Architecture"><span class="toc-text">Tair Architecture</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Tair-s-Load-Balancing-Algorithm"><span class="toc-text">Tair&#39;s Load Balancing Algorithm</span></a></li></ol></li></ol></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
-  <div class="post-body prose drop-cap" lang="zh-Hans"><h2 id="CAP理论及BASE理论"><a class="header-anchor" href="#CAP理论及BASE理论"></a>CAP理论及BASE理论</h2>
+  <div class="post-body prose drop-cap"><h2 id="The-CAP-Theorem-and-BASE"><a class="header-anchor" href="#The-CAP-Theorem-and-BASE"></a>The CAP Theorem and BASE</h2>
 <p><img src="http://www.hollischuang.com/wp-content/uploads/2015/12/cap.jpg" alt="分布式系统的CAP理论"></p>
 <h3 id="分布式系统的CAP理论"><a class="header-anchor" href="#分布式系统的CAP理论"></a><a href="http://www.hollischuang.com/archives/666">分布式系统的CAP理论</a></h3>
 <blockquote>
-<p>一个分布式系统最多只能同时满足一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）这三项中的两项。<br>
+<p>A distributed system can provide at most two of three properties at the same time: consistency, availability, and partition tolerance.<br>
 <a href="http://www.glassbeam.com/sites/all/themes/glassbeam/images/blog/10.1.1.67.6951.pdf">麻省理工学院的Seth Gilbert和Nancy Lynch从理论上证明了CAP</a></p>
 </blockquote>
 <span id="more"></span>
 <h3 id="分布式系统的BASE理论"><a class="header-anchor" href="#分布式系统的BASE理论"></a><a href="http://www.hollischuang.com/archives/672">分布式系统的BASE理论</a></h3>
 <blockquote>
-<p>eBay的架构师Dan Pritchett源于对大规模分布式系统的实践总结，在ACM上发表文章提出BASE理论，BASE理论是对CAP理论的延伸，核心思想是即使无法做到强一致性（Strong Consistency，CAP的一致性就是强一致性），但应用可以采用适合的方式达到最终一致性（Eventual Consitency）。</p>
+<p>Drawing on his experience with large distributed systems, eBay architect Dan Pritchett proposed BASE in an article published by the ACM. BASE extends the CAP theorem. The idea is that even when an application cannot provide strong consistency (the consistency in CAP), it can still achieve eventual consistency by choosing an approach that suits it.</p>
 <blockquote>
-<p>BASE是指基本可用（Basically Available）、软状态（ Soft State）、最终一致性（ Eventual Consistency）。</p>
+<p>BASE stands for Basically Available, Soft State, and Eventual Consistency.</p>
 <ul>
-<li>基本可用（Basically Available）<br>
-基本可用是指分布式系统在出现故障的时候，允许损失部分可用性，即保证核心可用。<br>
-电商大促时，为了应对访问量激增，部分用户可能会被引导到降级页面，服务层也可能只提供降级服务。这就是损失部分可用性的体现。</li>
-<li>软状态（ Soft State）<br>
-软状态是指允许系统存在中间状态，而该中间状态不会影响系统整体可用性。分布式存储中一般一份数据至少会有三个副本，允许不同节点间副本同步的延时就是软状态的体现。mysql replication的异步复制也是一种体现。</li>
-<li>最终一致性（ Eventual Consistency）<br>
-最终一致性是指系统中的所有数据副本经过一定时间后，最终能够达到一致的状态。弱一致性和强一致性相反，最终一致性是弱一致性的一种特殊情况。</li>
+<li>Basically Available<br>
+A distributed system can lose some availability during a failure as long as its core services stay available.<br>
+During a major online sale, a retailer may direct some visitors to a fallback page to handle a spike in traffic. The service layer may also offer only limited service. Both are examples of partial loss of availability.</li>
+<li>Soft State<br>
+A system can be in an intermediate state without affecting its overall availability. Distributed storage systems generally keep at least three copies of each piece of data. Allowing a delay while replicas on different nodes synchronize is one example of soft state. Asynchronous replication in MySQL is another.</li>
+<li>Eventual Consistency<br>
+Eventual consistency means that, given time, all replicas of a piece of data can reach the same state. Weak consistency is the opposite of strong consistency. Eventual consistency is a special case of weak consistency.</li>
 </ul>
 </blockquote>
 </blockquote>
-<p>两阶段提交主要保证了分布式事务的原子性：即所有结点要么全做要么全不做。<br>
-一个协调者，多个参与者。协调者收集参与者的投票，全通过就commit，否则abort。<br>
-将提交分成两阶段进行的目的很明确，就是尽可能晚地提交事务，让事务在提交前尽可能地完成所有能完成的工作，这样，最后的提交阶段将是一个耗时极短的微小操作，这种操作在一个分布式系统中失败的概率是非常小的，也就是所谓的“网络通讯危险期”非常的短暂，这是两阶段提交确保分布式事务原子性的关键所在。（唯一理论上两阶段提交出现问题的情况是当协调者发出提交指令后当机并出现磁盘故障等永久性错误，导致事务不可追踪和恢复）。<br>
-（注意，二阶段提交相对的就是一阶段提交，就是普通的本地事务模式）</p>
+<p>The main guarantee of two-phase commit is atomicity for distributed transactions: either all nodes perform the transaction or none do.<br>
+There is one coordinator and multiple participants, and the coordinator collects their votes. If all vote yes, it issues a commit; otherwise, it issues an abort.<br>
+The purpose of splitting commit into two phases is to commit the transaction as late as possible. The transaction does as much work as it can before commit, leaving only a small, brief operation for the final phase. Such an operation has a very low probability of failure in a distributed system. Keeping this &quot;network communication danger window&quot; short is how two-phase commit ensures atomicity for distributed transactions. (The only theoretical case where two-phase commit runs into trouble is when the coordinator crashes after issuing the commit command and suffers a permanent failure, such as a disk failure, that makes it impossible to trace or recover the transaction.)<br>
+(The counterpart to two-phase commit is one-phase commit, the usual model for a local transaction.)</p>
 <h3 id="关于分布式事务、两阶段提交协议、三阶提交协议"><a class="header-anchor" href="#关于分布式事务、两阶段提交协议、三阶提交协议"></a><a href="http://www.hollischuang.com/archives/681">关于分布式事务、两阶段提交协议、三阶提交协议</a></h3>
 <blockquote>
-<p>无论是二阶段提交还是三阶段提交都无法彻底解决分布式的一致性问题。Google Chubby的作者Mike Burrows说过， there is only one consensus protocol, and that’s Paxos” – all other approaches are just broken versions of Paxos. 意即世上只有一种一致性算法，那就是Paxos，所有其他一致性算法都是Paxos算法的不完整版。<br>
-3PC在2PC的基础上，加上了第一个CanCommit阶段。在第三个doCommit阶段，如果超时会自动commit，其它阶段超时会自动rollback。</p>
+<p>Neither two-phase commit nor three-phase commit fully solves the consistency problem in distributed systems. As Mike Burrows, the author of Google Chubby, put it, &quot;there is only one consensus protocol, and that's Paxos. All other approaches are just broken versions of Paxos.&quot; In other words, Paxos is the only consensus algorithm, and all other consensus algorithms are incomplete versions of it.<br>
+3PC adds an initial CanCommit phase to 2PC. A timeout in the third phase, doCommit, triggers an automatic commit. A timeout in either of the other phases triggers an automatic rollback.</p>
 </blockquote>
 <h4 id="深入理解分布式系统的2PC和3PC"><a class="header-anchor" href="#深入理解分布式系统的2PC和3PC"></a><a href="http://www.hollischuang.com/archives/1580">深入理解分布式系统的2PC和3PC</a></h4>
 <blockquote>
-<p>2PC协议中，如果出现协调者和参与者都挂了的情况，有可能导致数据不一致。（这个应该指的是一个参加者节点在一段很短的时间内处于数据不一致状态，这也是不允许的，即使之后能够逐步恢复）<br>
-简单概括一下就是，如果挂掉的那台机器已经执行了commit，那么协调者可以从所有未挂掉的参与者的状态中分析出来，并执行commit。如果挂掉的那个参与者执行了rollback，那么协调者和其他的参与者执行的肯定也是rollback操作。<br>
-所以，再多引入一个阶段之后，3PC解决了2PC中存在的那种由于协调者和参与者同时挂掉有可能导致的数据一致性问题。<br>
-3PC存在的问题<br>
-在doCommit阶段，如果参与者无法及时接收到来自协调者的doCommit或者rebort请求时，会在等待超时之后，会继续进行事务的提交。<br>
-所以，由于网络原因，协调者发送的abort响应没有及时被参与者接收到，那么参与者在等待超时之后执行了commit操作。这样就和其他接到abort命令并执行回滚的参与者之间存在数据不一致的情况。</p>
+<p>In 2PC, if both the coordinator and a participant crash, the data can become inconsistent. (I think this means a participant's data is inconsistent for a very short time. Even that is not allowed, though the node may gradually recover afterward.)<br>
+If the machine that crashed had already executed commit, the coordinator can work that out from the states of all the surviving participants and execute commit. If the participant that crashed executed rollback, the coordinator and the other participants must also have executed rollback.<br>
+By adding one phase, 3PC solves the data consistency problem that can arise in 2PC when the coordinator and a participant crash at the same time.<br>
+Problems with 3PC<br>
+During doCommit, if a participant does not receive a doCommit or rebort request from the coordinator in time, it goes ahead and commits the transaction when its wait times out.<br>
+If a network problem delays the coordinator's abort response, the participant executes commit after the timeout. Its data is then inconsistent with the data on participants that received the abort command and rolled back.</p>
 </blockquote>
-<h4 id="XA事务"><a class="header-anchor" href="#XA事务"></a>XA事务</h4>
-<p>MySQL的XA事务，估计就是对XA事务的支持。这样如果有一个XA事务管理器，就可以在MySQL和其它支持XA事务的数据库如SQL Server之间，进行分布式事务处理了。</p>
+<h4 id="XA-Transactions"><a class="header-anchor" href="#XA-Transactions"></a>XA Transactions</h4>
+<p>I think XA transactions in MySQL just mean that MySQL supports XA. With an XA transaction manager, you can process distributed transactions across MySQL and another database that supports XA, such as SQL Server.</p>
 <blockquote>
-<p>X/Open 组织（即现在的 Open Group ）定义了分布式事务处理模型。 X/Open DTP 模型（ 1994 ）包括应用程序（ AP ）、事务管理器（ TM ）、资源管理器（ RM ）、通信资源管理器（ CRM ）四部分。一般，常见的事务管理器（ TM ）是交易中间件，常见的资源管理器（ RM ）是数据库，常见的通信资源管理器（ CRM ）是消息中间件。    通常把一个数据库内部的事务处理，如对多个表的操作，作为本地事务看待。数据库的事务处理对象是本地事务，而分布式事务处理的对象是全局事务。<br>
-XA 就是 X/Open DTP 定义的交易中间件与数据库之间的接口规范（即接口函数），交易中间件用它来通知数据库事务的开始、结束以及提交、回滚等。 XA 接口函数由数据库厂商提供。</p>
+<p>X/Open (now The Open Group) defined a model for distributed transaction processing. The X/Open DTP model (1994) has four parts: an application program (AP), a transaction manager (TM), a resource manager (RM), and a communications resource manager (CRM). Transaction middleware commonly acts as the TM, a database as the RM, and messaging middleware as the CRM. A transaction within one database, such as an operation on several tables, is normally treated as a local transaction. A database processes local transactions; distributed transaction processing handles global transactions.<br>
+XA is the interface specification (the set of interface functions) that X/Open DTP defines between transaction middleware and a database. The middleware uses it to notify the database when a transaction starts or ends and when to commit or roll back. Database vendors supply the XA interface functions.</p>
 </blockquote>
 <h2 id="拜占庭将军问题"><a class="header-anchor" href="#拜占庭将军问题"></a><a href="https://zh.wikipedia.org/wiki/%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98">拜占庭将军问题</a></h2>
-<p>拜占庭将军问题（Byzantine Generals Problem），是由莱斯利兰伯特提出的点对点通信中的基本问题。 在分布式计算上，不同的计算机透过讯息交换，尝试达成共识；但有时候，系统上协调计算机（Coordinator / Commander）或成员计算机 （Member / Lieutanent）可能因系统错误并交换错的讯息，导致影响最终的系统一致性。拜占庭将军问题就根据错误计算机的数量，寻找可能的解决办法 ，这无法找到一个绝对的答案，但只可以用来验证一个机制的有效程度）。</p>
-<h2 id="开源分布式系统"><a class="header-anchor" href="#开源分布式系统"></a>开源分布式系统</h2>
+<p>The Byzantine Generals Problem, posed by Leslie Lamport, is a fundamental problem in peer-to-peer communication. In distributed computing, computers exchange messages to try to reach consensus. A system fault can cause the coordinator (commander) or a member (lieutenant) to exchange incorrect messages, which can affect whether the system reaches a consistent state. The Byzantine Generals Problem asks what solutions are possible for a given number of faulty computers. It gives no absolute answer, but it can be used to check how effective a mechanism is.</p>
+<h2 id="Open-Source-Distributed-Systems"><a class="header-anchor" href="#Open-Source-Distributed-Systems"></a>Open Source Distributed Systems</h2>
 <h3 id="HBase"><a class="header-anchor" href="#HBase"></a><img src="http://img.blog.csdn.net/20130508221106201" alt="HBase"></h3>
-<p>HBase可以看作对应Google BigTable的开源实现。HBase不同于一般的关系数据库，它是一个适合于非结构化数据存储的数据库。另一个不同的是HBase基于列的而不是基于行的模式。</p>
+<p>HBase can be seen as an open source implementation of Google BigTable. Unlike a typical relational database, HBase is suited to storing unstructured data. It also uses a column-oriented model instead of a row-oriented one.</p>
 <h3 id="解析全球级分布式数据库Google-Spanner"><a class="header-anchor" href="#解析全球级分布式数据库Google-Spanner"></a><a href="http://www.csdn.net/article/2012-09-19/2810132-google-spanner-next-database-datacenter">解析全球级分布式数据库Google Spanner</a></h3>
 <h3 id="OceanBase"><a class="header-anchor" href="#OceanBase"></a><a href="http://blog.csdn.net/expleeve/article/details/8484213">OceanBase</a></h3>
 <p><img src="http://img.my.csdn.net/uploads/201301/09/1357697101_4690.jpg" alt="OceanBase"></p>
-<p>一个高性能的分布式表格系统，提供类似BigTable的性能和扩展性，但表格中保存的是强类型的数据，比如integer, string， datetime等。 它使用C++编写，运行于64位Linux环境下。生产环境下需要使用多台机器搭建OceanBase集群以提供高可用和高性能，但是你也完全可以使用一台机器运行OceanBase。</p>
+<p>OceanBase is a high-performance distributed table system with performance and scalability similar to BigTable's, but its tables store strongly typed data such as integer, string, and datetime values. It is written in C++ and runs on 64-bit Linux. In production, an OceanBase cluster needs multiple machines to provide high availability and high performance, but you can also run OceanBase on one machine.</p>
 <h3 id="TFS（Taobao-FileSystem）"><a class="header-anchor" href="#TFS（Taobao-FileSystem）"></a><a href="http://code.taobao.org/p/tfs/wiki/intro/">TFS（Taobao !FileSystem）</a></h3>
-<p>淘宝针对海量非结构化数据存储设计的分布式系统，构筑在普通的Linux机器集群上，可为外部提供高可靠和高并发的存储访问。高可扩展、高可用、高性能、面向互联网服务。</p>
+<p>Taobao designed TFS to store large volumes of unstructured data. This distributed system runs on a cluster of commodity Linux machines and gives external clients reliable, highly concurrent access to storage. It is designed for internet services that need high scalability, availability, and performance.</p>
 <h3 id="Tair"><a class="header-anchor" href="#Tair"></a><a href="http://tair.taobao.org/">Tair</a></h3>
 <blockquote>
-<p>Tair是一个高性能，分布式，可扩展，高可靠的key/value结构存储系统。</p>
+<p>Tair is a high-performance distributed key/value storage system designed for scalability and high reliability.</p>
 </blockquote>
-<h4 id="tair的总体结构"><a class="header-anchor" href="#tair的总体结构"></a>tair的总体结构</h4>
+<h4 id="Tair-Architecture"><a class="header-anchor" href="#Tair-Architecture"></a>Tair Architecture</h4>
 <blockquote>
 <p><img src="https://www.lvtao.net/content/uploadfile/201312/3bdf79391dc2ddf5c52a67d08d87ad3720131225075456.jpg" alt="tair的总体结构"></p>
 </blockquote>
-<h4 id="tair的负载均衡算法"><a class="header-anchor" href="#tair的负载均衡算法"></a>tair的负载均衡算法</h4>
+<h4 id="Tair-s-Load-Balancing-Algorithm"><a class="header-anchor" href="#Tair-s-Load-Balancing-Algorithm"></a>Tair's Load Balancing Algorithm</h4>
 <p><img src="https://www.lvtao.net/content/uploadfile/201312/2a4ba3d47c43013ec31257aee3be666d20131225075456.jpg" alt="tair的负载均衡算法"></p>
 <blockquote>
-<p>tair的分布采用的是一致性哈希算法，对于所有的key，分到Q个桶中，桶是负载均衡和数据迁移的基本单位。config server 根据一定的策略把每个桶指派到不同的data server上。因为数据按照key做hash算法，所以可以认为每个桶中的数据基本是平衡的。保证了桶分布的均衡性，就保证了数据分布的均衡性。</p>
+<p>Tair uses consistent hashing to distribute all keys across Q buckets. A bucket is the basic unit for load balancing and data migration. The config server assigns the buckets to different data servers according to its placement policy. Because Tair hashes the data by key, each bucket can be assumed to hold roughly the same amount of data. Distributing the buckets evenly therefore distributes the data evenly.</p>
 </blockquote>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/">https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/">https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/</a></p>
 </div>
   <nav class="post-nav">
     <a class="post-nav-older" href="/en/some-knowledge-points-learned-in-university/" rel="prev">

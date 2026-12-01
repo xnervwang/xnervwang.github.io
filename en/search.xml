@@ -2321,20 +2321,20 @@ I just found out that <a href="https://code.visualstudio.com/docs/languages/mark
 ]]></content>
   </entry>
   <entry>
-    <title>关于Linux X-Window的一些名词深究</title>
+    <title>A Closer Look at Some Linux X-Window Terms</title>
     <url>/en/linux-xwindow-investigation/</url>
-    <content><![CDATA[<p>一直以来对X-Window、Xrdp、KDE、VNC等词半懂不懂，因此大致地调查了下。这篇文章包括了一些我自己的总结，因此可能有一些地方有不准确之处，敬请谅解。参考了<a href="http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php">http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php</a>。</p>
-<p><strong>X-Window/X Protocol</strong>：在<a href="https://jin-yang.github.io/post/linux-xwindows-introduce.html">XWindow 简介</a>中有比较好的解释，这其实是一套图形接口（协议）。不同于Windows已经将图形接口与操作系统完全融为一体的做法，Linux的图形接口是可选的。而X-Window就是这样的一种图形接口。这个图形接口是属于CS架构的（client/server）。X Server负责画面的绘制和显示，以及接收用户的输入并传到给X Client。X Client负责处理传递过来的用户输入并决定呈现数据，然后由X Server来进行绘制。这与通常的对于CS架构的理解是相反的，与用户直接沟通的其实是X Server。</p>
-<p>X-Window是一种协议，因此还需要具体的实现，例如Xfree86、Xorg，Xming和Xnest。</p>
-<p><strong>X11R6</strong>：X Protocol version 11 Release 6（X协议第11版第六次发行）。</p>
+    <content><![CDATA[<p>I never had a good grasp of terms like X-Window, Xrdp, KDE, and VNC, so I did a little digging. Some of this is my own understanding, so please bear with me if I've got anything wrong. One reference I used was <a href="http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php">http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php</a>.</p>
+<p><strong>X-Window/X Protocol</strong>: <a href="https://jin-yang.github.io/post/linux-xwindows-introduce.html">XWindow 简介</a> gives a good explanation. X-Window is a protocol for a graphical interface. Windows integrates its graphical interface into the operating system. On Linux, the graphical interface is optional, and X-Window is one such interface. It uses a client/server (CS) architecture. The X Server draws and displays graphics, receives user input, and passes it to the X Client. The X Client processes that input and decides what data to display. The X Server then draws it. This reverses the usual picture of a CS architecture: the X Server interacts directly with the user.</p>
+<p>X-Window is a protocol, so it needs an implementation. Examples include Xfree86, Xorg, Xming, and Xnest.</p>
+<p><strong>X11R6</strong>: X Protocol version 11 Release 6.</p>
 <span id="more"></span>
-<p><strong>Window Manager（WM）</strong>：个人看法，每一个窗口程序可能就对应一个（或多个？）X Client，而WM就是管理这些窗口移动、窗口大小和重叠显示的管理程序，常见的WM有GNOME、KDE、XFCE。</p>
-<p><strong>远程桌面</strong>：当你从另一台电脑上（主要是Windows）上想要通过图形化界面操作远程Linux时需要用到。常见的图形化远程桌面连接协议是RDP和VNC。Windows远程桌面用的就是RDP。RDP和VNC的区别可以参考<a href="https://blog.csdn.net/Cheese_pop/article/details/102958997">VNC与RDP的区别</a>。VNC主要传图像，适用于瘦客户端。RDP主要传指令，适用于低速网络。此外微软还有一项针对RDP的增强技术RemoteFX。</p>
-<p>常见的VNC服务器软件有vnc4server、TightVNC，RealVNC等。</p>
-<p>常见的VNC客户端有RealVNC Viewer、Ultra VNC等。</p>
-<p>而如果你想用Windows自带的远程桌面连接Linux机器时，就必须用RDP协议了。需要在Linux上装兼容RDP的服务器，例如<a href="https://wiki.archlinux.org/index.php/Xrdp">Xrdp</a>。Xrdp使用Xvnc，X11rdp或xorgxrdp作为后端（<a href="https://blog.csdn.net/Robinsone/article/details/46686531">XRDP与VNC的关系</a>）。如果在Windows Hyper-V中安装Ubuntu等，在登录的时候就需要从几个选项中选择一个后端。根据<a href="https://www.linuxquestions.org/questions/ubuntu-63/what-is-x11rdp-4175556435/">What is x11rdp?</a>和<a href="https://tigervnc.org/doc/Xvnc.html">Xvnc</a>中所提到的，X11rdp和Xvnc都属于X Server，用于显示“虚拟屏幕”，而不是物理屏幕。而<a href="https://wiki.archlinux.org/index.php/Xorg">Xorg</a>中证实了Xorg是X-Window的一种实现，那感觉Xorg和Xvnc等并不是同一个层面上的概念，Xorg包括了X Server和X Client，而Xvnc只是X Server的一种实现。同时Xvnc对于用户而言又是VNC Server。</p>
+<p><strong>Window Manager (WM)</strong>: My understanding is that each application with a window may correspond to one X Client (or several?). The WM manages how these windows move, how big they are, and how they appear when they overlap. Common WMs include GNOME, KDE, and XFCE.</p>
+<p><strong>Remote desktop</strong>: You need a remote desktop when you want to use a graphical interface to operate a remote Linux machine from another computer, usually one running Windows. RDP and VNC are common protocols for graphical remote desktop connections. Windows Remote Desktop uses RDP. For a comparison, see <a href="https://blog.csdn.net/Cheese_pop/article/details/102958997">VNC与RDP的区别</a>. VNC mainly sends images and suits thin clients. RDP mainly sends commands and is meant for slow networks. Microsoft also has a technology called RemoteFX that extends RDP.</p>
+<p>Common VNC server software includes vnc4server, TightVNC, and RealVNC.</p>
+<p>Common VNC clients include RealVNC Viewer and Ultra VNC.</p>
+<p>If you want to connect to a Linux machine using Remote Desktop, which comes with Windows, you have to use RDP. You need to install an RDP-compatible server on Linux, such as <a href="https://wiki.archlinux.org/index.php/Xrdp">Xrdp</a>. Xrdp uses Xvnc, X11rdp, or xorgxrdp as its backend (<a href="https://blog.csdn.net/Robinsone/article/details/46686531">XRDP与VNC的关系</a>). If you install a distribution like Ubuntu in Windows Hyper-V, you have to choose one of several backends at login. According to <a href="https://www.linuxquestions.org/questions/ubuntu-63/what-is-x11rdp-4175556435/">What is x11rdp?</a> and <a href="https://tigervnc.org/doc/Xvnc.html">Xvnc</a>, X11rdp and Xvnc are both X Servers that display graphics on a &quot;virtual screen&quot; instead of a physical one. The <a href="https://wiki.archlinux.org/index.php/Xorg">Xorg</a> page confirms that Xorg is an implementation of X-Window. It seems to me that Xorg and Xvnc describe different things: Xorg includes both an X Server and an X Client, while Xvnc implements only the X Server. From the user's point of view, Xvnc is also a VNC Server.</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-xwindow-investigation/">https://xnerv.wang/linux-xwindow-investigation/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/linux-xwindow-investigation/">https://xnerv.wang/en/linux-xwindow-investigation/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -2440,74 +2440,73 @@ Method 2: Write the operating system image directly to a Micro SD card.</p>
 ]]></content>
   </entry>
   <entry>
-    <title>【摄影艺术】惊艳！2017中国最美星空合集</title>
+    <title>[Photography] Stunning! China&#39;s Most Beautiful Starry Skies of 2017</title>
     <url>/en/photo-2017-beautiful-starry-sky/</url>
-    <content><![CDATA[<h2 id="导语"><a class="header-anchor" href="#导语"></a>导语</h2>
-<p>斗转星移,时光荏苒。2017年转眼间已进入尾声。是年，众多天文现象精彩上演，四月银河如拱桥般横跨天际，十二月双子座流星雨震撼来袭。在这里我们精选30幅星空摄影作品，与大家一起游览神州各地，仰望那震撼人心的2017年中国最美星空。<br>
-斗转星移,时光荏苒。2017年转眼间已进入尾声。是年，众多天文现象精彩上演，四月银河如拱桥般横跨天际，十二月双子座流星雨震撼来袭。在这里我们精选30幅星空摄影作品，与大家一起游览神州各地，仰望那震撼人心的2017年中国最美星空。</p>
+    <content><![CDATA[<h2 id="Introduction"><a class="header-anchor" href="#Introduction"></a>Introduction</h2>
+<p>The stars turn, time flies, and 2017 is nearly over. The year brought some spectacular sights in the sky. In April the Milky Way spanned the sky like an arched bridge, and in December the Geminid meteor shower put on a dazzling display. We've chosen 30 photographs to take you across China and look up together at the country's most breathtaking night skies of 2017.</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/1.jpg" alt="1/30"><br>
-1月27日，三星高照，新年来到。春节期间，人们可以在南方的夜空中看到福禄寿三星正向人们贺喜。这三颗星寓意着吉祥幸福、健康长寿和丰足富裕。在天空中它们是猎户座的腰带三星，它们均匀的排成一条直线，十分容易识别。摄影：李贞泰</p>
+January 27. The three stars shine high, and the New Year is here. During the Spring Festival, you can see the three stars of Fu, Lu and Shou in the southern night sky, offering their New Year's greetings. They stand for good fortune and happiness, health and long life, and wealth and plenty. These are the three stars of Orion's Belt. They're easy to spot, evenly spaced in a straight line. Photo: Li Zhentai</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/2.jpg" alt="2/30"><br>
-3月24日，在海拔3200米的云南高美古丽江天文台，璀璨的银河落在了两座望远镜圆顶上，架设出一道壮观的星空拱桥，连接着人类与星空。摄影：梁嘉宏</p>
+March 24. At Lijiang Observatory in Gaomeigu, Yunnan, at an elevation of 3,200 meters, the bright Milky Way rested on two telescope domes. Its arch made a great starry bridge between us and the sky. Photo: Liang Jiahong</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/3.jpg" alt="3/30"><br>
-3月26日，西藏林芝索松村。摄影师经过一连3天的等待，终于云开雾散。多雄拉山在银河的照耀下，也露出自己的盛世容颜。摄影：李天泓</p>
+March 26, Suosong Village, Nyingchi, Tibet. After the photographer had waited three days in a row, the clouds finally parted and the mist lifted. In the light of the Milky Way, Duoxiongla Mountain showed its face in all its beauty. Photo: Li Tianhong</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/4.jpg" alt="4/30"><br>
-3月27日，大自然的鬼斧神工造就了山西省大同土林诡异迷离的地貌，当你走进这里，一时很难辨别自己是登陆火星还是身陷魔界。摄影：尚晋涛</p>
+March 27. Nature carved the eerie, bewildering shapes of the Datong Earth Forest in Shanxi. Walk in, and for a moment it's hard to tell whether you've landed on Mars or stumbled into a realm of demons. Photo: Shang Jintao</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/5.jpg" alt="5/30"><br>
-3月28日黎明前，两颗铱星闪光划过连绵的贡嘎群山上空，明亮的木星也清晰可见。贡嘎山主峰海拔7556米，是四川省的最高峰，被誉为“蜀山之王”。摄影：王治才</p>
+Before dawn on March 28, flares from two Iridium satellites streaked across the sky above the long chain of the Gongga Mountains. Bright Jupiter was also easy to see. At 7,556 meters, Mount Gongga's main summit is the highest peak in Sichuan, known as the &quot;King of the Mountains of Shu.&quot; Photo: Wang Zhicai</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/6.jpg" alt="6/30"><br>
-4月2日，四川省甘孜州折多山的夜晚。银河拱桥横跨天际，突然一轮明月从雪山上空缓缓升起。摄影：宋琦</p>
+April 2, at night on Zheduo Mountain in Garze Prefecture, Sichuan. The Milky Way arched across the sky. Suddenly a bright moon came into view, rising slowly above the snowy peaks. Photo: Song Qi</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/7.jpg" alt="7/30"><br>
-4月6日，月色下的梅里雪山，西当村的灯光如同一条长龙，照亮了山谷。摄影：陆尧</p>
+April 6. Beneath the moonlit peaks of Meili Snow Mountain, the lights of Xidang Village stretched like a long dragon, lighting up the valley. Photo: Lu Yao</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/8.jpg" alt="8/30"><br>
-4月6日，四川省康定机场斯丁错的月夜。湖水宛如一面镜子，倒映着不远处圣洁的雅拉神山和天上的星星，就像是神山流下的一滴泪。摄影：尹攀</p>
+April 6, a moonlit night at Sidingcuo Lake near Kangding Airport, Sichuan. The lake reflected the nearby sacred Yala Mountain and the stars like a mirror. It looked like a single tear the mountain had shed. Photo: Yin Pan</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/9.jpg" alt="9/30"><br>
-4月8日，摄影师驱车来到海拔4000米的四川省巴郎山。进入后半夜，乌云逐渐散开转晴，夏季银河也挺然而立。面对东面城市的光害和山脚隧道口的灯光，依然闪耀着他神圣的光芒！摄影：潘杨</p>
+April 8. The photographer drove to an elevation of 4,000 meters on Balang Mountain, Sichuan. After midnight the dark clouds slowly broke up, the sky cleared, and the summer Milky Way stood tall. Despite the light pollution from the city to the east and the lights at the tunnel entrance at the foot of the mountain, it still shone with a sacred light! Photo: Pan Yang</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/10.jpg" alt="10/30"><br>
-4月29日，福建省平潭上空的繁星闪耀，初升银河下，海面上闪烁着淡淡的蓝色荧光，恍如仙境。摄影：陈金海</p>
+April 29. Stars sparkled over Pingtan, Fujian. Beneath the rising Milky Way, a faint blue glow flickered on the surface of the sea. It looked like a fairyland. Photo: Chen Jinhai</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/11.jpg" alt="11/30"><br>
-4月30日，福建省嵛山岛，月亮被大地的美色所吞噬，坠入浩瀚的大海，星星如陨石坠落繁华的人间。摄影：覃斯</p>
+April 30, Yushan Island, Fujian. Swallowed by the beauty of the earth, the moon sank into the vast sea, and the stars fell like meteorites into the bustling world below. Photo: Qin Si</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/12.jpg" alt="12/30"><br>
-5月1日，午夜后银河闪耀在稻城亚丁三神山的上空。夏诺多吉，央迈勇和仙乃日三座神山。呈“品”字形排列，雪峰洁白，峭拔，似利剑直插云霄。为了捕捉这样的画面，摄影师徒步来到海拔5200米的山头守候。摄影：吴忠</p>
+May 1. After midnight the Milky Way shone above the three sacred mountains of Daocheng Yading. The peaks of Xianuoduoji, Yangmaiyong and Xiannairi form a triangle like the three parts of the Chinese character &quot;品.&quot; Steep and white with snow, they pierce the clouds like swords. To capture this view, the photographer hiked up to a summit at 5,200 meters and waited. Photo: Wu Zhong</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/13.jpg" alt="13/30"><br>
-5月11日，经过近半年的等待，摄影师如愿拍摄到满月从北京市景山万春亭上空升起的景象。拍摄这样的作品需要提前计算月球升起的位置，还需要天空、月亮以及前景的照明亮度均衡。摄影：郑志</p>
+May 11. After nearly half a year of waiting, the photographer got the shot he'd hoped for: the full moon rising over Wanchun Pavilion on Jingshan in Beijing. To take a photograph like this, you have to calculate in advance where the moon will rise. The brightness of the sky, the moon and the foreground lighting also have to balance. Photo: Zheng Zhi</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/14.jpg" alt="14/30"><br>
-5月20日，北京市丰宁云雾山上空，月亮从银河中心升起形成了“银河之眼”的壮丽景象。摄影：李召麒</p>
+May 20. Above Yunwu Mountain in Fengning, Beijing, the moon rose from the center of the Milky Way to form the magnificent &quot;Eye of the Milky Way.&quot; Photo: Li Zhaoqi</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/15.jpg" alt="15/30"><br>
-5月30日，银河出现在世界遗产地：云南石林的上空。这里怪石嶙峋，各种高大的石灰岩柱群峰耸立,莽莽若林，无一不记录了地球三亿年的沧桑巨变。而这亿万年来恒久不变升起的银河，是这沧海桑田最好的见证！摄影：俞乐</p>
+May 30. The Milky Way appeared above the Stone Forest in Yunnan, a World Heritage Site. Jagged rocks cover the ground, and tall limestone pillars of all shapes rise in clusters like a vast forest. Each records the changes the earth has undergone over 300 million years. Rising unchanged for hundreds of millions of years, the Milky Way has been the best witness to those changes! Photo: Yu Le</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/16.jpg" alt="16/30"><br>
-6月7日，福建省六鳌抽象画廊。当摄影师通过这个山体长廊时忽发奇想拿起手中的火把，口中吹气。所得效果宛若银河下灵魂出窍。摄影：王征</p>
+June 7, the Abstract Gallery in Liu'ao, Fujian. While passing through this corridor in the rock, the photographer had a sudden idea, raised the torch in his hand and blew on it. The result looked like a soul leaving its body beneath the Milky Way. Photo: Wang Zheng</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/17.jpg" alt="17/30"><br>
-6月26日，山西省晋中市太谷县的浮图三塔。午夜时分，一道银河从山巅之上的三座古塔背后缓缓横扫而过。不禁想起那首古诗——危楼高百尺，手可摘星辰，不敢高声语，恐惊天上人。摄影：许晓平</p>
+June 26, the Three Futu Pagodas in Taigu County, Jinzhong, Shanxi. At midnight the Milky Way swept slowly behind the three ancient pagodas on the mountaintop. I couldn't help thinking of the old poem: &quot;The tower stands a hundred feet high. I could reach out and pluck the stars. I dare not raise my voice for fear of startling those who live in heaven.&quot; Photo: Xu Xiaoping</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/18.jpg" alt="18/30"><br>
-7月15日，广西省桂林的清江田珍珠瀑布高约40米，瀑布下石崖直立陡峭，形如天井，洞口朝南。每年7-8月份，银河刚好经过这里，形成独特的洞穴瀑布银河景观。摄影：张滨</p>
+July 15. Qingjiangtian Pearl Waterfall in Guilin, Guangxi, is about 40 meters high. Beneath the falls, sheer rock walls form a shaft like an open courtyard. The cave mouth faces south. Every July and August, the Milky Way passes right across the opening, bringing cave, waterfall and galaxy into a single view. Photo: Zhang Bin</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/19.jpg" alt="19/30"><br>
-7月16日，夏季之夜，美丽的天使来到了保护良好的云水谣茂密丛林里，与美丽又神秘的萤火虫在星空下一起飞舞。摄影：汤裙琳</p>
+July 16. On a summer night, a beautiful angel came to the dense, well-preserved forest of Yunshuiyao to fly and dance beneath the stars with the beautiful, mysterious fireflies. Photo: Tang Qunlin</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/20.jpg" alt="20/30"><br>
-7月17日，“飞流直下三千尺，疑是银河落九天”。千年前，著名的诗人李白用这绝美的诗句赞颂了庐山瀑布的宏伟。千年后，亘古不变的银河下方，庐山的瀑布依然壮美如银河般穿过月虹，飞流直下！摄影：沈洪伟</p>
+July 17. &quot;The torrent plunges three thousand feet; I wonder if the Milky Way has fallen from the highest heaven.&quot; A thousand years ago, the celebrated poet Li Bai wrote these beautiful lines in praise of the grandeur of the waterfall on Mount Lu. A thousand years later, beneath the same Milky Way, the falls are still magnificent, plunging through a moonbow like the Milky Way itself! Photo: Shen Hongwei</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/21.jpg" alt="21/30"><br>
-8月12日，一颗明亮的英仙座火流星，闪耀在甘肃省的汉代古城遗迹六工城之上。英仙座流星雨是北半球三大流星雨之一，以亮流星多而闻名。摄影：杨勇</p>
+August 12. A bright Perseid fireball flashed above Liugongcheng, the ruins of a Han dynasty city in Gansu. The Perseids are one of the Northern Hemisphere's three major meteor showers, known for their many bright meteors. Photo: Yang Yong</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/22.jpg" alt="22/30"><br>
-8月20日，每一个女孩都有一个星空梦，在夜空下化作天使，与繁星共舞。摄影：陈夏滨，于福建省平潭县东海仙境景区。</p>
+August 20. Every girl dreams of turning into an angel under the night sky and dancing with the stars. Photo: Chen Xiabin, at the Donghai Xianjing scenic area in Pingtan County, Fujian.</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/23.jpg" alt="23/30"><br>
-8月24日，浙江省景宁县米岩山村，壮丽的冬季星空与金黄的万寿菊交相辉映，凌晨的启明星照亮了半空。摄影：周肄智</p>
+August 24, Miyanshan Village, Jingning County, Zhejiang. The splendid winter stars and the golden marigolds set each other off. Before dawn, the morning star lit up half the sky. Photo: Zhou Yizhi</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/24.jpg" alt="24/30"><br>
-9月15日，南方多省数十栋独具特色的古建筑，经过工匠们的细致修复，在山清水秀的广东省云髻山下安了新家。夜探云髻山古镇，在一座徽派风格的古戏台里仰望，银河斜跨夜空，还能感受檐影挂星河的诗意。摄影：潘慧恩</p>
+September 15. Craftspeople carefully restored dozens of distinctive old buildings from several southern provinces, and the buildings found a new home among the green hills and clear waters at the foot of Yunji Mountain in Guangdong. Exploring Yunji Mountain Ancient Town at night, you can look up from inside an old Huizhou-style opera stage and see the Milky Way slant across the sky. There's poetry in the sight of that river of stars hanging from the dark outline of the eaves. Photo: Pan Hui'en</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/25.jpg" alt="25/30"><br>
-10月4日，中秋佳节千楼浸暮中，明月缓缓东升，登斯楼矣，则有宏然立于天地之间，时光飞逝之感。纵使楼中人喧哗拥挤，仿若置于无人之境。万物昌盛，繁荣兴旺。摄影:谷昊</p>
+October 4, the Mid-Autumn Festival. A thousand towers stood bathed in twilight as the bright moon rose slowly in the east. Climb this tower and you feel yourself standing tall between heaven and earth as time flies past. Even with the noisy crowd inside, it feels as though you're alone. All things flourish and prosper. Photo: Gu Hao</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/26.jpg" alt="26/30"><br>
-10月22日凌晨，地球准时穿过哈雷彗星的轨道，彗星散落的尘埃颗粒撞入大气层，在内蒙古乌兰哈达火山群上空上演了一场缤纷绚烂的猎户座流星雨。冬夜的星空中，猎户座天区的红外发射星云绚丽多彩，冬季大钻石的亮星熠熠生辉。让相机工作去吧！此刻，你只需要静静仰望星空！摄影：卢书培</p>
+In the early hours of October 22, Earth crossed the orbit of Halley's Comet right on schedule. Dust grains shed by the comet struck the atmosphere, producing a brilliant, colorful Orionid meteor shower over the Ulan Hada volcanic field in Inner Mongolia. In the winter night sky, infrared emission nebulae in Orion glowed in many colors, and the bright stars of the Winter Diamond sparkled. Let the camera do the work! For now, all you need to do is look up at the stars in silence! Photo: Lu Shupei</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/27.jpg" alt="27/30"><br>
-11月16日，摄影师在云南丽江高美古双子庄园拍摄到距离地球1500光年的马头星云。马头星云位于猎户座腰带三星的参宿一附近，恒星光照射到星云背后的氢气电离出红色的光，黑暗的星际尘埃遮挡了部分，隆起一块刚好形成马头的形状，因此得名。摄影：吴振</p>
+November 16. From Shuangzi Manor in Gaomeigu, Lijiang, Yunnan, the photographer captured the Horsehead Nebula, 1,500 light-years from Earth. The nebula lies near Alnitak, one of the three stars of Orion's Belt. Starlight ionizes the hydrogen gas behind the nebula, making it glow red. Dark interstellar dust blocks some of that light, and one protruding patch forms the shape of a horse's head, giving the nebula its name. Photo: Wu Zhen</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/28.jpg" alt="28/30"><br>
-12月13日夜，双子座流星雨绽放在内蒙古通辽上空。在零下三十度的极寒环境下，摄影师用四部相机记录了超过400颗来自双子座的流星。极寒之夜，星如雨下，就算月光也无法将它们遮挡。摄影：李鹏，王骏，王俊峰</p>
+On the night of December 13, the Geminid meteor shower lit up the sky over Tongliao, Inner Mongolia. In the bitter cold of -30 degrees Celsius, the photographers used four cameras to record more than 400 meteors streaming from Gemini. Stars fell like rain that freezing night. Even the moonlight couldn't hide them. Photo: Li Peng, Wang Jun, Wang Junfeng</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/29.jpg" alt="29/30"><br>
-12月14日，壮丽的双子座流星雨绽放在黑龙江大庆市的上空。视觉上，这些流星都可以回溯到照片顶部位于双子座的辐射点。每年在12月7日至16日前后，来自活跃小行星 3200 Phaethon轨道上的尘埃微粒高速进入地球大气，就形成了壮观的双子座流星。摄影：戴建峰</p>
+December 14. The Geminid meteor shower put on a magnificent display over Daqing, Heilongjiang. The apparent paths of all these meteors can be traced back to the radiant in Gemini at the top of the photograph. Each year, from about December 7 to 16, dust grains from the orbit of the active asteroid 3200 Phaethon enter Earth's atmosphere at high speed, producing the spectacular Geminids. Photo: Dai Jianfeng</p>
 <p><img src="/assets/photo-2017-beautiful-starry-sky/30.jpg" alt="30/30"><br>
-12月20日，年关临近，北国已然万里冰封，而广西南宁市更望湖里的的荞麦花却怒放到极致。夜晚，更望湖的星空也很美，银河与黄道光在地平线上形成夹角，一颗暗淡的流星从黄道光中间穿过，万亩荞麦花沐浴在星光和黄道光下，也不会黯然失色。摄影：王晋 今年你看到星空了吗？关注企鹅号：中国星空摄影联盟，或在本条评论下分享你所见的星空吧！</p>
+December 20. The year was nearly over, and vast stretches of the north were already locked in ice. At Gengwang Lake in Nanning, Guangxi, the buckwheat was in full bloom. The night sky at Gengwang Lake was beautiful too. The Milky Way and the zodiacal light met at an angle on the horizon, and a faint meteor crossed the middle of the zodiacal light. Bathed in starlight and zodiacal light, 10,000 mu of buckwheat blossoms lost none of their luster. Photo: Wang Jin. Did you get to see the stars this year? Follow the China Starry Sky Photography Alliance on Penguin, or share the night sky you saw in the comments below!</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/photo-2017-beautiful-starry-sky/">https://xnerv.wang/photo-2017-beautiful-starry-sky/</a></p>
-<p class="source-note">转载自：<a href="https://news.qq.com/original/eyan/ey155.html">惊艳！2017中国最美星空合集</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/photo-2017-beautiful-starry-sky/">https://xnerv.wang/en/photo-2017-beautiful-starry-sky/</a></p>
+<p class="source-note">Reprinted from: <a href="https://news.qq.com/original/eyan/ey155.html">惊艳！2017中国最美星空合集</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -2924,82 +2923,82 @@ In Visual Studio 2005 and later, the compiler uses acquire semantics for reads o
 ]]></content>
   </entry>
   <entry>
-    <title>分布式理论及架构的一些整理</title>
+    <title>Some Notes on Distributed Systems Theory and Architecture</title>
     <url>/en/summary-of-distributed-theory-and-architecture/</url>
-    <content><![CDATA[<h2 id="CAP理论及BASE理论"><a class="header-anchor" href="#CAP理论及BASE理论"></a>CAP理论及BASE理论</h2>
+    <content><![CDATA[<h2 id="The-CAP-Theorem-and-BASE"><a class="header-anchor" href="#The-CAP-Theorem-and-BASE"></a>The CAP Theorem and BASE</h2>
 <p><img src="http://www.hollischuang.com/wp-content/uploads/2015/12/cap.jpg" alt="分布式系统的CAP理论"></p>
 <h3 id="分布式系统的CAP理论"><a class="header-anchor" href="#分布式系统的CAP理论"></a><a href="http://www.hollischuang.com/archives/666">分布式系统的CAP理论</a></h3>
 <blockquote>
-<p>一个分布式系统最多只能同时满足一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）这三项中的两项。<br>
+<p>A distributed system can provide at most two of three properties at the same time: consistency, availability, and partition tolerance.<br>
 <a href="http://www.glassbeam.com/sites/all/themes/glassbeam/images/blog/10.1.1.67.6951.pdf">麻省理工学院的Seth Gilbert和Nancy Lynch从理论上证明了CAP</a></p>
 </blockquote>
 <span id="more"></span>
 <h3 id="分布式系统的BASE理论"><a class="header-anchor" href="#分布式系统的BASE理论"></a><a href="http://www.hollischuang.com/archives/672">分布式系统的BASE理论</a></h3>
 <blockquote>
-<p>eBay的架构师Dan Pritchett源于对大规模分布式系统的实践总结，在ACM上发表文章提出BASE理论，BASE理论是对CAP理论的延伸，核心思想是即使无法做到强一致性（Strong Consistency，CAP的一致性就是强一致性），但应用可以采用适合的方式达到最终一致性（Eventual Consitency）。</p>
+<p>Drawing on his experience with large distributed systems, eBay architect Dan Pritchett proposed BASE in an article published by the ACM. BASE extends the CAP theorem. The idea is that even when an application cannot provide strong consistency (the consistency in CAP), it can still achieve eventual consistency by choosing an approach that suits it.</p>
 <blockquote>
-<p>BASE是指基本可用（Basically Available）、软状态（ Soft State）、最终一致性（ Eventual Consistency）。</p>
+<p>BASE stands for Basically Available, Soft State, and Eventual Consistency.</p>
 <ul>
-<li>基本可用（Basically Available）<br>
-基本可用是指分布式系统在出现故障的时候，允许损失部分可用性，即保证核心可用。<br>
-电商大促时，为了应对访问量激增，部分用户可能会被引导到降级页面，服务层也可能只提供降级服务。这就是损失部分可用性的体现。</li>
-<li>软状态（ Soft State）<br>
-软状态是指允许系统存在中间状态，而该中间状态不会影响系统整体可用性。分布式存储中一般一份数据至少会有三个副本，允许不同节点间副本同步的延时就是软状态的体现。mysql replication的异步复制也是一种体现。</li>
-<li>最终一致性（ Eventual Consistency）<br>
-最终一致性是指系统中的所有数据副本经过一定时间后，最终能够达到一致的状态。弱一致性和强一致性相反，最终一致性是弱一致性的一种特殊情况。</li>
+<li>Basically Available<br>
+A distributed system can lose some availability during a failure as long as its core services stay available.<br>
+During a major online sale, a retailer may direct some visitors to a fallback page to handle a spike in traffic. The service layer may also offer only limited service. Both are examples of partial loss of availability.</li>
+<li>Soft State<br>
+A system can be in an intermediate state without affecting its overall availability. Distributed storage systems generally keep at least three copies of each piece of data. Allowing a delay while replicas on different nodes synchronize is one example of soft state. Asynchronous replication in MySQL is another.</li>
+<li>Eventual Consistency<br>
+Eventual consistency means that, given time, all replicas of a piece of data can reach the same state. Weak consistency is the opposite of strong consistency. Eventual consistency is a special case of weak consistency.</li>
 </ul>
 </blockquote>
 </blockquote>
-<p>两阶段提交主要保证了分布式事务的原子性：即所有结点要么全做要么全不做。<br>
-一个协调者，多个参与者。协调者收集参与者的投票，全通过就commit，否则abort。<br>
-将提交分成两阶段进行的目的很明确，就是尽可能晚地提交事务，让事务在提交前尽可能地完成所有能完成的工作，这样，最后的提交阶段将是一个耗时极短的微小操作，这种操作在一个分布式系统中失败的概率是非常小的，也就是所谓的“网络通讯危险期”非常的短暂，这是两阶段提交确保分布式事务原子性的关键所在。（唯一理论上两阶段提交出现问题的情况是当协调者发出提交指令后当机并出现磁盘故障等永久性错误，导致事务不可追踪和恢复）。<br>
-（注意，二阶段提交相对的就是一阶段提交，就是普通的本地事务模式）</p>
+<p>The main guarantee of two-phase commit is atomicity for distributed transactions: either all nodes perform the transaction or none do.<br>
+There is one coordinator and multiple participants, and the coordinator collects their votes. If all vote yes, it issues a commit; otherwise, it issues an abort.<br>
+The purpose of splitting commit into two phases is to commit the transaction as late as possible. The transaction does as much work as it can before commit, leaving only a small, brief operation for the final phase. Such an operation has a very low probability of failure in a distributed system. Keeping this &quot;network communication danger window&quot; short is how two-phase commit ensures atomicity for distributed transactions. (The only theoretical case where two-phase commit runs into trouble is when the coordinator crashes after issuing the commit command and suffers a permanent failure, such as a disk failure, that makes it impossible to trace or recover the transaction.)<br>
+(The counterpart to two-phase commit is one-phase commit, the usual model for a local transaction.)</p>
 <h3 id="关于分布式事务、两阶段提交协议、三阶提交协议"><a class="header-anchor" href="#关于分布式事务、两阶段提交协议、三阶提交协议"></a><a href="http://www.hollischuang.com/archives/681">关于分布式事务、两阶段提交协议、三阶提交协议</a></h3>
 <blockquote>
-<p>无论是二阶段提交还是三阶段提交都无法彻底解决分布式的一致性问题。Google Chubby的作者Mike Burrows说过， there is only one consensus protocol, and that’s Paxos” – all other approaches are just broken versions of Paxos. 意即世上只有一种一致性算法，那就是Paxos，所有其他一致性算法都是Paxos算法的不完整版。<br>
-3PC在2PC的基础上，加上了第一个CanCommit阶段。在第三个doCommit阶段，如果超时会自动commit，其它阶段超时会自动rollback。</p>
+<p>Neither two-phase commit nor three-phase commit fully solves the consistency problem in distributed systems. As Mike Burrows, the author of Google Chubby, put it, &quot;there is only one consensus protocol, and that's Paxos. All other approaches are just broken versions of Paxos.&quot; In other words, Paxos is the only consensus algorithm, and all other consensus algorithms are incomplete versions of it.<br>
+3PC adds an initial CanCommit phase to 2PC. A timeout in the third phase, doCommit, triggers an automatic commit. A timeout in either of the other phases triggers an automatic rollback.</p>
 </blockquote>
 <h4 id="深入理解分布式系统的2PC和3PC"><a class="header-anchor" href="#深入理解分布式系统的2PC和3PC"></a><a href="http://www.hollischuang.com/archives/1580">深入理解分布式系统的2PC和3PC</a></h4>
 <blockquote>
-<p>2PC协议中，如果出现协调者和参与者都挂了的情况，有可能导致数据不一致。（这个应该指的是一个参加者节点在一段很短的时间内处于数据不一致状态，这也是不允许的，即使之后能够逐步恢复）<br>
-简单概括一下就是，如果挂掉的那台机器已经执行了commit，那么协调者可以从所有未挂掉的参与者的状态中分析出来，并执行commit。如果挂掉的那个参与者执行了rollback，那么协调者和其他的参与者执行的肯定也是rollback操作。<br>
-所以，再多引入一个阶段之后，3PC解决了2PC中存在的那种由于协调者和参与者同时挂掉有可能导致的数据一致性问题。<br>
-3PC存在的问题<br>
-在doCommit阶段，如果参与者无法及时接收到来自协调者的doCommit或者rebort请求时，会在等待超时之后，会继续进行事务的提交。<br>
-所以，由于网络原因，协调者发送的abort响应没有及时被参与者接收到，那么参与者在等待超时之后执行了commit操作。这样就和其他接到abort命令并执行回滚的参与者之间存在数据不一致的情况。</p>
+<p>In 2PC, if both the coordinator and a participant crash, the data can become inconsistent. (I think this means a participant's data is inconsistent for a very short time. Even that is not allowed, though the node may gradually recover afterward.)<br>
+If the machine that crashed had already executed commit, the coordinator can work that out from the states of all the surviving participants and execute commit. If the participant that crashed executed rollback, the coordinator and the other participants must also have executed rollback.<br>
+By adding one phase, 3PC solves the data consistency problem that can arise in 2PC when the coordinator and a participant crash at the same time.<br>
+Problems with 3PC<br>
+During doCommit, if a participant does not receive a doCommit or rebort request from the coordinator in time, it goes ahead and commits the transaction when its wait times out.<br>
+If a network problem delays the coordinator's abort response, the participant executes commit after the timeout. Its data is then inconsistent with the data on participants that received the abort command and rolled back.</p>
 </blockquote>
-<h4 id="XA事务"><a class="header-anchor" href="#XA事务"></a>XA事务</h4>
-<p>MySQL的XA事务，估计就是对XA事务的支持。这样如果有一个XA事务管理器，就可以在MySQL和其它支持XA事务的数据库如SQL Server之间，进行分布式事务处理了。</p>
+<h4 id="XA-Transactions"><a class="header-anchor" href="#XA-Transactions"></a>XA Transactions</h4>
+<p>I think XA transactions in MySQL just mean that MySQL supports XA. With an XA transaction manager, you can process distributed transactions across MySQL and another database that supports XA, such as SQL Server.</p>
 <blockquote>
-<p>X/Open 组织（即现在的 Open Group ）定义了分布式事务处理模型。 X/Open DTP 模型（ 1994 ）包括应用程序（ AP ）、事务管理器（ TM ）、资源管理器（ RM ）、通信资源管理器（ CRM ）四部分。一般，常见的事务管理器（ TM ）是交易中间件，常见的资源管理器（ RM ）是数据库，常见的通信资源管理器（ CRM ）是消息中间件。    通常把一个数据库内部的事务处理，如对多个表的操作，作为本地事务看待。数据库的事务处理对象是本地事务，而分布式事务处理的对象是全局事务。<br>
-XA 就是 X/Open DTP 定义的交易中间件与数据库之间的接口规范（即接口函数），交易中间件用它来通知数据库事务的开始、结束以及提交、回滚等。 XA 接口函数由数据库厂商提供。</p>
+<p>X/Open (now The Open Group) defined a model for distributed transaction processing. The X/Open DTP model (1994) has four parts: an application program (AP), a transaction manager (TM), a resource manager (RM), and a communications resource manager (CRM). Transaction middleware commonly acts as the TM, a database as the RM, and messaging middleware as the CRM. A transaction within one database, such as an operation on several tables, is normally treated as a local transaction. A database processes local transactions; distributed transaction processing handles global transactions.<br>
+XA is the interface specification (the set of interface functions) that X/Open DTP defines between transaction middleware and a database. The middleware uses it to notify the database when a transaction starts or ends and when to commit or roll back. Database vendors supply the XA interface functions.</p>
 </blockquote>
 <h2 id="拜占庭将军问题"><a class="header-anchor" href="#拜占庭将军问题"></a><a href="https://zh.wikipedia.org/wiki/%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98">拜占庭将军问题</a></h2>
-<p>拜占庭将军问题（Byzantine Generals Problem），是由莱斯利兰伯特提出的点对点通信中的基本问题。 在分布式计算上，不同的计算机透过讯息交换，尝试达成共识；但有时候，系统上协调计算机（Coordinator / Commander）或成员计算机 （Member / Lieutanent）可能因系统错误并交换错的讯息，导致影响最终的系统一致性。拜占庭将军问题就根据错误计算机的数量，寻找可能的解决办法 ，这无法找到一个绝对的答案，但只可以用来验证一个机制的有效程度）。</p>
-<h2 id="开源分布式系统"><a class="header-anchor" href="#开源分布式系统"></a>开源分布式系统</h2>
+<p>The Byzantine Generals Problem, posed by Leslie Lamport, is a fundamental problem in peer-to-peer communication. In distributed computing, computers exchange messages to try to reach consensus. A system fault can cause the coordinator (commander) or a member (lieutenant) to exchange incorrect messages, which can affect whether the system reaches a consistent state. The Byzantine Generals Problem asks what solutions are possible for a given number of faulty computers. It gives no absolute answer, but it can be used to check how effective a mechanism is.</p>
+<h2 id="Open-Source-Distributed-Systems"><a class="header-anchor" href="#Open-Source-Distributed-Systems"></a>Open Source Distributed Systems</h2>
 <h3 id="HBase"><a class="header-anchor" href="#HBase"></a><img src="http://img.blog.csdn.net/20130508221106201" alt="HBase"></h3>
-<p>HBase可以看作对应Google BigTable的开源实现。HBase不同于一般的关系数据库，它是一个适合于非结构化数据存储的数据库。另一个不同的是HBase基于列的而不是基于行的模式。</p>
+<p>HBase can be seen as an open source implementation of Google BigTable. Unlike a typical relational database, HBase is suited to storing unstructured data. It also uses a column-oriented model instead of a row-oriented one.</p>
 <h3 id="解析全球级分布式数据库Google-Spanner"><a class="header-anchor" href="#解析全球级分布式数据库Google-Spanner"></a><a href="http://www.csdn.net/article/2012-09-19/2810132-google-spanner-next-database-datacenter">解析全球级分布式数据库Google Spanner</a></h3>
 <h3 id="OceanBase"><a class="header-anchor" href="#OceanBase"></a><a href="http://blog.csdn.net/expleeve/article/details/8484213">OceanBase</a></h3>
 <p><img src="http://img.my.csdn.net/uploads/201301/09/1357697101_4690.jpg" alt="OceanBase"></p>
-<p>一个高性能的分布式表格系统，提供类似BigTable的性能和扩展性，但表格中保存的是强类型的数据，比如integer, string， datetime等。 它使用C++编写，运行于64位Linux环境下。生产环境下需要使用多台机器搭建OceanBase集群以提供高可用和高性能，但是你也完全可以使用一台机器运行OceanBase。</p>
+<p>OceanBase is a high-performance distributed table system with performance and scalability similar to BigTable's, but its tables store strongly typed data such as integer, string, and datetime values. It is written in C++ and runs on 64-bit Linux. In production, an OceanBase cluster needs multiple machines to provide high availability and high performance, but you can also run OceanBase on one machine.</p>
 <h3 id="TFS（Taobao-FileSystem）"><a class="header-anchor" href="#TFS（Taobao-FileSystem）"></a><a href="http://code.taobao.org/p/tfs/wiki/intro/">TFS（Taobao !FileSystem）</a></h3>
-<p>淘宝针对海量非结构化数据存储设计的分布式系统，构筑在普通的Linux机器集群上，可为外部提供高可靠和高并发的存储访问。高可扩展、高可用、高性能、面向互联网服务。</p>
+<p>Taobao designed TFS to store large volumes of unstructured data. This distributed system runs on a cluster of commodity Linux machines and gives external clients reliable, highly concurrent access to storage. It is designed for internet services that need high scalability, availability, and performance.</p>
 <h3 id="Tair"><a class="header-anchor" href="#Tair"></a><a href="http://tair.taobao.org/">Tair</a></h3>
 <blockquote>
-<p>Tair是一个高性能，分布式，可扩展，高可靠的key/value结构存储系统。</p>
+<p>Tair is a high-performance distributed key/value storage system designed for scalability and high reliability.</p>
 </blockquote>
-<h4 id="tair的总体结构"><a class="header-anchor" href="#tair的总体结构"></a>tair的总体结构</h4>
+<h4 id="Tair-Architecture"><a class="header-anchor" href="#Tair-Architecture"></a>Tair Architecture</h4>
 <blockquote>
 <p><img src="https://www.lvtao.net/content/uploadfile/201312/3bdf79391dc2ddf5c52a67d08d87ad3720131225075456.jpg" alt="tair的总体结构"></p>
 </blockquote>
-<h4 id="tair的负载均衡算法"><a class="header-anchor" href="#tair的负载均衡算法"></a>tair的负载均衡算法</h4>
+<h4 id="Tair-s-Load-Balancing-Algorithm"><a class="header-anchor" href="#Tair-s-Load-Balancing-Algorithm"></a>Tair's Load Balancing Algorithm</h4>
 <p><img src="https://www.lvtao.net/content/uploadfile/201312/2a4ba3d47c43013ec31257aee3be666d20131225075456.jpg" alt="tair的负载均衡算法"></p>
 <blockquote>
-<p>tair的分布采用的是一致性哈希算法，对于所有的key，分到Q个桶中，桶是负载均衡和数据迁移的基本单位。config server 根据一定的策略把每个桶指派到不同的data server上。因为数据按照key做hash算法，所以可以认为每个桶中的数据基本是平衡的。保证了桶分布的均衡性，就保证了数据分布的均衡性。</p>
+<p>Tair uses consistent hashing to distribute all keys across Q buckets. A bucket is the basic unit for load balancing and data migration. The config server assigns the buckets to different data servers according to its placement policy. Because Tair hashes the data by key, each bucket can be assumed to hold roughly the same amount of data. Distributing the buckets evenly therefore distributes the data evenly.</p>
 </blockquote>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">https://xnerv.wang/summary-of-distributed-theory-and-architecture/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/">https://xnerv.wang/en/summary-of-distributed-theory-and-architecture/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -3843,7 +3842,7 @@ Ref to <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-nrvo.
 ]]></content>
   </entry>
   <entry>
-    <title>论男主在推动剧情中的重要性</title>
+    <title>Why the Male Lead Matters in Driving the Plot</title>
     <url>/en/blog-20160901/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -3851,10 +3850,10 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>女主写的好不一定是好作，但是男主写的出色的一定是好作品。没有灵魂，仅作为一个视角而存在。应该是男主推动剧情发展，而不是剧情牵着男主走。无论是京极夏彦、东野奎吾，正统的作家反而更显苍白。反而是铃鹿美弥、和泉万夜这样不上台面的“编剧”更能让人沉浸在他们所构造的世界中梦回萦绕。</p>
+<p>A story with a well-written female lead isn't necessarily good, but a story with a superbly written male lead always is. A male lead with no soul is just a pair of eyes to see through. He should drive the plot, not let it lead him around. Writers with literary standing, whether Kyogoku Natsuhiko or Higashino Keigo, seem rather pale by comparison. It's the &quot;scriptwriters&quot; who aren't considered quite respectable, people like Suzuka Miya and Izumi Banya, who are better at drawing you into the worlds they create, worlds you keep coming back to in your dreams.</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20160901/">https://xnerv.wang/blog-20160901/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20160901/">https://xnerv.wang/en/blog-20160901/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -3936,7 +3935,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>理性的怪物</title>
+    <title>The Rational Monster</title>
     <url>/en/blog-20150712/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -3944,14 +3943,14 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>温柔正确的人总是难以生存，因为这世界既不温柔，也不正确。</p>
-<p>所谓难得糊涂，太正确太清醒记性太好的人，都是活得很辛苦的。还好我这几年记忆力下降得比较明显，基本上属于雁过无痕花落无声，不在别人记忆中占据一角，自己也是走过即忘来时的路。距离上一次的做梦已经多久了呢， 久到我将字体从微软雅黑换成了楷体，久到我忘记了←←→→↑↑↓↓ABAB的隐藏键，久到我偶然久违地听到周杰伦的名字才想起很多年前其实我还是挺纯真或者说天真的。</p>
-<p>努力是不会背叛自己的，虽然梦想会背叛。努力不一定能实现梦想，但是曾经努力过的事实却足以安慰自己。大家互相帮助，一起成功，一起幸福什么的，不过是种理想。现实中，有人幸福，就必定有人被抛弃。有人光鲜，就必须有人满身泥泞。只有弱者才喜欢扎堆，问题是绝大部分人都是弱者。对于无力的人群而言，青春是谎言，是邪恶。讴歌青春的人们不断地欺骗自己与周围。永远以肯定的态度面对自己周围的环境。即使有些致命的失败，也会被称为青春的象征，成为值得回忆的过去。</p>
-<p>选择面对，选择逃避，不同的时间不同的空间，不同的人们在争执这同一个问题。却正如讨论十二月的飞雪是茉莉花香还是栀子花香，从一开始就只是在漫长的时光中精心挑选了一个无聊的话题来消磨自己的生命和耐心。或长或短，所有的故事，所有的回忆，所有的梦想，所有的荣耀，都将在这无垠的星河中转瞬即逝化为虚无。</p>
-<p>迷茫，沉醉，愉悦，悲恸，在这途中的所有情感都无足轻重。所要前往的目的地只有一个，即使半路稍有耽搁也终将抵达。与其在这时而闷热时而酷寒的路途上悔恨于过早知晓真相，不如就此一搏拼命奔向那久候我已多时的终点。</p>
+<p>People who are gentle and do what's right always have a hard time surviving, because this world is neither gentle nor right.</p>
+<p>There's something to be said for being a little muddled. People who are too intent on what's right, who see too clearly and remember too well, have a hard time of it. Luckily my memory has got noticeably worse these past few years. These days I'm pretty much like the wild geese that pass without a trace, the flowers that fall without a sound. I don't take up so much as a corner of anyone's memory, and as soon as I've been somewhere I forget the way I came. How long has it been since I last had a dream? Long enough that I've changed my font from Microsoft YaHei to KaiTi, long enough that I've forgotten the secret key sequence ←←→→↑↑↓↓ABAB, long enough that it took hearing Jay Chou's name again by chance, for the first time in ages, to remind me that many years ago I was still quite innocent, or maybe naive.</p>
+<p>The effort you put in won't betray you, though dreams will. Hard work won't necessarily make a dream come true, but knowing you once worked hard for it is comfort enough. Everyone helping each other, succeeding together, being happy together and all that is just an ideal. In real life, if someone is happy, someone else is bound to be left behind. For someone to look polished, someone else has to be covered in mud. Only the weak like to stick together. The trouble is, most people are weak. To the powerless, youth is a lie. It's evil. People who sing the praises of youth keep fooling themselves and the people around them. They always take a positive view of their circumstances. Even a fatal failure gets called a sign of youth and becomes a part of the past worth remembering.</p>
+<p>Whether to face it or run away: in different times and places, different people argue over this same question. They might as well be arguing over whether the falling snow in December smells of jasmine or gardenias. All they've done from the start, with all that time on their hands, is take great care to choose a dull subject to wear away their lives and their patience. Long or short, all the stories, all the memories, all the dreams, all the glory will vanish in an instant into the nothingness of this endless river of stars.</p>
+<p>Confusion, intoxication, joy, grief: none of the feelings along the way matter. There's only one destination, and even if I'm held up a little on the way, I'll get there in the end. Rather than spend this journey, sometimes sweltering, sometimes bitterly cold, regretting that I learned the truth too soon, I'd sooner take my chance here and now and run as hard as I can toward the finish that's been waiting for me for so long.</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20150712/">https://xnerv.wang/blog-20150712/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20150712/">https://xnerv.wang/en/blog-20150712/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -3965,7 +3964,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>彼岸花开</title>
+    <title>When the Red Spider Lilies Bloom</title>
     <url>/en/blog-20150224/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -3973,20 +3972,20 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>年关偶然地清理书桌，才发现一年多前从大阪带回来的《夏目友人帐》，尚未拆开封套。时间感已经逐渐从知觉中麻木，恍然忆起想要开始的事情，又惆怅才觉那已是一年或多年前的往事，已无法挽回，或付之流水。</p>
-<p>不知道怀旧是不是已经老去的证明，但如果真是如此，那看来我很早的时候就已早衰，还在人可称之为少年的时代。不知不觉中，我想起了刚上高中军训那时候的回忆。我的记忆不是很好，高中开始就经常遗忘各种事情，以致现在我对高中，甚至大学的这几年的记忆非常模糊，感觉像是他人的经历。所以还能想起那短暂几天的事情，我也觉得比较幸运。窗外茂密的树林，尖锐刺耳的蝉鸣，吵闹运转的风扇，散乱摊放着的书籍杂志。现在想来，那时候的时光，和住在朝风庄的伊波健窗外的景色竟是那么地相似，相似的心无旁骛却又不缺乏梦想，相似的从未考虑若干年后的物是人非沧海桑田。</p>
-<p>究竟是从什么时候开始变得如此冷漠，对自己，对他人，对世界，对记忆，如此漠不关心。但我也从未认为自己追逐的是那若隐若现的名利，而只是想抵达一片迦南之地用余生来回忆，回忆起我曾经忘记的昔日，那喧嚣的绿林，那和煦的夕阳。</p>
+<p>Toward the end of the year I happened to clear off my desk. Only then did I discover that the copy of 《夏目友人帐》 I'd brought back from Osaka more than a year before was still in its wrapper. My sense of time has slowly gone numb. Something I meant to start comes back to me all at once, and it's sad to realize that a year has gone by since then, or several, and I can no longer get it back. Perhaps I've let it all slip away.</p>
+<p>I don't know whether nostalgia is a sign that I've grown old. If it is, I seem to have grown old before my time, back when you could still have called me a boy. Without quite knowing how, I found myself remembering the military training we had just as I started high school. My memory isn't very good. From high school on I was forever forgetting things, so that now my memories of those years, even my years at university, are very hazy. They feel like things that happened to someone else. I count myself rather lucky, then, that I can still remember those few days. The thick woods outside the window, the shrill, grating call of the cicadas, the noisy fan going round, books and magazines lying open every which way. Looking back now, I'm surprised how much those days resembled the view from Iha Ken's window at Asakaze-so. There was that same freedom from distraction, and no shortage of dreams. It never occurred to either of us that years later the familiar things might still be there but the people would have changed, or that the whole world might be different.</p>
+<p>When did I start to grow so cold, to care so little about myself, about other people, about the world, about my memories? Yet I've never thought it was fame or money I was chasing, there one moment and gone the next. I only wanted to reach a Canaan of my own where I could spend the rest of my life remembering, calling back the days I'd once forgotten, those noisy green woods, that gentle warmth of the setting sun.</p>
 <br/>
-<p>或许就是如此，从指缝间流逝的记忆和情感，终将永久地从我们双手中失去。我们终将毁灭我们所爱的一切，而我们自己也终将毁于我们所爱的一切，但是在此之前，请先让我们彻底地有勇气说出我们还爱着眼前的这一切吧。在这漫长的等待中，我们要慢慢地度过那一无是处的岁月，经过伸手不见五指的黑夜，耐心地等待天亮，却又在黎明的第一缕光线中似露珠般蒸发在地平线的微明之中。</p>
-<p>在荒芜的时光中，从没有失望，但也从没有梦想。我们艰难地向前跋涉，试图寻找自己的方向，也试图将自己的灵魂带回那片伊甸园，即使必须度过那段漫长无期的守灵夜。</p>
+<p>Perhaps that's how it is. The memories and feelings that slip through our fingers will one day be gone from our hands for good. In the end we'll destroy everything we love, and everything we love will destroy us. But before then, please let us find the courage to say without holding back that we still love all this before us. In this long wait we'll slowly live through those good-for-nothing years, through nights so dark we can't see a hand in front of us, waiting patiently for daybreak, only to evaporate like dew in the first ray of dawn, in the faint light on the horizon.</p>
+<p>In those barren years there was never any disappointment, but there were never any dreams either. We trudge on, trying to find our own way, trying too to bring our souls back to that Garden of Eden, even if it means sitting through that long night of keeping watch over the dead, with no end in sight.</p>
 <br/>
-<p>当彼岸花开，我们所挚爱的一切，或许就在对面的那片炫目的蓝色萤光之中，与我们的记忆，与我们的身体，融化为土壤中的沉寂。冬天过后会是什么，或许是下一代人的春天。在从苍老贫瘠的树皮上脱落入地之前，我或许应该更加平静，也更加温柔地对待这终将逝去的一切。</p>
+<p>When the red spider lilies bloom, perhaps everything we hold dear will be there in that dazzling blue glow on the far side, dissolving with our memories and our bodies into the silence of the soil. What will come after winter? Perhaps it will be spring for the next generation. Before I fall from the old, barren bark into the earth, perhaps I should be a little calmer, a little gentler with all these things that will one day pass away.</p>
 <center>
 <img src="/assets/blog-20150224/1.jpg" />
 </center>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20150224/">https://xnerv.wang/blog-20150224/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20150224/">https://xnerv.wang/en/blog-20150224/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4009,7 +4008,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>暗淡蓝点</title>
+    <title>Pale Blue Dot</title>
     <url>/en/blog-20140405/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -4021,12 +4020,12 @@ text-indent: 2em; /*首行缩进*/
 <img src="/assets/blog-20140405/1.jpg" />
 </center>
 <br/>
-<p>“我们成功地（从外太空）拍到这张照片，细心再看，你会看见一个小点。就是这里，就是我们的家，就是我们。在这点上有所有你爱的人、你认识的人、你听过的人、曾经存在过的人在活着他们各自的生命。集合了一切的欢喜与苦难、上千种被确信的宗教、意识形态以及经济学说，所有猎人和抢劫者、英雄和懦夫、各种文化的创造者与毁灭者、皇帝与侍臣、相恋中的年轻爱侣、有前途的儿童、父母、发明家和探险家、教授道德的老师、贪污的政客、大明星、至高无上的领袖、人类历史上的圣人与罪人，通通都住在这里 —— 一粒悬浮在阳光下的微尘。</p>
-<p>地球是在这个浩翰宇宙剧院里的一个细小舞台。想想从那些将令们和皇帝们溢出的血河，他们的光荣与胜利曾成为了这一点上一小部分，一瞬间的统治者。想想栖身在这点上一个角落的人正受着万般苦楚，而在几乎不能区分的同一点上亦同时栖身了另一批人在另一角中。他们有多时常发生误解？他们有多渴望杀害另一方？他们的敌意有多热烈？我们的装模作样，我们的自以为是，我们的错觉以为自己在宇宙里的位置有多优越，通通都被这暗淡的光点所挑战。</p>
-<p>我们的星球只是在这被漆黑包裹的宇由里一粒孤单的微粒而已。正因我们如此不起眼——在这浩翰之中——--是不会从任何地方传来任何提示来拯救我们，一切任由我们自己主宰。有人说天文学是很卑微的，在这里容我再加以一些塑造性格的经验。对我来说，希望没有比这张从远处拍摄我们的微小世界照片更好的示范，去展示人类自大思法的愚蠢。对我来说，这强调了我们应该更加亲切和富同情心地去对待身边的每一个人，以及要更加保护和珍惜这暗淡蓝点，这个我们目前所知唯一的家。”</p>
+<p>&quot;We managed to take this picture (from outer space). Look again, closely, and you'll see a little dot. That's here. That's home. That's us. On that dot, everyone you love, everyone you know, everyone you've heard of, everyone who ever existed lived out their lives. All our joy and suffering, thousands of firmly held religions, ideologies and economic doctrines, every hunter and robber, every hero and coward, every creator and destroyer of cultures, every emperor and courtier, every young couple in love, every promising child, every parent, inventor and explorer, every teacher of morals, every corrupt politician, every great star, every supreme leader, every saint and sinner in human history lived here, on a speck of dust suspended in a sunbeam.</p>
+<p>The Earth is a tiny stage in this vast cosmic theater. Think of the rivers of blood those generals and emperors spilled so that, in glory and victory, they could rule for a moment over a small part of that dot. Think of the people in one corner of the dot suffering in countless ways, while other people live in another corner of that same dot, barely distinguishable from the first. How often do they misunderstand one another? How eager are they to kill one another? How fierce is their hatred? Our posturing, our self-importance, our illusion that we hold a privileged place in the universe are all called into question by that point of pale light.</p>
+<p>Our planet is just a lonely speck in a universe wrapped in darkness. So small are we in all this vastness that there is no hint from anywhere that help will come to save us. It's all up to us. People say astronomy is a humbling experience, and I would add that it builds character. I can hardly hope for a better demonstration of the folly of human conceit than this photograph of our tiny world taken from far away. To me it brings home how much kinder and more compassionate we ought to be to everyone around us, and how much more we ought to protect and cherish this pale blue dot, the only home we know.&quot;</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20140405/">https://xnerv.wang/blog-20140405/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20140405/">https://xnerv.wang/en/blog-20140405/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4038,15 +4037,15 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>未完成的旅途</title>
+    <title>An Unfinished Journey</title>
     <url>/en/blog-20140225/</url>
-    <content><![CDATA[<p>他紧闭着双眼，黑暗，仅仅是黑暗，不会再有明天。</p>
-<p>若干年后，我终会前往那个世界，再来与君探讨曾有过的过去，和尚未开始的梦想。</p>
-<p>回忆是无法呼吸的悲痛。<br>
-回忆是止步不前的追寻。<br>
-回忆是笼罩全身的深蓝。</p>
+    <content><![CDATA[<p>His eyes were tightly shut. Darkness, only darkness. There would be no tomorrow.</p>
+<p>Years from now, I will find my way to that world and talk with you again about the past we once knew and the dreams yet to begin.</p>
+<p>Memory is grief so deep I cannot breathe.<br>
+Memory is a search that goes no further.<br>
+Memory is a deep blue that envelops me.</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20140225/">https://xnerv.wang/blog-20140225/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20140225/">https://xnerv.wang/en/blog-20140225/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4142,7 +4141,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>琉璃之梦</title>
+    <title>A Dream of Colored Glass</title>
     <url>/en/blog-20131025/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -4150,13 +4149,13 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>又想起了去年这个时候做过的梦。在陆家嘴的那条路上，黄昏，傍晚，仿佛不经意间就会陷入从手心滑落的无边无际的黑暗。迷失在显然不符合陆家嘴形象的破旧大街，人来人往却又是那么落寞，不知何去何从。颤抖著传达而来的并不刺骨却又令人不由想缩成一团的晚风，轻抚著脸颊。走了多远，还有多远，所去何处，无从得知。早已丢弃的灵魂，彷徨之间， 漫无目的地等待着下一道嘎然而止的轨迹。形单影只的身影模糊在了深夜的繁华路口。</p>
-<p>又到了一年的这个时候，虽然这可能是最后一次，以后甚至也不会再有如此茫然的时刻。我还在这里，我并未逃出那个深灰色的梦境，我仍在寻找梦境与现实的边缘，尝试着撕裂那道犹如伤口般的裂痕，逃离这个不知何时开始，又将何时结束的长梦。</p>
-<p>犹如神启般，昨晚我又做了一个如此安静的梦。一件又一件彩色的琉璃杯，静静地排列在架子上。梦中的我注视着它们，它们也注视着我，就这样陪伴着我度过了一个长夜。</p>
-<p>易碎的琉璃，易碎的梦境，却又如此五彩斑斓，令人沉迷不愿醒来。我正在前往那个梦境的另一侧，希望这一次，能够撕开那道伤口，消失在缺口处奔涌而至的光芒之中。</p>
+<p>I've been thinking again of a dream I had this time last year. On that road in Lujiazui, at dusk, as evening came on, I felt as if, in an unguarded moment, I might fall into the boundless darkness slipping from the palm of my hand. I was lost on a run-down avenue quite unlike the Lujiazui I pictured. People came and went, yet I felt so alone, with no idea which way to go. The evening wind came to me in shivers and brushed my cheeks. It wasn't bitterly cold, but it made me want to curl up all the same. How far I'd walked, how far I had to go, where I was going, I couldn't tell. My soul, cast off long ago, wandered in uncertainty, waiting aimlessly for the next path to break off short. My lone figure blurred at a busy crossroads late at night.</p>
+<p>It's that time of year again, though this may be the last time. I may never even feel this lost again. I'm still here. I haven't escaped that dark gray dream. I'm still looking for the edge where dream and reality meet, trying to tear open that split, like a wound, and escape this long dream. I don't know when it began or when it will end.</p>
+<p>Last night, as if it were a revelation, I had another dream so still. Colored glass cups stood one after another on a shelf, all perfectly still. In the dream I gazed at them and they gazed back at me, and that was how they kept me company through the long night.</p>
+<p>Fragile glass, a fragile dream, yet so full of color I could lose myself in it and never want to wake. I'm on my way to the other side of that dream. I hope this time I can tear the wound open and disappear into the light that comes pouring through the gap.</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20131025/">https://xnerv.wang/blog-20131025/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20131025/">https://xnerv.wang/en/blog-20131025/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4169,7 +4168,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>白色相簿：梦</title>
+    <title>White Album: Dream</title>
     <url>/en/blog-20130825/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -4177,19 +4176,19 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>最近的一次写作是在什么时候了呢，时间的距离好像已经遥远到只能以年为单位来计算的地步了。想起了去年，亦或是今年，曾经做过的一个梦。那是一个傍晚，天却已全黑，在那个梦里我迷失在了寻求远方的马路中央。车水马龙，急步趋行的人流来来往往，一直延伸到看不见的远处，我却不知道所要前往的地方所在何处，亦或是已经忘了欲往何处？过去的这近十年，关于迷路的梦早已常伴我左右，也许是潜意识在向我呐喊着什么，也或许是世界在尝试着拯救一颗漂泊至今却从未安定的心。</p>
-<p>一直在寻找，期待在某处看到那个时候的自己的身影，在对面的房间，在小巷深处的窗户，明知道不可能在那里。 从开始到现在，我光顾着低头前行，只想着得到那无法得到的东西，但是又不知道那究竟是什么。而这个不知从何而来的想法逐渐地变成一种压迫，让我只能靠不停学习和工作来解脱。等我惊觉之时，逐渐僵硬的心甚至都已感觉不到痛苦。然后在今天晚上，我发现曾经那刻骨铭心的情愫——已然完全失却，留在相簿中的只是一张又一张的空白。只是过着生活，令人悲伤的事到处积累着，夕阳斜照的床单，洗脸盆中，牙刷，手机还有履历。</p>
-<p>生命并没有小说或影视中所描述的那样沉重，在你自己眼里不可或缺的色彩，在世界看来也许只是无足轻重。一个人所追求的归宿究竟在何方，也许只是从一个不安走向另一个不安。这么感伤，不像一个工科生应有思维模式的自己，如果经历了各种相聚和离别的心境的话，也许就能变得和周围的大家一样成熟了吧，也许终有一天可以微笑着凝视着过去的自己，为他捧上最后一抔黄土。</p>
-<p>已经尽力奔跑过，虽然我仍未知那天所期待着的明天所为何物。放手也是一种解脱，对于我，对于世界，都会更好过。从此安于一个凡人的生活，保持着职业化的笑容，不知所谓地度过每一天，拥抱每一天，忘却那那霎时消失的悸动。然后，在多少年后的某一天，当我认为已经达到极限的时候，离开自己所附属的这一切，带着未完成的自己，和未完成的梦。</p>
-<p>梦是回忆终醒后的幻灭。</p>
-<p>梦是无暇悲伤时的茫然。</p>
-<p>梦是来不及诉说的遗憾。</p>
-<p>梦想啊，</p>
-<p>像涌动而无法停歇的河流，</p>
-<p>终究要止于宽广深邃的蓝。</p>
+<p>When was the last time I wrote? It seems so long ago that I can only count the time in years. I remember a dream I had last year, or perhaps it was this year. It was early evening, but the sky was already dark. In the dream I was looking for somewhere far away and found myself lost in the middle of a road. Traffic streamed past, and people hurried back and forth in a crowd that stretched as far as I could see and farther. But I didn't know where the place I was heading for was. Or had I forgotten where I wanted to go? For close to ten years now I've often dreamed of losing my way. Maybe my subconscious is trying to shout something to me, or perhaps the world is trying to save a heart that has wandered all this time and never found rest.</p>
+<p>I keep looking, hoping that somewhere I'll catch a glimpse of myself as I was then, in the room opposite, in a window deep in an alley, though I know I couldn't be there. All this time I've just kept my head down and walked on, thinking only of getting something I couldn't have, without knowing quite what it was. I don't know where that thought came from, but little by little it began to weigh on me, until the only relief I could find was to keep studying and working without a break. By the time I realized what was happening, my heart had grown so hard that I couldn't even feel the pain. Then tonight I found that the feeling once etched so deeply in me was gone altogether. All that was left in the album was one blank page after another. Just going about my life, I find that sad things have been piling up everywhere: on the bedsheet where the evening sun falls at a slant, in the washbasin, on my toothbrush, my phone, my resume.</p>
+<p>Life isn't as grave as it seems in novels or on screen. A color you can't imagine doing without may count for very little in the eyes of the world. Where is the place we hope to settle at last? Perhaps we only go from one kind of unease to another. I'm so sentimental. It's hardly the way an engineering student is supposed to think. Perhaps once I've known what it feels like to come together and part in all sorts of ways, I'll be as grown-up as the people around me. Maybe one day I'll be able to look at the person I once was and smile, and lay the last handful of yellow earth over him.</p>
+<p>I've run as hard as I could, though I still don't know what it was I hoped for that day when I looked to tomorrow. Letting go is a kind of relief too. It would be easier on me, and on the world. From now on I could settle for an ordinary life, keep up a professional smile, get through each day without knowing what it's all about, embrace each day, forget that flutter that vanished in an instant. And then one day, who knows how many years from now, when I think I've reached my limit, I could leave behind everything I belong to, taking with me my unfinished self and my unfinished dream.</p>
+<p>A dream is the disillusion when at last you wake from a memory.</p>
+<p>A dream is the daze when there's no time for sorrow.</p>
+<p>A dream is a regret you didn't have time to put into words.</p>
+<p>Oh, dreams,</p>
+<p>like rivers that surge and cannot rest,</p>
+<p>must come to an end in the wide, deep blue.</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20130825/">https://xnerv.wang/blog-20130825/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20130825/">https://xnerv.wang/en/blog-20130825/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4201,11 +4200,11 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>冷静地重新开始</title>
+    <title>Starting Over, Calmly</title>
     <url>/en/blog-20120922/</url>
-    <content><![CDATA[<p>很多条分支不知道孰对孰错，原地犹豫并不能对现状有任何帮助。先走走试试，也许前方的道路只是隐藏在草丛之中。</p>
+    <content><![CDATA[<p>There are so many paths branching off, and I don't know which are right and which are wrong. Standing here hesitating won't help matters. I'll walk a little way and see. Maybe the path ahead is just hidden in the grass.</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20120922/">https://xnerv.wang/blog-20120922/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20120922/">https://xnerv.wang/en/blog-20120922/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4245,28 +4244,28 @@ The perfect girl?? They're both silly girls, and Haruki's got plenty of problems
 ]]></content>
   </entry>
   <entry>
-    <title>女主写的好不一定是好作，但是男主写的出色的一定是好作品</title>
+    <title>A Well-Written Heroine Doesn&#39;t Guarantee a Good Work, but a Well-Written Male Lead Always Does</title>
     <url>/en/sina-blog-4035fdfd010152cz/</url>
-    <content><![CDATA[<p>其实不管是黄游、轻小说还是网文要编剧情编的天花乱坠、风生水起很容易，要把女主、女配、男配写的令人怜惜疼爱或者咬牙切齿也一样能做到。</p>
-<p>可是对作者来说，男主作为一个切入点、代入点的灵魂人物要写活实在是很难。</p>
-<p>日轻和网文（黄游）虽然文风和主题迥然不同，可是细细看来，大部分小说的男主角都处于一种很模糊的定位。</p>
-<p>他们到底要的是什么？理想是什么？你或许能从文章的开头找到。比如日轻和黄游中许多校园男主总是会把“世界和平、安稳度日”放在嘴上。比如网文很多穿越者反复提着“小心谨慎，平平安安”的口号。可是呢？按照剧情的发展他们看似是变了，要么处境会变得更艰险要么环境变得更优越。这时的男主们会想什么？不知道。。。往往你看到的只是招牌式的苦笑、傻笑要么就是莫名其妙的冷静、镇静。他们总能突然明白自己该干什么，突然毫不犹豫的做出决定，可这和开头的男主形象相比突然就换了一个人一样。</p>
-<p>当然你会说剧情嘛，男主总是跟着剧情走。的确如此，如果剧情创造的外部压力能促进男主自身的发展那也是理所当然，事实上很多情况下人的确会因为环境的变化而变得更成熟或者更扭曲。可是许多作者的小说却显然弄反了主次。也就是说，不是男主因为剧情的发展而“成长”，反倒是剧情一直拖着男主“疲于奔命”。不明白？那我再说的直接点，男主纯粹就是剧情的附庸，为剧情服务。一场战斗需要一个男主去打，一次阴谋需要一个男主去承受，一次邂逅需要安置一个男主。打完这场，下一场立马又会需要一个男主。</p>
-<p>于是这样的结果就是，，，你点完一款游戏，看完一本小说，你觉得剧情很精彩，打的昏天黑地，各色人等你方唱罢我登场，何其热闹。可是你忽然间纳闷了起来，这个男主从头到尾到底图个啥？他扯那么大个圈子到底干了些啥？你不清楚这个角色真正的意义是为了什么。</p>
-<p>从头忙到尾，足迹遍布星河宇宙，寥寥几句心理的描写只是想当然的去说服读者。这样的主角看似很木讷或者很温柔可又出奇的强大稳重。他有着所有角色围着他转的属性，没有太大的缺点。</p>
-<p>可是。。他没有灵魂。。。他只是剧情的工具</p>
-<p>为什么其他角色包括女主却相对更有个性？因为他们是独立的，在自己范围内的独立，经营着自己的剧情，扮演好自己模板角色就行了。配角们的戏份是很短的，读者完全能够接受一个模板式的角色，因为这就是他们的全部。女主的戏份不短，可她一样的独立又一定程度上依附着男主，所以从一个对照面上，一个无灵魂的男主身边必然会有一个令人眼前一亮的女主，这是一种下意识的妥协。（如果两个都是死气沉沉的估计你直接扔书了）</p>
-<p>最难把握是男主，他既要代表作者的理念，也必须串起剧情联系其他角色。模板式的中二、腹黑、弱男固然不为人喜。可是单纯跟着剧情随波逐流，没有自己的独立特征的男主更是让人不是滋味。</p>
-<p>我们既然看的不是晋江女流或者乙女向游戏，那自然就是以男主的视点来看待剧情，无论是核心还是世界观都必然是围绕着男主进行。</p>
-<p>所以男主自然就是灵魂，他的一举一动关乎着所有的主要角色（路人就算了）和所有剧情的走向</p>
-<p>然而事实上我们看到太多的一桩桩突如其来的事情，接连的意外让男主随波逐流被动的去承受，而他又离奇的很快接受很冷静的处置。</p>
-<p>我们要的不是危机处理装置，不是许愿造梦机。而是一个实实在在的活人罢了</p>
-<p>现在细细想来，有些朋友说的不错，大部分读者也许真正在乎的的确不是一个鲜活的男主形象，只要剧情够HIGH，男主只是代替读者去拼去爽就行了</p>
-<p>就像操控一个游戏角色打一场清版过关游戏而已。。。</p>
-<p>或许就只是如此吧。。。</p>
+    <content><![CDATA[<p>Whether you're writing an adult game, a light novel, or a web novel, it's easy to spin a wild plot and keep it moving. You can write a heroine or a supporting character, male or female, who makes readers want to take care of them or grit their teeth at the sight of them.</p>
+<p>But the male lead is the heart of the story. He's the reader's way into the story, the character they identify with, and he is hard for a writer to bring to life.</p>
+<p>Japanese light novels differ a great deal from web novels (and adult games) in style and subject. But look closely, and in most novels it's hard to pin down just who the male lead is.</p>
+<p>What do these guys want? What are their ideals? You might find an answer at the start. Plenty of schoolboys in Japanese light novels and adult games keep saying they want &quot;world peace and a quiet life.&quot; Plenty of web novel heroes transported to another time or world repeat the motto &quot;Tread carefully and stay safe.&quot; And then? As the story goes on, they seem to change. Either they're in more danger or they're better off. What's going through their heads now? I couldn't tell you... Often all you see is the trademark wry smile, a goofy grin, or a composure that comes out of nowhere. They suddenly know what to do and make up their minds without a moment's hesitation. It's as if the guy we met at the start has been replaced by somebody else.</p>
+<p>Of course, you might say it's a story. The male lead goes where the plot takes him. Fair enough. It makes sense for the pressure the plot puts him under to change him. People often do grow more mature, or more warped, when their circumstances change. But plenty of writers get this backwards. Instead of the male lead &quot;growing&quot; as the plot moves on, the plot keeps dragging him along and &quot;running him ragged.&quot; Still unclear? I'll put it more bluntly. The male lead is there to serve the plot. A battle needs a male lead to fight it. A conspiracy needs a male lead on the receiving end. A chance encounter needs a male lead on the spot. He's barely finished one fight before the next one needs a male lead.</p>
+<p>So you click through a game or finish a novel, and you think, what a story. The battles were fierce, and what a crowd of characters, each taking the stage as the last one left. Then it occurs to you: what was this guy after the whole time? What did he get done by going the long way round like that? You can't tell what the character was there for.</p>
+<p>He's busy from start to finish. He's been all over the galaxy and out across the universe. The writer gives you a few lines about what's going through his head and takes it for granted that you'll be convinced. A lead like this can seem tongue-tied or gentle, yet he's surprisingly strong and steady. Everyone else revolves around him. He has no major flaws.</p>
+<p>But... he has no soul... He's just a tool for the plot.</p>
+<p>Why do the other characters, including the heroine, have more personality? Within their own little corner of the story, they're independent. They have their own plots to see to. All they have to do is play their stock roles well. Supporting characters get so little time that readers are happy to accept a stock character. That part is all there is to them. The heroine gets plenty of time. She's just as independent, though she also depends on the male lead to some extent. So by way of contrast, put a soulless male lead in a story and there's bound to be a heroine beside him who makes you sit up and take notice. It's an unconscious compromise. (If both of them were lifeless, you'd probably toss the book.)</p>
+<p>The male lead is the hardest to get right. He has to express the writer's ideas, hold the plot together, and connect the other characters. Stock types like the kid with grandiose fantasies, the secret schemer, and the weakling aren't much fun to read about. But a male lead who just drifts along with the plot and has no traits of his own leaves an even worse taste.</p>
+<p>Since we're not reading fiction for women on Jinjiang or playing an otome game, we see the story through the male lead's eyes. Both the core of the story and the world it's set in are bound to revolve around him.</p>
+<p>So the male lead is the soul of the story. His every move affects all the major characters (let's leave out the bystanders) and the course of every plotline.</p>
+<p>Yet what we see all too often is one thing after another coming out of nowhere. One surprise follows another, and he just lets it all happen to him. Then, oddly enough, he's quick to accept each turn of events and quite calm about dealing with it.</p>
+<p>What we want isn't a crisis response system or a machine that grants wishes and spins dreams. We just want a living, breathing person.</p>
+<p>Now that I think it over, some friends of mine have a point. Maybe most readers don't care all that much about a male lead who feels alive. As long as the plot gives them enough of a rush, all he needs to do is fight for them and let them feel the thrill.</p>
+<p>It's like controlling a character in a beat 'em up and clearing the stages...</p>
+<p>Maybe that's all it is...</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/sina-blog-4035fdfd010152cz/">https://xnerv.wang/sina-blog-4035fdfd010152cz/</a></p>
-<p class="source-note">转载自：<a href="http://blog.sina.com.cn/s/blog_4035fdfd010152cz.html">女主写的好不一定是好作，但是男主写的出色的一定是好作品</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/sina-blog-4035fdfd010152cz/">https://xnerv.wang/en/sina-blog-4035fdfd010152cz/</a></p>
+<p class="source-note">Reprinted from: <a href="http://blog.sina.com.cn/s/blog_4035fdfd010152cz.html">女主写的好不一定是好作，但是男主写的出色的一定是好作品</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4293,66 +4292,66 @@ The perfect girl?? They're both silly girls, and Haruki's got plenty of problems
 ]]></content>
   </entry>
   <entry>
-    <title>卡兰福音：一些随笔与感想</title>
+    <title>Caran Gospel: Some Notes and Reflections</title>
     <url>/en/blog-20120425/</url>
     <content><![CDATA[<ul>
-<li>突然发现，我还是习惯于列计划，这样让人有实感。</li>
-<li>决定做事情之前一定要避免追求虚荣的心理。</li>
-<li>每个人都有自己的对错论，即使对于其他人而言，纯粹是浪费时间；所以，与其他人与辩论或争论世界观和价值观的对错也毫无裨益，不如一心一意去追求自己向往的世界。</li>
-<li>有没有可能毫无芥蒂地去面对自己的真心？即使无法向这个无法接受的社会坦诚自己，但是世界从一开始存在的时刻开始，应该是没有什么过错的。</li>
-<li>不公正与黑暗本来就是不可能消失的，无论世界怎样螺旋前进，也始终逃离不了压迫与被压迫的轮回命运。</li>
-<li>不能再不把钱当回事情了，所有的梦想，都得以金钱作为基础。</li>
-<li>不要对别人抱太多幻想，多想想自己应该怎么办。</li>
-<li>越来越意识到一个人的时间和精力是有限的了，看来我已经老了。。。</li>
-<li>沉住气！理智些！谋定而后动，千万不要冲动！一定要想到对自己最有利的方案。</li>
-<li>知识是无价的，不要在意现在的一点点损失，将来的成就将会让这些过往黯然失色。</li>
-<li>现在正是蜕皮的时候，肯定会相当疼痛；只有忍住现在心中的不安与胆怯，才能飞向那一片更加广阔的天空。</li>
-<li>不要过于计较小节并过分注重眼前的得失，要具有远大的战略眼光。</li>
-<li>尽量不要去回忆过去的一切，因为你可以把握的只有现在和将来。</li>
-<li>绝不要携带两个时钟出海，带一个或三个。</li>
-<li>只有你做完事情后，才能真正地领会到实际上事情应该怎样做。</li>
-<li>看着自己的父母，难道愿意他们活得像个乞丐一样，为每一分钱而竭尽全力。我只是个贫民世界中长大的孩子，每一个人都有自己所属的阶层，所属的人生。接受自己卑微的人生，让自己的心，自己的过去，自己的现在，沉浸在这种卑微的氛围之中。我拥有的，仅仅是卑微地活着。</li>
-<li>不要轻言和世界做对。但是，如果真到了那一天，那就大笑着反抗着整个世界。</li>
-<li>回首过去，真的就是在浪费人生吗？人活着经历了过去，所以才会有现在的人生。所谓过去，就是成就现今的自己所必要的珍贵遗产，不是吗？而人呢，也不是一开始就是拥有完整人生的。要在体会过许许多多的好事与不好的事之后，逐渐地勾勒出自己的轮廓活下去。所以呢，不去面对直视过去，不就是否定了现今存在的自己吗？</li>
-<li>无路可走时想想为什么会走上这条路，有时不必太执着，放下过往，才会发现不能放下的一切其实本就无足轻重。</li>
-<li>虽然现在还不是很完善，但相对于以前已经更趋完善，并且我的知识也已经增长。慢慢来，不用急，风格一旦定下来，其它势如破竹。</li>
-<li>人间本就不是公平的，无力反抗这一切，就只能卑躬屈膝在命运的脚下想法设法让自己努力活下去。尽早放弃自己，也就尽早领悟了人生的意义。</li>
-<li>缺乏的是面对改变的勇气，要追求梦想，就必须尽快地接受新的环境。</li>
-<li>世界远比故事中复杂。用微笑面对整个世界，用微笑防备整个世界。所求为何，请好好把握这一点。</li>
-<li>沉默，冷静，淡定，言多必失，消失一段时间，或是暂时，或是永远。</li>
-<li>一堆不完美的人，有的人作为画师，有的人作为编剧，有的人作为声优，便创造出了一个又一个完美的人。</li>
-<li>人类无法摆脱自身过往的经历，性格的惯性和思维的局限来思考问题，这又是多么地可悲。</li>
-<li>思维只是受惯性局限的机械产物，即使创造出了奇迹也不过是工业革命的又一次胜利。</li>
-<li>真理自在我心，何必煞费苦心去追寻，只需坐下来喝杯茶冥想就可以了。</li>
-<li>没钱，没空，没兴趣，不参加，谢谢。</li>
-<li>宅男是因为看过更为完美的世界，所以才对这不完美的现实充满绝望。在二次元中，即使是痛苦，都痛苦得如此完美。</li>
-<li>让痛苦不再继续的唯一办法是让记忆不再继续。</li>
-<li>人生就是一次苦行，最大的幸福就是感受最真切的痛苦，而过多的欢笑只会让我们停滞不前，无法走向真理之门。</li>
-<li>有好想法就要尽快去实现！要趁着有好机会从而推动自己去做。</li>
-<li>不要害怕改变！不要害怕接触！</li>
-<li>要充分地利用资源，而不是被资源所束缚。</li>
-<li>不能克服自己不愿意改变的惯性，又怎么能去迎接下一次未知的精彩。</li>
-<li>在ACG的道路上注意光明的追寻，不要被过于黑暗和混沌所诱惑，那些不是果凛带我进入这个世界的初衷。</li>
-<li>放不下过去的一种表现，除了对记忆的悔恨，还有与过去朋友的过多联系。时间是距离的海洋，终究有一天会远到目不可及。及早认清自己的懦弱吧，然后及早归属自己的根源。</li>
-<li>对别人的恶意尽量视而不见，对别人的好意不好过分依赖。</li>
-<li>世界是不可能不变化的，过去也只是在回忆的幻想中看起来那么美好。</li>
-<li>不问结果才会有更好的结果，不报任何期望才会更有希望，不恐惧死的人才有活下去的资格。</li>
-<li>拯救自己毕竟只是自己一个人的战斗。一个人的军队，一个人的政府，一个人的王国。没有永远的敌人，也没有永远的朋友。没有必要特地去与某人为敌，没不应该过分地去依赖某人。如果自己的内心不能强大到支撑自己的信念，灵魂就会崩溃。</li>
-<li>不要焦虑，既然已经不抱希望，就慢慢地，但是要有耐心和持久力地，把这一切做好。我这几年也不是在浪费时间，积累了很多工作的经验。</li>
-<li>总结以前的计划和实施，很少有能够坚持下去的成功例子，因此这样形成了恶性循环，造成了对自身信心的逐渐丧失。因此，在制定长期计划的同时，最好能以一周为单位，制定短期计划，通过不断地完成短期计划来逐渐积累对自身能力的信心。</li>
-<li>学习方法很重要，如果觉得自己陷入了泥潭，不如放下手好好想想，想清楚了就海阔天空了。</li>
-<li>任何一项不是当前最紧急的任务都不要花费过多或无限的精力在里面，只要适当处理就行了（如网页收集，pdf整理），等以后需要某方面的知识的时候再处理这方面的资料。学习领域的选择上也应该采用减法原则，不是最紧急的东西就暂时不学。不能再继续堕落下去。</li>
-<li>每天如果觉得心里很不安的话，就在睡觉前学习一些新的知识，这样就能安心地睡觉。每天学习一段时间，而不要浪费光阴，总会有感觉解脱的时候。</li>
-<li>不要将全部心情沉浸于抱怨，这改变不了现状，要努力将可以做的做到极致。</li>
-<li>技术领域是庞大的，不可能面面俱到。只有选择其中最合适自己的，然后平时注重积累。但是也不能失去对技术的热情，纯粹沦为工作上的例行公事。</li>
-<li>要对过去的自己，现在的自己，都要满意，不要总觉得有遗憾而沉浸在自我埋怨之中。</li>
-<li>回忆并不真正像在回忆中逃避现实时的虚假回忆那么美好，在痛苦真正来临的时候，对周边还残存救援的幻想是最大的软弱和致死点。没有谁会打算为你的未来负责，前进的分支永远只能用自己的手去选择。</li>
-<li>不要妄谈，和别人保持距离。时刻记住自己的目标，尽量不要沉浸在灰色的情绪之中，尽量抓紧时间前进每一步。</li>
-<li>我在记忆中追索，从何时开始不再纯真，迷失在虚妄的功利之中。抛开那些不愿意记起的过往和世事，也许那些曾有过的一切也并不是那么不堪回首。我总是沉浸在无法到达所愿之地的痛苦之中，每一步的迈出总是伴随着身后刻意消去而形成的空白，却没有好好地拥抱那些我也许并不那么讨厌的回忆。傲慢，偏见，执妄，辩谈，摒弃那些缠绕着我许久的阴影吧，他们都是真实的自我，但前进总是伴随着别离。一个更加习惯寂寞的我，一个不再需要被安慰的我，一个可以微笑着面对镜中的自己的我。</li>
-<li>不创造心灵的空隙，不接受周围的影响，无论睁眼或闭眼，只向着一个方向屈膝爬进。</li>
+<li>I suddenly realized I still like to write my plans out. It makes things feel real.</li>
+<li>Before I decide to do something, I have to make sure it isn't vanity that makes me want to do it.</li>
+<li>Everyone has their own idea of right and wrong, even if someone else sees it as a waste of time. There's nothing to be gained by arguing with people about whose view of the world is right or whose values are right. I'd do better to give my whole attention to pursuing the world I long for.</li>
+<li>Is it possible to face my own true feelings without reservation? Even if I can't be open about who I am in a society that can't accept me, there shouldn't have been anything wrong with that, right from the moment the world came into being.</li>
+<li>Injustice and darkness can never disappear. However far the world spirals forward, it can never escape the cycle of oppressing and being oppressed.</li>
+<li>I can't keep treating money as though it doesn't matter. Every dream needs money behind it.</li>
+<li>Don't let myself imagine too much of what other people might do. Give more thought to what I should do myself.</li>
+<li>I'm getting more and more conscious of how little time and energy a person has. Looks like I'm getting old...</li>
+<li>Keep calm! Be sensible! Think it through before acting. Whatever I do, don't act on impulse! I have to work out what would be best for me.</li>
+<li>Knowledge is priceless. Never mind the little I'm losing now. What I achieve later will make these losses pale by comparison.</li>
+<li>It's time to shed my skin, and it's bound to hurt quite a bit. Only if I can bear the unease and fear I feel now will I be able to fly out into that wider sky.</li>
+<li>Don't fuss over details or worry too much about what I stand to gain or lose right now. I need to be able to see far enough ahead to plan.</li>
+<li>Try not to go back over everything that's happened. The present and the future are all I have any hold on.</li>
+<li>Never take two clocks to sea. Take one or three.</li>
+<li>It's only after you've finished doing something that you really understand how you should have done it.</li>
+<li>When I look at my parents, do I want them to live like beggars, wearing themselves out for every last cent? I'm just a child who grew up among the poor. Everyone has a class they belong to, a life that goes with it. Accept my lowly life. Let my heart, my past and my present steep in that sense of lowliness. All I have is this lowly life I lead.</li>
+<li>Don't talk too readily about taking on the world. But if that day really comes, laugh out loud and defy the whole world.</li>
+<li>Is it really a waste of one's life to look back? We have the lives we do now because of what we've lived through. Isn't the past a precious inheritance, one we needed in order to become who we are? And none of us starts out with a life already fully formed. As we go on living, it's through all the good and bad things we experience that we gradually trace our own outlines. So if I won't look my past in the face, aren't I denying the person I am now?</li>
+<li>When the way ahead runs out, think back to why I took this road. Sometimes there's no need to hold on so tightly. It's only when I let go of the past that I see how little any of the things I couldn't let go of mattered in the first place.</li>
+<li>It still needs work, but it's closer to what it should be than it was before, and I know more now, too. Take it slowly. There's no hurry. Once I've settled on a style, the rest will come easily.</li>
+<li>The world has never been fair. If I haven't the strength to resist any of this, all I can do is bow and scrape at the feet of fate and try every way I can to stay alive. The sooner I give up on myself, the sooner I'll understand the meaning of life.</li>
+<li>What I lack is the courage to face change. If I'm going to pursue my dreams, I have to accept my new surroundings as soon as I can.</li>
+<li>The world is far more complicated than it is in stories. Face the whole world with a smile. Be on guard against the whole world with a smile. What am I after? Keep a firm hold on that.</li>
+<li>Be silent. Stay cool. Keep my composure. Say too much and I'm bound to say something wrong. Disappear for a while, perhaps only for a time, perhaps forever.</li>
+<li>A bunch of imperfect people, some drawing, some writing scripts, some lending their voices, have created one perfect person after another.</li>
+<li>How sad it is that we can't think anything through free of our past, the habits of our temperament and the limits of our own minds.</li>
+<li>Thought is only a mechanical product limited by habit. Even when it works a miracle, that's just one more victory for the Industrial Revolution.</li>
+<li>Truth is already there in my heart. Why go to such trouble to seek it out? All I need to do is sit down, have a cup of tea and meditate.</li>
+<li>No money, no time, no interest. Count me out, thanks.</li>
+<li>Otaku guys despair of this imperfect reality because they've seen a more perfect world. In the two-dimensional world, even the pain hurts so perfectly.</li>
+<li>The only way to stop the pain from going on is to stop the memories from going on.</li>
+<li>Life is an ordeal we put ourselves through. The greatest happiness is to feel pain at its truest. Too much laughter will only keep us where we are, unable to make our way to the gates of truth.</li>
+<li>When I have a good idea, I should put it into practice as soon as I can! While I have a good opportunity, I should use it to push myself to act.</li>
+<li>Don't be afraid of change! Don't be afraid to reach out!</li>
+<li>Make full use of the resources I have. Don't let them tie me down.</li>
+<li>If I can't overcome the habit of resisting change, how can I welcome whatever wonderful thing might come next?</li>
+<li>As I make my way through ACG, remember to look for the light. Don't let myself be drawn too far into darkness and confusion. That wasn't what Karin had in mind in bringing me into this world.</li>
+<li>Regretting the things I remember is one sign that I can't let go of the past. Keeping in too close touch with old friends is another. Time is an ocean of distance. One day we'll be too far apart to see each other. The sooner I recognize my own cowardice, the sooner I can return to my roots, where I belong.</li>
+<li>Try to turn a blind eye to other people's malice. Don't depend too much on their kindness.</li>
+<li>The world can't help changing. The past only looks so lovely in the daydreams I make of my memories.</li>
+<li>It's only when I stop asking how things will turn out that they turn out better. It's only when I expect nothing that there's more to hope for. Only those who don't fear death have the right to go on living.</li>
+<li>Saving myself is, after all, a fight I have to fight alone. A one-man army, a one-man government, a one-man kingdom. No one is an enemy forever, or a friend forever. There's no need to go out of my way to make an enemy of anyone, and I shouldn't depend too much on anyone either. If I don't have the strength in me to sustain my convictions, my soul will give way.</li>
+<li>Don't be anxious. Since I've given up hoping, take my time and do all of this well, with patience and the will to keep at it. I haven't wasted these past few years. I've gained a lot of experience at work.</li>
+<li>Looking back on my plans and how I carried them out, I can think of very few I managed to stick with. It's become a vicious circle, and little by little I've lost confidence in myself. When I make long-term plans, I'd do well to make short-term plans a week at a time. Each time I carry one through, I can build up a little more confidence in what I can do.</li>
+<li>How I go about learning matters. If I feel like I'm stuck in the mud, I'd do better to put down what I'm doing and give it some thought. Once I've thought it through, things will open up again.</li>
+<li>Unless a job is the most urgent thing I have to do right now, don't pour too much energy into it, or let it take as much as it likes. Do as much as it calls for and leave it there (saving web pages, sorting pdf files). I can go through the material on a subject later, when I need to know about it. I should narrow down what I study the same way. If it isn't the most urgent thing, leave it for now. I can't keep letting myself slide.</li>
+<li>On days when I feel very uneasy, learn something new before bed. Then I'll be able to sleep in peace. If I spend a little time learning each day instead of wasting the hours, a time will come when I feel free of it all.</li>
+<li>Don't let complaining take up all my thoughts. It won't change things as they are. Put my effort into doing what I can as well as I possibly can.</li>
+<li>Technology is a huge field. I can't cover all of it. I can only choose what suits me best and keep building on what I know day by day. But I can't let myself lose my enthusiasm for it and have it become just another routine at work.</li>
+<li>Be content with who I was and who I am now. Don't spend all my time nursing regrets and blaming myself.</li>
+<li>My memories aren't really as lovely as the false ones I conjure up when I take refuge in the past. When pain really comes, clinging to the hope that someone around me will come to my rescue is my greatest weakness, the one that can kill me. No one intends to take responsibility for my future. Whenever the road forks, it's up to me alone to choose which way to go.</li>
+<li>Don't talk recklessly. Keep some distance from other people. Remember my goal at all times. Try not to sink into gray moods, and try to use the time I have to take each step forward.</li>
+<li>I search my memory for the moment I lost my innocence and lost myself in the hollow pursuit of gain. If I set aside the things in my past and in the world that I'd rather not remember, perhaps what I once had isn't so unbearable to look back on. I'm always caught up in the pain of not being able to reach the place I want to go. With every step I take I leave a blank behind me, something I've deliberately erased, and I've never really embraced those memories I may not dislike all that much. Arrogance, prejudice, stubborn delusions, arguing. Let go of those shadows that have clung to me for so long. They're all part of who I really am, but going forward always means parting with something. A me who's more used to being alone, a me who no longer needs comforting, a me who can smile at the person in the mirror.</li>
+<li>Leave no opening in my heart. Take in none of the influences around me. Whether my eyes are open or closed, crawl forward on my knees in just one direction.</li>
 </ul>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20120425/">https://xnerv.wang/blog-20120425/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20120425/">https://xnerv.wang/en/blog-20120425/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4416,7 +4415,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>凋落在繁华散尽之时</title>
+    <title>Falling as the Bustle Fades</title>
     <url>/en/blog-20111005/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -4424,14 +4423,14 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>也许无意，也许有意，还来不及回首曾经，转瞬之间，又是一年。</p>
-<p>繁华散尽，落叶缤飞，只身一人隐居在这个幽寂的角落，如我所愿地未曾感觉到寂寥的感觉。秋冬之际的夜风迎面而来，独自的身影在路灯的萦绕中渐渐拉长。已经在这条小路上走过了记忆中的过去，也正走向不曾谋面的未来。也许是自己的未来，也许是别人的未来。</p>
-<p>夜未央，月沉寂。时间如流沙，从未试图去紧握，也从未有过握住的实感。华灯初上，剧情却已落幕。当所有的落叶都以唯美的诀别姿势告别过去，也唯有在记忆中才能回想起那年曾伫立于旁的潺潺流水。回忆中的一切都开始褪色，从斑驳的墙壁上脱落。依然记不起目的，只因为一直在前进，所以只能一直继续前进。没有什么可以被挽回，因为早已忘却了挽回。</p>
-<p>当我经过的时候，没有灿烂的笑容；当我离去的时候，也不会有遗憾的叹息。冰冷的水泥路面不会留下我的任何足迹，但我却已经无声地走过。未央的心绪，依然以寂静的荒凉，渐渐老去在这个离去的夜里。</p>
-<p>繁华过后，落寞依旧。剩下的淡淡思愁与寂寥，也早已褪去了鲜艳的色彩，凋落在喧嚣之后的清冷中。</p>
+<p>Maybe by chance, maybe by choice. Before I've had time to look back, another year has gone by in a blink.</p>
+<p>The bustle has died away, and fallen leaves swirl through the air. I live alone in this secluded corner, and just as I'd hoped, I haven't felt lonely. As autumn turns to winter, the night wind blows in my face. My lone shadow slowly lengthens in the glow of the streetlights. Along this little road I've walked through the past I remember, and now I'm walking toward a future I've yet to meet. Maybe it's my future, maybe it's someone else's.</p>
+<p>The night is far from over. The moon is silent. Time is like shifting sand. I've never tried to hold it tight, and I've never felt I had it in my grasp. The bright lights have just come on, but the curtain has already fallen on the play. When every falling leaf has said its last goodbye to the past with a beautiful gesture, it's only in memory that I can hear again the running water I stood beside that year. Everything I remember is beginning to fade, peeling off the mottled walls. I still can't remember what I'm walking for. It's only because I've kept going that all I can do is keep going. Nothing can be brought back, because I forgot long ago what it was to bring anything back.</p>
+<p>There are no bright smiles when I pass, and when I leave there will be no sighs of regret. The cold concrete won't keep a single footprint of mine, but I've walked over it without a sound. My thoughts have yet to run their course. In their silent desolation they slowly grow old as this night slips away.</p>
+<p>Once the bustle is over, the same loneliness remains. The faint melancholy and solitude left behind have long since lost their bright colors and fallen like spent leaves into the cold stillness after the noise.</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20111005/">https://xnerv.wang/blog-20111005/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20111005/">https://xnerv.wang/en/blog-20111005/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4605,7 +4604,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>在独自的世界中超越自我</title>
+    <title>Beyond Myself in a World of My Own</title>
     <url>/en/blog-20101129/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -4613,14 +4612,14 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>这是一个充满迷惘却忘却伤痛的世界；</p>
-<p>这是一次充满挑战却并不犹豫的深入；</p>
-<p>这是一场寂静无声却硝烟弥漫的战争。</p>
-<p>守卫自己的梦想，守卫自己的心灵，守卫自己的信仰。</p>
-<p>黑暗，仅仅是黑暗，直到明天到来的那一天。</p>
+<p>This is a world full of uncertainty, yet in it I forget the pain;</p>
+<p>This is a journey deeper in, full of challenges, yet I go on without hesitation;</p>
+<p>This is a war fought in silence, yet the air is thick with gunsmoke.</p>
+<p>I guard my dreams, I guard my soul, I guard my faith.</p>
+<p>Darkness, nothing but darkness, until the day tomorrow comes.</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20101129/">https://xnerv.wang/blog-20101129/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20101129/">https://xnerv.wang/en/blog-20101129/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4643,15 +4642,15 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>卡兰十诫</title>
+    <title>The Ten Commandments of Kalan</title>
     <url>/en/blog-20101112/</url>
-    <content><![CDATA[<p>不刻意参与话题，不关注网上言论，不关注周边新闻，尽量避免消极和自我苦恼。</p>
-<p>不沉迷，集中精力于自我提升。少听其言，少观其行，多观察镜中的自己。</p>
-<p>每晚睡前想一想今天做了什么，明天该做什么，以后该做什么。不要借工作来逃避，现在的一切都会结束。</p>
-<p>切莫过于美化过去的记忆，也不要对未来抱着毕其功于一役的幻想。当现实充满痛苦的时候，徒劳无用的安慰自己的有两种方式：一是美化脑海中残存的过去影像，即使真相是回忆其实也并不那么美好；一是幻想将来有那么一道分水岭，当越过去之后就能忘却所有的不幸。而事实上，唯一的解脱之道只有一种，那就是不断地攀登更高的山峰，让过去变成无足轻重的回忆。</p>
-<p>多去了解世界上正在发生的一切，对世界保持一定的热情。</p>
+    <content><![CDATA[<p>Don't go out of my way to join a discussion. Don't follow what people say online or keep up with the local news. Try not to get discouraged or make myself miserable.</p>
+<p>Don't get too caught up in things. Put my energy into bettering myself. Listen less to what others say, spend less time watching what they do, and take a closer look at myself in the mirror.</p>
+<p>Every night before bed, think about what I did today, what I should do tomorrow, and what I should do after that. Don't use work as an escape. Everything in my life now will come to an end.</p>
+<p>I mustn't make the past seem too beautiful in memory, or imagine that someday I can settle everything in one stroke. When life is full of pain, there are two ways I try in vain to comfort myself. One is to make the images of the past that linger in my mind more beautiful, even though the truth is that what I remember wasn't all that lovely. The other is to imagine there's a divide somewhere ahead, and that once I've crossed it I'll be able to forget every misfortune. But the only way to free myself is to keep climbing higher peaks until the past becomes a memory of little consequence.</p>
+<p>Learn more about what's happening in the world. Keep some enthusiasm for it.</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20101112/">https://xnerv.wang/blog-20101112/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20101112/">https://xnerv.wang/en/blog-20101112/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4674,12 +4673,12 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>命运之轮再次转动</title>
+    <title>The Wheel of Fate Turns Again</title>
     <url>/en/blog-20100508/</url>
-    <content><![CDATA[<p>一切都在向着一开始便已注定的方向前进，我们所能做的就是安静地坐下来微笑着注视着这整个故事。<br>
-戒骄戒躁，不要浮夸，多注意沉淀和沉静。</p>
+    <content><![CDATA[<p>Everything is moving in the direction it was destined to take from the start, and all we can do is sit down quietly and watch the whole story unfold with a smile.<br>
+Guard against pride and impatience, don't show off, and take more time to let things sink in and to be still.</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20100508/">https://xnerv.wang/blog-20100508/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20100508/">https://xnerv.wang/en/blog-20100508/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4700,7 +4699,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>关于谋略与部署</title>
+    <title>On Strategy and Deployment</title>
     <url>/en/blog-20100501/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -4708,15 +4707,15 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>最近很显然有些心浮气躁，所以总想找事物发泄或称之为毁坏欲。很显然这种冲动的情绪将会也已经带来了比较大的负面效应，不过也很显然隐藏在不安下的阴谋论家本性会安静地观察自身表面所变现出的一切不知所措，并更加冷静地策划一场针对自身的更大的阴谋。正如题所言，这就是一次关于谋略与部署的三体战争了。</p>
-<p>弑血为乐，亦穷兵黩武者，若非已执制约天下之器，必以尸骨无存而亡。收益不如损失之事不可为，风险大于期望之事不宜为。任何事物从构思到准备，从萌芽到兴盛，必然是一个漫长而又无聊的过程。而在此期间，只有能够沉得住气，不轻易以锋芒示人，但求稳扎稳打，从不引人注意，不以一时之气而有违于逐鹿天下之计。</p>
-<p>大树之所以能够屹立于狂风之中而岿然不动，不仅在于其根基牢固，更在于其须根之无孔不入。仅仅依靠主根的作用只能汲取到显而易见的养分，而庞大而又富有节理的须根，则从不同的侧面为整棵树的繁荣茂盛提供了不可忽视的巨大能量。不必也不应让主根面对整棵树的养分需求。所有合理的，荒谬的，整体的，零碎的可利用资源，都应该进行统一的规划与充足的调用。</p>
-<p>现实中永远不会存在完美的世界，或者应该说世界本就是一场不完美的现实。为了生存而斗争，为了名利而斗争，为了斗争而斗争。没有接不接受现实这一说，因为我们出生在这里，成长在这里，呼吸在这里，即使再怎么厌倦，这也是一个既定的事实。我所追求的，或许只是一个更加接近完美世界的不完美世界。我相信这样的世界是存在的，我也正在努力走向这样的世界。一个平凡的世界，一个普通的世界，一个趋于完美的世界。</p>
-<p>在剩下来的这些日子里，请允许我让一切都变得安静。安静的寝室，安静的路面，安静的天空。不想和任何人再有喜或乐的回忆，不想和任何事再有多或少的联系。呆在自己为自己构造的一个小小的水瓶中，我安静地呼吸，安静地注视，安静地思考。这只是一个临时存在的世界，总有一天，这个世界终将崩溃，这个世界终还原，这个世界终将回归它原始的面貌，一个安详，纯洁，从未被打扰的人间伊甸园。</p>
-<p>我相信着，并坚持不懈地努力着。</p>
+<p>I can tell I've been restless and impatient lately. I keep looking for something to take it out on. You could call it an urge to destroy things. It's plain enough that acting on this impulse will do a fair bit of harm, and already has. But it's just as plain that the conspiracy theorist in me, hidden beneath all this unease, will calmly watch all the ways I seem at a loss on the surface and, more calmly still, plot an even bigger conspiracy against me. As the title says, this is a three-body war of strategy and deployment.</p>
+<p>Anyone who takes pleasure in bloodshed and wages war to the point of exhaustion is bound to die without so much as a bone left, unless he already holds the means to keep the whole world in check. What costs more than it brings in must not be done; what carries a risk greater than the expected gain is best left alone. From the first idea to the preparations, from the first stirrings to full flower, anything takes a long and tedious time. In the meantime, all one can do is keep one's nerve, be slow to show what one is capable of, and make sure of one's ground at every step, never drawing attention, never letting a moment's anger go against one's plans to contend for the world.</p>
+<p>A great tree can stand unmoved in a gale not only because it is firmly rooted but, more importantly, because its fine roots find their way into every crevice. The main root alone can draw only on the obvious sources of nourishment. The vast, branching network of fine roots brings in energy from all sides, and the sheer amount it supplies to keep the whole tree flourishing is hard to overlook. There is no need to make the main root meet the needs of the whole tree, nor should it have to. Whatever resources can be used, sensible or absurd, whole or in bits and pieces, should all be planned for together and put to full use.</p>
+<p>There will never be a perfect world in reality, or perhaps I should say that the world itself is an imperfect reality. We struggle to survive, struggle for fame and fortune, struggle for the sake of struggling. There's no question of accepting reality or refusing to accept it. We were born here, we grew up here, we breathe here. However tired of it we get, that is a fact. Perhaps all I'm after is an imperfect world a little closer to a perfect one. I believe such a world exists, and I'm working my way toward it. An unremarkable world, an ordinary world, a world drawing closer to perfection.</p>
+<p>In the days I have left, please let me make everything quiet. A quiet dorm room, a quiet road, a quiet sky. I don't want any more memories of joy or pleasure with anyone. I don't want any more ties to anything, however many or few. Here in the little water bottle I've made for myself, I breathe quietly, watch quietly, think quietly. This world is only here for a time. One day this world will collapse, this world will be restored, this world will return to what it was in the beginning: a Garden of Eden here on earth, peaceful, pure, never once disturbed.</p>
+<p>I believe, and I keep trying without letup.</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20100501/">https://xnerv.wang/blog-20100501/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20100501/">https://xnerv.wang/en/blog-20100501/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4744,7 +4743,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>犹怀念雨的印记</title>
+    <title>Still Missing the Trace of Rain</title>
     <url>/en/blog-20091205/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -4752,29 +4751,29 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>也许置身于城市的喧嚣太久，已经渐渐学会了麻木。偶然听到《雨的印记》这首带着淡淡忧伤的钢琴曲之后，记忆也慢慢地任凭细雨褪去了蒙着的一层淡淡的尘埃，开始轻轻触动着心弦。<br>
-阳光明媚之后，倒也怀念上了雨天。喜欢一个人坐在空无一人的午夜聆听那一个个跳跃在琴键边缘的音符，喜欢一个人躺在暮色灰暗的黎明遥望那一点点闪烁在天空一角的星光，喜欢一个人徜徉在万籁俱寂的山麓贴近那一丝丝渗透在无边绿林的清新。</p>
-<p>喜欢雨的那种缠绵与温柔，每一粒雨滴如飘落的天使的晶莹泪滴， 滴落下来溅起一朵朵小水花，盛开在我的心头。每当下雨的时候，我便喜欢趴在窗台上一直看着。那时的心情就像那漫天的雨点一样，那么清新那么自然也那么的淡然和忧伤。<br>
-雨，就像一首优雅的抒情诗，这富有诗意的精灵总喜欢把记忆说个不完。潮湿的雨季，灿烂的阳光，总是与生命的沉重和轻盈相伴，也许生命就是这样：挥一挥衣袖，不带走一片云彩，而是化作无数跳跃的音符，散缀在生命的原野，寂静地聆听。</p>
+<p>Perhaps I've lived with the noise of the city for so long that I've gradually learned not to feel much of anything. Then I happened to hear 《雨的印记》, a piano piece with a touch of sadness to it. Slowly my memories let the fine rain wash away the light dust that lay over them, and I began to feel their gentle tug at my heart.<br>
+After all the bright sunshine, I've even come to miss rainy days. I like to sit alone at midnight, with no one about, listening to the notes dance at the edges of the keys. I like to lie alone in the gray half-light of dawn, gazing at the little points of starlight flickering in one corner of the sky. I like to wander alone at the foot of a mountain where all is still, to be close to the freshness that seeps through the endless green woods.</p>
+<p>I love the tenderness of rain, the way it lingers. Each drop is like a clear tear falling from an angel's eye. It lands with a little splash that opens like a flower in my heart. Whenever it rains, I like to lean on the windowsill and just keep watching. My mood then is like the raindrops that fill the sky, so fresh and natural, so untroubled and so sad.<br>
+Rain is like a graceful lyric poem. This little spirit of poetry never tires of telling its memories. The damp of the rainy season, the brilliance of the sun, are always there with the weight and the lightness of life. Perhaps this is how life goes: with a wave of the sleeve, you take no cloud away, but become countless dancing notes scattered across the open fields of life, listening in silence.</p>
 <br/>
-<p>优美的旋律不知从何处响起，心灵被雨滴敲开一丝缝隙，那优美的旋律默默流淌于心底。久违的乐曲让我有了几分朦胧的醉意.闭上眼，触摸梦的羽翼，我真的愿在这雨的声音里沉沉睡去……<br>
-小时候只知道梅雨时节，那时候会一连下一个星期左右的雨。我很喜欢撑着伞去野外的田地里走走，散散心，看雨滴打在伞上的砰砰声，然后看着它们顺着伞尖滑落，滴在水池里，荡起美丽的涟漪。光着脚丫走在田埂上看雨、听雨；闭上眼，深呼吸，在这雨雾中享受着雨的抚摸和爱怜。<br>
-多年以后，又是一场雨。当我趴在宿舍阳台上看远山的时候，我再一次看到了江南烟雨。漫山都是腾起的雾气，在半空，围绕这山体缭绕着，像裹着一层薄薄的丝绸。风一吹，那丝绸就开始此起彼伏的撩动起来。再加上那些雨打的雾气，也许这就是烟雨朦朦吧。</p>
-<p>琴声潺潺如水，流淌在夜的静寂里，心情也逐渐平静下来，思绪从少年的雨里走出，追寻记忆的长青藤，在雨的行吟里，拾起时光里开落的花瓣。<br>
-琴语叮叮咚咚，如雨滴一样落在记忆的水岸，漾起圈圈涟漪，我在水的波纹里，看到一个悠然的身影。夏日里，喜欢午后在凉台悠闲地看看书，听听音乐。窗外骄阳丽日，空气中弥散着炙烤的气息，而室内清凉如水，经常有鸟儿的歌唱从窗口传来，那种安适恬淡的日子如花儿一样开在明静的时光里。</p>
+<p>A lovely melody begins, I don't know where. The raindrops tap open a little chink in my heart, and the melody flows soundlessly into its depths. Music I haven't heard in so long leaves me a little dazed, almost tipsy. I close my eyes and touch the wings of a dream. How gladly I'd fall into a deep sleep to the sound of this rain...<br>
+As a child, the only rainy season I knew was the plum rains, when it would rain for a week or so without a break. I loved taking my umbrella out into the fields for a walk to clear my head. I'd watch the drops thump against the umbrella, then slide off its tips and drip into a pool, sending beautiful ripples across the water. I'd walk barefoot along the ridges between the fields, watching the rain and listening to it. I'd close my eyes and breathe deeply, feeling the rain's tender caress in the mist.<br>
+Many years later it rained again. As I leaned over the balcony rail at my dormitory, looking out at the distant mountains, I saw the misty rain of Jiangnan once more. Mist rose all over the mountain and hung in the air, curling around the slopes as though they were wrapped in a thin layer of silk. When the wind blew, the silk began to stir, rising here and falling there. And there was the spray the rain beat up. Perhaps this is what people mean by the haze of misty rain.</p>
+<p>The piano murmurs like running water through the stillness of the night, and little by little I grow calm. My thoughts emerge from the rain of my youth and follow the trailing ivy of memory. As the rain sings on its way, I gather petals from flowers that opened and fell with the passing of time.<br>
+The piano speaks in bright, ringing notes. They fall like raindrops at the water's edge in my memory, setting off ring after ring, and in the ripples I see a figure at ease. On summer afternoons I liked to while away the time on the balcony with a book or some music. Outside the window the sun blazed in a bright sky and the air smelled of things baking in the heat. Indoors it was cool as water, and often I could hear birdsong through the window. Those easy, peaceful days opened like flowers in the bright, still hours.</p>
 <br/>
-<p>很多年前曾经因为一个人，喜欢独自一人散步在雨雾之中。直至今日我仍保留着这个习惯。每到一个地方，都想看看那个地方的雨景，都想尝试雨中徘徊的感觉。雨可以洗刷这个城市的喧嚣，让人看到这个城市最宁静和安详的一面。我喜欢这种感觉，留下的都是自然的味道，没有掩饰，没有伪装，只有真实。<br>
-一个人行走在这雨的世界里，城市在雨水沉寂，我在城市中找寻着雨的印记。每一滴雨都是一颗莹润的泪，慢慢地在屋檐上汇聚。跌落，打在青石板上，破碎成无数伤感的颗粒。飞溅开来，汇成一条忧愁的小溪，静静地流去，流去……<br>
-细细密密的日子随雨一起逝去，只有在记忆的海边上留下有如沙粒的点点印记。零星闪耀的是你嫣然一笑时闪过的明眸，此时无声胜有声，无声之外更无声。那一刻，我懂，却不懂该如何牵手，于是初衷未改，求学如故。一封没有邮票的信，怀着忐忑的心情打开，却是你的歉意。相知只有眉目传情的一刻，我却惘你用情极深。人生也许就是在许多选择中度过，也就注定了许多美丽的错过。每一条走过来的路都有不得不这样跋涉的理由，每一条要走下去的路都有不得不这样选择的方向。人的一生中有好多匆匆的过客,每一次的擦肩而过都会给我们留下些许惆怅和感伤,而每一次的幸福又如雨后梧桐叶一般飘渺,不经意间就从指间悄悄溜走。也许，只有经历了我们才知道如何去把握和珍惜。<br>
-雨无边，意无限。静蕾语新枝，飞雨洒镜湖。楼台落雨，石板生烟。记忆随着圈圆之波而生，又随着薄雾轻烟而逝。这种感觉很难用文字描述，也无法用数字形容，是一种情感的涟漪在推衍，一种诗的云霓在闪现。岁月沉浸已久的记忆在这一刻打开，生命冰封已久的情愫在这一刻升华。每个人的心底都有一座埋藏记忆的小岛，永不向人打开。是的，这一刻，这时的你，踽踽走上那座小岛，在一把伞撑起的天空下徜徉在记忆的岸边，追寻雨的印记。生命在这一刻悄悄地安静下来，心情很透明，独自去享受这份孤独。生命有热烈就会有安静，有多少高潮就有多少低谷，永恒不变的是富有魅力的内心。成长，就像我么的影子，悄无声息又无处不再。直到有一天，我们真正成熟的时候，我们就会感谢那些带给我们怅惘和叹息的经历。</p>
+<p>Many years ago, because of someone I knew, I grew fond of walking alone in the mist and rain. I've kept the habit to this day. Wherever I go, I want to see what the place looks like in the rain, to feel what it's like to wander there in the wet. Rain can wash the noise from a city and let you see it at its most peaceful and serene. I like that feeling. Everything that's left has its own natural scent. Nothing is covered up or disguised. There's only what's real.<br>
+I walk alone through this world of rain. The city falls silent in the wet, and I go looking through it for the trace of rain. Each drop is a glistening tear. Slowly the drops gather on the eaves. They fall, strike the blue flagstones and shatter into countless little grains of sadness. They splash out and come together in a sorrowful little stream that flows softly away, away...<br>
+The days, fine and close-set as the rain, pass away with it, leaving only little marks like grains of sand on the shore of memory. What glimmers here and there is the flash in your bright eyes when you smiled so sweetly. In that moment silence said more than words, and beyond the silence there was only deeper silence. I understood then, but I didn't know how to take your hand. So I kept to what I'd set out to do and went on with my studies as before. A letter came without a stamp. I opened it anxiously and found your apology. We had understood each other for only as long as it took to exchange a glance, yet I hadn't understood how deeply you felt. Perhaps we spend our lives choosing, and so are bound to let many beautiful things pass us by. For each road we've come down there was a reason we had to make our way along it as we did. For each road we still have to travel there's a direction we have to choose. So many people come hurrying through our lives. Each time we brush past one another we're left a little wistful, a little sad, and each moment of happiness is as elusive as a leaf on a parasol tree after rain. Before we know it, it's slipped through our fingers. Perhaps only when we've lived through these things do we learn how to hold on to them and cherish them.<br>
+There is no end to the rain, no end to the feeling. Still buds speak to new branches; flying rain scatters over a lake smooth as a mirror. Rain falls on towers and terraces, mist rises from the flagstones. Memories come into being with the widening rings on the water and vanish again with the thin mist and wisps of smoke. It's hard to put the feeling into words, and no number could describe it. It's a ripple of feeling spreading outward, a flash of rainbow cloud out of a poem. In this moment memories long submerged in the years open up, and feelings long frozen inside me rise into something finer. Deep in everyone's heart there's a little island where memories lie buried, never opened to anyone else. Yes, at this very moment you make your way onto that island alone. Under the patch of sky your umbrella holds up, you wander along the shore of memory, looking for the trace of rain. For a moment life grows still. Your feelings are clear as water, and you have this solitude to enjoy by yourself. Where there's ardor in life there will be stillness too, as many low points as there are heights. What never changes is the charm of the life within. Growing up is like our shadow, soundless and with us everywhere. One day, when we've truly grown up, we'll be grateful for the things that once left us at a loss and made us sigh.</p>
 <br/>
-<p>当窗外再次飘起雨点的时候，打开音乐，一首《雨的印记》缓缓流过心田。<br>
-闭上眼睛， 试着体会在雨中的感觉。那片刻的安逸和宁静，会让你知道，原来我们曾经错失这么多的美好。<br>
-生命中不断地有人离开或进入，于是，看见的，看不见了；记住的，遗忘了。然而看不见的，是不是就等于不存在？记住的，是不是永远不会消失？<br>
-片刻的柔情中，将这份情感收纳在心里，珍藏在记忆。当有一天，我们都老去，至少我们还可以回忆那些如风的往事，和那些雨的印记。</p>
+<p>When drops of rain start drifting past the window again, I put on some music, and 《雨的印记》 flows slowly through my heart.<br>
+Close your eyes and try to feel what it's like to be out in the rain. In that moment of ease and stillness you'll realize how many lovely things we once let slip by.<br>
+People keep leaving our lives or coming into them. What we could see, we can no longer see; what we remembered, we've forgotten. Yet if we can no longer see something, does that mean it no longer exists? If we remember something, does that mean it will never disappear?<br>
+In a moment of tenderness I gather this feeling into my heart and keep it safe in memory. One day, when we've all grown old, at least we'll still be able to recall those days that went by like the wind, and those traces of rain.</p>
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091205/">https://xnerv.wang/blog-20091205/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20091205/">https://xnerv.wang/en/blog-20091205/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4798,7 +4797,7 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>路，一直都在。 。 。</title>
+    <title>The Road Has Been There All Along</title>
     <url>/en/blog-20091122/</url>
     <content><![CDATA[<style type="text/css">
 #textbody p{
@@ -4806,19 +4805,19 @@ text-indent: 2em; /*首行缩进*/
 }
 </style>
 <div id="textbody">
-<p>13号已经过去了近3个半小时。对于基督教的人士来说，13是个不吉祥的数字，然而对于水瓶座的我来说，13却是一个具有某种神秘色彩和特殊意义的数字，不能直面却又不能逃避，可能真像网上那些星相分析一样，水瓶座本来就是一个充满反叛与不可理喻的星座吧。</p>
-<p>回想一下过去的这些年，凝视中仿佛还在昨天，眨眼间却其实已经离我很遥远。有些事变了，有些事没变，我不知道自己有没有变，所以我也不好妄下断言说究竟是这个世界一直在变还是我一直在变。初中时的我总喜欢写一些多愁善感的文字，感情随着文字而漂泊，所以现在我也说不清究竟是自己的感性流淌出了那些文字，还是那些文字铸就了我的感性。那个时候我也有很多读者，也许是出于一种同病相怜的感觉，也许是出于一种对若隐若现的朦胧的向往。高中之后遭受了第一次比较大的变故，至少是那是自认为的一次对自己影响很大的事件，让我不再相信这个世界上有朋友，不再相信可以再找到可以倾听我喃喃自语的人，于是我也就没再提起那支曾经用来构筑我精神花园的笔，只是让自己曾经敏感与脆弱的心在大势所趋中渐渐失去对痛苦的感觉。现在的我常常笑叹，生命只是一个程序，现在回顾一下当时，的确如此。</p>
-<p>活着要么是因为爱，要么是因为恨，这并不是什么至理名言，这只是我对自己的总结。所以，上大学之后，这两个条件都已不复存在。我不是一个善于表达爱的人，所以，我也并不是一个值得爱的人；恨源于爱，既然没有爱，也就谈不上爱这个字眼了。大一我在地下室呆了一年，现在软件学院的新生很多都已经不知道地下室这个曾经辉煌一时的场所了，却不知当时的我，却将地下室当成了我唯一的去处。那个时候很多学长都说我有程序员的毅力和潜质，现在想想，到觉得那时只是用对编程的沉迷来逃避思考而已。思考是一种痛苦，对过去的思考，对未来的思考，让人深陷于自己的羁绊无法自拔。直到后来，地下室被撤销了，我也就失去了一个理想的就逃避场所，不得不回归现实被现实所折磨。从开始到现在，似乎一直懵懵懂懂，总觉得自己有没有做完的事情，却又总想不起来何时忘记。也许本来这个世界就没有所谓的记忆与忘记，爱得多了，也就成了记忆；痛得多了，也就学会了忘记。没有记忆，也就不会再忘记。</p>
-<p>我是怎样的一个人?或者更确切地说，在不同的时期，我在大家的眼中是怎样的一个人?</p>
-<p>在初中同学的眼中，我是一个多愁善感富有文采的人；</p>
-<p>在高中同学的眼中，我是一个沉默寡言不善交际的人；</p>
-<p>在大学同学的眼中，我是一个沉迷编程普普通通的人；</p>
-<p>&quot;我&quot;是怎样的一个定义?朋友眼中的我，老师眼中的我，自己眼中的我。 。 。每个人眼中的我都各不一样，每个人眼中的我却又神情相似；每一个都是真的我，每一个都不是真的我。真正的自己往往连自己都无法捉摸。现实总是这么让人无可奈何，因为搞不懂自己活着的意义，所以才要努力活下去寻找这个意义。路，一直都在。 。 。</p>
+<p>The 13th ended almost three and a half hours ago. For Christians, 13 is an unlucky number, but for me, an Aquarius, there's something mysterious about 13. It has a special meaning for me. I can't face it, but I can't run from it either. Maybe those astrology sites are right and Aquarius is a rebellious, unreasonable sign by nature.</p>
+<p>When I look back over the past few years and hold them in my gaze, they seem like yesterday. Then I blink, and they're already so far away. Some things have changed and some haven't. I don't know whether I've changed, so I wouldn't venture to say whether it's the world that's been changing all this time or me. In middle school I used to love writing sentimental pieces, and my feelings would drift along with the words. Even now I couldn't say whether those words flowed from my feelings or whether the words made me the sensitive person I was. I had a lot of readers then, too. Maybe they recognized their own troubles in mine, or maybe they were drawn to something hazy that they could only just make out. After I started high school, I went through my first real upheaval. At least, at the time I thought it had changed me a great deal. I stopped believing there was such a thing as a friend in this world, or that I'd ever find someone again who would listen to me murmur to myself. So I never picked up the pen I'd once used to make a garden for myself in my mind. I just let my heart, once so sensitive and fragile, go along with the way things were going until little by little it lost the feeling of pain. These days I often say with a rueful laugh that life is just a program. Looking back, that's how it was then.</p>
+<p>I live either because I love or because I hate. That's no great truth. It's just what I've come to think about myself. Once I went to university, neither of those things held true anymore. I'm no good at showing love, so I'm not someone worth loving, either. Hate comes from love, and since there's no love, there's no point even speaking of love. I spent my whole freshman year in the basement. A lot of freshmen at the School of Software these days have never even heard of the basement, a place that once had its day of glory. They have no idea that back then it was the only place I had to go. A lot of the older students used to say I had a programmer's persistence and the makings of a good one. Looking back, though, I think I was just losing myself in programming so I wouldn't have to think. Thinking hurts. Thinking about the past, thinking about the future, you get so tangled up in your own troubles you can't pull yourself free. Eventually the basement was closed down. I'd lost the perfect place to hide and had to go back to reality and let it torment me. From the start right up to now, I seem to have gone about in a daze, always feeling I've left something unfinished but never able to remember when I forgot. Maybe there's no such thing in this world as remembering or forgetting. Love enough and it becomes a memory; hurt enough and you learn to forget. Without memories, there's nothing left to forget.</p>
+<p>What kind of person am I? Or, to be more precise, what kind of person have I been in other people's eyes at different times in my life?</p>
+<p>To my middle school classmates, I was a sentimental person who had a way with words;</p>
+<p>To my high school classmates, I was someone who said little and wasn't much good with people;</p>
+<p>To my university classmates, I was just an ordinary person who was absorbed in programming;</p>
+<p>What does &quot;I&quot; mean? The person my friends see, the person my teachers see, the person I see . . . Everyone sees a different me, yet all those faces wear a similar expression. Each one is the real me, and none of them is the real me. Often even I can't quite make out who I really am. Reality always leaves me feeling helpless like this. It's because I can't make sense of what I'm living for that I have to do my best to keep living and find out. The road has been there all along . . .</p>
 <br/>
-(PS:最近几天突然觉得应该写点什么，虽然上高中之后就很少再提笔了。依旧是白纸黑字，不同的是当时用的是日记本，现在用的是记事本。为什么不直接在网上写?因为我用的是校园网，怕掉线。 。 。突然感觉不想再说话了，于是"写些什么"，也就成了我唯一的精神寄托。我不是名人，我的朋友也很少，加之我的朋友也很少上网。所以我只想记下来我偶尔的感受，温习一下我曾经与文字为伴的生活。我并不想成为一个程序，虽然我现在很"程序"。我会慢慢苏醒的，因为我已经开始意识到自己所处的梦境。)
+(PS: Over the past few days I've suddenly felt I ought to write something, though I've hardly picked up a pen since I started high school. It's still black words on a white page. The difference is that back then I used a diary and now I use Notepad. Why don't I just write online? Because I'm on the campus network and I'm afraid the connection will drop . . . All of a sudden I don't feel like talking anymore, so "writing something" has become my only comfort. I'm nobody famous. I don't have many friends, and the friends I do have rarely go online. I just want to write down what I feel from time to time and revisit the life I used to have with words for company. I don't want to become a program, even if I'm very "programmed" these days. I'll wake up little by little, because I'm beginning to recognize the dream I'm in.)
 </div>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091122/">https://xnerv.wang/blog-20091122/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/blog-20091122/">https://xnerv.wang/en/blog-20091122/</a></p>
 ]]></content>
   </entry>
   <entry>
