@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IOCP的使用和技术内幕 | XNERV JOURNAL</title>
-<meta name="description" content="IOCP wiki 使用CreateIoCompletionPort函数创建IOCP，还可以把socket或文件句柄与IOCP关联起来。 一个线程，第一次调用GetQueuedCompletionStatus函数时，该线程变为关联了该IOCP的线程，直道下述三种情形之一发生： 该线程退出； 该线程调…">
+<title>Using IOCP and How It Works | XNERV JOURNAL</title>
+<meta name="description" content="IOCP wiki CreateIoCompletionPort creates an IOCP. It can also associate a socket or file handle with an IOCP. The first time a thread calls GetQueuedC…">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -28,8 +28,11 @@
   if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
 })({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/iocp-usage-and-inside/","zh-TW":"/zh-tw/iocp-usage-and-inside/","en":"/en/iocp-usage-and-inside/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
 <meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="https://xnerv.wang/iocp-usage-and-inside/">
+<link rel="canonical" href="https://xnerv.wang/en/iocp-usage-and-inside/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/iocp-usage-and-inside/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/iocp-usage-and-inside/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/iocp-usage-and-inside/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/iocp-usage-and-inside/">
 <meta name="theme-color" content="#f5f0e6">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -37,9 +40,9 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="IOCP的使用和技术内幕">
-<meta property="og:description" content="IOCP wiki 使用CreateIoCompletionPort函数创建IOCP，还可以把socket或文件句柄与IOCP关联起来。 一个线程，第一次调用GetQueuedCompletionStatus函数时，该线程变为关联了该IOCP的线程，直道下述三种情形之一发生： 该线程退出； 该线程调…">
-<meta property="og:url" content="https://xnerv.wang/iocp-usage-and-inside/">
+<meta property="og:title" content="Using IOCP and How It Works">
+<meta property="og:description" content="IOCP wiki CreateIoCompletionPort creates an IOCP. It can also associate a socket or file handle with an IOCP. The first time a thread calls GetQueuedC…">
+<meta property="og:url" content="https://xnerv.wang/en/iocp-usage-and-inside/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
 <meta property="article:published_time" content="2017-10-22T21:40:00-07:00">
@@ -90,10 +93,10 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><a href="/en/categories/Windows/">Windows</a><span class="sep" aria-hidden="true">·</span>No. 46<span class="sep" aria-hidden="true">·</span><span class="lang-only">Chinese only</span></p>
-  <h1 class="post-title" lang="zh-Hans">IOCP的使用和技术内幕</h1>
+  <p class="post-kicker"><a href="/en/categories/Windows/">Windows</a><span class="sep" aria-hidden="true">·</span>No. 46</p>
+  <h1 class="post-title">Using IOCP and How It Works</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2017-10-22T21:40:00-07:00">Oct 22, 2017 21:40:00</time><span>5 min read</span><span>1,303 CJK characters</span><span>158 words</span></p>
+    <p class="post-info-line"><time datetime="2017-10-22T21:40:00-07:00">Oct 22, 2017 21:40:00</time><span>4 min read</span><span>888 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/%E5%8E%9F%E5%88%9B/">原创</a></li>
       <li><a href="/en/tags/Windows/">Windows</a></li>
@@ -103,65 +106,65 @@
   </div>
   <details class="toc-fold">
     <summary>Contents</summary>
-    <nav class="toc-nav" aria-label="Contents" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#IOCP-wiki"><span class="toc-text">IOCP wiki</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E9%83%A8%E7%BB%93%E6%9E%84"><span class="toc-text">内部结构</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IOCP-%E6%B5%85%E6%9E%90"><span class="toc-text">IOCP 浅析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#IOCP-%E5%AE%9E%E7%8E%B0%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%AD%A5%E9%AA%A4"><span class="toc-text">IOCP 实现的基本步骤</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9B%B4%E5%A4%9A%E5%8F%82%E8%80%83"><span class="toc-text">更多参考</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#IOCP-wiki"><span class="toc-text">IOCP wiki</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Internal-Structures"><span class="toc-text">Internal Structures</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#A-Brief-Look-at-IOCP"><span class="toc-text">A Brief Look at IOCP</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Basic-Steps-for-Implementing-IOCP"><span class="toc-text">Basic Steps for Implementing IOCP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Further-Reading"><span class="toc-text">Further Reading</span></a></li></ol></nav>
   </details>
-  <div class="post-body prose drop-cap" lang="zh-Hans"><h2 id="IOCP-wiki"><a class="header-anchor" href="#IOCP-wiki"></a><a href="https://zh.wikipedia.org/wiki/IOCP">IOCP wiki</a></h2>
+  <div class="post-body prose drop-cap"><h2 id="IOCP-wiki"><a class="header-anchor" href="#IOCP-wiki"></a><a href="https://zh.wikipedia.org/wiki/IOCP">IOCP wiki</a></h2>
 <blockquote>
-<p>使用CreateIoCompletionPort函数创建IOCP，还可以把socket或文件句柄与IOCP关联起来。<br>
-一个线程，第一次调用GetQueuedCompletionStatus函数时，该线程变为关联了该IOCP的线程，直道下述三种情形之一发生：</p>
+<p>CreateIoCompletionPort creates an IOCP. It can also associate a socket or file handle with an IOCP.<br>
+The first time a thread calls GetQueuedCompletionStatus, it becomes associated with that IOCP until one of three things happens:</p>
 <ul>
-<li>该线程退出；</li>
-<li>该线程调用GetQueuedCompletionStatus函数关联到其他的IOCP；</li>
-<li>该IOCP被关闭。</li>
+<li>The thread exits.</li>
+<li>The thread calls GetQueuedCompletionStatus to associate itself with another IOCP.</li>
+<li>The IOCP is closed.</li>
 </ul>
-<p>即，一个线程在任何时刻最多关联一个IOCP。</p>
+<p>A thread can be associated with at most one IOCP at a time.</p>
 <span id="more"></span>
-<p>线程调用GetQueuedCompletionStatus函数等待放入IOCP的I/O完成包（completion packet）。IOCP拥有一个线程池。阻塞在IOCP上的线程按照后进先出（LIFO）顺序被释放（这是为了减少线程切换的代价）；而一个线程的完成包按照先进先出（FIFO）顺序从IOCP的队列中取走。IOCP有一个最大允许并发的线程数量上限，在CreateIoCompletionPort函数中制定，每次I/O完成包在从队列取走前检查关联与该IOCP且正在并发执行的线程数量是否达到该限。因其他原因（如调用SuspendThread函数）而挂起的线程不算作正在执行的线程。CompletionKey(完成键)一般作为“单句柄数据”的结构体（PER_HANDLE_DATA），用来标识是哪个设备的I/O完成操作己经完成。IO重叠结构（Overlapped）一般作为“单IO数据”的结构体（PER_IO_DATA），该结构体的第1个成员为OVERLAPPED结构体，用来标识是设备的具体哪个操作。</p>
-<p>线程可以用PostQueuedCompletionStatus函数在IOCP上放置一个完成包。</p>
-<p>IOCP不能跨进程使用。</p>
-<p>关闭IOCP之前，必须先关闭关联在该IOCP之上的所有File Handle或socket。</p>
+<p>A thread calls GetQueuedCompletionStatus to wait for an I/O completion packet to be queued on the IOCP. The IOCP has a thread pool. Threads blocked on the IOCP are released in last-in, first-out (LIFO) order to reduce the cost of thread switches. A thread takes completion packets from the IOCP queue in first-in, first-out (FIFO) order. CreateIoCompletionPort sets a limit on how many threads can run concurrently. Before each I/O completion packet is taken off the queue, the system checks whether the number of threads associated with the IOCP and currently running has reached that limit. Threads suspended for other reasons, such as a call to SuspendThread, do not count as running. The CompletionKey (completion key) typically identifies a &quot;per-handle data&quot; structure (PER_HANDLE_DATA) that tells you which device finished an I/O operation. The overlapped I/O structure (Overlapped) typically forms part of a &quot;per-I/O data&quot; structure (PER_IO_DATA). Its first member is an OVERLAPPED structure that identifies the specific operation on the device.</p>
+<p>A thread can use PostQueuedCompletionStatus to put a completion packet on the IOCP.</p>
+<p>An IOCP cannot be used across processes.</p>
+<p>Before closing an IOCP, you must close every File Handle or socket associated with it.</p>
 </blockquote>
-<h3 id="内部结构"><a class="header-anchor" href="#内部结构"></a>内部结构</h3>
+<h3 id="Internal-Structures"><a class="header-anchor" href="#Internal-Structures"></a>Internal Structures</h3>
 <blockquote>
-<p>Windows中利用CreateIoCompletionPort命令创建完成端口对象时， 操作系统内部为该对象自动创建了5个数据结构，分别是：</p>
+<p>When you create a completion port object on Windows with CreateIoCompletionPort, the operating system automatically creates five internal data structures for it:</p>
 <ul>
-<li>设备列表（Device List）： 每当调用CreateIoCompletionPort函数时，操作系统会将该设备句柄添加到设备列表中；每当调用CloseHandle关闭了某个设备句柄时，系统会将该设句柄从设备列表中删除</li>
-<li>IO完成请求队列（I/O Completion Queue-FIFO）：当I/O请求操作完成时，或者调用了PostQueuedCompeltionStatus函数时，操作系统会将I/O请求完成包添加到I/O完成队列中。当操作系统从完成端口对象的等待线程队列中取出一个工作线程时，操作系统会同时从I/O完成队列中取出一个元素（I/O请求完成包。<br>
-等待线程队列（WaitingThread List-LIFO）：当线程中调用GetQueuedCompletionStatus函数时，操作系统会将该线程压入到等待* 线程队列中。为了减少线程切换，该队列是LIFO。当I/O完成队列非空，且工作线程并未超出总的并发数时，系统从等待线程队列中取出线程，该线程从自身代码的GetQueuedCompletoinStatus函数调用处返回并继续运行。</li>
-<li>释放线程队列（Released Thread List）：当操作系统从等待线程队列中激活了一个工作线程时，或者挂起的线程重新被激活时，该线程被压入释放线程队列中，也即这个队列的线程处于运行状态。这个队列中的线程有两个出队列的机会：一是当线程重新调用GetQueuedCompeltionStatus函数时，线程被添加到等待线程队列中；二是当线程调用其他函数使得线程挂起时，该线程被添加到挂起线程队列中。</li>
-<li>暂停线程队列（Paused Thread List）：释放线程队列中的线程被挂起的时候，线程被压入到挂起线程队列中；当挂起的线程重新被唤醒时，从挂起线程队列中取出放入到释放线程队列。</li>
+<li>Device List: Each time CreateIoCompletionPort is called with a device handle, the operating system adds the handle to the device list. When CloseHandle closes a device handle, the system removes it from the list.</li>
+<li>I/O Completion Queue-FIFO: When an I/O request completes or PostQueuedCompeltionStatus is called, the operating system adds a completion packet for the request to the I/O completion queue. When the system takes a worker thread from the completion port object's waiting thread list, it also takes one item (an I/O completion packet) from the I/O completion queue.<br>
+WaitingThread List-LIFO: When a thread calls GetQueuedCompletionStatus, the operating system pushes it onto the waiting thread list. The list uses LIFO order to reduce thread switches. When the I/O completion queue is nonempty and another worker can run within the concurrency limit, the system takes a thread from the waiting thread list. Its call to GetQueuedCompletoinStatus returns, and the thread continues running.</li>
+<li>Released Thread List: When the operating system activates a worker thread from the waiting thread list or reactivates a suspended thread, it pushes the thread onto the released thread list. Threads on this list are running. A thread can leave the list in two ways. If it calls GetQueuedCompeltionStatus again, it moves to the waiting thread list. If it calls another function that suspends it, it moves to the paused thread list.</li>
+<li>Paused Thread List: When a thread on the released thread list is suspended, it is pushed onto the paused thread list. When it wakes up again, it moves from the paused thread list back to the released thread list.</li>
 </ul>
 </blockquote>
-<h2 id="IOCP-浅析"><a class="header-anchor" href="#IOCP-浅析"></a><a href="https://www.ibm.com/developerworks/cn/java/j-lo-iocp/">IOCP 浅析</a></h2>
-<h3 id="IOCP-实现的基本步骤"><a class="header-anchor" href="#IOCP-实现的基本步骤"></a>IOCP 实现的基本步骤</h3>
+<h2 id="A-Brief-Look-at-IOCP"><a class="header-anchor" href="#A-Brief-Look-at-IOCP"></a><a href="https://www.ibm.com/developerworks/cn/java/j-lo-iocp/">A Brief Look at IOCP</a></h2>
+<h3 id="Basic-Steps-for-Implementing-IOCP"><a class="header-anchor" href="#Basic-Steps-for-Implementing-IOCP"></a>Basic Steps for Implementing IOCP</h3>
 <blockquote>
-<p>那么 IOCP 完成端口模型又是怎样实现的呢？首先我们创建一个完成端口 CreateIOCompletionPort，然后再创建一个或多个工作线程，并指定它们到这个完成端口上去读取数据。再将远程连接的套接字句柄关联到这个完成端口。工作线程调用 getQueuedCompletionStatus 方法在关联到这个完成端口上的所有套接字上等待 I/O 的完成，再判断完成了什么类型的 I/O，然后接着发出 WSASend 和 WSARecv，并继续下一次循环阻塞在 getQueuedCompletionStatus。<br>
-具体的说，一个完成端口大概的处理流程包括：</p>
+<p>How do we implement the IOCP model? First we create a completion port with CreateIOCompletionPort. Then we create one or more worker threads and have them read data from that port. We associate the socket handle for the remote connection with the port. A worker thread calls getQueuedCompletionStatus to wait for I/O to complete on any socket associated with the port. It checks what kind of I/O just completed, issues WSASend and WSARecv, then blocks on getQueuedCompletionStatus on the next pass through the loop.<br>
+A typical completion port loop works like this:</p>
 <ol>
-<li>创建一个完成端口；</li>
+<li>Create a completion port.</li>
 </ol>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">Port</span> <span class="variable">port</span> <span class="operator">=</span> createIoCompletionPort(INVALID_HANDLE_VALUE, <span class="number">0</span>, <span class="number">0</span>, fixedThreadCount());</span><br></pre></td></tr></table></figure>
 <ol start="2">
-<li>创建一个线程 ThreadA；</li>
-<li>ThreadA 线程循环调用 GetQueuedCompletionStatus 方法来得到 I/O 操作结果，这个方法是一个阻塞方法；</li>
+<li>Create a thread, ThreadA.</li>
+<li>ThreadA calls GetQueuedCompletionStatus in a loop to get the results of I/O operations. This is a blocking call.</li>
 </ol>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">While(<span class="literal">true</span>)&#123;</span><br><span class="line"> getQueuedCompletionStatus(port, ioResult);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <ol start="4">
-<li>主线程循环调用 accept 等待客户端连接上来；</li>
-<li>主线程 accept 返回新连接建立以后，把这个新的套接字句柄用 CreateIoCompletionPort 关联到完成端口，然后发出一个异步的 Read 或者 Write 调用，因为是异步函数，Read/Write 会马上返回，实际的发送或者接收数据的操作由操作系统去做。</li>
+<li>The main thread calls accept in a loop to wait for client connections.</li>
+<li>When accept returns a new connection, the main thread uses CreateIoCompletionPort to associate the new socket handle with the completion port. It then issues an asynchronous Read or Write. The Read/Write call returns immediately because it is asynchronous. The operating system does the work of sending or receiving the data.</li>
 </ol>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (handle != <span class="number">0L</span>) &#123;</span><br><span class="line">	 createIoCompletionPort(handle, port, key, <span class="number">0</span>);</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
 <ol start="6">
-<li>主线程继续下一次循环，阻塞在 accept 这里等待客户端连接。</li>
-<li>操作系统完成 Read 或者 Write 的操作，把结果发到完成端口。</li>
-<li>ThreadA 线程里的 GetQueuedCompletionStatus() 马上返回，并从完成端口取得刚完成的 Read/Write 的结果。</li>
-<li>在 ThreadA 线程里对这些数据进行处理 ( 如果处理过程很耗时，需要新开线程处理 )，然后接着发出 Read/Write，并继续下一次循环阻塞在 GetQueuedCompletionStatus() 这里。</li>
+<li>On the next pass through the loop, the main thread blocks on accept while it waits for a client to connect.</li>
+<li>The operating system finishes the Read or Write and sends the result to the completion port.</li>
+<li>The GetQueuedCompletionStatus() call in ThreadA returns immediately with the result of the Read/Write that just completed.</li>
+<li>ThreadA processes the data (if that takes a long time, start a new thread to do it), then issues another Read/Write. On the next pass through the loop, it blocks on GetQueuedCompletionStatus() again.</li>
 </ol>
 </blockquote>
-<h2 id="更多参考"><a class="header-anchor" href="#更多参考"></a>更多参考</h2>
-<p>《Windows.Internals.Part.2.6th.Edition》 - CHAPTER 8: I/O System - I/O Completion Ports</p>
+<h2 id="Further-Reading"><a class="header-anchor" href="#Further-Reading"></a>Further Reading</h2>
+<p>Windows.Internals.Part.2.6th.Edition - CHAPTER 8: I/O System - I/O Completion Ports</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/en/iocp-usage-and-inside/">https://xnerv.wang/en/iocp-usage-and-inside/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/iocp-usage-and-inside/">https://xnerv.wang/en/iocp-usage-and-inside/</a></p>
 </div>
   <nav class="post-nav">
     <a class="post-nav-older" href="/en/cpp-bean-knowledge/" rel="prev">

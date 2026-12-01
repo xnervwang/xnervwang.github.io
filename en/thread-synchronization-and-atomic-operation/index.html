@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>线程同步与原子操作 | XNERV JOURNAL</title>
-<meta name="description" content="volatile volatile使得代码每次在读写volatile变量时都需要从内存读写，而不能使用寄存器中缓存的值。并且也禁止编译器对volatible做编译优化。volatile本身并不是用于线程同步，也不保证原子读写（例如volatile a++这种需要几个指令才能完成的操作）。volati…">
+<title>Thread Synchronization and Atomic Operations | XNERV JOURNAL</title>
+<meta name="description" content="volatile With volatile, each read or write of a volatile variable has to go to memory. The code can&#39;t use a value cached in a register, and the compil…">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -28,8 +28,11 @@
   if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
 })({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/thread-synchronization-and-atomic-operation/","zh-TW":"/zh-tw/thread-synchronization-and-atomic-operation/","en":"/en/thread-synchronization-and-atomic-operation/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
 <meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="https://xnerv.wang/thread-synchronization-and-atomic-operation/">
+<link rel="canonical" href="https://xnerv.wang/en/thread-synchronization-and-atomic-operation/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/thread-synchronization-and-atomic-operation/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/thread-synchronization-and-atomic-operation/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/thread-synchronization-and-atomic-operation/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/thread-synchronization-and-atomic-operation/">
 <meta name="theme-color" content="#f5f0e6">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -37,9 +40,9 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="线程同步与原子操作">
-<meta property="og:description" content="volatile volatile使得代码每次在读写volatile变量时都需要从内存读写，而不能使用寄存器中缓存的值。并且也禁止编译器对volatible做编译优化。volatile本身并不是用于线程同步，也不保证原子读写（例如volatile a++这种需要几个指令才能完成的操作）。volati…">
-<meta property="og:url" content="https://xnerv.wang/thread-synchronization-and-atomic-operation/">
+<meta property="og:title" content="Thread Synchronization and Atomic Operations">
+<meta property="og:description" content="volatile With volatile, each read or write of a volatile variable has to go to memory. The code can&#39;t use a value cached in a register, and the compil…">
+<meta property="og:url" content="https://xnerv.wang/en/thread-synchronization-and-atomic-operation/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
 <meta property="article:published_time" content="2019-09-25T08:25:00-07:00">
@@ -91,10 +94,10 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><a href="/en/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a><span class="sep" aria-hidden="true">·</span>No. 54<span class="sep" aria-hidden="true">·</span><span class="lang-only">Chinese only</span></p>
-  <h1 class="post-title" lang="zh-Hans">线程同步与原子操作</h1>
+  <p class="post-kicker"><a href="/en/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a><span class="sep" aria-hidden="true">·</span>No. 54</p>
+  <h1 class="post-title">Thread Synchronization and Atomic Operations</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2019-09-25T08:25:00-07:00">Sep 25, 2019 08:25:00</time><span>5 min read</span><span>1,074 CJK characters</span><span>276 words</span></p>
+    <p class="post-info-line"><time datetime="2019-09-25T08:25:00-07:00">Sep 25, 2019 08:25:00</time><span>5 min read</span><span>921 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/%E5%8E%9F%E5%88%9B/">原创</a></li>
       <li><a href="/en/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a></li>
@@ -105,52 +108,52 @@
   </div>
   <details class="toc-fold">
     <summary>Contents</summary>
-    <nav class="toc-nav" aria-label="Contents" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#volatile"><span class="toc-text">volatile</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%B4%E7%95%8C%E5%8C%BA%E5%9D%97%EF%BC%88Critical-section%EF%BC%89"><span class="toc-text">临界区块（Critical section）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E5%B1%8F%E9%9A%9C%EF%BC%88Memory-barrier%EF%BC%89"><span class="toc-text">内存屏障（Memory barrier）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9D%A1%E4%BB%B6%E5%8F%98%E9%87%8F%EF%BC%88Condition-Variable%EF%BC%89"><span class="toc-text">条件变量（Condition Variable）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Atomic"><span class="toc-text">Atomic</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#volatile"><span class="toc-text">volatile</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Critical-section"><span class="toc-text">Critical section</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Memory-barrier"><span class="toc-text">Memory barrier</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Condition-Variable"><span class="toc-text">Condition Variable</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Atomic"><span class="toc-text">Atomic</span></a></li></ol></nav>
   </details>
-  <div class="post-body prose drop-cap" lang="zh-Hans"><h2 id="volatile"><a class="header-anchor" href="#volatile"></a>volatile</h2>
+  <div class="post-body prose drop-cap"><h2 id="volatile"><a class="header-anchor" href="#volatile"></a>volatile</h2>
 <ul>
-<li>volatile使得代码每次在读写volatile变量时都需要从内存读写，而不能使用寄存器中缓存的值。并且也禁止编译器对volatible做编译优化。volatile本身并不是用于线程同步，也不保证原子读写（例如volatile a++这种需要几个指令才能完成的操作）。volatile主要用于access to memory mapped devices和variables in signal handlers and between setjmp and longjmp。C++标准禁止编译器reorder同一个线程内的volatile变量的读写，但不同线程则没有限制。non-volatile变量则有可能发生reorder（<a href="https://sites.google.com/site/kjellhedstrom2/stay-away-from-volatile-in-threaded-code">Stay away from Volatile in threaded code?</a>）。</li>
-<li>而根据<a href="https://blog.csdn.net/dm_vincent/article/details/79604716">为什么volatile++不是原子性的？</a>中的说法，volatile的读操作后会插入LoadLoad和LoadStore屏障，避免volatile读操作与后面的普通读写发生reorder。而volatile的写操作前会插入StoreLoad和StoreStore屏障，避免volatile写操作与后面的普通读写发生reorder（我不太确定这种说法的正确性，毕竟在wikipedia<a href="https://en.wikipedia.org/wiki/Volatile_(computer_programming)">volatile (computer programming)</a>中并没有提到volatile会插入内存屏障，或者只有Java等语言才会这样做？）。</li>
-<li><a href="https://zh.wikipedia.org/wiki/%E5%86%85%E5%AD%98%E5%B1%8F%E9%9A%9C">内存屏障</a>中有提到
+<li>With volatile, each read or write of a volatile variable has to go to memory. The code can't use a value cached in a register, and the compiler can't optimize away those accesses. volatile itself isn't meant for thread synchronization and doesn't guarantee atomic reads or writes. An operation like volatile a++ takes several instructions. The main uses of volatile are access to memory mapped devices and variables in signal handlers and between setjmp and longjmp. The C++ standard doesn't let the compiler reorder reads and writes of volatile variables within a thread, but there's no such restriction across threads. Accesses to non-volatile variables can be reordered (<a href="https://sites.google.com/site/kjellhedstrom2/stay-away-from-volatile-in-threaded-code">Stay away from Volatile in threaded code?</a>).</li>
+<li>According to <a href="https://blog.csdn.net/dm_vincent/article/details/79604716">Why isn't volatile++ atomic?</a>, LoadLoad and LoadStore barriers are inserted after a volatile read so it can't be reordered with ordinary reads and writes that follow it. StoreLoad and StoreStore barriers are inserted before a volatile write so it can't be reordered with ordinary reads and writes that follow it. (I'm not sure this is right. The wikipedia article <a href="https://en.wikipedia.org/wiki/Volatile_(computer_programming)">volatile (computer programming)</a> doesn't mention volatile inserting memory barriers. Or is that something only languages like Java do?)</li>
+<li><a href="https://zh.wikipedia.org/wiki/%E5%86%85%E5%AD%98%E5%B1%8F%E9%9A%9C">Memory barrier</a> says:
 <blockquote>
-<p>C与C++语言中，volatile关键字意图允许内存映射的I/O操作。这要求编译器对此的数据读写按照程序中的先后顺序执行，不能对volatile内存的读写重排序。因此关键字volatile并不保证是一个内存屏障。[4]<br>
-对于Visual Studio 2003，编译器保证对volatile的操作是有序的，但是不能保证处理器的乱序执行。因此，可以使用InterlockedCompareExchange或InterlockedExchange函数。<br>
-对于Visual Studio 2005及以后版本，编译器对volatile变量的读操作使用acquire semantics，对写操作使用release semantics。</p>
+<p>In C and C++, the volatile keyword is meant to allow memory-mapped I/O. This requires the compiler to keep reads and writes of that data in program order. It can't reorder reads and writes of volatile memory. The volatile keyword therefore doesn't guarantee a memory barrier.[4]<br>
+In Visual Studio 2003, the compiler guarantees the order of volatile operations, but it can't guarantee that the processor won't execute them out of order. The InterlockedCompareExchange or InterlockedExchange functions can be used for this.<br>
+In Visual Studio 2005 and later, the compiler uses acquire semantics for reads of volatile variables and release semantics for writes.</p>
 </blockquote>
 </li>
 </ul>
 <span id="more"></span>
 <ul>
-<li>volatile跟const一样属于变量修饰符，因此也和const一样必须弄清楚修饰的是指针还是变量自身（或者甚至是第几级指针）。例如<code>uchar * volatile reg;</code>说明指针reg本身是volatile的，而<code>volatile uchar *reg;</code>说明*reg（也就是reg指向的变量）是volatile的。而且volatile也可以和const同时使用。</li>
-<li><a href="https://blog.csdn.net/hanchaoman/article/details/41116251">volatile陷阱</a>一文中有提到几种volatile的陷阱和误用。</li>
-<li><a href="https://mcuoneclipse.com/2013/08/14/volatile-can-be-harmful/">“Volatile” can be harmful…</a>中提到可以将函数参数标记为volatile避免编译器优化，从而便于debug。</li>
+<li>Like const, volatile is a qualifier, so you have to know whether it qualifies the pointer or the variable it points to, or even which level of pointer it qualifies. For example, <code>uchar * volatile reg;</code> means the pointer reg itself is volatile, while <code>volatile uchar *reg;</code> means *reg (the variable reg points to) is volatile. You can also use volatile and const together.</li>
+<li><a href="https://blog.csdn.net/hanchaoman/article/details/41116251">volatile pitfalls</a> describes several traps and common misuses of volatile.</li>
+<li><a href="https://mcuoneclipse.com/2013/08/14/volatile-can-be-harmful/">&quot;Volatile&quot; can be harmful…</a> mentions marking function parameters volatile to prevent compiler optimizations and make debugging easier.</li>
 </ul>
-<h2 id="临界区块（Critical-section）"><a class="header-anchor" href="#临界区块（Critical-section）"></a>临界区块（Critical section）</h2>
+<h2 id="Critical-section"><a class="header-anchor" href="#Critical-section"></a>Critical section</h2>
 <ul>
-<li>Windows的<a href="https://zh.wikipedia.org/wiki/%E8%87%A8%E7%95%8C%E5%8D%80%E6%AE%B5">CRITICAL_SECTION</a>首先会在用户态自旋尝试几次获取锁，如果最终还是失败的话就会内核模式等待。</li>
+<li>A Windows <a href="https://zh.wikipedia.org/wiki/%E8%87%A8%E7%95%8C%E5%8D%80%E6%AE%B5">CRITICAL_SECTION</a> first spins in user mode and tries a few times to acquire the lock. If those attempts fail, it waits in kernel mode.</li>
 </ul>
-<h2 id="内存屏障（Memory-barrier）"><a class="header-anchor" href="#内存屏障（Memory-barrier）"></a>内存屏障（Memory barrier）</h2>
+<h2 id="Memory-barrier"><a class="header-anchor" href="#Memory-barrier"></a>Memory barrier</h2>
 <ul>
-<li>首先要明白的一点，reorder不仅可以发生在编译时，也可以发生在运行时。CPU流水线也可以重排某些指令顺序。所以即使是同一段编译好的程序，不同的CPU内核也可能执行不同的指令顺序。（<a href="http://jpbempel.blogspot.com/2013/05/volatile-and-memory-barriers.html">Volatile and memory barriers</a>）</li>
-<li>根据<a href="https://en.wikipedia.org/wiki/Memory_barrier">Memory barrier</a>，如果只有单个CPU，即使发生reorder也不会有什么问题，问题都是发生在多个线程之间。而且内存屏障只在运行时生效？？？而编译时需要用volatile？并且这篇wiki也提到volatile并不能阻止volatile变量和non-volatile变量的reorder。本质上，C/C++标准中volatile是通过控制编译器而实现的（虽然编译器实现有可能引入内存屏障来实现volatile），而内存屏障是通过特殊CPU指令实现的）。</li>
-<li><a href="https://stackoverflow.com/questions/1787450/how-do-i-understand-read-memory-barriers-and-volatile">How do I Understand Read Memory Barriers and Volatile</a>中将对内存的操作比喻成有一个queue（因为CPU比内存快），所以Acquire操作就是flush all read requests in the queue（实际上并不是flush，而只是加一个标记，所以叫做内存屏障），而Release操作就是flush all write requests in the queue。因此在Acquire(lfence)之前的read requests一定会完成在Acquire之前，而Release(sfence)之前的write requests一定会完成在Release之后。类似于“半透膜”的效果。（那也就是说Acquire是LoadLoad屏障，而Release是WriteWrite屏障？）而full barrier (or full fence, mfence)就是禁止在此之前的所有read/write操作被reorder到本操作之后。</li>
-<li>而C++11中的Acquire和Release定义则与上面的回答不同。C++11中的Acquire是LoadLoad+StoreLoad，Release是LoadStore+StoreStore。结合<a href="https://twistoy.com/post/cpp11-memory-model">C++11内存模型</a>，<a href="https://www.jianshu.com/p/a26763dd9b0e">内存屏障与内存模型</a>，<a href="http://lday.me/2017/12/02/0018_cpp_atomic_summary/">C++内存屏障（内存顺序）总结</a>，<a href="https://en.cppreference.com/w/cpp/atomic/memory_order#Release-Acquire_ordering">std::memory_order</a>等文章，6中内存屏障级别的区别是：
+<li>Reordering can happen at run time as well as at compile time. A CPU pipeline can reorder some instructions, so different CPU cores can execute the instructions in a different order even when they're running the same compiled code. (<a href="http://jpbempel.blogspot.com/2013/05/volatile-and-memory-barriers.html">Volatile and memory barriers</a>)</li>
+<li>According to <a href="https://en.wikipedia.org/wiki/Memory_barrier">Memory barrier</a>, reordering isn't a problem with a single CPU. The problems arise between threads. Do memory barriers only take effect at run time??? Do you need volatile at compile time? The wiki article also says volatile can't prevent accesses to volatile variables from being reordered with accesses to non-volatile variables. In C/C++, the standard defines volatile in terms of what the compiler can do (though a compiler might use memory barriers to implement volatile). Memory barriers use special CPU instructions.</li>
+<li><a href="https://stackoverflow.com/questions/1787450/how-do-i-understand-read-memory-barriers-and-volatile">How do I Understand Read Memory Barriers and Volatile</a> describes memory operations as requests in a queue, since the CPU is faster than memory. In this analogy, Acquire means &quot;flush all read requests in the queue&quot; (it doesn't actually flush them, it just adds a marker, hence the name &quot;memory barrier&quot;), and Release means &quot;flush all write requests in the queue&quot;. So read requests before Acquire(lfence) must complete before the Acquire, and write requests before Release(sfence) must complete after the Release. It's a bit like a semipermeable membrane. (Does that mean Acquire is a LoadLoad barrier and Release is a WriteWrite barrier?) A full barrier (or full fence, mfence) prevents any preceding read/write operation from being reordered past it.</li>
+<li>C++11 defines Acquire and Release differently from that answer. In C++11, Acquire is LoadLoad+StoreLoad and Release is LoadStore+StoreStore. From <a href="https://twistoy.com/post/cpp11-memory-model">The C++11 memory model</a>, <a href="https://www.jianshu.com/p/a26763dd9b0e">Memory barriers and memory models</a>, <a href="http://lday.me/2017/12/02/0018_cpp_atomic_summary/">A summary of C++ memory barriers (memory ordering)</a>, <a href="https://en.cppreference.com/w/cpp/atomic/memory_order#Release-Acquire_ordering">std::memory_order</a>, and other articles, the differences between the six memory barrier levels are:
 <blockquote>
-<p>（建议仔细再阅读最后一篇文章。不太明白的是，当论及other thread acquire/release the same atomic时，是指代码上有acquire/release操作的线程，还是指在某一个时刻瞬间进行了acquire/release的线程？就目前看来前者的可能性更大一些）</p>
+<p>(I'd recommend reading that last article carefully again. When it says &quot;other thread acquire/release the same atomic&quot;, I'm not sure whether it means a thread whose code contains an acquire/release operation or a thread that performed an acquire/release at a particular instant. For now, the former seems more likely to me.)</p>
 </blockquote>
 </li>
 </ul>
-<h2 id="条件变量（Condition-Variable）"><a class="header-anchor" href="#条件变量（Condition-Variable）"></a>条件变量（Condition Variable）</h2>
+<h2 id="Condition-Variable"><a class="header-anchor" href="#Condition-Variable"></a>Condition Variable</h2>
 <ul>
-<li>C++11的条件变量跟win32的Event有一个区别，就是必须在wait之后signal，否则就必须结合预测条件（从而检查是否在wait之前已经signal）。<a href="https://www.modernescpp.com/index.php/c-core-guidelines-be-aware-of-the-traps-of-condition-variables">C++ Core Guidelines: Be Aware of the Traps of Condition Variables</a></li>
+<li>One difference between a C++11 condition variable and a win32 Event is that the signal has to come after the wait. Otherwise you need a predicate so you can check whether the signal already came before the wait. <a href="https://www.modernescpp.com/index.php/c-core-guidelines-be-aware-of-the-traps-of-condition-variables">C++ Core Guidelines: Be Aware of the Traps of Condition Variables</a></li>
 </ul>
 <h2 id="Atomic"><a class="header-anchor" href="#Atomic"></a>Atomic</h2>
 <ul>
-<li><a href="https://stackoverflow.com/questions/19900524/does-the-c-11-standard-guarantees-that-stdatomic-is-implemented-as-a-lock">Does the C++ 11 standard guarantees that std::atomic&lt;&gt; is implemented as a lock-free operation?</a>，C++11不保证std::atomic<T>是lock-free的，而是由数据类型长度等因素决定的，可以用std::atomic<T>::is_lock_free()来判断该类型是否lock-free。</li>
-<li><a href="https://stackoverflow.com/questions/25740388/what-is-the-difference-between-explicit-atomic-load-store-and-usual-operator-an">What is the difference between explicit atomic load/store and usual operator= and operator T?</a>，两者是相等的，后者使用默认的memory_order_seq_cst级别内存屏障。</li>
+<li><a href="https://stackoverflow.com/questions/19900524/does-the-c-11-standard-guarantees-that-stdatomic-is-implemented-as-a-lock">Does the C++ 11 standard guarantees that std::atomic&lt;&gt; is implemented as a lock-free operation?</a> C++11 doesn't guarantee that std::atomic<T> is lock-free. It depends on factors like the size of the type. You can use std::atomic<T>::is_lock_free() to check whether it's lock-free for that type.</li>
+<li><a href="https://stackoverflow.com/questions/25740388/what-is-the-difference-between-explicit-atomic-load-store-and-usual-operator-an">What is the difference between explicit atomic load/store and usual operator= and operator T?</a> The two are equivalent. The operators use the default memory barrier level, memory_order_seq_cst.</li>
 </ul>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/en/thread-synchronization-and-atomic-operation/">https://xnerv.wang/en/thread-synchronization-and-atomic-operation/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/thread-synchronization-and-atomic-operation/">https://xnerv.wang/en/thread-synchronization-and-atomic-operation/</a></p>
 </div>
   <nav class="post-nav">
     <a class="post-nav-older" href="/en/bilibili-guojierui/" rel="prev">
