@@ -227,7 +227,7 @@ Nested interrupts: on Linux, hardware interrupts can nest, but there is no notio
 </blockquote>
 <h2 id="File-systems"><a class="header-anchor" href="#File-systems"></a>File systems</h2>
 <p><a href="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/">Anatomy of the Linux file system</a><br>
-<img src="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/figure1.gif" alt="Linux 文件系统组件的体系结构"></p>
+<img src="https://www.ibm.com/developerworks/cn/linux/l-linux-filesystem/figure1.gif" alt="Architecture of the Linux file system components"></p>
 <p><a href="https://www.ibm.com/developerworks/cn/linux/l-virtual-filesystem-switch/">Anatomy of the Linux virtual file system switch</a></p>
 <p><a href="http://blog.chinaunix.net/uid-7828352-id-3233062.html">How superblock, inode, dentry, and file relate in the Linux file system</a></p>
 <blockquote>
@@ -247,9 +247,9 @@ Permissions are recorded in the inode, and the symbolic link ultimately points t
 <p><a href="http://www.cnblogs.com/ggjucheng/archive/2012/08/22/2651641.html">The EXT2 file system</a></p>
 <blockquote>
 <p>The diagram below shows how inodes and blocks work. Formatting the file system sets aside space for inodes and blocks. Suppose a file's attributes and permissions are stored in inode 4 (one of the smaller squares below). The inode records where the file data lives: blocks 2, 7, 13, and 15. The operating system can use those numbers to plan the order of disk reads and read the contents of all four blocks in one go! The arrows show how the data is read.<br>
-<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="inode/block 数据存取示意图"></p>
+<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223131010.jpg" alt="Diagram of inode/block data access"></p>
 <p>A file system that accesses data this way uses indexed allocation. Is there another common file system we can compare it with? Yes: the flash drives (flash memory) we use generally have a FAT file system. FAT has no inodes, so it can't read all of a file's blocks in one go from the start. Each block number is recorded in the previous block. Reading looks something like this:<br>
-<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="FAT文件系统数据存取示意图"><br>
+<img src="http://pic002.cnblogs.com/images/2012/360373/2012082223132263.jpg" alt="Diagram of data access in the FAT file system"><br>
 In the diagram above, suppose the file data was written to four blocks in the order 1-&gt;7-&gt;4-&gt;15. The file system doesn't know all four block numbers up front. It has to read each block to find out where the next one is. If the blocks for one file are scattered too widely, the disk head can't read all the data in a single revolution. The disk has to spin several more times to read the whole file!</p>
 <p>You've probably heard the term &quot;defragmentation.&quot; When the blocks a file is written to are too widely scattered, reading the file gets very slow. That's why defragmentation is needed. It brings the blocks belonging to the same file together so the data is easier to read. So a FAT file system needs regular defragmentation. What about Ext2?</p>
 <p>Since Ext2 uses indexed allocation, it generally doesn't need frequent defragmentation. But if a file system has been in use for a long time and files are often deleted, edited, or added, file data can still end up scattered too widely. Then it might need defragmenting.</p>

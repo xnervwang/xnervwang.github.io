@@ -114,7 +114,7 @@
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><h2 id="Protocol-Formats"><a class="header-anchor" href="#Protocol-Formats"></a>Protocol Formats</h2>
 <h3 id="IPv4"><a class="header-anchor" href="#IPv4"></a><a href="http://blog.csdn.net/ce123_zhouwei/article/details/17453033">IPv4</a></h3>
-<p><img src="/assets/tcp-model-knowledge-summary/ipv4.jpg" alt="IPv4头"><br>
+<p><img src="/assets/tcp-model-knowledge-summary/ipv4.jpg" alt="IPv4 header"><br>
 The checksum in the IP header covers only the IP header. It does not cover any of the data in the IP datagram.<br>
 The IP layer drops datagrams damaged in transit without generating an error message. It leaves detection and retransmission to the upper layers. If fragmentation occurs, though, the IP layer should guarantee atomicity.<br>
 Each data link layer below IP has its own frame format, with a maximum length for the data field in a frame: the MTU (Maximum Transfer Unit). When a datagram is encapsulated in a link-layer frame, its total length (header plus data) should ideally fit within the MTU of the underlying data link layer. Otherwise, it has to be fragmented.<br>
@@ -122,7 +122,7 @@ The variable part of the header adds features to IP datagrams, but it also makes
 An IP packet has only a header checksum. TCP segments and UDP datagrams each carry their own checksum for the data.</p>
 <span id="more"></span>
 <h3 id="IPv6"><a class="header-anchor" href="#IPv6"></a>IPv6</h3>
-<p><img src="/assets/tcp-model-knowledge-summary/ipv6.png" alt="IPv6头"></p>
+<p><img src="/assets/tcp-model-knowledge-summary/ipv6.png" alt="IPv6 header"></p>
 <h4 id="How-IPv6-Differs"><a class="header-anchor" href="#How-IPv6-Differs"></a>How IPv6 Differs</h4>
 <ul>
 <li>
@@ -139,7 +139,7 @@ In IPv4, each router decrements TTL and has to recalculate the checksum, which s
 </li>
 </ul>
 <h3 id="TCP-Header"><a class="header-anchor" href="#TCP-Header"></a>TCP Header</h3>
-<p><img src="/assets/tcp-model-knowledge-summary/tcp.jpg" alt="TCP头"><br>
+<p><img src="/assets/tcp-model-knowledge-summary/tcp.jpg" alt="TCP header"><br>
 The checksum is calculated over the header and data. Both TCP and UDP include a 12-byte pseudo-header when calculating the checksum. Its 12 bytes contain the source IP address, destination IP address, a reserved byte (set to 0), the transport-layer protocol number (6 for TCP), and the TCP segment length (header + data). The pseudo-header helps the TCP checksum detect more errors. For example, it can check whether a TCP segment arrived at the wrong destination (destination IP address) or whether the right transport-layer protocol was selected (transport-layer protocol number).<br>
 Neither a TCP segment nor a UDP datagram has a field that gives its own length. That length is recorded in the total length of the IP packet.</p>
 <p><a href="http://blog.csdn.net/wilsonpeng3/article/details/12869233">The TCP Segment Header Format in Detail</a></p>
@@ -160,7 +160,7 @@ Neither a TCP segment nor a UDP datagram has a field that gives its own length. 
 </blockquote>
 <h3 id="UDP"><a class="header-anchor" href="#UDP"></a>UDP</h3>
 <p><a href="http://blog.csdn.net/wypblog/article/details/7494458">Linux Network Programming: The UDP Datagram Format</a><br>
-<img src="/assets/tcp-model-knowledge-summary/udp.jpg" alt="UCP头"></p>
+<img src="/assets/tcp-model-knowledge-summary/udp.jpg" alt="UDP header"></p>
 <blockquote>
 <p>A UDP datagram has two parts: header and data. The header is simple, just 8 bytes in all. It contains:</p>
 <ul>
@@ -267,9 +267,9 @@ A heartbeat thread runs at the application layer. Its main job is to check the c
 Even if SO_KEEPALIVE finds the connection healthy, that doesn't guarantee the endpoint and server can communicate normally. For example, the server process may have died while its TCP connection to the client is still up (the system maintains the connection).<br>
 I guess that's why SO_KEEPALIVE can't replace a heartbeat thread.</p>
 <h2 id="The-TCP-Protocol"><a class="header-anchor" href="#The-TCP-Protocol"></a>The TCP Protocol</h2>
-<p><img src="http://coolshell.cn//wp-content/uploads/2009/09/tcp1.jpg" alt="TCP状态转换图"></p>
+<p><img src="http://coolshell.cn//wp-content/uploads/2009/09/tcp1.jpg" alt="TCP state transition diagram"></p>
 <h3 id="The-Four-Way-Close"><a class="header-anchor" href="#The-Four-Way-Close"></a>The Four-Way Close</h3>
-<p><img src="http://dl.iteye.com/upload/attachment/0077/3159/734c7efd-3d62-3946-a234-acdddff3b507.jpg" alt="四次挥手状态转换图"><br>
+<p><img src="http://dl.iteye.com/upload/attachment/0077/3159/734c7efd-3d62-3946-a234-acdddff3b507.jpg" alt="Four-way close state transition diagram"><br>
 You can also think of it as two exchanges. When either end sends a FIN, it's saying it won't send any more data.</p>
 <h4 id="TIME-WAIT-the-end-that-actively-closes-the-connection"><a class="header-anchor" href="#TIME-WAIT-the-end-that-actively-closes-the-connection"></a>TIME_WAIT (the end that actively closes the connection)</h4>
 <p>In the four-way handshake that closes a TCP connection, <strong>the final ACK</strong> is sent by the end that <strong>actively closes the connection</strong> (I'll call it A). If that ACK is lost, the other end (B) resends its final FIN, so A has to keep enough state (TIME_WAIT) to resend the final ACK. If A goes to CLOSED instead of staying in TIME_WAIT, it replies with an RST segment. B interprets that segment as an error (in Java, this throws a SocketException with a connection reset error).<br>
@@ -280,7 +280,7 @@ It's the active closer's job to stay in TIME_WAIT. MSL stands for maximum segmen
 The main reason for a large number of connections in CLOSE_WAIT is that the peer has closed the socket while our end is busy reading or writing and hasn't closed the connection. The code needs to check the socket: if read returns 0, close the connection. If read returns a negative value, check errno and close the connection unless it's AGAIN.</p>
 <p><a href="http://blog.csdn.net/shootyou/article/details/6622226">TIME_WAIT and CLOSE_WAIT on Servers: How They Work and What to Do About Them</a></p>
 <h3 id="Congestion-Control"><a class="header-anchor" href="#Congestion-Control"></a>Congestion Control</h3>
-<p><img src="http://img.blog.csdn.net/20130801220438375?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="拥塞避免算法"></p>
+<p><img src="http://img.blog.csdn.net/20130801220438375?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="Congestion avoidance algorithm"></p>
 <p>When cwnd&lt;ssthresh, use slow start.<br>
 When cwnd&gt;ssthresh, switch to congestion avoidance.<br>
 When cwnd=ssthresh, either algorithm can be used.</p>
@@ -291,7 +291,7 @@ When cwnd=ssthresh, either algorithm can be used.</p>
 <li>When the sender receives three duplicate acknowledgments in a row, it applies &quot;multiplicative decrease&quot; and halves the ssthresh threshold. It doesn't go into slow start afterward.</li>
 <li>The idea is that if the network were congested, several duplicate acknowledgments wouldn't have arrived. The sender therefore thinks the network may not be congested. It skips slow start, sets cwnd to ssthresh, and runs congestion avoidance, as shown below:</li>
 </ol>
-<p><img src="http://img.blog.csdn.net/20130801220556750?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="快重传的示意图"></p>
+<p><img src="http://img.blog.csdn.net/20130801220556750?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvc2ljb2ZpZWxk/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast" alt="Fast retransmit diagram"></p>
 <h3 id="Random-Early-Detection-RED"><a class="header-anchor" href="#Random-Early-Detection-RED"></a><a href="http://blog.csdn.net/sicofield/article/details/9708383">Random Early Detection (RED)</a></h3>
 <p>A tail drop at a router can affect many TCP connections, causing them all to enter slow start at the same time. This is called global synchronization. With global synchronization, network traffic drops sharply, then rises sharply once the network returns to normal.<br>
 Routers use random early detection (RED) to avoid global synchronization on the network.</p>
