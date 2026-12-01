@@ -1,6 +1,2256 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</title>
+    <url>/zh-tw/agent-plus-series/</url>
+    <content><![CDATA[<p>Claude Code Plus 1.13.0 和 Codex Plus 1.10.0 分別加在 Anthropic 的 Claude Code 擴充套件和 OpenAI 的 Codex 擴充套件上，OpenCode Agent Plus 1.6.0 讓你在 VS Code 裡用開源的編碼代理 OpenCode，它們三個共用另一個擴充套件 Agent Plus 1.13.0。功能以 VS Code Marketplace 和 Open VSX 兩個擴充套件市場上已釋出的版本為準。</p>
+<h2 id="为什么做这几个插件"><a class="header-anchor" href="#为什么做这几个插件"></a>為什麼做這幾個外掛</h2>
+<p>三個外掛給 Claude Code、Codex、OpenCode 這三種編碼代理加的東西大體相同。</p>
+<p>Claude Code（Anthropic）和 Codex（OpenAI）在 VS Code 裡各有官方擴充套件。OpenCode 是開源的編碼代理，以命令列程式 <code>opencode</code> 執行。OpenCode Agent Plus 自己在 VS Code 編輯器標籤頁裡提供 OpenCode 的聊天介面，介面照著 Claude Code 的 VS Code 擴充套件和 Claude Code Plus 做，模型服務商用 OpenCode 能連的任何一家都行。</p>
+<p>每個對話都有一份 Work plan（工作計劃）。代理把要做的事一行行記下來，編號像 1、2、2.1 這樣，每行標著討論中、待做、在做、等待、擱置、完成或放棄。每一輪都會把沒完成也沒放棄的行交給模型。你中途換了話題，或者上下文快滿、代理把早先的回合壓縮成摘要，沒做完的事都還在計劃裡。</p>
+<p>Agent Plus 的 Conversations 側欄（會話列表）把幾種代理的對話放在一起。同時開著幾個對話、幾個視窗時，狀態列顯示本機所有 VS Code 窗口裡有幾個對話在等你，文字是 <code>N conversations need you</code>。一個對話開始等你批准或回答，或者停下來留了一條你還沒讀的回覆，就會在你正在用的那個窗口裡彈通知，點 Open 跳到那個對話。Codex 等你批准時，這條通知是 Agent Plus 彈的，Codex 自己不彈。</p>
+<p>對話頁裡還加了幾樣：</p>
+<ul>
+<li>每條訊息的時間；</li>
+<li>回覆下面這一回合的用時、當前上下文佔視窗的百分比這些數字；</li>
+<li>右邊緣的訊息導航；</li>
+<li>回合結束和請求許可權時的提示音；</li>
+<li>標籤頁圖示上的狀態點。</li>
+</ul>
+<p>狀態點分三種：綠點是回合在跑，綠環是回合結束了但還有後臺工作在跑，紅點是在等你。回合在跑時標籤頁上的綠點，Claude Code 原本沒有。</p>
+<h2 id="三个插件和-Agent-Plus-是什么关系"><a class="header-anchor" href="#三个插件和-Agent-Plus-是什么关系"></a>三個外掛和 Agent Plus 是什麼關係</h2>
+<p>Agent Plus 畫大家共用的檢視，三個外掛各管自己那個代理，並把它的對話和工作計劃報給 Agent Plus。裝 Claude Code Plus、Codex Plus、OpenCode Agent Plus 裡的任意一個，VS Code 都會把 Agent Plus 一起裝上；只裝 Agent Plus，什麼都不會出現。</p>
+<p><img src="/assets/agent-plus-series/relation.png" alt="三個外掛各接一種代理，下面共用 Agent Plus"></p>
+<p>Agent Plus 自己畫的介面分佈在 VS Code 的幾處。Work plan 檢視在 Agent Plus 單獨的一個側欄裡，顯示當前這個對話的計劃。在跑的對話、在等你的對話，以及代理記在計劃行上、等你回答的問題，都列在底部面板裡另一個同名的 Conversations 視圖裡。旁邊是 Answer 檢視（回答檢視），在那裡寫的答案會發給提問的那個對話。活動欄裡的 Conversations 側欄、狀態列裡的計數和彈出的通知，也都是 Agent Plus 的。</p>
+<p>除了對話和工作計劃，外掛還把各自代理的標籤頁狀態報給 Agent Plus。計劃由一個外掛交給模型，三個外掛各自把這個外掛裝進自己的代理（Claude Code、Codex、OpenCode）。在代理自己的介面裡，三個外掛再加一些東西，比如訊息時間、回覆下的數字、訊息導航、提示音、標籤頁上的點。</p>
+<p>Claude Code Plus 和 Codex Plus 靠修改已經裝好的官方擴充套件裡的檔案來工作。OpenCode Agent Plus 的做法不同，它不改別的擴充套件，而是在 VS Code 窗口裡啟動一個 <code>opencode acp</code> 程序（OpenCode 給編輯器用的模式），聊天介面是它自己畫的。</p>
+<h2 id="装哪个，要不要一起装"><a class="header-anchor" href="#装哪个，要不要一起装"></a>裝哪個，要不要一起裝</h2>
+<p>用哪個代理就裝哪個外掛，Agent Plus 會跟著裝上。不必三個都裝；裝了幾個，對應代理的對話就合在一處。在 VS Code 的 Extensions 視圖裡搜外掛名就能裝，也可以在終端執行 <code>code --install-extension xnervwang.claude-code-plus</code> 裝 Claude Code Plus。Codex Plus 的擴充套件 ID 是 <code>xnervwang.codex-plus</code>，OpenCode Agent Plus 的是 <code>xnervwang.opencode-agent-plus</code>。</p>
+<p>Claude Code Plus 和 Codex Plus 裝完要過載 VS Code 視窗。兩個都依賴 Agent Plus。Claude Code Plus 還要 Anthropic 的 Claude Code 擴充套件，Codex Plus 則要 OpenAI 的 Codex 擴充套件（擴充套件 ID <code>openai.chatgpt</code>）。裝外掛時 VS Code 會把這些依賴一起裝上。Codex Plus 啟動時會把工作計劃外掛裝進 Codex。Codex 問要不要信任這個外掛的 hooks 時，選信任：hooks 是 Codex 在固定時刻執行的指令碼，Work plan 要靠它們才能工作。</p>
+<p>OpenCode Agent Plus 只依賴 Agent Plus，但執行它的機器上要有 OpenCode。找不到 OpenCode 時，它會提議下載 OpenCode 2.4.1。只聊天的話 OpenCode 1 也行；Work plan、輸入框上方顯示計劃進度的計劃條、對話簡報（模型寫的摘要和現狀）、改對話標題、回退到之前某條訊息等功能要 OpenCode 2。</p>
+<p>三個外掛都要 VS Code 1.96 或更新；Work plan 還要有 Python，3.7 以上都行。Windows 上找不到 Python 時，三個外掛都會問要不要從 <a href="http://python.org">python.org</a> 下載一個，要用 Work plan 就選下載。在 Remote SSH 窗口裡，外掛裝在遠端機器上；用 OpenCode Agent Plus 的話，OpenCode 和 Python 也要裝在遠端。</p>
+<h3 id="装了不止一个时"><a class="header-anchor" href="#装了不止一个时"></a>裝了不止一個時</h3>
+<p>裝了不止一個外掛時，幾種代理的對話會出現在同一個 Conversations 側欄裡，每行帶著它所屬代理的標誌。回覆裡提到另一種代理的對話，也會變成能點的連結。一個 Claude Code 對話當 <a href="/agent-plus-supervisor/">Supervisor（主管）</a> 時，還可以照看 OpenCode Agent Plus 的對話。</p>
+<h2 id="功能对照表"><a class="header-anchor" href="#功能对照表"></a>功能對照表</h2>
+<p>大部分功能三個外掛都有，差別集中在幾處。Codex Plus 在回覆下面的數字裡不顯示花費，也沒有 Focus view（只看你的訊息和每回合最後的回覆）和對話頁裡按子代理（代理為一部分任務另起的代理）篩選。</p>
+<p>OpenCode Agent Plus 沒有定時喚醒，脫離的命令（見注 7）或後臺的 Claude Code 會話（<code>claude --bg</code>）結束時，也不會告訴啟動它們的那個對話。Supervisor 只有 Claude Code Plus 有，能照看 Claude Code 和 OpenCode Agent Plus 的對話，照看不了 Codex 的。</p>
+<p>表裡的格子寫「有」「沒有」或「部分」。「來自」一列寫「Agent Plus」的，檢視或設定是 Agent Plus 的，三個外掛各自把自己的代理接進來。寫「各外掛」的，有這個功能的外掛各自給自己的代理做。寫「Claude Code Plus」的，功能屬於 Claude Code Plus。</p>
+<p>OpenCode Agent Plus 本身就是聊天介面，所以表裡只比三個外掛都可能有的附加功能。許可權提示、斜槓命令、選模型這些聊天介面本身的東西不在表裡，在 <a href="/opencode-agent-plus/">OpenCode Agent Plus 的入口文章</a>裡講。</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>來自</th>
+<th>Claude Code Plus 1.13.0</th>
+<th>Codex Plus 1.10.0</th>
+<th>OpenCode Agent Plus 1.6.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>：每個對話一份編號的計劃，每輪交給模型</td>
+<td>Agent Plus（注 12）</td>
+<td>有</td>
+<td>有</td>
+<td>有（注 1）</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-work-plan/">輸入框上方的計劃條</a>：按狀態數沒完成的行，以及要你回答的問題</td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>有</td>
+<td>有（注 1）</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-work-plan/">在 Answer 檢視（回答檢視）裡回答計劃裡的問題</a></td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>有</td>
+<td>有（注 1）</td>
+</tr>
+<tr>
+<td>對話簡報：模型寫的摘要和現狀</td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>有</td>
+<td>有（注 1）</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-session-list/">Conversations 側欄（會話列表）</a>：幾種代理的對話在一個列表裡，可以分組、置頂、改標題顏色、搜尋、按代理篩選</td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>會話列表裡標出在別的視窗或終端裡開啟的對話</td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>部分（注 2）</td>
+<td>有</td>
+</tr>
+<tr>
+<td>會話列表頂上的 Account &amp; usage（賬戶與用量）：每種代理怎麼登入，以及花費、token 數或限額這些用量</td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>臨時對話：關掉之後過一會兒（預設 10 分鐘）自動刪除</td>
+<td>Agent Plus</td>
+<td>有（注 3）</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-background-and-alerts/">狀態列的 <code>N conversations need you</code> 與面板裡的 Conversations 檢視</a></td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-background-and-alerts/">對話等你或停下來留了未讀回覆時，在當前視窗彈通知</a></td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>Token 模式：選哪些功能可以往發給模型的內容里加東西</td>
+<td>Agent Plus</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>告訴模型你所在的時區</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有（注 1）</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-background-and-alerts/">標籤頁上的狀態點與未讀信封</a></td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>每條訊息的時間</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>回覆下的用時、上下文佔比、花費、模型和推理檔位設定</td>
+<td>各外掛</td>
+<td>有</td>
+<td>部分（注 4）</td>
+<td>有</td>
+</tr>
+<tr>
+<td>右邊緣的訊息導航</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>輸入框那裡的上下文用量表</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>回合結束、要許可權、提問時的提示音</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>會話資訊按鈕：會話 ID、程序、目錄等</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>回覆裡直接顯示圖片</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>回覆裡提到的其他對話變成連結，不同代理之間也能鏈</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>模型自己改對話標題</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有（注 1）</td>
+</tr>
+<tr>
+<td>Focus view：只看你的訊息和每個回合最後的回覆</td>
+<td>各外掛</td>
+<td>有</td>
+<td>沒有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>子代理標籤與子代理篩選</td>
+<td>各外掛</td>
+<td>有</td>
+<td>沒有</td>
+<td>部分（注 5）</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-background-and-alerts/">Agent map：子代理、代理在後臺跑的命令、脫離的命令（注 7）一覽</a></td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>有（注 6）</td>
+</tr>
+<tr>
+<td>脫離的命令結束時告訴啟動它的那個對話（注 7）</td>
+<td>各外掛</td>
+<td>有</td>
+<td>有</td>
+<td>沒有</td>
+</tr>
+<tr>
+<td>後臺的 Claude Code 會話（<code>claude --bg</code>）結束時告訴啟動它的那個對話</td>
+<td>各外掛</td>
+<td>有（注 8）</td>
+<td>有</td>
+<td>沒有</td>
+</tr>
+<tr>
+<td>定時喚醒：到點給空閒的對話發一條提示，並列在 Agent map 裡</td>
+<td>各外掛</td>
+<td>有（注 9）</td>
+<td>有</td>
+<td>沒有</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-supervisor/">Supervisor（主管）</a>：一個對話照看別的對話</td>
+<td>Claude Code Plus</td>
+<td>有</td>
+<td>沒有</td>
+<td>沒有</td>
+</tr>
+<tr>
+<td>被主管照看</td>
+<td>Claude Code Plus</td>
+<td>有</td>
+<td>沒有（注 10）</td>
+<td>部分（注 11）</td>
+</tr>
+</tbody>
+</table>
+<p>注：</p>
+<ol>
+<li>要 OpenCode 2。</li>
+<li>在 macOS 和 Windows 上，Codex 對話只有在別的 VS Code 窗口裡開啟時才標成在別處開啟；Codex 的終端介面和一次性的 <code>codex exec</code> 執行只在 Linux 上認得出。</li>
+<li>Claude Code Plus 只能在標籤頁裡開臨時對話，不能在 Claude Code 的側欄裡開。</li>
+<li>不顯示花費；Codex 自己已經顯示了這一回合用時（「Worked for …」）的，不再另顯示。</li>
+<li>子代理的活動顯示在啟動它的那次呼叫下面，不按任務名加標籤，篩選只能把它們全部藏起來。</li>
+<li>在輸入框下面那個統計正在跑什麼的按鈕裡（比如「1 subagent, 1 command running」），介面上不叫 Agent map。</li>
+<li>脫離的命令指用 <code>nohup</code>、<code>setsid</code> 這類辦法留在後臺跑的命令，三個外掛都只在 Linux 上認得出。</li>
+<li>原生 Windows 上不行。</li>
+<li>定時任務是 Claude Code 自帶的，Claude Code Plus 把它們列進 Agent map；Codex Plus 的定時喚醒（wake-up）是外掛自己加的。</li>
+<li>Claude Code Plus 1.13.0 的主管面板不能勾選 Codex 對話。</li>
+<li>主管只能給 OpenCode Agent Plus 的對話發普通訊息，不能替這個對話改名、關閉或重開。</li>
+<li>計劃由 Agent Plus 顯示；交給模型這一步，靠各外掛裝進自己代理的工作計劃外掛。</li>
+</ol>
+<h2 id="各插件只给自己的代理加的"><a class="header-anchor" href="#各插件只给自己的代理加的"></a>各外掛只給自己的代理加的</h2>
+<p>Claude Code Plus 裡，只要對話還留在 Conversations 側欄，Claude Code 自己清理舊對話記錄時就不會刪掉它。官方的會話列表可以用設定 <code>claudeCodePlus.hideOfficialSessionList</code> 從活動欄藏起來，因為 Conversations 側欄裡已經有同樣的對話。</p>
+<p>Codex 可以設一個目標（goal），之後對話一空閒它就自己再開一個回合，直到做完。Codex Plus 把這個目標顯示在 Conversations 側欄和 Agent map 裡，可以暫停、恢復或清除。上下文方面，視窗大小能按模型分別設定（<code>codexPlus.contextWindow</code>）。Codex 每輪會把已安裝技能（它可以載入的指令）的列表放進上下文，這份列表佔多少 token 可以設上限，也可以讓它跳過某些技能。點輸入框裡的上下文用量表就會開始壓縮，草稿留在輸入框裡。</p>
+<p>OpenCode Agent Plus 連 Amazon Bedrock 時，AWS profile 和 Region 在外掛設定裡填；如果改用 Bedrock API key，就用命令 <code>OpenCode Agent Plus: Set Amazon Bedrock API Key</code> 存。測試連線用 <code>OpenCode Agent Plus: Test OpenCode Connection</code>。</p>
+<p>OpenCode 要改檔案時，可以先在 VS Code 的 diff 視圖裡看改動，再批准。對話能回退到你的某條訊息之前，在 Git 倉庫裡，OpenCode 在這條訊息之後改過的檔案也跟著恢復；也能從某條訊息分叉出一個新對話。一個對話同一時間只在一個 VS Code 窗口裡開啟，可以從另一個視窗接管。</p>
+<h2 id="按你用的代理往下读"><a class="header-anchor" href="#按你用的代理往下读"></a>按你用的代理往下讀</h2>
+<ul>
+<li>用 Claude Code：<a href="/claude-code-plus/">Claude Code Plus</a></li>
+<li>用 Codex：<a href="/codex-plus/">Codex Plus</a></li>
+<li>用 OpenCode：<a href="/opencode-agent-plus/">OpenCode Agent Plus</a></li>
+</ul>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li>Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li><a href="/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-series/">https://xnerv.wang/agent-plus-series/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>主管：讓一個對話照看其他對話</title>
+    <url>/zh-tw/agent-plus-supervisor/</url>
+    <content><![CDATA[<p>同時開著好幾個 Claude Code 對話，有的還分在這臺機器上不同的 VS Code 窗口裡，想知道哪個在等你批准、哪個做完了，就得一個個切過去看。Supervisor（主管）是 Claude Code Plus 的功能：讓一個 Claude Code 對話替你照看其他幾個，並在你和它們之間兩頭傳話。</p>
+<p>要讓一個對話當主管，把它切到前臺，在 VS Code 視窗底部的 Supervisor 面板裡勾選你要它管的其他對話。主管還是一個普通的 Claude Code 對話，可以照常問它自己手上的事，它也有自己的 <a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>。</p>
+<p>下面講的是 Claude Code Plus 1.13.0 和 Agent Plus 1.13.0。裝 Claude Code Plus 時會連帶裝上它依賴的 Agent Plus，Conversations（會話列表）和工作計劃檢視就是 Agent Plus 提供的。整個系列的入口在 <a href="/agent-plus-series/">系列總覽</a>，Claude Code Plus 本身的介紹和安裝見 <a href="/claude-code-plus/">Claude Code Plus</a>。</p>
+<h2 id="让一个对话当主管"><a class="header-anchor" href="#让一个对话当主管"></a>讓一個對話當主管</h2>
+<p>Supervisor 面板在 VS Code 視窗底部的面板區，和 Problems、Output、Terminal 並列。把一個 Claude Code 對話切到前臺，在面板裡勾上你要它管的其他對話，它就成了這些對話的主管。被勾的對話不必和它在同一個視窗。面板按視窗分組，列出這臺機器上每個 VS Code 窗口裡開啟著的 Claude Code 對話。</p>
+<p>還有主管管著的對話不能當主管，主管自己也不會歸別的主管管。所以在面板裡，另一個主管那一行的勾選框是灰的，旁邊寫著 <code>a supervisor</code>。</p>
+<p>除了手動勾選，面板上還有兩個開關，可以讓主管自動接手對話。已有的勾選不動、只讓它自動接手新對話，開 <code>New conversations</code>。</p>
+<table>
+<thead>
+<tr>
+<th>勾法</th>
+<th>已經開著的對話</th>
+<th>之後新開的對話</th>
+<th>還能手動勾嗎</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手動勾選</td>
+<td>只管勾上的</td>
+<td>不會自動加入</td>
+<td>能</td>
+</tr>
+<tr>
+<td><code>All, including new ones</code></td>
+<td>全部，別的主管除外</td>
+<td>全部，別的主管除外</td>
+<td>不能，勾選框不可用</td>
+</tr>
+<tr>
+<td><code>New conversations</code></td>
+<td>原來的勾選不變</td>
+<td>自動加入，當前和以前的主管除外</td>
+<td>能</td>
+</tr>
+</tbody>
+</table>
+<p>兩個開關都關著時，一個主管管的最後一個對話被取消勾選，這個主管就不再是主管。</p>
+<p>主管在標籤頁標題和 <a href="/agent-plus-session-list/">Conversations（會話列表）</a>那一行的標題後面多一個皇冠（👑），一眼能認出哪個對話是主管。皇冠只是顯示用的，不會進改名輸入框。</p>
+<p>面板每一行都有狀態點和狀態文字。</p>
+<p><img src="/assets/agent-plus-supervisor/supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管著三個對話，一個在工作，一個在等你批准，一個空閒"></p>
+<p>綠點表示在工作（<code>working</code>），紅點表示在等你（<code>waiting for you</code>），沒有點是空閒（<code>idle</code>）。會話列表和標籤頁上用的是同樣的點。</p>
+<p>你發給主管的每條訊息，Claude Code Plus 都會附上它管的每個對話現在在做什麼；問它情況怎樣，主管當場讀一遍，用一兩行說每個對話的情況。</p>
+<h2 id="替你转话"><a class="header-anchor" href="#替你转话"></a>替你轉話</h2>
+<p>一個對話被幾個主管同時管著時，只有負責它的那個領頭主管能給它轉話，詳見「幾個主管管同一個對話：領頭與旁觀」一節。給主管的訊息以 <code>@</code> 加對話名開頭，或者明確說讓它告訴某個對話一件事，它就會轉過去。</p>
+<p>主管不會照抄你的原話，而是用自己的話給那個對話寫這條訊息：說清「它」指的是誰、那個對話不知道的情況（例如所有 VS Code 視窗剛重啟過）、你要它做什麼。每個對話單獨一條，只有名字、數字、報錯這類要原樣的內容才照抄。</p>
+<p>訊息由那個對話所在視窗的 Claude Code 面板直接發出，不動你在它輸入框裡打了一半的草稿。那個對話正在工作時，訊息像你中途打的一樣排隊，Claude 在下一步讀到。</p>
+<p>面板一時沒回應（例如你的 Mac 螢幕關了）時，Claude Code Plus 先把訊息留著，等面板恢復後最多每分鐘重試一次。同一個主管給同一個對話的新訊息會替換留著的那條；30 分鐘還沒發出去就丟掉，並通知主管一次。</p>
+<p>轉過去的訊息在那個對話裡算你本人的訊息，批准計劃或批准改動的話也算。不過批准只能原樣轉，算你的訊息也不等於能替你點別的窗口裡的確認框，詳見「主管不替你做的事」一節。</p>
+<h3 id="收到的对话里看到什么"><a class="header-anchor" href="#收到的对话里看到什么"></a>收到的對話裡看到什麼</h3>
+<p>Claude 讀到的訊息，第一行寫明是哪個主管（標題和會話號）發的，面板把這行藏起來了。主管自己加的安排、自己查到的事實，要緊跟著標上 <code>（主管的安排）</code> 或 <code>（主管查到的）</code>，英文是 <code>(the supervisor's arrangement)</code> 和 <code>(what the supervisor found)</code>。沒有標記的句子都算你說的。</p>
+<p>在收到訊息的對話裡，這條訊息有一層淡紫色底，左邊一條紫色豎條；主管自己加的那幾句，底色是更淺的一檔紫色。</p>
+<p><img src="/assets/agent-plus-supervisor/relayed-message.png" alt="被管對話裡一條主管轉來的訊息：紫色豎條，中文標識，主管自己加的那句底色更淺"></p>
+<p>時間旁邊是標識：指南針圖示加 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁邊是 <code>Open the supervisor ↗</code> 連結，點了開啟主管對話；圖裡是同一個標識的中文版。面板很窄時，標識只剩指南針和標題，連結不顯示。</p>
+<p>標識語言由設定項 <code>claudeCodePlus.supervisorBadgeLanguage</code> 決定：預設 <code>auto</code>，VS Code 顯示語言是中文時用中文，否則用英文；也可以固定為 <code>chinese</code> 或 <code>english</code>。中文標識是 <code>主管「&lt;标题&gt;」的指示</code>，連結是 <code>打开主管对话 ↗</code>。</p>
+<h3 id="反方向：handoff"><a class="header-anchor" href="#反方向：handoff"></a>反方向：handoff</h3>
+<p>被管對話可以自己判斷，把一條不屬於它的訊息交給主管（handoff）。比如你把話發錯了對話，這件事和它手上的活無關，或者別的對話更適合做。你不用另外要求它交。</p>
+<p>主管收到後，先到那個對話裡核對你的原話，再把它轉給合適的對話或新對話，然後告訴你轉去了哪裡。原生 Windows 上不送 handoff，見「什麼時候通知主管」一節。</p>
+<h2 id="改名、关闭、新开、重开和归档"><a class="header-anchor" href="#改名、关闭、新开、重开和归档"></a>改名、關閉、新開、重開和歸檔</h2>
+<p>轉話之外，主管還能對它管的對話做下面幾件事。改名、關閉、重開和歸檔跟轉話一樣，只有領頭主管能做。</p>
+<table>
+<thead>
+<tr>
+<th>你讓主管做的事</th>
+<th>要注意的</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>給它管的對話改名</td>
+<td></td>
+<td>標籤頁和會話列表裡的標題換成新名字</td>
+</tr>
+<tr>
+<td>關掉它管的對話</td>
+<td>對話在工作、在等回答或有<a href="/agent-plus-background-and-alerts/">後臺工作</a>時，主管會再問你一次，你同意才關</td>
+<td>只關標籤頁，不刪任何東西，之後能從會話列表重新開啟</td>
+</tr>
+<tr>
+<td>在某個專案裡開一個新對話</td>
+<td>那個專案要在某個 VS Code 窗口裡開著，主管不會去開視窗；它自己提議新開時，要先得到你同意</td>
+<td>帶上你給的第一條訊息（算你的），新對話歸這個主管管</td>
+</tr>
+<tr>
+<td>重新開啟一個沒有視窗在顯示的對話</td>
+<td>正被終端、<code>claude --bg</code> 後臺任務或 <code>claude -p</code> worker（非互動執行的 Claude Code 程序）執行著的對話不會開啟，否則同一個對話會同時跑兩份；主管只告訴你是哪個程序，也不去停它</td>
+<td>開啟後把你要給它的訊息轉過去，對話歸這個主管管</td>
+</tr>
+<tr>
+<td>歸檔它管的對話</td>
+<td>一次最多 50 個；這個請求要你在主管對話裡親手打</td>
+<td>對話從會話列表的分組裡移出，並取消置頂；仍能開啟、執行，也能取消歸檔</td>
+</tr>
+</tbody>
+</table>
+<p>歸檔的效果和在<a href="/agent-plus-session-list/">會話列表</a>裡點對話那一行的 <code>Archive</code> 一樣。</p>
+<h2 id="什么时候通知主管"><a class="header-anchor" href="#什么时候通知主管"></a>什麼時候通知主管</h2>
+<p>被管對話有動靜時，Claude Code Plus 先把情況寫成一條通知，送進主管對話，這是第一層。通知以 <code>Supervisor notice from Claude Code Plus, not a message from the user</code> 開頭，不算你的訊息。第二層是主管對你說的話，它讀完通知後，只在需要你時才開口。</p>
+<p>在原生 Windows 上，Claude Code Plus 不發通知，也不送 handoff。通知和 handoff 都要投進主管的收件 socket，投遞要用 token，而原生 Windows 上這個 token 只有收件的那個會話自己持有。下表說的都是會發通知的情況。</p>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>誰收到</th>
+<th>通知裡寫什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>被管對話開始等你：許可權確認，或工作計劃裡新加了問你的問題</td>
+<td>領頭主管</td>
+<td>等的是哪條命令；問題的原文</td>
+</tr>
+<tr>
+<td>被管對話停下了（判定條件見表後）</td>
+<td>用一條訊息開啟這一輪的主管，以及自己計劃裡有一行未關閉、點名這個對話的主管</td>
+<td>它這一輪結束了，以及它現在的狀態和正在做的事</td>
+</tr>
+<tr>
+<td>它的 <code>claude --bg</code> 後臺會話或 <code>claude -p</code> worker 沒做完就結束了</td>
+<td>領頭主管</td>
+<td>哪一個沒做完就結束了</td>
+</tr>
+<tr>
+<td>停了 20 分鐘，計劃裡還有進行中的行，但沒有問題、沒有後臺工作，也沒有設好稍後喚醒自己的定時</td>
+<td>領頭主管，每次停下只發一次</td>
+<td>最多五行進行中的行，停下的時間</td>
+</tr>
+<tr>
+<td>你 30 分鐘內直接在這個對話裡打過字，那一輪結束時，領頭主管的計劃點名了這個對話，或這個對話有問題要問你</td>
+<td>領頭主管</td>
+<td>你打的第一行，加上對話的 brief（摘要和當前進展）；brief 比你的訊息舊時換成它回覆的開頭幾行</td>
+</tr>
+<tr>
+<td>Linux 上一個對話被兩個程序同時在跑</td>
+<td>領頭主管</td>
+<td>兩個程序的 pid、啟動時間和視窗</td>
+</tr>
+</tbody>
+</table>
+<p>最後一行裡，如果舊程序空閒、視窗也已經不在了，Claude Code Plus 會自己把它停掉，再告訴主管。</p>
+<p>表裡的“停下”，是指這一輪已經結束、沒有剩下的<a href="/agent-plus-background-and-alerts/">後臺工作</a>，並且兩秒後仍是這樣。等這兩秒，是為了不把馬上接著開下一輪的對話算成停下，比如它正在處理你在它工作時發的訊息。</p>
+<h3 id="你会听到什么"><a class="header-anchor" href="#你会听到什么"></a>你會聽到什麼</h3>
+<p>被管對話每一輪都會知道它的領頭主管是誰。它要問你的問題，寫進自己的<a href="/agent-plus-work-plan/">工作計劃</a>，不去給主管發訊息。主管把問題按對話的原話轉給你，因為改寫時問題裡的條件容易丟。對話名做成連結，點一下就跳到那個對話，在別的窗口裡也行。</p>
+<p>想在某個對話做完時得到通知，跟主管說一聲就行。它會在自己的工作計劃裡記一行點名那個對話，例如「對話 A 做完後告訴我」；那行沒關閉時，被點名的對話一停下，主管就收到通知。</p>
+<p>只有被管對話做完了你在等的事、卡住了或需要你時，主管才開口，普通進展不報。通知裡的事既不用你做、也不是你在等的結果時，它只回 <code>[[quiet]]</code> 或一個短橫線。顯示主管對話的 Claude Code 面板會把這種回覆，連同它前面摺疊起來的那排工具呼叫，一起藏掉。</p>
+<p>下圖裡，被管對話在等你批准執行 <code>npm test</code>，主管收到通知後回了一句，Supervisor 面板裡那個對話的一行亮著紅點。</p>
+<p><img src="/assets/agent-plus-supervisor/notice-reply.png" alt="被管對話在等你批准執行 npm test，主管收到通知後回了一句；Supervisor 面板裡那個對話的一行亮著紅點"></p>
+<p>圖裡沒有通知本身。通知是經由主管的收件 socket 送進主管對話的，主管對話的 Claude Code 面板不顯示這條通知，只顯示主管的回覆。</p>
+<h2 id="几个主管管同一个对话：领头与旁观"><a class="header-anchor" href="#几个主管管同一个对话：领头与旁观"></a>幾個主管管同一個對話：領頭與旁觀</h2>
+<p>一個對話可以同時有幾個主管。每個面板裡的勾選只表示這個主管要不要照看它，在一個面板裡勾，不影響別的面板。</p>
+<p>但每個被管對話只有一個領頭主管（lead），只有它能對這個對話做事：轉話、改名、關閉、重新開啟、歸檔，還有預填一份答案草稿供你審閱，不會替你發出（詳見「主管不替你做的事」一節）。</p>
+<p>其餘管著它的主管是旁觀者（observer），只讀這個對話、向你報告它的情況。領頭的是新開或重開了這個對話的那個主管；沒有的話，是最先管它的那個。被管對話只知道自己的領頭主管，不知道有哪些旁觀者。</p>
+<p>在一個主管的面板裡，它管著的每個對話那一行，勾選框後面寫著 <code>Lead</code> 或 <code>Observer</code>。有別的主管也管著這個對話時，行尾還有一個比正文顏色淺的眼睛圖示，旁邊的數字是其他主管的個數。滑鼠停在眼睛上，會列出這些主管的名字並標出誰是 lead，點名字就能開啟那個主管的對話。</p>
+<p><img src="/assets/agent-plus-supervisor/observer-panel.png" alt="旁觀的那一行：Observer 標籤、Lead it from here 按鈕，滑鼠停在眼睛上時列出領頭主管"></p>
+<p>主管轉話時還有一道檢查。如果另一個主管（例如之前的領頭主管）在 30 分鐘內給同一個對話發過訊息，這一次傳送會先被攔下，主管會看到那條早先的訊息、是哪個主管發的、過了多久。內容不衝突它就照發，衝突就先問你。</p>
+<h3 id="怎么换领头主管"><a class="header-anchor" href="#怎么换领头主管"></a>怎麼換領頭主管</h3>
+<p>換領頭有四條路。旁觀的主管要自己當領頭，只有你明確答應才行：你在它這裡要求對某個對話做事，你可能本來想在另一個主管的窗口裡說，所以接管前先問你。</p>
+<table>
+<thead>
+<tr>
+<th>怎麼換</th>
+<th>誰發起</th>
+<th>要你確認嗎</th>
+<th>什麼時候生效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在旁觀主管的面板裡點 <code>Lead it from here</code></td>
+<td>你</td>
+<td>要，在確認框裡選 <code>Take over</code></td>
+<td>原領頭開在窗口裡時，等原領頭向被管對話發出交接說明，最多 10 分鐘；沒開著就立即</td>
+</tr>
+<tr>
+<td>在旁觀主管的對話裡請它接管</td>
+<td>你</td>
+<td>要，它會先問你是否確認接管，你下一條訊息明確答應才算</td>
+<td>原領頭開在窗口裡時，等原領頭向被管對話交接，最多 10 分鐘；沒開著就立即</td>
+</tr>
+<tr>
+<td>原領頭的視窗關了 10 分鐘，或它被歸檔</td>
+<td>自動</td>
+<td>不用</td>
+<td>視窗關滿 10 分鐘或歸檔時，另一個也管著這個被管對話的主管接任，並收到通知</td>
+</tr>
+<tr>
+<td>讓主管把對話移交給另一個 Claude Code 對話，由它當主管</td>
+<td>你，在原主管的對話裡親手打</td>
+<td>你的請求本身就是指令</td>
+<td>移交完成時，接收的主管成為領頭</td>
+</tr>
+</tbody>
+</table>
+<p>點 <code>Lead it from here</code> 之後，VS Code 彈出確認框，問要不要讓這個主管領頭、原來的領頭主管變成旁觀者：</p>
+<p><img src="/assets/agent-plus-supervisor/take-over-dialog.png" alt="點 Lead it from here 之後 VS Code 彈出的確認框"></p>
+<p>選 <code>Take over</code> 之後，原領頭主管如果開在某個窗口裡，會先交接：給對話發一條交接說明，寫它交代過、還沒完成的事，以及從現在起由另一個主管接手。</p>
+<p>移交的接收方可以是一個已有的 Claude Code 對話，也可以是原主管在你指定的專案裡新開的對話；一次最多移交 100 個對話。</p>
+<p>原主管<a href="/agent-plus-work-plan/">工作計劃</a>裡點名這些對話的行（標題、狀態、備註）會一起交過去。你不用在接收方打字，也不用動面板；接收的對話如果還不是主管，又有主管管著它，這些主管會先放手，然後它成為主管。</p>
+<h2 id="主管不替你做的事"><a class="header-anchor" href="#主管不替你做的事"></a>主管不替你做的事</h2>
+<p>主管只能把你給過的批准原樣轉過去，要你本人完成的批准它替不了。</p>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>主管能做的</th>
+<th>你在哪裡完成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>你在主管對話裡說了你的批准</td>
+<td>原樣轉過去，在那邊算你的話；拿不準你的意思就先問你</td>
+<td>不用再去那個對話說一遍，除非它被攔下（見最後一行）</td>
+</tr>
+<tr>
+<td>那個對話的窗口裡彈著許可權確認框或表單</td>
+<td>轉過去的話答不了它</td>
+<td>你本人在那個窗口裡點</td>
+</tr>
+<tr>
+<td>接收方的許可權分類器把轉來的批准攔下了</td>
+<td>讓對話加一行問你，並預填答案草稿，見表下</td>
+<td>你在 Answer 檢視（回答檢視）裡發出</td>
+</tr>
+</tbody>
+</table>
+<p>放寬訪問或許可權、新增登入憑據或 token、刪除東西，接收方的許可權分類器可能不認轉來的批准，把操作攔下，防的是別的會話冒充你。主管會讓那個對話在 Work plan 里加一行問你，批准本身它不改寫，也不重發。如果你已經說過自己的意思，主管會在 <a href="/agent-plus-work-plan/">Answer 檢視</a> 裡預填一份答案草稿。你看過、改過再點 <code>Send</code>，答案才以你的名義發出。</p>
+<p>改主管自己的名單（開始或停止管某個對話、開啟或關閉那兩個開關）、歸檔、把對話移交給別的主管，都得是你在主管對話裡親手打的請求。來自通知、handoff、別的會話、子 agent 的不算，你在 Answer 視圖裡發的回答也不算；主管會告訴你它沒改，名單你可以自己在面板裡勾。</p>
+<p>轉話、改名、開關對話這些命令，Claude Code Plus 只接受主管對話本身發出的，子 agent 和後臺 agent 發的會被拒絕。</p>
+<p>任何 agent 都不能刪除對話，包括主管，這是有意的設計。只有你能在 Agent Plus 的 Conversations（會話列表）裡手動刪。主管能做的是歸檔，歸檔的效果見「改名、關閉、新開、重開和歸檔」一節的表。</p>
+<h2 id="在-Codex-Plus-和-OpenCode-Agent-Plus-里"><a class="header-anchor" href="#在-Codex-Plus-和-OpenCode-Agent-Plus-里"></a>在 Codex Plus 和 OpenCode Agent Plus 裡</h2>
+<p>Claude Code Plus 1.13.0 裡，只有 Claude Code 對話能當主管。<a href="/opencode-agent-plus/">OpenCode Agent Plus</a> 的對話能被主管管，但發進它聊天裡的只能是普通訊息；<a href="/codex-plus/">Codex Plus</a> 裡的 Codex 對話既不能當主管，也不能被管。</p>
+<table>
+<thead>
+<tr>
+<th>對話</th>
+<th>能當主管</th>
+<th>能被主管管</th>
+<th>主管能對它做的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>能</td>
+<td>能</td>
+<td>轉話、改名、關閉、新開、重新開啟、歸檔、預填答案草稿</td>
+</tr>
+<tr>
+<td>OpenCode Agent Plus</td>
+<td>不能</td>
+<td>能，主管所在的視窗要同時執行 OpenCode Agent Plus 和 Agent Plus 1.5.0 或更新版本</td>
+<td>只發普通訊息、預填答案草稿；改名、關閉、重新開啟要你在 OpenCode Agent Plus 裡做</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>不能</td>
+<td>不能</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>面板把 OpenCode Agent Plus 對話統一放在列表最後，歸在 OpenCode Agent Plus 名下。OpenCode Agent Plus 對話在前臺時，面板隱藏列表，只說明它不能當主管，要你切到一個 Claude Code 對話再去勾它。</p>
+<p><img src="/assets/agent-plus-supervisor/opencode-in-supervisor-panel.png" alt="Supervisor 面板：主管「CSV export and budgets」管著兩個 OpenCode Agent Plus 對話，它們排在列表最後一組，都標著 Lead"></p>
+<p>主管發給 OpenCode Agent Plus 對話的訊息，由 Claude Code Plus 交給 Agent Plus 送進那個對話所在的視窗，在那裡算你的訊息。主管轉來的訊息在它的聊天頁裡也帶同樣的紫色豎條和標識，見「替你轉話」一節。</p>
+<p><img src="/assets/agent-plus-supervisor/opencode-relayed-message.png" alt="OpenCode Agent Plus 聊天頁裡一條主管轉來的訊息：紫色豎條，中文標識和「開啟主管 ↗」，帶（主管的安排）的那句底色更淺"></p>
+<p>給它工作計劃裡的問題預填答案草稿也可以，草稿由你自己發出。</p>
+<p>它正在等你批准工具或回答問題時不接收主管的訊息，主管會告訴你去那個視窗回應。它開始等你或停下時，主管收到通知的條件和 Claude Code 對話一樣，原生 Windows 上的例外見「什麼時候通知主管」一節。主管還能讀它的工作計劃、最新回覆和你在那裡最近打的話。</p>
+<p>提醒和轉交的版本要求比被管更高：Agent Plus 1.6.0 或更新版本，加上 1.0.0 之後的 OpenCode Agent Plus。版本夠了，被管的 OpenCode Agent Plus 對話每一輪都會被提醒有主管在照看，它開在某個 VS Code 窗口裡時，也能把不屬於它的訊息交給主管。原生 Windows 上這種轉交同樣不送。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li>主管：讓一個對話照看其他對話</li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li><a href="/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-supervisor/">https://xnerv.wang/agent-plus-supervisor/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</title>
+    <url>/zh-tw/agent-plus-background-and-alerts/</url>
+    <content><![CDATA[<p>Claude Code Plus 1.13.0 和 Agent Plus 1.13.0（VS Code Marketplace 和 Open VSX 上釋出的版本）針對同時開著好幾個 Claude Code 對話的情況。一個在跑測試或構建，一個停在許可權提示上等你點 Yes，還有一個已經回完話，後臺的命令還在跑。</p>
+<p>Claude Code 自己的標籤頁在 Claude 處理訊息、還沒交回回覆時不畫任何狀態點，也不顯示後臺還有命令在跑；只剩後臺工作的對話會被 Claude Code 報成空閒（idle）。要知道哪個對話處在哪種狀態，只能一個個點進去看。</p>
+<p><a href="/claude-code-plus/">Claude Code Plus</a> 是給 Anthropic 的 Claude Code 擴充套件加功能的 VS Code 外掛，Agent Plus 是它依賴的公共外掛，提供 Conversations（會話列表）、通知和狀態列上等你的對話數。**標籤頁的圖示和標題、會話列表、Claude Code 面板的頁尾都會顯示這些狀態。**對話在等你時，面板會響一聲提示音；只有這個對話沒有在你正在用的窗口裡開啟時，右下角才會彈通知。</p>
+<h2 id="标签页和会话列表上的点"><a class="header-anchor" href="#标签页和会话列表上的点"></a>標籤頁和會話列表上的點</h2>
+<p>Claude Code 標籤頁圖示右上角的點只有四種樣子：實心綠點、綠環、紅點，或者沒有點。Agent Plus 的 <a href="/agent-plus-session-list/">Conversations（會話列表）</a>裡畫同樣的點，另外多一種紅環。“一輪”（turn）指 Claude 處理一條訊息、交回回覆的這一次。這條訊息可以是你發的，也可以是 Claude Code Plus 轉來的後臺工作訊息（見下文「後臺工作的結果會回到對話裡」）。</p>
+<table>
+<thead>
+<tr>
+<th>點</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>實心綠點</td>
+<td>一輪正在跑</td>
+</tr>
+<tr>
+<td>綠環</td>
+<td>這一輪結束了，後臺工作還在跑</td>
+</tr>
+<tr>
+<td>紅點</td>
+<td>在等你：許可權提示、選擇框，或 Work plan（工作計劃）裡、你最後一條訊息之後出現的問題</td>
+</tr>
+<tr>
+<td>紅環（只在會話列表裡）</td>
+<td>工作計劃裡有新問題，而一輪或後臺工作還在跑</td>
+</tr>
+<tr>
+<td>沒有點</td>
+<td>停了，什麼都沒在跑</td>
+</tr>
+</tbody>
+</table>
+<p>紅點還有一個來源：對話的 <a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>裡，你最後一條訊息之後出現了要你回答的問題。只要這時沒有一輪在跑，標籤頁上就是實心紅點，後臺工作還在跑也一樣；後臺工作還在跑時，會話列表畫的是紅環。</p>
+<p>Supervisor（主管）面板裡畫的是和標籤頁一樣的點。主管是替你照看其他對話的一個對話，在 Supervisor 面板裡勾選它管哪些對話；怎麼用見<a href="/agent-plus-supervisor/">主管</a>那篇。</p>
+<p>Claude Code 自己也畫點，規則不一樣：一輪在跑時不畫點，等許可權時畫藍點，有未讀回覆時畫橙點。Claude Code Plus 不用藍色，未讀回覆改用標題後面的信封表示，下一節講。</p>
+<p>綠環要解決的是另一件事：Claude Code 把只剩後臺工作的對話報成空閒（idle），看起來和做完了一樣。算作後臺工作的有三類：</p>
+<ul>
+<li>對話啟動的 <code>claude --bg</code> 會話（在後臺跑、不佔終端的 Claude Code 會話）和 <code>claude -p</code> worker（用 <code>claude -p</code> 啟動的 Claude Code 程序，跑完一個任務就退出）。</li>
+<li>Claude Code 在對話自己的程序裡跑的後臺命令、subagent、monitor 和 workflow。</li>
+<li>在 Linux 上，還有對話留在 Claude Code 外面繼續跑的命令（下文叫“脫離出去的命令”），例如用 <code>setsid nohup</code> 啟動的程式；Claude Code Plus 從 <code>/proc</code> 裡找到它們。</li>
+</ul>
+<p>上面第二項那些工作，Claude Code 從 2.1.326 起會在每一輪結束時報給 Claude Code Plus 的工作計劃外掛，外掛載入著時所有平臺都顯示綠環。沒有載入外掛，或者 Claude Code 版本更早，只有後臺命令能顯示綠環，而且只在 Linux 上。過載 VS Code 視窗會結束對話程序裡的這些工作，綠環也跟著消失。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/tab-strip.png" alt="三個 Claude Code 標籤頁：帶皇冠和綠環的主管、實心綠點表示一輪在跑、紅點表示在等你批准"></p>
+<p><img src="/assets/agent-plus-background-and-alerts/session-list-dots.png" alt="Agent Plus 會話列表裡同樣的點，未讀回覆的信封圖示和主管的皇冠"></p>
+<h2 id="信封和皇冠"><a class="header-anchor" href="#信封和皇冠"></a>信封和皇冠</h2>
+<p>對話有一條你還沒看的回覆時，標籤頁標題末尾會出現一個信封。這個對話一顯示出來，信封就消失。淺色主題裡的信封是單色的 ✉︎，因為彩色表情字型在淺色背景上會把信封畫成白色，看不清；深色主題裡是帶箭頭的彩色 📩。</p>
+<p>信封和圖示上的點互不相干。綠點加信封，說明對話已經回了一條，還在接著幹。Claude Code 自己只在什麼都沒在跑的時候才把回覆標成未讀。你沒在看這個對話時一輪結束了，後臺工作還在跑，這時是 Claude Code Plus 替它打上未讀標記，所以也會出現信封。</p>
+<p>Agent Plus 的會話列表在標題後面畫一個信封圖示。Supervisor 面板裡也一樣，標題太長時用省略號截短，信封始終看得見。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/tab-envelope-crown.png" alt="主管的標籤頁帶皇冠，另一個標籤頁有未讀回覆帶信封；兩個都還有後臺工作，所以都是綠環"></p>
+<p>主管的標籤頁標題後面有一個皇冠 👑，會話列表裡那一行也一樣，只是畫成圖示。主管有未讀回覆，信封就排在皇冠後面。不再管理任何對話了，皇冠就去掉。</p>
+<p>信封和皇冠不寫進對話儲存的標題，重新命名框裡也不出現。</p>
+<h2 id="页脚的-Agents-按钮"><a class="header-anchor" href="#页脚的-Agents-按钮"></a>頁尾的 Agents 按鈕</h2>
+<p>Claude Code 面板頁尾有個 Agents 按鈕，Claude Code 自己用它數 agent，點開就是 Agent map（下一節講）。Claude Code Plus 在原有的計數後面接上這個對話的後臺工作，一類一段，用 <code>·</code> 連起來，例如 <code>1 task · 1 worker</code>。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/agents-button.png" alt="一條後臺命令和一個 claude -p worker 在跑時，頁尾的 Agents 按鈕"></p>
+<table>
+<thead>
+<tr>
+<th>計數</th>
+<th>數的是什麼</th>
+<th>按鈕上的圓點會變綠嗎</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1 task</code></td>
+<td>Claude Code 的後臺命令：構建、測試、當定時器用的 <code>sleep</code></td>
+<td>會</td>
+</tr>
+<tr>
+<td><code>1 detached</code></td>
+<td>脫離出去的命令</td>
+<td>會</td>
+</tr>
+<tr>
+<td><code>1 timer</code></td>
+<td>定時提示：對話用 Claude Code 的定時任務設的定時器</td>
+<td>不會，到點之前什麼都沒在跑</td>
+</tr>
+<tr>
+<td><code>1 worker</code></td>
+<td><code>claude -p</code> worker</td>
+<td>會</td>
+</tr>
+<tr>
+<td><code>1 bg</code></td>
+<td>還在跑的 <code>claude --bg</code> 會話，其中有在等回答的寫成 <code>1 bg (1 waiting)</code></td>
+<td>會</td>
+</tr>
+<tr>
+<td><code>1 bg done</code></td>
+<td>只剩已經結束的 <code>claude --bg</code> 會話</td>
+<td>不會</td>
+</tr>
+</tbody>
+</table>
+<p>按鈕開頭有一個小圓點。只要對話還有後臺工作在跑，它就是綠的，Claude Code 自己的後臺 subagent 和 monitor 也算；全部結束後變灰。</p>
+<p>類別超過三個時，按鈕上只寫前兩類，其餘加起來寫成 <code>N more</code>（<code>1 detached · 2 timers · 3 more</code>），滑鼠停在按鈕上，提示裡會列出全部。這樣做是因為 Claude Code 的頁尾一行放不下時，會把按鈕上的文字換成圖示，而列出五類的文字在普通寬度的標籤頁裡放不下。</p>
+<p>不想讓按鈕數 <code>claude --bg</code> 會話，可以關掉設定 <code>claudeCodePlus.show.backgroundSessions</code>。</p>
+<h2 id="Agent-map：后台到底在跑什么"><a class="header-anchor" href="#Agent-map：后台到底在跑什么"></a>Agent map：後臺到底在跑什麼</h2>
+<p>點頁尾的 Agents 按鈕開啟 Agent map。最上面一行是對話本身，標題是 THIS CONVERSATION，它的點和這個對話標籤頁上的點是同一個。</p>
+<p>往下按類，每類後臺工作佔一節。順序是 Claude Code 自己的 SUBAGENTS 和 BACKGROUND TASKS，然後是脫離出去的命令、定時提示、<code>claude -p</code> 會話、<code>claude --bg</code> 會話。只有有內容的節才會出現，節標題上帶個數。每張卡片由一個點、一行標題和標題下面的一行說明組成，和 Claude Code 自己的卡片一樣。</p>
+<table>
+<thead>
+<tr>
+<th>類別</th>
+<th>卡片上寫什麼</th>
+<th>懸停或點開</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUBAGENTS（subagent）</td>
+<td>Claude Code 原有的一節：任務名、跑了多久</td>
+<td>點開是 Claude Code 自己的 agent 詳情</td>
+</tr>
+<tr>
+<td>BACKGROUND TASKS（後臺任務）</td>
+<td>Claude Code 原有的一節：命令的說明；<code>shell</code> 和跑了多久</td>
+<td>Claude Code 自己的詳情</td>
+</tr>
+<tr>
+<td>DETACHED COMMANDS（脫離出去的命令，只在 Linux）</td>
+<td>程式名加上能認出它的那個引數；PID、開始時間、跑了多久</td>
+<td>懸停看完整命令列</td>
+</tr>
+<tr>
+<td>SCHEDULED PROMPTS（定時提示）</td>
+<td>提示的第一行；什麼時候觸發、上次什麼時候觸發</td>
+<td>點開看完整提示</td>
+</tr>
+<tr>
+<td><code>claude -p</code> SESSIONS（worker）</td>
+<td>worker 的名字；PID、開始時間、跑了多久</td>
+<td>懸停看會話 ID 和狀態</td>
+</tr>
+<tr>
+<td><code>claude --bg</code> SESSIONS</td>
+<td>名字和狀態</td>
+<td>點開看它在等什麼、結果，以及 <code>claude attach &lt;id&gt;</code> 和 <code>claude logs &lt;id&gt;</code> 兩條命令</td>
+</tr>
+</tbody>
+</table>
+<p>脫離出去的命令的卡片標題像 <code>perl -e ... cache-relay:demo</code> 這樣，不放整條命令列。對話啟動的 <code>claude -p</code> worker 留下的命令也算在這裡，worker 已經結束也一樣。這種卡片上寫 <code>by worker</code> 加 worker 會話 ID 的前 8 個字元。</p>
+<p>定時提示卡片的第二行形如 <code>every 20 min · last fired 7 min ago</code>，或 <code>daily at 9:30 · never fired</code>。</p>
+<p>在 Linux 上，即使 <code>claude -p</code> worker 從沒列印過自己的會話 ID，Claude Code Plus 也能認出它：對話用來啟動 worker 的那條命令底下有個 <code>claude</code> 程序，Claude Code Plus 讀的是這個程序的會話記錄。認出之後，啟動它的那條命令不再列進 DETACHED COMMANDS。其他系統上，只有啟動它的命令列印了會話 ID，worker 才會顯示。</p>
+<p><code>claude --bg</code> 會話卡片上的點，用的是 Claude Code 給同一狀態的 agent 的顏色。會話結束後卡片還留著，點開仍然能看到結果。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/agent-map.png" alt="列出各類後臺工作的 Agent map"></p>
+<p><img src="/assets/agent-plus-background-and-alerts/agent-map-bg-session.png" alt="在 Agent map 裡點開一個已經結束的 claude --bg 會話：結果，以及 attach 和 logs 兩條命令"></p>
+<h2 id="后台工作的结果会回到对话里"><a class="header-anchor" href="#后台工作的结果会回到对话里"></a>後臺工作的結果會回到對話裡</h2>
+<p>對話會收到它啟動的 <code>claude --bg</code> 會話的結果、錯誤或問題，觸發的情形是會話完成、失敗、被停掉、死掉，或者停下來等一個回答。收訊息的是對話，不是你。這時正空閒的話，會自己開始新的一輪。對話自己停掉的會話不發訊息。</p>
+<p>脫離出去的命令停止時，Claude Code Plus 也會給啟動它的對話發一條訊息。這條訊息裡沒有退出碼，因為拿不到。</p>
+<p>這兩種訊息都是寫進 Claude 上下文的文字，所以受 token 模式管：模式在 Agent Plus 狀態列上的 token 模式條目裡選，由它決定 <a href="/claude-code-plus/">Claude Code Plus</a> 的哪些功能可以這樣寫進去。模式是 <code>All features</code>（預設）時，兩種訊息都會發；選了 <code>Custom</code>，要開啟設定 <code>claudeCodePlus.detachedEndNotices</code> 才發。<code>claude --bg</code> 會話結束的訊息在原生 Windows 上沒有。</p>
+<h2 id="对话在等你的时候"><a class="header-anchor" href="#对话在等你的时候"></a>對話在等你的時候</h2>
+<p>對話等你的時候，狀態列會計數，面板會響一聲。如果有焦點的窗口裡沒開啟這個對話，右下角還會彈一條通知。這裡的“有焦點的視窗”，就是你此刻在敲鍵盤的那個 VS Code 視窗。</p>
+<p>分界看的是對話是不是在有焦點的窗口裡開啟，不看它的標籤頁在不在最前面。同一個窗口裡放在後臺標籤頁的對話不彈通知：你已經在能回答它的窗口裡了，標籤頁上的點是紅的，狀態列也照樣計數。通知和計數管的範圍不一樣：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>什麼時候有</th>
+<th>不包括</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>右下角的通知</td>
+<td>對話開始等你；或者停下來、留著你沒看的回覆滿 5 秒</td>
+<td>你正在用的窗口裡已經顯示著的對話</td>
+</tr>
+<tr>
+<td>狀態列的計數</td>
+<td>對話在等你批准或回答，包括計劃裡的新問題；你眼前的這個也算</td>
+<td>只留著未讀回覆、已經停了的對話</td>
+</tr>
+</tbody>
+</table>
+<h3 id="右下角的通知"><a class="header-anchor" href="#右下角的通知"></a>右下角的通知</h3>
+<p>本機任何一個 VS Code 窗口裡的對話都算，Agent Plus 會在有焦點的視窗右下角彈一條 VS Code 通知，帶 <code>Open</code> 和 <code>Dismiss</code> 兩個按鈕。<code>Open</code> 會把那個對話和顯示它的視窗一起帶到前面。</p>
+<p>每條通知開頭帶著方括號裡的時間，例如 <code>[18:28]</code>，按你這臺電腦的時區寫。時間後面是對話標題，再後面說明它在等什麼：</p>
+<ul>
+<li><code>&quot;Deploy the staging stack&quot; is waiting for you to approve Bash.</code>：等你批准某個工具</li>
+<li><code>has a question for you.</code>：有問題要問你</li>
+<li><code>has a plan for you to review.</code>：有計劃等你看</li>
+<li><code>is waiting for you to choose.</code>：Claude Code 的 auto 模式下等你選 <code>Continue</code> 或 <code>Stop</code></li>
+<li><code>&quot;&lt;标题&gt;&quot; finished.</code>：停下來了，留著一條未讀回覆</li>
+</ul>
+<p>所有 VS Code 視窗都沒有焦點時（比如你切去了瀏覽器），到達的通知先攢著，等某個視窗重新拿到焦點，每個對話各彈一條，寫的是事情發生的時間。Agent Plus 1.13.0 不彈系統通知。</p>
+<p>視窗之間通過家目錄裡的一個資料夾共享這些通知，所以只在同一臺機器的視窗之間有效。用 Remote-SSH 連到另一臺機器的視窗，只能收到那臺機器上其他視窗的通知。</p>
+<p>Claude Code 自己的通知原本只在對話所在的窗口裡出現。Agent Plus 彈了通知，Claude Code 就不再對同一次等待另彈；視窗處於 Restricted Mode，或 Agent Plus 版本太舊時，Claude Code 自己的通知會回來。</p>
+<p>三個設定管這些通知：</p>
+<ul>
+<li><code>agentPlus.notifications.enabled</code>：總開關。關掉它或 <code>agentPlus.notifications.waiting</code>，Claude Code 自己的通知會回來。</li>
+<li><code>agentPlus.notifications.finished</code>：管未讀回覆的通知。</li>
+<li><code>agentPlus.notifications.waiting</code>：管等你批准或回答的通知。</li>
+</ul>
+<p>關掉它們，等你的對話照樣計數。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/wait-notices.png" alt="視窗重新拿到焦點後補彈的兩條 Agent Plus 通知，下面是狀態列的計數"></p>
+<h3 id="状态栏的计数"><a class="header-anchor" href="#状态栏的计数"></a>狀態列的計數</h3>
+<p>狀態列上 Agent Plus 的 Conversations 條目，在有對話等你時寫 <code>N conversations need you</code>。否則寫正在跑的對話個數，形如 <code>Conversations M</code>。</p>
+<p>本機所有 VS Code 窗口裡，每個對話只算一次，你眼前的這個也算。</p>
+<p>點這個條目，從列表裡挑一個要開啟的對話：等你的，或者停下來留著未讀回覆的。命令 <code>Agent Plus: Show the Conversations That Need You</code> 開啟同一個列表。</p>
+<h3 id="提示音"><a class="header-anchor" href="#提示音"></a>提示音</h3>
+<p>一輪結束、Claude 請求許可權、Claude 問你問題，各響一種短音。三種音靠音形區分，不看螢幕也聽得出是哪一種。其中等許可權最要緊：你不動它，它就不會再往下走。</p>
+<p>聲音在顯示面板的那臺電腦上播放，所以 VS Code 連著遠端主機時，也是在你自己的電腦上響。聲音是現場合成的，外掛裡不帶音訊檔案。面板頁尾有一個靜音按鈕，靜音的設定在過載視窗之後還保留。</p>
+<h2 id="Codex-Plus-和-OpenCode-Agent-Plus"><a class="header-anchor" href="#Codex-Plus-和-OpenCode-Agent-Plus"></a>Codex Plus 和 OpenCode Agent Plus</h2>
+<p>和 Claude Code Plus 一樣，<a href="/codex-plus/">Codex Plus</a> 和 <a href="/opencode-agent-plus/">OpenCode Agent Plus</a> 也用標籤頁圖示上的點表示對話在做什麼，用信封標未讀回覆。</p>
+<table>
+<thead>
+<tr>
+<th>外掛</th>
+<th>後臺工作的入口</th>
+<th>點開後</th>
+<th>提示音開關</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code Plus 1.13.0</td>
+<td>面板頁尾的 Agents 按鈕</td>
+<td>Agent map 對話方塊，按類列出</td>
+<td>頁尾的靜音按鈕</td>
+</tr>
+<tr>
+<td>Codex Plus 1.10.0</td>
+<td>訊息框工具欄裡的膠囊形按鈕</td>
+<td>Agent map 對話方塊，列出對話和留著在跑的工作</td>
+<td>工具欄裡資訊按鈕旁的音符按鈕</td>
+</tr>
+<tr>
+<td>OpenCode Agent Plus 1.6.0</td>
+<td>輸入框下面帶綠點的膠囊形按鈕</td>
+<td>在輸入框上方展開一個列表</td>
+<td>Send 旁的音符按鈕</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/assets/agent-plus-background-and-alerts/codex-plus-agent-map.png" alt="Codex Plus：Agent map 是訊息框工具欄裡的膠囊按鈕"></p>
+<p><img src="/assets/agent-plus-background-and-alerts/opencode-background-list.png" alt="OpenCode Agent Plus：輸入框下面的膠囊按鈕開啟後臺工作列表"></p>
+<p>Codex Plus 裡，標籤頁圖示上的點和會話列表裡那一行的點一樣。Agent map 按鈕只在對話有 sub-agent 或 wake-up（模型給自己設的定時喚醒），或者對話啟動的工作還在跑時才出現。</p>
+<p>提示音也是那三種。Codex 等你批准時，Agent Plus 會彈一條 Codex 自己不彈的 VS Code 通知。</p>
+<p>OpenCode Agent Plus 的標籤頁圖示上有綠點、紅點和綠環。它沒有 Agent map 對話方塊；輸入框下面的膠囊形按鈕直接顯示正在跑的 subagent 和後臺命令的數量，例如 <code>1 subagent, 1 command running</code>。在 Linux 上，脫離出去的命令和 <code>opencode run</code>（OpenCode 不進終端介面、跑一次提示的命令）也算在裡面。它的提示音裡，請求許可權是三個音；一輪結束和問問題都是兩個音，前者上行，後者下行。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li>後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</li>
+<li><a href="/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-background-and-alerts/">https://xnerv.wang/agent-plus-background-and-alerts/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</title>
+    <url>/zh-tw/agent-plus-session-list/</url>
+    <content><![CDATA[<p>同時用 Claude Code、Codex、OpenCode 裡的幾個，對話會散在各家外掛各自的列表裡。對話一多，想找某一個就得在幾處來回翻，想看哪個還在跑、哪個在等你回答，也得這樣翻。Agent Plus 的 Conversations（會話列表）把這個工作區裡各家 agent 的對話（裝了 Claude Code Plus、Codex Plus 或 OpenCode Agent Plus 的那幾家，裝哪個都會順帶裝上 Agent Plus）放進 VS Code 側欄的同一個列表。</p>
+<p><img src="/assets/agent-plus-session-list/overview.png" alt="左邊是會話列表，右邊編輯器裡開著一個 Claude Code 對話"></p>
+<p>每行開頭是所屬 agent 的圖示。在列表裡能給對話分組、置頂、改標題顏色，還有搜尋和按 agent 篩選。這裡的置頂是防止對話被自動歸檔和刪除（見「最近關閉和已歸檔」），不改變排序。</p>
+<p>單獨裝 Agent Plus 什麼也不做。這篇按 Agent Plus 1.13.0 講，截圖用的是 Claude Code Plus 1.13.0 和 OpenCode Agent Plus 1.6.0，Codex 的對話由 Codex Plus 1.10.0 接入。</p>
+<h2 id="装好之后在哪、列哪些对话"><a class="header-anchor" href="#装好之后在哪、列哪些对话"></a>裝好之後在哪、列哪些對話</h2>
+<p>裝好之後，活動欄上會多一個單獨的圖示，滑鼠懸停顯示 Agent Plus - Conversations，點它會在側欄裡開啟會話列表，就是開頭那張截圖左邊的一欄。別和 Claude Code 自帶的會話列表搞混，那個有它自己的圖示，而且可以關掉。Agent Plus 的列表只列當前視窗工作區裡的對話，最上面還有一塊各 agent 的用量（見本節末尾的表）。</p>
+<p>一個對話算不算當前工作區的，三個 agent 的判斷規則不一樣：</p>
+<table>
+<thead>
+<tr>
+<th>agent</th>
+<th>算作當前工作區的對話</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>在視窗的第一個資料夾（資源管理器裡排在最上面的那個）本身開始的對話（在它的子資料夾裡開始的不算），以及 Claude Code 為這個資料夾建的 worktree（同一個 git 倉庫檢出的另一份工作目錄）裡的對話</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>工作目錄是任一工作區資料夾或其下層目錄的對話，以及工作區資料夾所在 git 倉庫的其他 worktree 裡的對話</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>在工作區各資料夾及其子資料夾裡開始的對話，以及工作區資料夾所在 git 倉庫的其他 worktree 裡的對話（包括 OpenCode 在自己資料目錄下建的 worktree）</td>
+</tr>
+</tbody>
+</table>
+<p>預設不顯示三類對話：</p>
+<ul>
+<li>後臺執行，比如用 <code>claude --bg</code>、<code>claude -p</code>、<code>opencode run</code> 這類命令啟動的會話</li>
+<li>子 agent（由某個對話啟動的 agent）的會話</li>
+<li>還沒有訊息的空對話</li>
+</ul>
+<p>把 <code>agentPlus.sessions.hideBackground</code> 關掉，它們就會出現在列表裡，子 agent 的會話縮排顯示在啟動它的那個對話下面。</p>
+<p>Claude Code 自帶會話列表裡的對話，除了自帶列表 Web 頁簽下的雲端會話，Agent Plus 的列表裡都有，所以自帶的那個可以去掉：開啟 <code>claudeCodePlus.hideOfficialSessionList</code>，它和它的活動欄圖示都會被去掉。第一次在 Agent Plus 的列表裡看到 Claude Code 對話時，列表上方也會問你一次要不要隱藏自帶的那個。對話頂部的 Session history（會話歷史）不會被隱藏。</p>
+<p>Claude Code 會按自己的 <code>cleanupPeriodDays</code> 設定自動清理舊的對話記錄。用著 Agent Plus 的會話列表時，Claude Code Plus 會讓列表裡還留著的對話躲過清理，做法是把這些記錄檔案的修改時間往後挪。</p>
+<p>列表最上面是 Account &amp; usage（賬號與用量）區塊，每個 agent 一塊，預設是摺疊的：</p>
+<table>
+<thead>
+<tr>
+<th>區塊</th>
+<th>顯示什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>本視窗最近一次在前臺、現在還開著的那個對話（塊裡寫著它的標題）的估算花費、API 呼叫時間、對話開始到現在過了多久，以及改動的行數</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>登入方式、各項限額用了多少和什麼時候重置，以及今天、累計和最近看過的那個 Codex 對話的 token 數</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>前臺那個 OpenCode 對話的 provider（模型服務商）、模型、花費、token 數，以及當天所有 OpenCode 對話的總花費</td>
+</tr>
+</tbody>
+</table>
+<h2 id="一行能看出什么"><a class="header-anchor" href="#一行能看出什么"></a>一行能看出什麼</h2>
+<p>開著好幾個對話的時候，不用挨個點開，掃一眼列表就知道哪個還在跑、哪個停下來等你批許可權，已經回完的也能看出來。主要看行首的豎條、agent 圖示右上角的狀態點和標題後面的信封。</p>
+<table>
+<thead>
+<tr>
+<th>標記</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>行首的實心藍豎條</td>
+<td>在本視窗開著</td>
+</tr>
+<tr>
+<td>行首隻有輪廓的藍豎條，整行變暗</td>
+<td>在別處開著：另一個 VS Code 視窗（行尾有視窗圖示），或者終端、<code>claude --bg</code>、Claude Desktop 等（行尾有終端圖示）</td>
+</tr>
+<tr>
+<td>行首的實心灰豎條</td>
+<td>最近在本視窗關掉的（見「最近關閉和已歸檔」）</td>
+</tr>
+<tr>
+<td>沒有豎條</td>
+<td>哪裡都沒開</td>
+</tr>
+<tr>
+<td>圖示右上角的實心綠點</td>
+<td>這輪正在跑：agent 正在處理你最近發的那條訊息</td>
+</tr>
+<tr>
+<td>圖示右上角的綠環</td>
+<td>這輪結束了，只剩後臺工作在跑（比如放到後臺的命令、子 agent）</td>
+</tr>
+<tr>
+<td>圖示右上角的紅點</td>
+<td>在等你：許可權請求、選擇題、問答表單、要你審的計劃，或者工作計劃（Work plan，見<a href="/agent-plus-work-plan/">工作計劃</a>一文）裡有一個問題是在你最後一條訊息之後提出的</td>
+</tr>
+<tr>
+<td>圖示右上角的紅環</td>
+<td>工作計劃裡有問題在等你，但這輪還在跑</td>
+</tr>
+<tr>
+<td>圖示右上角沒有點</td>
+<td>停著</td>
+</tr>
+<tr>
+<td>標題後面的信封</td>
+<td>有一條你還沒看的回覆</td>
+</tr>
+<tr>
+<td>行尾最後一條訊息時間前面的圖釘</td>
+<td>置頂的對話</td>
+</tr>
+</tbody>
+</table>
+<p>對話在前臺停留約 1.5 秒後，信封就消失，算你看過了。想手動改，右鍵點列表裡的這一行，選單裡有 Mark as Unread / Mark as Read（標為未讀 / 標為已讀）。</p>
+<p>行尾顯示最後一條訊息距今多久，寫成 now、5m、3h、2d 這樣。</p>
+<p>滑鼠在一行上停約 0.6 秒，彈出的說明框裡有這幾項：哪個 agent、所在分割槽（哪個分組，或者沒分組時的 Ungrouped）、Session ID（會話 ID）、開始時間、最後活動時間（Claude Code 對話就是最後一條訊息的時間）、狀態點的意思，以及它在哪裡開著。</p>
+<p><img src="/assets/agent-plus-session-list/hover.png" alt="會話列表裡一行的懸停說明框，這行是紅點，計劃裡有一個問題在等回答"></p>
+<p>懸停時，行尾的時間會換成三個按鈕：Pin、Rename、Archive，分別用來置頂、重新命名和歸檔；已置頂的行上，Pin 會換成 Unpin。</p>
+<p>單擊一行開啟對話。對話在另一個 VS Code 視窗開著時，單擊會把那個視窗帶到前面，不會在這裡再開一份；在終端或別的程式裡開著時，會提示先在那邊關掉，免得兩個程式同時寫同一個對話。</p>
+<h2 id="排序为什么这样排"><a class="header-anchor" href="#排序为什么这样排"></a>排序為什麼這樣排</h2>
+<p>在每個分組裡，開著的對話排在前面，按最後一條訊息所在的 15 分鐘時段（從每小時的 :00、:15、:30、:45 開始）排，新的時段在前。同一個時段裡來了新訊息，行不會動。置頂和正在執行都不改變位置。</p>
+<p>每個分組裡都按下面的順序排，沒分組的對話所在的 Ungrouped 也一樣（分組後面講）：</p>
+<ol>
+<li>開著的行在最前面，也就是藍色豎條的行，本視窗開著的和在別處開著的都算。新訊息落到更晚的時段，行才會移到那個時段的最上面。</li>
+<li>沒開著的行（包括灰色豎條的）排在開著的行後面，按最後一條訊息的時間倒序。</li>
+</ol>
+<p>開著的行不直接按訊息時間排，是因為幾個對話同時在跑的時候，每來一條訊息就重排一次，列表會一直跳。</p>
+<p>滑鼠在列表上、列表的選單開著，或者正用方向鍵選著某一行的時候，行保持當前的順序不動，免得你正要點的行從滑鼠下面跑走。這幾種情況都結束後，列表才按新順序重畫。</p>
+<h2 id="分组"><a class="header-anchor" href="#分组"></a>分組</h2>
+<p>分組就是會話列表裡一個個可以摺疊的分割槽，標題是分組名。不在任何分組裡的對話放在 Ungrouped（未分組）分割槽。分組跟著專案走（專案怎麼算見本節末尾），同一個專案在本機的各個視窗看到的是同一套。</p>
+<p>新建分組有三個入口：</p>
+<ul>
+<li>檢視標題欄的 <code>…</code> 選單裡選 New Group。</li>
+<li>右鍵一行，選 New Group from Conversation，用這一行或選中的幾行建一個新組。</li>
+<li>右鍵分組標題，選 New Group。</li>
+</ul>
+<p>新組一開始叫 “New group”，建好後名字直接進入編輯狀態，打字就能改，回車確定。分組最多 100 個，分組名最長 100 個字元。</p>
+<p>把對話放進分組，可以右鍵選 Add to Group，子選單裡列出各個分組；也可以把行拖到某個分組上。拖到組裡任意一行上和拖到分組標題上效果一樣，不用瞄著標題拖。拖到 Ungrouped 上就移出了分組，右鍵選單裡也有 Remove from Group。</p>
+<p>一次要動好幾行，先多選：按住 <code>Ctrl</code> 單擊逐個加選（macOS 上按 <code>Cmd</code>），按住 <code>Shift</code> 單擊選一段。選中以後右鍵，選單作用於所有選中的行，選單項也會跟著變，比如選了 3 行，置頂那一項會寫成 “Pin 3 Conversations”。拖動時選中的行一起拖。</p>
+<p>右鍵分組標題，選單裡有：</p>
+<ul>
+<li>New Conversation in This Group：在這個組裡新建對話，子選單裡選 agent</li>
+<li>Rename Group：改分組名</li>
+<li>Move Up、Move Down：上移、下移這個分組</li>
+<li>Delete Group：刪除分組，裡面的對話回到 Ungrouped</li>
+</ul>
+<p><img src="/assets/agent-plus-session-list/group-menu.png" alt="右鍵點分組標題彈出的選單"></p>
+<p>分組、置頂、顏色、歸檔、未讀這些記錄都按專案儲存在本機。專案指視窗開啟的已儲存工作區檔案，沒有的話就是第一個資料夾。</p>
+<h2 id="右键菜单：置顶、标题颜色和其他操作"><a class="header-anchor" href="#右键菜单：置顶、标题颜色和其他操作"></a>右鍵選單：置頂、標題顏色和其他操作</h2>
+<p>右鍵選單裡的 Pin（置頂）讓對話不會被自動歸檔或自動刪除，Title Color（標題顏色）給對話標題換顏色，其餘是開啟、改名、歸檔之類的常規操作。</p>
+<p>置頂有兩個入口：滑鼠懸停在行上時出現的 Pin 按鈕，和右鍵選單裡的 Pin。自動歸檔是把很久沒動的對話移進列表最下面的 Archived（已歸檔）分割槽，對話還在，也還能開啟；自動刪除只針對已經歸檔了很久的對話。兩套規則的細節在「最近關閉和已歸檔」一節。</p>
+<p>置頂只是保護，不會把行挪到前面；想把置頂的對話單獨列出來，用頂部的 Pinned 篩選。</p>
+<p>Title Color 的子選單是 Default 加八種顏色：Red、Blue、Green、Yellow、Purple、Orange、Pink、Cyan。每項前面有色塊，當前用的那個打勾，選 Default 回到預設顏色。顏色不是寫死的，跟著 VS Code 主題裡的圖表顏色走，只有 Pink 和 Cyan 用終端顏色。</p>
+<p><img src="/assets/agent-plus-session-list/row-menu.png" alt="列表裡一行的右鍵選單已開啟，Title Color 子選單展開"></p>
+<p>選單裡其餘的項，各家對話基本都有：</p>
+<ul>
+<li>Open in Tab / Open in Sidebar：分別在標籤頁和側欄裡開啟，兩項都只在對話沒在本視窗開著時出現；OpenCode 對話只有 Open in Tab。</li>
+<li>Rename：改名。</li>
+<li>Mark as Unread / Mark as Read：標成未讀或已讀，信封標記的含義見「一行能看出什麼」。</li>
+<li>Make Temporary...：改成臨時對話，只對在本視窗開著的對話有（見「新建對話」）。</li>
+<li>Archive：手動歸檔，對話進 Archived 分割槽。已歸檔的對話還有 Unarchive（取消歸檔）和 Delete...（刪除）。</li>
+</ul>
+<h2 id="筛选和搜索"><a class="header-anchor" href="#筛选和搜索"></a>篩選和搜尋</h2>
+<p>對話多了，翻著找很慢。</p>
+<p>列表頂部有一排按鈕，每個後面帶一個數，點哪個就只留下對應的行；再點一次當前這個，回到 All。</p>
+<ul>
+<li>All：不篩選。</li>
+<li>Open：在本視窗開著的對話。</li>
+<li>Running：正在跑的對話。一輪還沒跑完，或者有後臺工作在做，都算。</li>
+<li>Needs you（等你處理）：狀態點是紅點或紅環的行。</li>
+<li>Pinned：置頂的對話。</li>
+</ul>
+<p>Needs you 後面的數，和活動欄上這個列表圖示的角標是同一個數，只算這個視窗所在專案裡的紅色行。側欄切到別的檢視時，看角標就知道有幾個對話在等你。</p>
+<p>只想看某一家的對話，點檢視標題欄的漏斗按鈕，會彈出一個勾選選單，列著已安裝的 agent。取消勾選哪個，列表裡就不顯示那個 agent 的對話。</p>
+<p>要搜尋，點檢視標題欄的放大鏡，或者直接在列表裡打字。搜的是對話標題和對話所在資料夾的 git 分支名，不分大小寫；輸入至少 4 個字元且不含空格時，會話 ID 的一部分也會匹配。標題裡匹配的部分會高亮。搜尋只是縮小列表裡顯示的行，和篩選按鈕、agent 篩選疊加生效。</p>
+<p><img src="/assets/agent-plus-session-list/search.png" alt="搜尋框裡輸入了 budget，匹配的標題高亮"></p>
+<p>用鍵盤的話：</p>
+<ul>
+<li>搜尋框裡，<code>Enter</code> 開啟第一個結果，<code>↓</code> 進入列表。<code>Esc</code> 先清空搜尋詞，再按一次關掉搜尋框。</li>
+<li>列表裡，<code>↑</code> 和 <code>↓</code> 在行之間移動，<code>Enter</code> 開啟，<code>F2</code> 改名，<code>Shift+F10</code> 或鍵盤上的選單鍵開啟右鍵選單。</li>
+</ul>
+<p>列表之外還有一個入口：命令 <code>Agent Plus: Find Conversation by Title or ID...</code>，側欄沒開啟也能用。在命令面板裡執行它，會彈出一個選擇框，按標題、分支或至少 4 個字元的會話 ID 找對話，選中就開啟。搜的範圍是所有 agent 的對話，已歸檔的也在，標著 archived。頂部篩選按鈕和 agent 篩選不影響它。</p>
+<h2 id="最近关闭和已归档"><a class="header-anchor" href="#最近关闭和已归档"></a>最近關閉和已歸檔</h2>
+<p>在當前視窗關掉的對話會進 Recently closed（最近關閉）分割槽，可以重開。不用的對話可以歸檔，放進列表最下面的 Archived；長期沒動的會自動歸檔，再過一段時間自動從磁碟上刪掉（期限和起算點見下文）。</p>
+<p>Recently closed 裡新關的在前，預設最多 10 個（可以改，見後面的設定表）。每行帶一個時間，表示關掉多久了，寫成 <code>closed 5m</code> 這樣。這些對話同時還在原來的分組或 Ungrouped 裡，帶灰色豎條，所以 Recently closed 只是多列了一份，對話本身沒有挪位置。臨時對話（見後面的「新建對話」）關掉後不進 Recently closed。</p>
+<p>重開最近關掉的那個對話，按 <code>Ctrl+Shift+T</code>（macOS 上是 <code>Cmd+Shift+T</code>）。它會在原來所在的位置（標籤頁或側欄）開啟。沒有可重開的對話時，這個鍵還是 VS Code 原來的用法，重開最近關掉的編輯器。檢視標題欄的 … 選單裡也有 Reopen Closed Conversation。</p>
+<p>懸停時出現的歸檔按鈕，或者右鍵選 Archive，都能把對話移進 Archived；在 Archived 裡點 Unarchive，它回到 Ungrouped。歸檔不刪除對話，但會把它移出原來的分組，同時取消置頂。</p>
+<p><img src="/assets/agent-plus-session-list/closed-archived.png" alt="Recently closed 和 Archived 兩個分割槽都展開的會話列表"></p>
+<p>不想一個個手動歸檔也行：預設 14 天沒有活動（從懸停說明裡的最後活動時間算起）的對話會自動歸檔。這幾種不會被自動歸檔：開著的（本視窗或別處）、在跑的、在等你的、有未讀回覆的、放進分組的，還有置頂的（置頂見前面講右鍵選單的一節）。</p>
+<p>歸檔之後預設再過 90 天，對話會從磁碟上刪掉，起算點是歸檔時間和最後一條訊息的時間裡較晚的那個。還帶著置頂的（在列表裡手動歸檔會取消置頂，但在早期版本的 Claude Code Plus 裡已經歸檔又置頂的對話，出現在 Archived 裡時仍帶著置頂）、開著的（本視窗或別處）、在跑的對話也不會被刪。</p>
+<p>天數和數量都能改，自動刪除也能關掉：</p>
+<table>
+<thead>
+<tr>
+<th>設定</th>
+<th>預設值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agentPlus.sessions.archiveAfterDays</code></td>
+<td>14 天</td>
+<td>沒有活動超過這個天數就自動歸檔，0 關閉自動歸檔</td>
+</tr>
+<tr>
+<td><code>agentPlus.sessions.deleteArchived</code></td>
+<td>開</td>
+<td>關掉後不再自動刪除歸檔的對話</td>
+</tr>
+<tr>
+<td><code>agentPlus.sessions.deleteAfterDays</code></td>
+<td>90 天</td>
+<td>歸檔的對話再過這麼多天從磁碟上刪掉</td>
+</tr>
+<tr>
+<td><code>agentPlus.sessions.recentlyClosed</code></td>
+<td>10 個</td>
+<td>Recently closed 最多列幾個，0 隱藏這個分割槽</td>
+</tr>
+</tbody>
+</table>
+<p>要刪對話，只能刪已歸檔的（臨時對話另有自己的刪法，見「新建對話」裡的「臨時對話」）：在 Archived 裡右鍵選 Delete...，會彈出確認框，列出要刪的內容，並寫著 <code>This cannot be undone.</code>（刪了不能恢復）。</p>
+<p>對話裡的 agent 不能刪對話，不論是它自己所在的還是別的對話。</p>
+<h2 id="新建对话"><a class="header-anchor" href="#新建对话"></a>新建對話</h2>
+<p>列表頂部的 New 欄用來新建對話：選用哪個 agent，開在標籤頁還是側欄（OpenCode 的對話只能開在標籤頁）。按下最右邊的沙漏按鈕後，從 New 欄開的下一個對話是臨時對話，關掉以後過一段時間會自動刪（見下文「臨時對話」）。</p>
+<p>New 欄最左邊是 agent 圖示按鈕，點它彈出的選單裡列著所有能新建對話的 agent，當前選中的那項打勾；選好後 New 欄會記住選的是哪個。比如同時裝了 Claude Code Plus 和 OpenCode Agent Plus 時，選單裡有 Claude Code 和 OpenCode Agent Plus 兩項。</p>
+<p><img src="/assets/agent-plus-session-list/opencode-new-bar.png" alt="New 欄的 agent 選單，列著 Claude Code 和 OpenCode Agent Plus"></p>
+<p>New 欄中間是 New in tab（在新標籤頁裡開）和 New in sidebar（在側欄裡開），上次用的那個用按鈕顏色突出。選了 OpenCode Agent Plus 時，New in sidebar 是灰的。</p>
+<h3 id="临时对话"><a class="header-anchor" href="#临时对话"></a>臨時對話</h3>
+<p>臨時對話適合隨手問一句、不想留記錄的時候用。先按下沙漏，再點 New in tab，開出來的對話就是臨時的（Claude Code 和 OpenCode 的臨時對話都只能開在標籤頁裡，所以選這兩家時，按下沙漏後 New in sidebar 是灰的）；沙漏隨後自動彈起，要再開一個得重新按。臨時對話不進列表，標籤頁標題前面有一個沙漏。</p>
+<p>關掉臨時對話之後，會等一段時間再刪，時長由 <code>agentPlus.temporaryConversations.deleteAfterMinutes</code> 設定，單位是分鐘，預設 10。關掉時彈出的通知裡可以選 Keep（留下）或 Delete Now（立刻刪）；選 Keep，它就成了普通對話，出現在列表裡。刪除時只刪這個對話的記錄、agent 為它存的其他資料（比如 Claude Code 回退改動用的檔案檢查點和子 agent 記錄）和它的工作計劃，專案檔案不動。</p>
+<p>已經在聊、並且在本視窗開著的對話也能改成臨時的：右鍵選 Make Temporary...（設為臨時），確認後它就離開列表。命令 <code>Agent Plus: New Temporary Conversation</code> 也能開臨時對話。</p>
+<h2 id="OpenCode-对话的不同之处"><a class="header-anchor" href="#OpenCode-对话的不同之处"></a>OpenCode 對話的不同之處</h2>
+<p>OpenCode 的對話和 Claude Code 的對話放在同一個列表裡，前面講過的分組、置頂、顏色、歸檔、搜尋，用法都一樣。</p>
+<p>OpenCode 的對話只能在編輯器標籤頁裡開啟，所以右鍵選單裡沒有 Open in Sidebar（新建對話時也是這樣，見「新建對話」一節）。選單裡多一項 Fork Conversation（分叉對話），在 Archive 上面：把整個對話複製到一個新標籤頁。</p>
+<p><img src="/assets/agent-plus-session-list/opencode-menu.png" alt="列表裡有幾條 OpenCode 的對話，其中一條的右鍵選單開著：沒有 Open in Sidebar，Archive 上面是 Fork Conversation"></p>
+<p>在列表裡給對話改名，要用 OpenCode 2 才行。</p>
+<p>在 OpenCode 自己的終端介面裡開著的對話，或者 <code>opencode run</code> 正在跑的對話，也算“在別處開著”：列表裡對應的行會變暗，行首帶輪廓豎條，懸停說明裡寫著終端、資料夾和程序。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li>會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</li>
+<li><a href="/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-session-list/">https://xnerv.wang/agent-plus-session-list/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>工作計劃：長對話不丟主線，各對話的問題集中回答</title>
+    <url>/zh-tw/agent-plus-work-plan/</url>
+    <content><![CDATA[<p>本文講的是 Claude Code Plus 1.13.0、Agent Plus 1.13.0 和 OpenCode Agent Plus 1.6.0 裡的 Work plan（工作計劃）。</p>
+<p>長對話會一路岔開。比如你要加按類別的月度預算，做著發現得先定預算存成什麼樣，它又引出一個問題：每個類別一個金額管所有月份，還是每個月分別設一個金額。等這個問題答完，主線已經看不見了。幾個對話同時在等你，你也不知道先答哪個。</p>
+<p>Claude Code Plus 給 Claude 一份工作計劃，你中途換話題，或者早先的回合被壓縮成摘要，沒做完的事也不會丟。每個對話各有一份計劃，裡面每件事佔一行，並標著狀態。Agent Plus 是 Claude Code Plus、Codex Plus 和 OpenCode Agent Plus 共用的擴充套件，裝其中任何一個時 VS Code 會一併裝上它；它把計劃畫在三處：</p>
+<ul>
+<li>對話輸入框正上方的計劃條</li>
+<li>側欄裡的 Work plan 檢視</li>
+<li>VS Code 面板裡的 Conversations 標籤（會話列表），旁邊是 Answer 檢視（回答檢視）</li>
+</ul>
+<p>Conversations 把這個工作區裡各個對話在等你回答的問題擺在一起，先答哪個由你自己挑，它不排先後；在 Answer 視圖裡寫下的答案，會回到提問的那個對話。下文以 Claude Code Plus 為例，Codex Plus 和 OpenCode Agent Plus 也有工作計劃，OpenCode 的計劃條在後面單獨一節。</p>
+<p><img src="/assets/agent-plus-work-plan/overview.png" alt="左邊是側欄裡的 Work plan 檢視，一份三層巢狀的計劃，三行在等你回答，前面是琥珀色問號；右邊是 Claude Code 面板，輸入框上方的計劃條列著各類事項的數量"></p>
+<h2 id="一份计划，一行一件事"><a class="header-anchor" href="#一份计划，一行一件事"></a>一份計劃，一行一件事</h2>
+<h3 id="计划存在哪"><a class="header-anchor" href="#计划存在哪"></a>計劃存在哪</h3>
+<p>計劃是對話之外的一個檔案，每個對話一份，按會話號命名，放在 <code>~/.claude/plugins/data/agent-work-plan-claude-code-extras/</code> 下。檔案裡每一行是一件要做的事。摘要、設計文件、約束、已經做出的決定、推理，都不單獨成行。</p>
+<p>每一回合（從你發出訊息到 Claude 停下來），Claude 會拿到還沒關的行，也就是狀態不是 <code>done</code>（做完）、<code>dropped</code>（決定不做）的那些。每回合具體帶多少，見「代價與開關」一節。</p>
+<p>計劃不是一開始就有的。你提到一件要跟進的事，或者讓 Claude 開一份計劃，它才會開始寫，之後邊聊邊更新。一問一答就完的對話，Claude 不會主動開計劃。對話已經很長、還沒有計劃時，Claude 會收到一次提醒，建議它開一份。條件是你至少發過 3 條訊息，並且某一回合至少呼叫了 25 次工具。</p>
+<h3 id="改计划"><a class="header-anchor" href="#改计划"></a>改計劃</h3>
+<p>Claude 改這個檔案用的是工作計劃外掛（Claude Code Plus 給 Claude Code 裝上的那個）帶的一個小命令 <code>plan-row.py</code>，所以對話的工具呼叫裡會看到它。你也可以手改：點 Work plan 檢視標題欄上開啟檔案的按鈕，或者右鍵視圖裡的某一行，在選單裡開啟計劃檔案。每一行的編號就是它在計劃裡的位置（比如 2.1 是第 2 行下的第 1 個子行，不是編輯器裡的行號），手改時別刪行、別插行、別挪行，否則後面各行的編號會變。</p>
+<p>計劃的標題、行標題和備註（一句話的附註，比如為什麼先放著、誰提的）用對話本身的語言寫，狀態關鍵字固定是英文。一行的描述最多 12 行文字、900 個字元，寫超了，外掛直接拒絕寫入。描述是給接手這件事的人看的，寫你的原話、已經定下的、要避開的坑。</p>
+<h3 id="运行条件"><a class="header-anchor" href="#运行条件"></a>執行條件</h3>
+<p>工作計劃要 Python 3.7 或更高，OpenCode Agent Plus 還要 OpenCode 2。Windows 上找不到 Python 時，Claude Code Plus 會提出從 <a href="http://python.org">python.org</a> 下載（11 MB）。</p>
+<p>OpenCode Agent Plus 找到 Python 時，會給自己啟動的 OpenCode 2 裝一個工作計劃外掛。</p>
+<h3 id="七种状态"><a class="header-anchor" href="#七种状态"></a>七種狀態</h3>
+<table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>意思</th>
+<th>誰來定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discussing</code></td>
+<td>提出來了，還沒說定要做</td>
+<td>Claude 提議，或你提出</td>
+</tr>
+<tr>
+<td><code>todo</code></td>
+<td>說定要做，還沒開始</td>
+<td>只能由你點頭</td>
+</tr>
+<tr>
+<td><code>doing</code></td>
+<td>正在做</td>
+<td>Claude 開始做時自己改；你當場讓它做的直接進這個狀態</td>
+</tr>
+<tr>
+<td><code>waiting</code></td>
+<td>開始了，但卡在對話外面的人或事上：你、構建或 CI、審閱人、另一個對話</td>
+<td>Claude 照實際情況改</td>
+</tr>
+<tr>
+<td><code>parked</code></td>
+<td>先放著，寫明原因，仍算沒關</td>
+<td>你說先放，並寫下原因</td>
+</tr>
+<tr>
+<td><code>done</code></td>
+<td>做完了</td>
+<td>Claude 照實際情況改</td>
+</tr>
+<tr>
+<td><code>dropped</code></td>
+<td>決定不做，寫明原因</td>
+<td>你決定，並寫下原因</td>
+</tr>
+</tbody>
+</table>
+<p>一回合結束時，如果還有行停在 <code>doing</code>，外掛會檢查一次，要 Claude 把每一行往前推一步：</p>
+<ul>
+<li>做完了，改成 <code>done</code>。</li>
+<li>卡在別人或別的事上，改成 <code>waiting</code>，並寫明在等誰（寫法見「在等你的事，寫成一個能直接回答的問題」一節）。</li>
+<li>還在做，留在 <code>doing</code>，並寫明還有什麼在跑。</li>
+</ul>
+<h2 id="行号不会变，所以可以按编号说"><a class="header-anchor" href="#行号不会变，所以可以按编号说"></a>行號不會變，所以可以按編號說</h2>
+<p>計劃裡每一行都有編號，例如 2、2.1。</p>
+<p>編號裡帶點的是子行，2.1 要先做完，第 2 行才能做完。</p>
+<h3 id="编号为什么不会变"><a class="header-anchor" href="#编号为什么不会变"></a>編號為什麼不會變</h3>
+<p>第 2 行做完時，Claude 把它的狀態改成 <code>done</code>，它就不算“沒關的行”了。Claude 每回合拿到的、計劃條上數的（計劃條不數 <code>parked</code>），都是沒關的行，所以第 2 行從這兩處消失。但它還留在 Work plan 檢視的樹裡，打著對勾。</p>
+<p>Claude 從不刪行：做完的留著，決定不做的改成 <code>dropped</code>，並留著原因。</p>
+<p>一行連同它下面的整棵子樹都關了一天以上，就挪進計劃旁邊的歸檔檔案 <code>closed/&lt;会话号&gt;.json</code>，原位置留一個佔位。Work plan 檢視照常顯示這些行。</p>
+<p>編號不寫在計劃檔案裡，它就是一行在計劃裡的位置。從做完到歸檔，行既不刪也不重排：做完第 2 行只是空出一個號。</p>
+<h3 id="按编号回复"><a class="header-anchor" href="#按编号回复"></a>按編號回覆</h3>
+<p>一條訊息裡可以按編號分別回覆計劃裡的幾行，順序隨意。比如想說 2.1 先不做、3 可以動手：</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">2.1: not now</span><br><span class="line">3: go ahead</span><br></pre></td></tr></table></figure>
+<p>不想手敲編號，可以點 Work plan 檢視每行末尾的筆，只有這個對話所屬的擴充套件支援時才會出現。點它，對應的對話會切到前臺，輸入框裡，你已經打的字後面會填上那行的編號和標題，例如 <code>About row 2.1 (Port the parser): </code>。你把話補完再發，它不會自己發出去。</p>
+<p>填進去的文字跟著 VS Code 的顯示語言走，中文介面裡是「關於第 N 行（標題）：」。</p>
+<p><img src="/assets/agent-plus-work-plan/pen.png" alt="在 Work plan 視圖裡點了第 3.3 行末尾的筆，右邊 Claude Code 的輸入框裡填上了“About row 3.3 (Report output: over-budget warning in report):”"></p>
+<h2 id="在等你的事，写成一个能直接回答的问题"><a class="header-anchor" href="#在等你的事，写成一个能直接回答的问题"></a>在等你的事，寫成一個能直接回答的問題</h2>
+<p>幾個對話同時開著，Conversations 裡擺出來的是一排問題。問題要是得翻對話記錄才看得懂，列表擺得再整齊也沒用。所以 Work plan 對 <code>waiting</code> 行有幾條硬要求。</p>
+<p>代理把一行改成 <code>waiting</code>，必須寫明在等誰，從五個固定的詞裡選一個：</p>
+<ul>
+<li><code>user</code>：你</li>
+<li><code>build</code>：CI 或構建</li>
+<li><code>someone</code>：審閱人、同事等其他人</li>
+<li><code>session</code>：另一個對話</li>
+<li><code>other</code>：以上都不是</li>
+</ul>
+<p>等的是你（<code>user</code>）時，這行還要帶一個問題：一句話，不用往回翻對話就能答。最多 200 個字元，寫在一行裡。&quot;Thoughts?&quot;、&quot;等你確認&quot;、&quot;見上文&quot;這種都不行。能答的例子：</p>
+<blockquote>
+<p>Publish 1.0.20 to both marketplaces now, or wait for the colour fix?</p>
+</blockquote>
+<p>一行只問一個問題，有三件事要你定，就拆成三個子行，掛在所屬那行下面。你可以按編號一個一個答。帶不止一個問號的問題會被拒絕。</p>
+<p>&quot;在等誰&quot;和&quot;問題&quot;是兩個單獨的欄位，不寫在備註裡，因為 Agent Plus 列&quot;在等你的事&quot;只看這兩個欄位，不去猜備註裡的話。只在備註裡寫一句&quot;等你確認&quot;，這行不會出現在 Conversations 裡。</p>
+<p>這些要求不靠代理自覺：<code>waiting</code> 沒寫在等誰，或者在等你卻沒寫問題，改行的命令都會拒絕。一回合結束時，如果 Claude 最後那段回覆看起來在問你什麼，而回合裡沒有把問題記到任何一行上，外掛會要它把問題記上去。</p>
+<h2 id="计划条"><a class="header-anchor" href="#计划条"></a>計劃條</h2>
+<p>Claude Code 面板裡，有計劃的對話在輸入框正上方會顯示一條計劃條，一行高，和輸入框一樣寬。寫訊息時抬眼就能看到各狀態還有幾行沒關、有幾個問題在等你，不用切到側欄。</p>
+<p>從左到右依次是：列表圖示和 <code>Plan</code>，各狀態的氣泡，有問題在等你時多出一段實心的 <code>to decide</code>，最右邊一個箭頭。<code>to decide</code> 顯示成問號加數字，例如 <code>2 to decide</code>。所有行都做完時，<code>Plan</code> 後面是綠色對勾和 <code>All rows done</code>。</p>
+<p><img src="/assets/agent-plus-work-plan/plan-bar.png" alt="輸入框上方的計劃條：四個狀態氣泡，右邊是 3 to decide"></p>
+<p>氣泡按 <code>doing</code>、<code>waiting</code>、<code>discussing</code>、<code>to do</code> 的順序排。氣泡裡的圖示和 Work plan 視圖裡那個狀態的一樣，後面的數字是沒關的行數，不含等你回答的行。沒有行的狀態不顯示氣泡。各氣泡數哪些行、什麼顏色，見下表。</p>
+<table>
+<thead>
+<tr>
+<th>條上這一段</th>
+<th>數哪些行</th>
+<th>顏色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>doing 氣泡</td>
+<td>正在做的行</td>
+<td>藍色圖示</td>
+</tr>
+<tr>
+<td>waiting 氣泡</td>
+<td>卡在別人或別的事上的行（不含等你回答的）</td>
+<td>灰色圖示，底色更淡</td>
+</tr>
+<tr>
+<td>discussing 氣泡</td>
+<td>提出來還沒說定的行</td>
+<td>琥珀色圖示</td>
+</tr>
+<tr>
+<td>to do 氣泡</td>
+<td>說定了還沒開始的行</td>
+<td>紫色圖示</td>
+</tr>
+<tr>
+<td>to decide</td>
+<td>本對話計劃裡在等你回答的行</td>
+<td>實心琥珀底，和 Work plan 視圖裡等回答的行前那個問號同色</td>
+</tr>
+</tbody>
+</table>
+<p><code>parked</code> 的行不計。</p>
+<p>滑鼠在條上停一會兒，會彈出一個最多 30 行的列表，列什麼看停在哪：</p>
+<table>
+<thead>
+<tr>
+<th>滑鼠停在</th>
+<th>列出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>某個氣泡上</td>
+<td>那個狀態的行</td>
+</tr>
+<tr>
+<td><code>to decide</code> 上</td>
+<td>每個在等的問題和它的行號</td>
+</tr>
+<tr>
+<td>條的其他地方</td>
+<td>所有沒關的行；有 <code>doing</code> 行時，先列巢狀最深的那一行（同一層有幾行時取計劃裡靠前的）的編號和完整標題</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/assets/agent-plus-work-plan/plan-bar-questions.png" alt="彈出的列表，標題是 3 questions for you，每個問題帶著行號"></p>
+<p>點計劃條，開啟 Agent Plus 的 Work plan 檢視；點 <code>to decide</code> 則開啟 Answer 檢視，直接定位到第一個待回答的問題。</p>
+<p>面板窄於 400 畫素時，氣泡留著，<code>Plan</code> 和箭頭不顯示，<code>to decide</code> 只剩問號和數字。</p>
+<h2 id="Work-plan-视图"><a class="header-anchor" href="#Work-plan-视图"></a>Work plan 檢視</h2>
+<p>Work plan 檢視在 Agent Plus 的側欄裡，把前臺那個對話的整份計劃畫成一棵樹。你切換 Claude Code（或 Codex）的編輯器標籤，它就跟著換成那個對話的計劃。</p>
+<p>每行有編號、標題和建立時間（關了的行還有關閉時間）；<code>doing</code>、<code>waiting</code> 的行還標著它在這個狀態裡待了多久，比如 <code>doing for 14m</code>。滑鼠停在一行上會彈出提示框，裡面是它的狀態、備註和描述。下圖停的是 13.2 行：</p>
+<p><img src="/assets/agent-plus-work-plan/work-plan-view.png" alt="側欄 Work plan 檢視，滑鼠停在 13.2 行上"></p>
+<p>前面有琥珀色問號的行說明有問題在等你回答，點一下會在 Answer 視圖裡開啟那個問題。點其他行會彈出詳情：狀態、時間、父行、子行數、描述。</p>
+<p>行尾的筆跟點行是兩回事，見「行號不會變」一節。</p>
+<h2 id="Answer-视图：几个对话同时在等你"><a class="header-anchor" href="#Answer-视图：几个对话同时在等你"></a>Answer 檢視：幾個對話同時在等你</h2>
+<p>狀態列右側顯示 <code>N conversations need you</code>。沒有對話在等你時，它顯示執行中的對話數（Claude Code 的對話，有 Claude Code 程序開著它就算執行中）。N 數的是在等你批准、等你在對話裡答一個問題，或者計劃裡有問題在等你的對話，按這臺機器上所有 VS Code 視窗算，每個對話只算一次。滑鼠停上去，會把計劃裡的問題和等你批准、等你回答的事分成兩組列出來；點它，可以選一個這樣的對話開啟。</p>
+<p><img src="/assets/agent-plus-work-plan/status-bar.png" alt="VS Code 狀態列右側顯示 &quot;3 conversations need you&quot;"></p>
+<p>打開面板裡的 Conversations 標籤。它列出這個工作區裡各個已裝代理的對話，前臺那個排第一。每個對話下面是它計劃裡在等你回答的問題，以及正在做（doing）的行。停了但計劃還沒做完的對話歸在一組。</p>
+<p>Claude Code 這邊，面板列出正在執行的對話；停了的對話只要計劃裡還有沒關的行、並且計劃 7 天內寫過，也會列出來。側欄裡還有一個同名的會話列表，那是另一個東西，見 <a href="/agent-plus-session-list/">統一會話列表</a>。</p>
+<p>點問題，會在旁邊的 Answer 視圖裡開啟這個問題；點對話本身，看到的是這個對話的簡報：它自己寫的摘要和現在做到哪。它沒寫摘要的話，就從計劃拼一份，並註明是拼的。</p>
+<p>Answer 視圖裡能看到這是哪個對話的第幾行（帶行標題）、多久前問的，還有問題本身。想看行的詳情，展開 &quot;Row details&quot;。下面是一個多行輸入框和 <code>Go to the conversation</code>、<code>Send</code> 兩個按鈕，Ctrl+Enter 也能傳送。</p>
+<p><img src="/assets/agent-plus-work-plan/answer-view.png" alt="Answer 視圖裡正在回答 &quot;Why does the importer skip refunds?&quot; 那個對話第 2 行的問題"></p>
+<p>答案會作為你的訊息發給提問的那個對話，就像在它的輸入框裡直接打的一樣。訊息裡寫明行號並複述問題，用哪種語言跟著問題走：</p>
+<ul>
+<li>英文問題：<code>My answer to row N (&quot;…&quot;):</code> 後面接你的回答</li>
+<li>中文問題：<code>第 N 行的问题「…」，我的回答：</code> 後面接你的回答</li>
+</ul>
+<p>在哪個 VS Code 窗口裡寫答案都行；Send 會把它送到正在顯示那個對話的視窗。對話沒在執行時，Send 先在開著它所在專案的窗口裡開啟這個對話，等它能收訊息了再發，最多等 120 秒。</p>
+<p>送不到時，Answer 檢視會說明原因，保留你的草稿，並把答案複製到剪貼簿。</p>
+<h2 id="主管替你拟答案"><a class="header-anchor" href="#主管替你拟答案"></a>主管替你擬答案</h2>
+<p>Supervisor（主管）是 Claude Code Plus 的功能：讓一個對話去照看另外幾個對話，詳見 <a href="/agent-plus-supervisor/">主管</a>。一個對話可以有幾個主管，其中一個是 lead（主主管）。</p>
+<p>被管的對話裡有一行在等你回答，而你已經告訴過主管你的意思，這時主管可以把答案草稿寫進 Agent Plus 的 Answer 檢視。只有那個對話的主主管能這樣做。</p>
+<p>在主管所在的 VS Code 窗口裡，Answer 檢視會切到被管對話在問的問題；當時檢視沒開的話，你開啟時顯示的就是它。草稿上方有一行斜體署名，寫明是哪個主管建議的：</p>
+<ul>
+<li>英文介面：<code>Suggested by supervisor &quot;名字&quot;.</code></li>
+<li>中文介面：「主管「名字」建議的回答。」</li>
+</ul>
+<p>你一改草稿，這行署名就消失。</p>
+<p><img src="/assets/agent-plus-work-plan/answer-suggested.png" alt="Answer 檢視顯示第 11.1 行的問題 &quot;Highlight over-budget lines with red terminal colour, or with a marker character at the start of each line?&quot;，問題下面一行斜體 Suggested by supervisor &quot;Expense tracker supervisor&quot;，輸入框裡是主管擬好的答案"></p>
+<p>草稿只是預填在輸入框裡。你讀一遍，該改的改，然後點 <code>Send</code>。對方收到的就像你自己打的，不帶主管的名字。</p>
+<p>你在輸入框裡已經打過字，或者清空過建議，輸入框就保持你留下的樣子，主管的建議不會覆蓋它。問題在別處答了、改了措辭，或者不再等你回答時，署名那一行會消失；草稿你沒改過的話，也跟著消失。</p>
+<p>被管對話的許可權分類器（Claude Code 自動模式下判斷一個操作能不能放行的那道檢查）攔下主管轉達的批准時，這個功能就有用了，因為等你回答的那一行只認你自己的回答。</p>
+<p>被管的是 OpenCode Agent Plus 對話時，主管也能替它的問題擬答案。</p>
+<h2 id="压缩前后"><a class="header-anchor" href="#压缩前后"></a>壓縮前後</h2>
+<p>自動壓縮會把早先的回合縮成摘要。計劃檔案在對話之外，壓縮不會碰它。</p>
+<p>每個 <code>doing</code> 行都要寫到別人能接手的程度，上下文快到自動壓縮的觸發點時，就會要求 Claude 這樣寫。寫清確切的下一步、別做什麼、你說過而別處沒記下的話。提醒點見下表：</p>
+<table>
+<thead>
+<tr>
+<th>上下文視窗</th>
+<th>提醒時上下文已用的 token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200K</td>
+<td>170k、180k、195k token</td>
+</tr>
+<tr>
+<td>1M</td>
+<td>960k、970k、995k token</td>
+</tr>
+</tbody>
+</table>
+<p>上下文過了提醒點、此後計劃一直沒更新時，每一回合結束都會再提醒。</p>
+<p>壓縮完成後，Claude 會收到提示，說上下文剛縮到最小，附上計劃檔案的路徑，並要它先讀這個檔案再做別的。</p>
+<h2 id="OpenCode-Agent-Plus-里的计划条"><a class="header-anchor" href="#OpenCode-Agent-Plus-里的计划条"></a>OpenCode Agent Plus 裡的計劃條</h2>
+<p>OpenCode Agent Plus 的對話頁輸入框上方也有計劃條，和 Claude Code 面板上的是同一份繪製程式碼畫的，所以氣泡、&quot;to decide&quot;、懸停列表和點選後的跳轉都和「計劃條」一節講的一樣。</p>
+<p><img src="/assets/agent-plus-work-plan/opencode-plan-bar.png" alt="OpenCode Agent Plus 對話頁底部：滑鼠停在計劃條的 waiting 氣泡上，懸停列表列出一行 &quot;1 waiting / 2 Wait for the build&quot;"></p>
+<p>模型在 OpenCode 裡用工具改計劃：<code>add_row</code>、<code>set_row</code>、<code>set_status</code>、<code>set_summary</code>，每次改動在對話頁裡顯示成一行工具呼叫。</p>
+<p>OpenCode 對話的計劃會顯示在 Work plan 視圖裡，行尾的筆（見「行號不會變」一節）對它們也有效，不過要 Agent Plus 1.8.0 或更高。</p>
+<h2 id="代价与开关"><a class="header-anchor" href="#代价与开关"></a>代價與開關</h2>
+<p>對話裡有計劃時，每一回合都會往上下文裡帶計劃的內容，帶多少看是哪一回合：</p>
+<table>
+<thead>
+<tr>
+<th>回合</th>
+<th>帶上什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一次把計劃交給 Claude 的那一回合，和每次壓縮後的第一回合</td>
+<td>沒關的行，連同狀態的含義和改行的命令</td>
+</tr>
+<tr>
+<td>之後有行變了的回合</td>
+<td>一個簡短的頭部和沒關的行</td>
+</tr>
+<tr>
+<td>之後沒有行變的回合</td>
+<td>一行，說計劃沒變，附上 doing、waiting 和沒關的行各有幾行</td>
+</tr>
+</tbody>
+</table>
+<p><code>doing</code> 的行和問你的問題連備註一起帶，其他行只帶標題。整塊最多 6,000 個字元，超出時塊的最後一行寫明省掉了幾行。</p>
+<p>還有一筆固定的開銷：外掛 skill（教 Claude 怎麼維護計劃的那份說明）的描述，在載入了外掛的會話裡，每個會話大約佔 110 token。</p>
+<p>Agent Plus 在狀態列有個 token 模式入口，決定 Claude Code Plus、Codex Plus 這些外掛裡哪些功能會往代理的上下文里加東西。Interface features 什麼都不加，還會把工作計劃外掛卸下；Essential features 和 All features（預設）都開著工作計劃。各外掛自己的單項開關（比如 <code>claudeCodePlus.workPlan</code>）只在模式是 Custom 時生效，在別的模式下改了其中一項，會彈出提示，帶一個 Switch to Custom 按鈕。</p>
+<p>想關掉哪一部分，查下表：</p>
+<table>
+<thead>
+<tr>
+<th>想關掉什麼</th>
+<th>設定或做法</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整個工作計劃</td>
+<td>狀態列的 token 模式選 Interface features</td>
+<td>不往上下文加任何東西，並卸下計劃外掛</td>
+</tr>
+<tr>
+<td>某一個外掛的工作計劃</td>
+<td>token 模式選 Custom，再關 <code>claudeCodePlus.workPlan</code>、<code>codexPlus.workPlan</code> 或 <code>opencodeAgentPlus.workPlan</code></td>
+<td>單項開關只在 Custom 下生效</td>
+</tr>
+<tr>
+<td>Claude Code 面板上的計劃條</td>
+<td><code>claudeCodePlus.show.planBar</code> 設為 <code>false</code></td>
+<td>只改介面，計劃照常維護</td>
+</tr>
+<tr>
+<td>OpenCode 對話頁上的計劃條</td>
+<td><code>opencodeAgentPlus.planBar</code> 設為 <code>false</code></td>
+<td>只改介面，計劃照常維護</td>
+</tr>
+<tr>
+<td>Work plan 檢視</td>
+<td><code>agentPlus.workPlanView</code> 設為 <code>false</code></td>
+<td>只改介面</td>
+</tr>
+<tr>
+<td>Conversations 標籤和 Answer 檢視</td>
+<td><code>agentPlus.conversationsView</code> 設為 <code>false</code></td>
+<td>只改介面；狀態列照樣計數，只在有對話在等你時出現</td>
+</tr>
+</tbody>
+</table>
+<p>切換 token 模式後，正在進行的對話從下一條訊息起就按新模式來：計劃行和提醒帶不帶，看新模式有沒有開著工作計劃。計劃工具的定義和外掛裝不裝，只對切換之後新開的對話生效。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li><a href="/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li>工作計劃：長對話不丟主線，各對話的問題集中回答</li>
+<li><a href="/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-work-plan/">https://xnerv.wang/agent-plus-work-plan/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</title>
+    <url>/zh-tw/claude-code-plus/</url>
+    <content><![CDATA[<p>Claude Code Plus 是一個 VS Code 擴充套件，往 Anthropic 官方 Claude Code 擴充套件的對話面板上加功能。**它給 Claude Code 加上工作計劃，你換了話題、或者早先的對話被壓縮成摘要之後，Claude 仍然記得還沒做完的事。**主要有這幾樣：每條回覆的時間和資料，回覆裡的圖片和對話連結，你自己發言的目錄，輸入框上方的 Work plan（工作計劃）概況，以及頁尾多出來的幾個按鈕。</p>
+<p><img src="/assets/claude-code-plus/overview.png" alt="演示對話：左邊是隨 Claude Code Plus 一起安裝的 Agent Plus 的 Conversations（會話列表），右邊是對話；每條訊息前有時間，每條回覆第一行有時間、用時、上下文視窗已用的比例 ctx、這個對話到目前的花費、模型和推理檔位"></p>
+<p>Claude Code Plus 還在 Claude Code 裡註冊了一個工作計劃外掛：Claude 為每個對話記一份待辦清單，一行一件事。細節在「和 Agent Plus 一起提供的功能」一節的連結裡。</p>
+<p>裝 Claude Code Plus 時，VS Code 會把官方 Claude Code 擴充套件和 Agent Plus 作為依賴一起裝上。Agent Plus 單獨裝什麼也不做，它提供三個檢視：Work plan 檢視看計劃，Conversations 檢視列出對話，Answer 檢視（回答檢視）處理計劃裡等你回答的問題。你在 Answer 視圖裡寫的內容，會作為你的訊息發給提問的那個對話。</p>
+<p>本文講的是 1.13.0，VS Code Marketplace 和 Open VSX 上現在都是這個版本，裝法見「安裝」一節。原始碼在 <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a>，BSD 3-Clause 許可。這個系列為什麼做 Claude Code Plus 和同系列的另外幾個擴充套件、它們和 Agent Plus 是什麼關係，見<a href="/agent-plus-series/">總覽</a>。</p>
+<h2 id="安装"><a class="header-anchor" href="#安装"></a>安裝</h2>
+<p>VS Code 需要 1.96 或更新的版本；用工作計劃的話，還得有 Python 3.7 以上。Windows 上沒裝 Python 時，擴充套件會問你要不要從 <a href="http://python.org">python.org</a> 下載（11 MB）。</p>
+<p>在 VS Code 的擴充套件視圖裡搜 <code>Claude Code Plus</code> 就能裝，也可以在終端執行 <code>code --install-extension xnervwang.claude-code-plus</code>。兩個市場都有它的頁面：<a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code Marketplace</a> 和 <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a>。用 Remote SSH 時，要裝在遠端機器上。</p>
+<p>Claude Code Plus 給你已經裝好的官方 Claude Code 擴充套件打補丁，直接改裡面的檔案。**所以裝完要把 VS Code 視窗過載兩次。**執行命令 <code>Claude Code Plus: Show Status</code> 可以看補丁狀態，以及改了哪些檔案。</p>
+<h2 id="关掉某一项，或者卸载"><a class="header-anchor" href="#关掉某一项，或者卸载"></a>關掉某一項，或者解除安裝</h2>
+<p>執行 <code>Claude Code Plus: Settings</code> 會開啟這個擴充套件的全部 37 個設定。多數設定改了馬上生效，不用過載視窗。</p>
+<p><code>claudeCodePlus.enabled</code> 一個開關管時間、回覆資料和子 agent 訊息上的任務標籤。面板上畫的其他內容用 <code>claudeCodePlus.show.*</code> 開關分別控制，例如 <code>claudeCodePlus.show.chime</code>、<code>claudeCodePlus.show.contextMeter</code>、<code>claudeCodePlus.show.replyImages</code>。往 Claude 上下文里加文字的那幾項大多另有自己的設定，見 Token 模式一節。</p>
+<p><img src="/assets/claude-code-plus/settings.png" alt="設定介面，搜尋框裡是 @ext:xnervwang.claude-code-plus show，找到 26 個設定，前面幾個是 Show: 開關，每個都是勾選框加一句說明。"></p>
+<p>**停用不會還原補丁。**先執行 <code>Claude Code Plus: Remove from Claude Code (restore original files)</code>，再停用；直接解除安裝也行。</p>
+<p>解除安裝會把官方 Claude Code 擴充套件裡被改過的檔案還原，並登出工作計劃外掛，計劃檔案會先複製一份到 <code>~/.claude/agent-work-plan-plans-&lt;时间&gt;/</code>。複製失敗時解除安裝照樣繼續，所以重要的計劃自己另留一份。計劃檔案每個對話一個，按會話 ID 命名，在 <code>~/.claude/plugins/data/agent-work-plan-claude-code-extras/</code> 下。</p>
+<h2 id="每条回复的时间和数据"><a class="header-anchor" href="#每条回复的时间和数据"></a>每條回覆的時間和資料</h2>
+<p>每條訊息、回覆裡的每一塊都帶時間，取自對話記錄。工具呼叫帶開始和出結果兩個時間，寫成 <code>开始→结果</code>。這項開著時，Claude Code 自己的訊息時間會隱藏。</p>
+<p>每條回覆的第一行帶一串資料：這一輪用了多久、上下文視窗用了多少、這個對話到目前為止的花費、模型和推理檔位，例如 <code>2m10s · ctx 33% · cost $0.42 · opus-5 high</code>。開頭的截圖裡能看到這一行。</p>
+<p><code>ctx</code> 算的是整個上下文窗口裡已用的比例，和 Claude Code 的 <code>/context</code> 命令報的是同一個數。上下文佔比和花費在回覆完成時存下來，過載視窗或重新開啟對話後照樣顯示。更新到會存這兩個值的版本之前的舊回覆沒存，不顯示。</p>
+<p>Claude 跑在另一個時區的機器上時，比如用 Remote SSH，擴充套件會把你的時區告訴它，回覆裡給的時間就按你那邊的時間寫。</p>
+<p>子 agent 的訊息都標著它的任務，是 <code>#look up tomorrow's weather</code> 這樣的標籤。頁尾有一個篩選，可以只看主執行緒或某一個子 agent。</p>
+<h2 id="回复里的图片和对话链接"><a class="header-anchor" href="#回复里的图片和对话链接"></a>回覆裡的圖片和對話連結</h2>
+<p>Claude 用絕對路徑或 <code>file://</code> 地址給出的本地圖片（PNG、JPEG、GIF、WebP 或 SVG，每張不超過 8 MB），以及 <code>data:</code> 圖片，會直接顯示在回覆裡，最大 640×480 畫素。顯示得比原圖小的，點一下可以放大到面板放得下的最大尺寸。網路地址上的圖片仍然是連結。</p>
+<p><img src="/assets/claude-code-plus/reply-image.png" alt="一條回覆裡直接顯示著 Claude 畫的按月、按類別的支出柱狀圖。"></p>
+<p>擴充套件會告訴 Claude 把圖存到這個對話自己的資料夾裡，網上的圖先下載到那裡。<code>claudeCodePlus.show.replyImages</code> 把圖片顯示和給 Claude 的這段說明一起關掉。</p>
+<p>回覆裡寫到另一個對話的名字或會話 ID 時，這段文字就變成連結。ID 寫完整或只寫前 8 位都行。滑鼠停在連結上會顯示那是哪個 agent 的對話、那個對話最近什麼時候活動過，點一下就在顯示那個對話的 VS Code 窗口裡開啟它，Codex 的對話也一樣。</p>
+<h2 id="发言目录"><a class="header-anchor" href="#发言目录"></a>發言目錄</h2>
+<p>Claude Code Plus 在面板右邊緣加了一個把手，點開就是發言目錄，列的是你自己發過的訊息。每行寫著時間和訊息開頭的幾個詞。</p>
+<p><img src="/assets/claude-code-plus/navigation.png" alt="開啟的發言目錄，滑鼠停在其中一行上，旁邊彈出這條訊息的完整開頭"></p>
+<p>目錄裡還會標出壓縮（compaction）的位置，也就是上下文快滿時 Claude Code 把早先的對話換成一段摘要的地方。</p>
+<p>長對話裡找某條訊息，可以先篩選目錄，再點一行，對話就滾到那條訊息。想在自己發過的訊息之間一條條跳，面板右邊緣還有一列按鈕，點其中的上下箭頭，或者按 <code>,</code>、<code>.</code> 鍵；這列按鈕也能直接跳到最上面或最下面。</p>
+<h2 id="输入框上下：计划条、页脚按钮和上下文用量"><a class="header-anchor" href="#输入框上下：计划条、页脚按钮和上下文用量"></a>輸入框上下：計劃條、頁尾按鈕和上下文用量</h2>
+<p>對話裡有工作計劃時，輸入框正上方會多出一條計劃條。它按狀態分段，每一段對應該狀態下還沒完成的行數，實心的琥珀色那一段是等你回答的問題數。點計劃條開啟 Agent Plus 的 Work plan 檢視，點問題數去回答。</p>
+<p>Claude Code Plus 在頁尾加了一個按鈕，用來開關 Claude Code 自帶的 Focus view（只看對話）：它只顯示訊息和回覆正文，思考和工具呼叫折成一行。你在 Focus view 裡手動展開過的工具呼叫，點這個按鈕會重新折起來。Focus view 開著、Claude 正在幹活時，提示它正在工作的那行狀態會顯示最近一次工具呼叫和它跑了多久，例如 <code>Bash running for 2m55s (since 11:11:18)</code>。</p>
+<p>一輪結束、Claude 請求許可權或向你提問時，你看面板的那臺電腦會發出一聲短音；想靜音，點頁尾的提示音按鈕。</p>
+<p>頁尾的資訊按鈕顯示會話 ID、Claude 的程序號、啟動目錄、對話記錄檔案的位置和大小，以及當前的 token 模式。點某個值就複製。token 模式決定往模型上下文里加哪些內容，後面「Token 模式」一節再講。</p>
+<p>面板上的上下文用量指示器是 Claude Code 自帶的。Claude Code Plus 讓它一直顯示，上下文剩下 15% 時給它加一圈描邊。滑鼠在上面停兩秒，會彈出一個明細，列出各類別、各記憶檔案、各自定義 agent 用了多少。</p>
+<p><img src="/assets/claude-code-plus/footer-context.png" alt="頁尾的資訊、Focus view、提示音三個按鈕，以及上下文用量的分解彈框，彈框裡列著 Free space、Messages、Autocompact buffer、System prompt、Skills，以及工作計劃往上下文里加了多少"></p>
+<p>彈框最下面一行是工作計劃往上下文里加了多少。統計的是自上次壓縮以來加了幾次（還沒壓縮過就從對話開始算），按字元數除以 4 估出約多少 token，佔整個上下文視窗的多少。</p>
+<h2 id="Token-模式：哪些功能会花-token"><a class="header-anchor" href="#Token-模式：哪些功能会花-token"></a>Token 模式：哪些功能會花 token</h2>
+<p>Claude Code Plus 在 VS Code 裡畫的介面，比如回覆時間、發言目錄、頁尾按鈕，都不往模型發任何東西。往 Claude Code 發給模型的內容里加文字的，主要是它註冊在 Claude Code 裡的工作計劃外掛。工作計劃和提醒（回合結束時讓 Claude 回頭更新計劃的那幾句）來自這個外掛。告訴 Claude 你的時區、告訴 Claude 怎麼給圖（見回覆裡的圖片一節），也是這個外掛加的。</p>
+<p>有兩類例外是擴充套件自己發進對話的：一類是主管（見下文 Supervisor 一項）收到的通知和被管的對話轉給它的訊息；另一類是從對話啟動、在 Claude Code 之外繼續執行的命令結束時，發給那個對話的通知。</p>
+<p>加進對話的文字會留在上下文裡，之後每次呼叫模型都帶著，直到壓縮把對話換成摘要。</p>
+<p>加哪些由 token 模式決定。它在 Agent Plus 的狀態列條目裡選，有四檔：<code>Interface features</code>、<code>Essential features</code>、<code>All features</code>（預設）和 <code>Custom</code>。下表列出四檔各開哪幾項。<code>Interface features</code> 檔下外掛不載入，外掛加的這些都不加，畫在面板上的功能照常可用。</p>
+<p>對話簡報是一段摘要，加上對話現在進行到哪。在 Agent Plus 面板區的 Conversations 視圖裡點這個對話時，顯示的是它的簡報，而不是跳到對話本身。脫離命令是留在 Claude Code 之外繼續執行的命令（例如用 <code>setsid</code> 或 <code>nohup</code> 啟動的），只在 Linux 上能發現：Claude Code Plus 通過 <code>/proc</code> 找到它們。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>Interface features</code></th>
+<th><code>Essential features</code></th>
+<th><code>All features</code></th>
+<th><code>Custom</code> 看這個設定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作計劃</td>
+<td>關（外掛不載入）</td>
+<td>開</td>
+<td>開</td>
+<td><code>claudeCodePlus.workPlan</code></td>
+</tr>
+<tr>
+<td>告訴 Claude 你的時區</td>
+<td>關</td>
+<td>開</td>
+<td>開</td>
+<td><code>claudeCodePlus.tellClaudeYourTimeZone</code></td>
+</tr>
+<tr>
+<td>對話簡報</td>
+<td>關</td>
+<td>關</td>
+<td>開</td>
+<td><code>claudeCodePlus.conversationBrief</code></td>
+</tr>
+<tr>
+<td>脫離命令結束的通知</td>
+<td>關</td>
+<td>關</td>
+<td>開</td>
+<td><code>claudeCodePlus.detachedEndNotices</code></td>
+</tr>
+</tbody>
+</table>
+<p>以工作計劃為例：對話的第一條訊息和每次壓縮後的第一條訊息，會加完整的一塊（計劃只有一行時約 1,489 字元）。其餘訊息只加一個短的頭，自上一條訊息以來計劃沒變時只有一行，約 240 字元。</p>
+<p>每一項什麼時候發、最多多大、用哪個設定關，寫在倉庫文件 <a href="https://github.com/xnervwang/vscode-claude-code-plus/blob/v1.13.0/docs/token-costs.md">token-costs.md</a> 裡。</p>
+<p>執行 <code>Claude Code Plus: Show Status</code> 會顯示當前的 token 模式和哪些功能在執行。</p>
+<h2 id="和-Agent-Plus-一起提供的功能"><a class="header-anchor" href="#和-Agent-Plus-一起提供的功能"></a>和 Agent Plus 一起提供的功能</h2>
+<p>主管面板、標籤頁上的狀態點和信封來自 Claude Code Plus，Work plan 檢視、Answer 檢視、側欄的會話列表和別的窗口裡的對話在等你時的通知來自 Agent Plus，下面四項各有一篇專文。</p>
+<ul>
+<li><a href="/agent-plus-work-plan/">工作計劃</a>：每一輪 Claude 拿到這個對話計劃裡還沒完成的行，行編號形如 1、2、2.1，可以按編號回某一行，例如 <code>2.1: not now</code>，一條訊息裡能這樣回好幾行。</li>
+<li><a href="/agent-plus-supervisor/">Supervisor（主管）</a>：在 Supervisor 面板裡勾上別的對話，當前對話就成了它們的主管；被勾上的對話需要你或停下時，主管會收到通知，並把它們的問題原樣轉達給你；你也可以讓主管給某個對話發訊息。</li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒</a>：標籤頁 logo 上有狀態點，實心綠點表示一輪正在跑，綠環表示只剩後臺工作在跑，紅點表示在等你；有未讀回覆時，標籤標題末尾會出現信封；頁尾的 Agents 按鈕會開啟 Agent map，列出這個對話的子 agent 和後臺工作。</li>
+<li><a href="/agent-plus-session-list/">會話列表</a>：Agent Plus 側欄裡的 Conversations 把這個視窗開啟的資料夾裡的 Claude Code 對話和其他 agent 的對話列在一起，可以在那裡開啟、改名、歸檔、分組、置頂和刪除。</li>
+</ul>
+<p>同系列的另外兩個擴充套件：<a href="/codex-plus/">Codex Plus</a> 和 <a href="/opencode-agent-plus/">OpenCode Agent Plus</a>。</p>
+<h2 id="已知限制"><a class="header-anchor" href="#已知限制"></a>已知限制</h2>
+<p>Claude Code Plus 是給官方擴充套件的檔案打補丁，所以依賴 Claude Code 的具體版本。1.13.0 在 Claude Code 2.1.328 到 2.1.332 上驗證過。面板右上角出現一個黃色圓圈加感嘆號，表示你用的 Claude Code 版本改了補丁依賴的東西。這時有些面板功能不工作。</p>
+<p>有些 Claude Code 標籤頁在視窗關閉時還開著，但 VS Code 沒有恢復，比如遠端連線斷開之後。視窗啟動時，Claude Code Plus 會把它們重新開啟。連著遠端時關掉的標籤頁不會重開，但連不上遠端時關的那些，關閉沒能記下來，下次視窗啟動還會開啟。連上之後再關一次。</p>
+<p>遠端連線斷開後重載視窗，遠端機器會讓過載前的 Claude Code 程序再跑五分鐘，然後把它們停掉。VS Code 沒恢復、對話又還在遠端跑著的標籤頁，要等到程序被停掉才會開啟。如果 Claude 正在回覆，回覆會在那一刻中斷，已有的內容還留在對話裡。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li><a href="/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li>Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/claude-code-plus/">https://xnerv.wang/claude-code-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</title>
+    <url>/zh-tw/codex-plus/</url>
+    <content><![CDATA[<p>Codex Plus 是一個 VS Code 擴充套件，給 OpenAI 的 Codex VS Code 擴充套件（擴充套件 ID <code>openai.chatgpt</code>）加功能。本文講 1.10.0，也就是 2026 年 11 月 Open VSX 和 VS Code Marketplace 上的版本。</p>
+<p>裝上之後，Codex 裡多了幾樣東西：你自己的發言在對話右邊緣排成一列，點一下就跳回那條；顯示這個對話<a href="/agent-plus-work-plan/">工作計劃</a>的計劃條佔輸入框上方的一行；對話在幹活或在等你時，Codex 標籤頁的 logo 上有一個點，標籤頁在後臺時收到回覆，標題後面多一個信封。</p>
+<p>每條訊息上方的時間改用你所在的時區，回覆旁邊還寫上下文佔用和模型；上下文用量表換成了新的，點一下就像 <code>/compact</code> 一樣壓縮對話。</p>
+<p>從任一市場裝 Codex Plus，它的伴隨擴充套件 Agent Plus 會跟著裝上。Codex Plus 啟動時自動給 Codex 打補丁，你要做的是信任它裝的 hooks、過載一次視窗，細節見「安裝與撤銷」一節。為什麼做這幾個外掛、它們彼此是什麼關係，見<a href="/agent-plus-series/">系列總覽</a>。</p>
+<p><img src="/assets/codex-plus/overview.png" alt="左邊是 Agent Plus 的 Work plan 檢視，列著給記賬小工具 expense-tracker 加“匯入銀行流水”功能的工作計劃，右邊是 Codex 的對話標籤頁。"></p>
+<h2 id="安装与撤销"><a class="header-anchor" href="#安装与撤销"></a>安裝與撤銷</h2>
+<h3 id="安装"><a class="header-anchor" href="#安装"></a>安裝</h3>
+<p>兩個市場都能裝：<a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a> 和 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code Marketplace</a>。副檔名是 Codex Plus，ID 是 <code>xnervwang.codex-plus</code>。</p>
+<p>Codex Plus 的 <code>package.json</code> 宣告依賴兩個擴充套件：<code>openai.chatgpt</code>（Codex）和 <code>xnervwang.agent-plus</code>（Agent Plus）。從市場裝 Codex Plus 時，VS Code 會把 Agent Plus 一起裝上。原始碼在 <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a>。在 Remote SSH 窗口裡用時，Codex Plus 和 Agent Plus 都裝在遠端。</p>
+<p>Codex Plus 啟動時不會先問你，直接把工作計劃外掛裝進 Codex，並修改 Codex 已安裝的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code> 這三個檔案。Codex Plus 的 README 把這些修改叫作補丁（the patch）；Codex 頁面、輸入框和標籤頁上畫出來的東西，大多要靠它。</p>
+<ol>
+<li>Codex 問你要不要信任工作計劃外掛的 hooks 時，選信任。hooks 是 Codex 在固定時機執行的指令碼，比如你發出一條訊息時，或者 Codex 做完一輪（turn）時。一輪就是你的一條訊息加上 Codex 為它做的全部工作。也可以以後在 Codex 的 Settings &gt; Hooks 裡信任。</li>
+<li>彈出過載視窗的提示後，點一次就行。Codex 的頁面會一直執行它開啟時那份指令碼，所以補丁要過載窗口才生效。</li>
+</ol>
+<p>在 VS Code 的受限模式（Restricted Mode）下，Codex Plus 不會往 Codex 裡裝東西或寫檔案，補丁也不會打。</p>
+<h3 id="检查与排错"><a class="header-anchor" href="#检查与排错"></a>檢查與排錯</h3>
+<p><code>Codex Plus: Show Status</code> 往 Codex Plus 的輸出面板寫一份報告，列出裝了什麼、補丁打在哪裡、在 Agent Plus 登記了什麼。報告裡還會說明你裝的 Codex 構建有沒有被這個版本的 Codex Plus 核對過。附加功能被關掉、補丁被移除、外掛裝了卻沒載入、缺 Python 時，也會寫明。</p>
+<p>Agent Plus 的 Work plan（工作計劃）檢視頂上的提示一次只顯示一個問題，先顯示下表裡排在前面的；問題解決後提示消失。</p>
+<table>
+<thead>
+<tr>
+<th>提示說的問題</th>
+<th>點它會做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>安裝失敗</td>
+<td>重試安裝</td>
+</tr>
+<tr>
+<td>找不到 Python</td>
+<td>Windows 上下載 Python 並重裝外掛；其他系統上，在你裝好 Python 3.7 或更高版本之後重灌外掛</td>
+</tr>
+<tr>
+<td>hooks 還沒被信任</td>
+<td>信任 hooks</td>
+</tr>
+</tbody>
+</table>
+<p>工作計劃外掛的 hooks 和它的 MCP 服務需要 Python 3.7 或更高版本。找不到 Python 時，外掛照樣裝進 Codex，但不帶 hooks、MCP 服務和 skill，工作計劃會一直是空的。Windows 上按 <code>py -3</code>、<code>python</code>、<code>python3</code> 的順序找，其他系統是 <code>python3</code>、<code>python</code>。</p>
+<p>在 Windows 上點「找不到 Python」那條提示，Codex Plus 會把 <a href="http://python.org">python.org</a> 的嵌入版 Python（11 MB）下載到自己的儲存目錄，核對事先記錄的 SHA-256，再重灌外掛。它不做系統級安裝，你點按鈕之前也不會下載任何東西。<a href="http://python.org">python.org</a> 只為 Windows 釋出嵌入版，其他系統得自己裝 Python 3，裝好後點那條提示重灌外掛，也可以直接執行 <code>Codex Plus: Install the Work Plan Plugin into Codex</code>。</p>
+<h3 id="更新"><a class="header-anchor" href="#更新"></a>更新</h3>
+<p>Codex 大約每週發一個新構建。對 Codex Plus 沒核對過的構建，只要補丁要改的每一處都能找到，照樣打補丁；缺一處就不打。這時 <code>Codex Plus: Show Status</code> 裡會寫明，還會彈一條提示，說這個 Codex 版本還不支援。提示文字跟隨 VS Code 的顯示語言，有英文、簡體中文和繁體中文三種。點提示上的 Show Details，就會執行 <code>Codex Plus: Show Status</code>。</p>
+<p>Codex Plus 自己更新後，幾秒內會用新補丁覆蓋 Codex 裡的舊補丁，並彈出過載視窗的提示，點一下就行。你移除過補丁的話，更新後仍然不會打。補丁寫在這臺機器上所有視窗共用的那份 Codex 裡，別的視窗下次獲得焦點時也會提示過載一次。</p>
+<h3 id="关掉、移除补丁和卸载"><a class="header-anchor" href="#关掉、移除补丁和卸载"></a>關掉、移除補丁和解除安裝</h3>
+<p>哪些功能能往 Codex 發給模型的內容里加字，由 Agent Plus 的 token 模式設定決定，下表裡會用到。</p>
+<table>
+<thead>
+<tr>
+<th>想做什麼</th>
+<th>命令或設定</th>
+<th>改變什麼</th>
+<th>留下什麼</th>
+<th>怎麼恢復</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不再在 Codex 頁面和標籤頁上畫 Codex Plus 加的東西</td>
+<td><code>Codex Plus: Turn Off</code>（或 <code>Codex Plus: Toggle On/Off</code>、設定 <code>codexPlus.enabled</code>）</td>
+<td>時間、發言列表、配色、提示音、按鈕、用量表、標籤頁上的點和信封都不再畫</td>
+<td>已打的補丁留在 Codex 的檔案裡；各項設定不變</td>
+<td><code>Codex Plus: Turn On</code></td>
+</tr>
+<tr>
+<td>不讓 Codex Plus 往 Codex 發給模型的內容里加字</td>
+<td>把 token 模式（<code>agentPlus.tokenMode</code>）設成 Interface features</td>
+<td>Codex Plus 不再往發給模型的內容里加任何字（見「token 模式」一節）</td>
+<td>工作計劃外掛、它在 Codex 裡的登記、你對它 hooks 的信任</td>
+<td>換回別的檔位</td>
+</tr>
+<tr>
+<td>還原 Codex 自己的檔案</td>
+<td><code>Codex Plus: Remove the Patch from Codex</code>，然後過載視窗</td>
+<td>還原 Codex 的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code></td>
+<td>Codex Plus 記住你移除過，不會自己再打補丁</td>
+<td><code>Codex Plus: Turn On</code> 或 <code>Codex Plus: Toggle On/Off</code>，會重新打補丁並提示過載</td>
+</tr>
+</tbody>
+</table>
+<p>解除安裝 Codex Plus 時，Codex 的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code> 也會還原。機器上最後一個裝著 Codex Plus 的編輯器解除安裝它之後，工作計劃外掛也會從 Codex 裡移除。計劃在移除前拷到 Codex 主目錄（<code>CODEX_HOME</code>，預設 <code>~/.codex</code>）下的 <code>agent-work-plan-plans-&lt;时间&gt;</code>。</p>
+<h2 id="对话页上多出来的东西"><a class="header-anchor" href="#对话页上多出来的东西"></a>對話頁上多出來的東西</h2>
+<p><img src="/assets/codex-plus/conversation.png" alt="標有 1 到 6 編號的對話頁截圖"></p>
+<ol>
+<li>你的訊息上方的時間。</li>
+<li>回覆上方的時間和回合資料（見「時間和回合資料」）。</li>
+<li>你的訊息左側的豎條和淺色底。</li>
+<li>對話右邊緣發言列表的按鈕。</li>
+<li>計劃條（見「輸入框一帶」）。</li>
+<li>輸入框工具欄裡 Codex Plus 加的控制元件：資訊按鈕、提示音按鈕、上下文用量表和 Agent map 按鈕。</li>
+</ol>
+<p>看不到這些變化時，先看「安裝與撤銷」裡的「檢查與排錯」。</p>
+<h3 id="时间和回合数据"><a class="header-anchor" href="#时间和回合数据"></a>時間和回合資料</h3>
+<p>每條訊息、每個回覆塊上方都有時間，按你自己的時區顯示。一輪正在執行時你發出的訊息也有。它取代了 Codex 原來顯示在回覆下方和你訊息旁邊的時間。</p>
+<p>有沒有秒，要看時間是從哪讀到的：</p>
+<ul>
+<li>從對話記錄讀到的，帶秒，寫成 <code>HH:MM:SS</code>。</li>
+<li>從 Codex 頁面上的時鐘讀到的，只到分鐘。</li>
+</ul>
+<p>別的日子的訊息，時間以 <code>MM/DD HH:MM:SS</code> 開頭，不是今年的還帶年份（<code>YYYY/MM/DD</code>）。</p>
+<p>回覆的時間旁邊寫著這輪占上下文視窗的比例、模型和推理強度，比如 <code>14:02:11  ctx 33% · gpt-6.1-sol high</code>。上圖裡那條回覆寫的是 <code>11/10 02:03:07 ctx 53% · gpt-6.1-sol ultra</code>。</p>
+<p>Codex 的 &quot;Worked for&quot; 只在回覆之前做過事的輪裡才有。沒有 &quot;Worked for&quot; 的輪，時間後面補上這輪的耗時，比如 <code>14:02:11  9s · ctx 33% · …</code>。</p>
+<p>時間、回合資料、耗時分別對應 <code>codexPlus.timestamps</code>、<code>codexPlus.turnFigures</code>、<code>codexPlus.replyDuration</code>。關掉 <code>codexPlus.turnFigures</code> 時，輸入框下方那一行里正在執行的工具呼叫和仍在執行的命令數也不再顯示（見「輸入框下方那一行」）。</p>
+<h3 id="你自己的消息"><a class="header-anchor" href="#你自己的消息"></a>你自己的訊息</h3>
+<p>對話右邊緣有一列，列出你自己的每條訊息，每行是時間加開頭幾個字，也標出 Codex 壓縮上下文的位置。壓縮（compaction）指上下文快滿時，Codex 把之前的對話換成一份摘要。</p>
+<p>點一行就滾到那條訊息。用方向鍵或 <code>,</code> 和 <code>.</code> 一條條走；也能過濾，或直接跳到最上或最下。</p>
+<p>列表寬 280 px，每行 44 個字元，和 Claude Code Plus 的一樣。滑鼠停在一行上，旁邊的框裡顯示那條訊息的時間和前 220 個字元。</p>
+<p>跳過去以後，Codex 的內容還要變動一秒左右，檢視在這段時間裡固定在那條訊息上；一用滾輪、觸控或按鍵，就不再固定。</p>
+<p>開頭幾個字是從頁面裡讀的，只顯示在頁面裡，不會發到任何地方。關掉 <code>codexPlus.conversationNavigation</code> 就沒有這一列。</p>
+<p><img src="/assets/codex-plus/navigation.png" alt="展開的發言列表裡有三條訊息，滑鼠停在 02:05:36 那條上，左邊的框顯示它的全文"></p>
+<p>你的訊息左側有一條豎條，用主題的焦點色，再配一層主題藍色的淺底。豎條和淺底共用一個開關 <code>codexPlus.userMessageEdge</code>，關掉就都沒有了。</p>
+<p><code>codexPlus.userMessageColor</code> 設文字顏色，填 CSS 顏色，比如 <code>#90EE90</code>、<code>lightgreen</code>。留空（預設）就用 Codex 的顏色。</p>
+<h3 id="折叠起来的-hook-提示和通知"><a class="header-anchor" href="#折叠起来的-hook-提示和通知"></a>摺疊起來的 hook 提示和通知</h3>
+<p>Stop hook 可以給 Codex 一段提示，讓它把這輪接著做下去。Codex 把這段提示畫在你訊息所在的那一側，下面寫著 &quot;Hook feedback&quot;。工作計劃外掛在一輪結束時就用這個辦法提醒 Codex 更新計劃，提示有好幾行。</p>
+<p>Codex Plus 把這種氣泡折成一行暗色的字，去掉氣泡底色，也不加你訊息的豎條和文字顏色。點這一行展開全文，再點一次折回去。摺疊沒有單獨的開關。</p>
+<p>在對話裡用 <code>nohup</code> 或 <code>setsid</code> 把命令放到後臺脫離執行，命令停下時，Codex Plus 會往這個對話裡排一條通知。對話起的後臺 Claude Code 會話（<code>claude --bg</code>）完成、失敗、等待回答或停止時也一樣。Codex 收到的通知是一條使用者訊息。通知以 &quot;Codex Plus notice, not a message from the user&quot; 開頭，摺疊和展開的方式和 Stop hook 的提示一樣。</p>
+<p>Codex Plus 靠讀 <code>/proc</code> 找到脫離執行的命令，所以脫離命令停下的通知只在 Linux 上有。兩種通知都要求 token 模式是 All features，或者是 Custom 並開著 <code>codexPlus.detachedEndNotices</code>，見「token 模式」一節。</p>
+<p><img src="/assets/codex-plus/hook-fold.png" alt="後臺 sleep 結束後，Codex Plus 發來的通知折成一行，下面是 Codex 的回覆"></p>
+<h3 id="主管发来的消息"><a class="header-anchor" href="#主管发来的消息"></a>主管發來的訊息</h3>
+<p>主管（Supervisor）是你指定來照看這個 Codex 對話的另一個對話，比如 Claude Code 裡的一個。主管由 Claude Code Plus 管理，Agent Plus 列出每個對話有哪些主管。主管怎麼工作見 <a href="/agent-plus-supervisor/">主管</a>。</p>
+<p>主管可以把你的話轉給 Codex。Codex Plus 不經過輸入框，直接把它當作一條使用者訊息發出去，所以你在輸入框裡沒寫完的草稿不受影響。正在執行的一輪會直接收到這條訊息。</p>
+<p>這條訊息以 <code>Sent by the supervisor &quot;&lt;title&gt;&quot; (&lt;session id&gt;) for the user:</code> 開頭，模型讀到的是整條訊息，包括這行。頁面上 Codex Plus 把這行藏起來，在訊息時間下面放一個標記：一個小指南針圖示，後面是 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁邊是連結 <code>Open the supervisor ↗</code>。中文版寫成 <code>主管「&lt;标题&gt;」的指示</code>，旁邊是 <code>打开主管 ↗</code>。用哪種語言由 <code>codexPlus.supervisorBadgeLanguage</code> 決定，預設 <code>auto</code>，跟著 VS Code 的顯示語言。</p>
+<p><img src="/assets/codex-plus/supervisor.png" alt="標題為 &quot;Weekly review&quot; 的演示主管轉來的訊息，最後一句帶著 (the supervisor's arrangement)，下面是 Codex 的回覆"></p>
+<p>點連結，Agent Plus 會在主管所屬的 agent（比如 Claude Code）裡開啟主管的對話。</p>
+<p>主管的訊息用紫色豎條和淡紫底，代替你自己訊息的豎條和藍底。主管標成自己的安排或自己查到的結論的那一句，用更深一點的紫色高亮。識別的依據是句末的 <code>(the supervisor's arrangement)</code>、<code>(what the supervisor found)</code>、<code>（主管的安排）</code> 或 <code>（主管查到的）</code>。</p>
+<p>頁面寬度在 560 px 以內時（包括窄的 Codex 側欄），標記只剩指南針和主管標題，連結藏起來，點標記本身就開啟主管的對話。</p>
+<h3 id="回复里提到别的对话"><a class="header-anchor" href="#回复里提到别的对话"></a>回覆裡提到別的對話</h3>
+<p>回覆裡寫到你另一個對話的標題或 ID 時，Codex Plus 把它畫成連結，用主題的連結顏色。能鏈的對話由 Agent Plus 提供。它知道的所有 agent 的對話都算，包括 Claude Code。</p>
+<p>這幾類文字不會變成連結：</p>
+<ul>
+<li>當前這個對話。</li>
+<li>&quot;untitled&quot; 和 &quot;New chat&quot; 這類佔位標題。</li>
+<li>程式碼塊裡的內容。</li>
+<li>已經是連結的文字。</li>
+</ul>
+<p>行內程式碼裡只有對話 ID 能變成連結，標題不行。緊挨著斜槓、或後面跟著副檔名的 ID 也不算。</p>
+<p>剩下的文字按下表判斷：</p>
+<table>
+<thead>
+<tr>
+<th>寫法</th>
+<th>什麼時候算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>寫在「和」之間的完整標題</td>
+<td>至少 4 個字元，或至少 2 箇中日韓文字</td>
+</tr>
+<tr>
+<td>不加括號的完整標題</td>
+<td>至少 10 個字元寬（一箇中日韓文字算兩個），前後緊挨著的不是字母或數字</td>
+</tr>
+<tr>
+<td>完整的對話 ID</td>
+<td>除上面排除的以外都算</td>
+</tr>
+<tr>
+<td>對話 ID 的前 8 個字元</td>
+<td>沒有別的對話的 ID 以這 8 個字元開頭時</td>
+</tr>
+</tbody>
+</table>
+<p>表裡這些下限，是為了不讓短標題撞上普通的詞。</p>
+<p>Codex 寫回復的過程中，Codex Plus 不去改動內容。回覆寫完、Codex 重畫之後大約半秒，連結才加上去。</p>
+<p>滑鼠停在連結上，懸停框裡顯示那個對話的標題、所屬的 agent、ID 的前 8 個字元和最近一次活躍距今多久。好幾個對話同名時，連結開啟最近活躍的那個，懸停框列出其餘的。</p>
+<p>點連結，通過 Agent Plus 開啟那個對話。已經有 VS Code 視窗顯示著它，就把那個視窗帶到前面。</p>
+<p>連結不往 Codex 發給模型的內容里加任何東西。<code>codexPlus.conversationLinks</code> 預設開著。</p>
+<p><img src="/assets/codex-plus/conversation-links.png" alt="回覆裡的「Add a dry-run flag to the cleanup script」是同一工作區裡另一個演示對話的標題，已經變成連結，滑鼠停在上面時彈出懸停框"></p>
+<h3 id="回复里的图片"><a class="header-anchor" href="#回复里的图片"></a>回覆裡的圖片</h3>
+<p>Codex 的 VS Code 面板能顯示回覆裡用絕對本地路徑、<code>file://</code> URL 或 <code>data:</code> URL 連結的圖片，相對路徑顯示不出來。</p>
+<p><code>codexPlus.replyImages</code> 開著時（預設開），工作計劃外掛會在面板裡的對話開始時和每次壓縮之後，給模型發一段約 450 字元的說明：</p>
+<ul>
+<li>面板能顯示圖片。</li>
+<li>請把 PNG 或 SVG 存到這個對話的資料夾裡，檔名只用 ASCII，回覆裡用絕對路徑連結這個檔案。</li>
+<li>網頁上的圖先下載到那個資料夾。</li>
+</ul>
+<p>token 模式是 Interface features 時不發這段說明，見「token 模式」一節。</p>
+<p>反過來，關掉 <code>codexPlus.replyImages</code> 後，補丁把回覆裡的圖片（網頁圖片除外）顯示成 <code>[Image]</code>，懸停顯示路徑。之前發過說明的對話，下一條訊息會告訴模型面板不再顯示圖片。</p>
+<p>顯示尺寸也改了。Codex 原本把回覆裡的圖片畫成最高 10rem 的縮圖，補丁改成按圖的原尺寸顯示，必要時縮小到 640×480 畫素以內，並且不超過面板高度的 70%。</p>
+<p>網頁圖片一律顯示成普通連結，Codex Plus 不去取它。</p>
+<p><img src="/assets/codex-plus/images-in-replies.png" alt="演示對話的回覆裡直接顯示著十月分類開銷的柱狀圖（PNG）"></p>
+<h2 id="输入框一带"><a class="header-anchor" href="#输入框一带"></a>輸入框一帶</h2>
+<h3 id="计划条"><a class="header-anchor" href="#计划条"></a>計劃條</h3>
+<p>工作計劃是一列編號行，有的嵌在別的行下面，每行有一個狀態，由 Codex 通過工作計劃外掛的工具維護。完整介紹見<a href="/agent-plus-work-plan/">工作計劃</a>。</p>
+<p>計劃條在輸入框正上方，佔一行，和輸入框一樣寬，計劃一變它就更新。沒有工作計劃的對話沒有計劃條。它讓對話區少佔 32 px，不蓋住對話，也不蓋住 Codex 的提問卡片和審批卡片。</p>
+<p>從左到右依次是：</p>
+<ul>
+<li>列表圖示和 “Plan”。</li>
+<li>狀態氣泡按 doing、waiting、discussing、to do 的順序排，哪個狀態還有未完成的行，就有它的氣泡，裡面是狀態圖示和行數。parked 的行沒有氣泡；全部做完時氣泡換成綠色對勾和 “All rows done”。</li>
+<li>“N to decide”：琥珀色底的標籤，數這個對話裡等你回答的計劃問題。</li>
+<li>最後是一個箭頭。</li>
+</ul>
+<p>寬度不到 400 px 時（比如在 Codex 側欄裡），省掉 “Plan” 和箭頭，“N to decide” 只顯示數字。</p>
+<p>滑鼠在計劃條上停 350 ms，上方彈出一個列表。列表的內容看滑鼠停在哪：狀態氣泡上是這個狀態的行，“N to decide” 上是等你回答的問題，其他地方則先給出嵌得最深的那個 doing 行的完整標題，再列最多 30 個未完成的行。</p>
+<p>點計劃條，在 Agent Plus 的 Work plan 視圖裡開啟這個對話的計劃；點 “N to decide”，開啟 Answer 檢視（回答檢視）裡第一個等你回答的問題。</p>
+<p>不想要計劃條，把 <code>codexPlus.planBar</code> 關掉。</p>
+<p><img src="/assets/codex-plus/plan-bar.png" alt="演示對話裡的計劃條：18 行是 to do，1 個問題等你決定"></p>
+<h3 id="信息按钮和提示音"><a class="header-anchor" href="#信息按钮和提示音"></a>資訊按鈕和提示音</h3>
+<p>資訊按鈕（i）顯示當前對話的下列資訊，點哪一項就複製哪一項：</p>
+<ul>
+<li>當前對話的 ID（thread ID）</li>
+<li>這個視窗的 Codex app-server 程序號</li>
+<li>資料夾</li>
+<li>對話日誌和它的大小</li>
+<li>上下文視窗用量</li>
+<li>用掉的 token</li>
+<li>賬號和 token 模式</li>
+</ul>
+<p><code>codexPlus.infoButton</code> 可以隱藏這個按鈕。</p>
+<p>聲音用的是 Claude Code Plus 的那三種：一輪結束時是上行，模型提問等你回答時是下行，Codex 停下等你許可時是三個一樣長的音。聲音在顯示這個對話的頁面裡播放：這個窗口裡的 Codex 標籤頁，或 Codex 側欄；兩邊都在顯示時只有標籤頁響。</p>
+<p>資訊按鈕旁邊的音符按鈕開關提示音，關著時音符上有一道刪除線。<code>codexPlus.chime</code> 關掉提示音本身，<code>codexPlus.chimeButton</code> 只隱藏這個按鈕。</p>
+<p>對話停下等你許可時，Agent Plus 裡顯示為等待中，並彈一條 VS Code 通知（Codex 自己不彈），標籤頁上也會出現紅點（各種標記的意思見下文「標籤頁」一節）。這條通知可以用 <code>agentPlus.notifications.waiting</code> 關掉。</p>
+<h3 id="上下文用量表和压缩"><a class="header-anchor" href="#上下文用量表和压缩"></a>上下文用量表和壓縮</h3>
+<p>用量表在輸入框工具欄裡、模型選擇器的左邊，用圓環和百分比表示已用的上下文視窗。它顯示時，Codex 自己的用量表會藏起來，一行裡只有一個讀數。</p>
+<p>滑鼠停在上面，懸停框裡有：</p>
+<ul>
+<li>用的是哪個上下文視窗、這個視窗大小從哪來</li>
+<li>已用和剩餘的 token</li>
+<li>Codex 在哪裡自動壓縮、還差多遠</li>
+<li>對話的輸入、快取輸入、輸出和推理 token</li>
+<li>模型和推理強度</li>
+<li>自上次壓縮以來工作計劃往上下文里加的內容（見「token 模式」）：次數、字元數，以及約佔已用上下文的比例</li>
+</ul>
+<p>點用量表就立即壓縮，發出的請求和 Codex 的 <code>/compact</code> 是同一個。Codex 只在輸入框為空時才給你 <code>/compact</code>；用量表不碰輸入框，草稿留著。一輪正在執行或正在等審批時點選會被拒絕，Codex 的 <code>/compact</code> 這時也一樣。</p>
+<p>用量表上的百分比怎麼讀：</p>
+<table>
+<thead>
+<tr>
+<th>用量表讀數</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100%</td>
+<td>Codex 報告的上下文視窗，等於模型完整視窗的 95%</td>
+</tr>
+<tr>
+<td>80% 及以上</td>
+<td>用量表外面加一圈描邊（80% 時離自動壓縮約 15 個百分點）</td>
+</tr>
+<tr>
+<td>約 94.7%</td>
+<td>Codex 自動壓縮，等於模型完整視窗的 90%（Codex 的 <code>config.toml</code> 裡的 <code>model_auto_compact_token_limit</code> 更低時以它為準）</td>
+</tr>
+</tbody>
+</table>
+<p>Codex 的用量表和這個可能對不上。Codex 用上一次模型呼叫的輸入加輸出去除以視窗，這個只用輸入，演算法和回覆旁邊的數一樣。這個用量表每 3 秒從對話日誌讀一次。</p>
+<p><code>codexPlus.contextWindow</code> 可以給你在這個設定裡列出的每個模型指定一個上下文視窗，代替 Codex 的預設值。另外兩個設定：<code>codexPlus.contextMeter</code> 關掉用量表，Codex 自己的用量表就回來了；<code>codexPlus.lowContextOutline</code> 控制 80% 以上的描邊。</p>
+<p><img src="/assets/codex-plus/context-meter.png" alt="用量表的懸停框：model_context_window 在 config.toml 裡設為 500.0k，視窗是它的 95%，即 475.0k；已用 57.7k（12%），用到 450.0k（94.7%）時自動壓縮"></p>
+<h3 id="Agent-map"><a class="header-anchor" href="#Agent-map"></a>Agent map</h3>
+<p>只要對話有子 agent、喚醒或目標（喚醒和目標見下文），或者對話起的工作還在執行，輸入框工具欄裡就會出現一個 Agent map 按鈕，樣子像 Claude Code 的那個，比如 <code>2 agents · 1 detached · 1 terminal · 1 timer · goal</code>，其中 timer 指喚醒。</p>
+<p>按鈕上的點：有工作在跑時是綠的，全部結束後變灰；紅點表示有子 agent 在等你。</p>
+<p>點按鈕開啟一個對話方塊，按 Esc 或點外面關掉。對話方塊裡自上而下的區塊如下，空的區塊不顯示：</p>
+<table>
+<thead>
+<tr>
+<th>區塊</th>
+<th>顯示什麼</th>
+<th>能做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This conversation</td>
+<td>對話標題、它標籤頁上的點、模型、上下文裡的 token 數</td>
+<td></td>
+</tr>
+<tr>
+<td>SUB-AGENTS</td>
+<td>每個子 agent 的名字、有沒讀回覆時的信封、上次活躍時間</td>
+<td>點卡片在標籤頁裡開啟這個子 agent</td>
+</tr>
+<tr>
+<td>WORK LEFT RUNNING</td>
+<td>脫離執行的命令、後臺終端、<code>codex exec</code>、<code>claude -p</code>、<code>claude --bg</code>；標題是命令列，第二行是種類、PID（<code>claude --bg</code> 是任務 ID）和開始時間，還在跑的帶綠點</td>
+<td>懸停看完整命令列</td>
+</tr>
+<tr>
+<td>WAKE-UPS</td>
+<td>喚醒提示的第一行、間隔、下次喚醒時間、到期時間</td>
+<td>點卡片看完整提示；Remove 刪掉喚醒</td>
+</tr>
+<tr>
+<td>GOAL</td>
+<td>目標的第一行、狀態、用掉的 token</td>
+<td>點卡片看完整目標；Pause、Resume、Clear</td>
+</tr>
+</tbody>
+</table>
+<p>喚醒（wake-up）是模型用工作計劃外掛的 <code>set_wakeup</code> 工具設的：對話空閒時，Codex Plus 按模型定的間隔把一段提示發進對話，讓沒做完的活接著做。它只在 token 模式是 All features、或 Custom 並開著 <code>codexPlus.wakeUps</code> 時才發（token 模式見後面一節）。</p>
+<p>你讓 Codex 在對話裡設了目標（goal）後，只要對話空閒且目標還在進行，Codex 就再開一輪。</p>
+<p><img src="/assets/codex-plus/agent-map.png" alt="演示對話的 Agent map，列出一條脫離執行的 sleep 1800 和一個每 60 分鐘一次的喚醒（分別在 WORK LEFT RUNNING 和 WAKE-UPS 區塊）"></p>
+<p>後臺工作和提醒這類 Claude Code Plus、Codex Plus 和 OpenCode Agent Plus 共有的部分，見<a href="/agent-plus-background-and-alerts/">後臺工作和提醒</a>。</p>
+<h3 id="输入框下方那一行"><a class="header-anchor" href="#输入框下方那一行"></a>輸入框下方那一行</h3>
+<p>對話裡 Codex 自己顯示正在執行的工具呼叫的那一行滾出視野後，Codex Plus 在輸入框下方加的新行，右端會顯示這個工具呼叫，比如 <code>exec_command running for 2m55s (since 11:11:18)</code>。</p>
+<p>Codex 啟動的命令如果還在跑（比如留在後臺的構建或 <code>sleep</code>），這裡也會計數，直到 Codex 報告程序結束。<code>Codex Plus: Show Status</code> 逐條列出這些命令、開始時間和所屬的對話。</p>
+<p>只有工具欄放不下資訊按鈕、提示音按鈕、上下文用量表和 Agent map 按鈕這四個控制元件，輸入框裡又騰不出單獨一行時，它們才會挪到這行。</p>
+<p>這一行歸 <code>codexPlus.turnFigures</code> 管，這個設定在上文「時間和回合資料」一節講過。</p>
+<h2 id="标签页"><a class="header-anchor" href="#标签页"></a>標籤頁</h2>
+<p>Codex 標籤頁用對話名當標題，新開的對話也一樣。</p>
+<h3 id="状态点和信封"><a class="header-anchor" href="#状态点和信封"></a>狀態點和信封</h3>
+<p>Codex 標籤頁 logo 上的點，顏色和大小跟 Claude Code Plus 的一樣。標籤頁上會出現的標記都在下表裡：</p>
+<table>
+<thead>
+<tr>
+<th>標記</th>
+<th>什麼時候出現</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>綠點</td>
+<td>一輪正在執行</td>
+</tr>
+<tr>
+<td>綠環</td>
+<td>這一輪結束了，但對話起的工作還在跑</td>
+</tr>
+<tr>
+<td>紅點</td>
+<td>在等你的許可或回答；或者一輪在你上一條訊息之後往工作計劃里加了一個給你的問題，這一輪結束之後</td>
+</tr>
+<tr>
+<td>沒有點</td>
+<td>對話停著，logo 是 Codex 原來的樣子</td>
+</tr>
+<tr>
+<td>標題後的信封（📩）</td>
+<td>有沒讀過的回覆；它表示未讀，和上面幾種執行狀態無關</td>
+</tr>
+</tbody>
+</table>
+<p>標籤頁上的點，和這個對話在 Agent Plus 會話列表裡那一行的點一致。</p>
+<p>有沒讀過的回覆時，標題末尾加一個信封（📩），淺色主題裡換成文本樣式的 ✉︎。信封只畫在螢幕上，不是對話名的一部分：重新命名時輸入框裡不帶信封，你自己輸進去的信封也不會存進名字。</p>
+<p>回覆所在的一輪結束得比你上次看這個對話更晚，這條回覆就算“沒讀過”。看有兩種：有焦點的窗口裡顯示著它的標籤頁，或者顯示著它的 Codex 側欄。</p>
+<p><img src="/assets/codex-plus/tabs.png" alt="Codex 標籤頁的三種狀態，自上而下：演示對話正在跑一輪，logo 是綠點；Codex 停下等你允許執行一條命令，變成紅點；切到 README.md 後對話在後臺結束了一輪，標題後面多了信封。"></p>
+<p>Codex 標籤頁和 Claude Code 標籤頁的右鍵選單裡都有 Rename 和 Mark as Unread。Codex 標籤頁上的這兩個命令，作用於你右鍵點的那個對話，哪怕當前顯示在前面的是別的標籤頁。</p>
+<h3 id="标签栏按钮和重新打开"><a class="header-anchor" href="#标签栏按钮和重新打开"></a>標籤欄按鈕和重新開啟</h3>
+<p>補丁生效後，編輯器標籤欄上的 Codex 按鈕換成 Codex Plus 的。預設在標籤頁裡開一個新對話；把 <code>codexPlus.tabBarButton</code> 設成 <code>sidebar</code> 後，改為開啟 Codex 側欄。懸停提示跟著變，設成 <code>sidebar</code> 時是 Open Codex Sidebar，預設的見下圖。</p>
+<p><img src="/assets/codex-plus/tab-button.png" alt="滑鼠停在標籤欄右邊的 Codex Plus 按鈕上，懸停提示是 “Codex Plus: New Codex Conversation in a Tab”。"></p>
+<p>新對話的標籤頁按下面的順序找位置，找到就放進去：</p>
+<ol>
+<li>只有 Codex 標籤頁的編輯器組</li>
+<li>有 Codex 標籤頁的編輯器組</li>
+<li>第一個編輯器組</li>
+</ol>
+<p>它不會新開分欄。打過補丁的 <code>Codex: New Codex Agent</code> 命令每次都開一個單獨的標籤頁。</p>
+<p>Ctrl+Shift+T（Mac 上 Cmd+Shift+T）在你最後關掉的是 Codex 標籤頁時重新開啟那個對話，其他情況下仍是 VS Code 自己的 Reopen Closed Editor。不想要這個行為，把 <code>codexPlus.reopenClosedSessionShortcut</code> 關掉。</p>
+<p>VS Code 重新連上遠端機器後，有些 Codex 標籤頁沒有被恢復，Codex Plus 會把它們重新開啟（<code>codexPlus.reopenDroppedTabs</code>）。</p>
+<p>Codex 自己的報錯，Codex Plus 也會處理下面這些：</p>
+<ul>
+<li>Codex 有時報告一個對話 “open in another app”，視窗過載後也會。Codex Plus 替你點這條提示上的 Retry，最多點兩分鐘。</li>
+<li>Codex Plus 會在同一個標籤頁裡重新載入頁面，觸發條件是頁面的一部分沒載入成功，Codex 把整頁換成了 “ChatGPT hit a snag”。</li>
+</ul>
+<h3 id="临时对话"><a class="header-anchor" href="#临时对话"></a>臨時對話</h3>
+<p>臨時對話由 Agent Plus 記錄：會話列表的所有視圖裡都不顯示它，你關掉後預設 10 分鐘就會去刪它，時長由 <code>agentPlus.temporaryConversations.deleteAfterMinutes</code> 設定。</p>
+<p>在標籤頁裡開臨時 Codex 對話有兩個入口：會話列表裡 New 旁邊的沙漏，或者 Agent Plus 的 New Temporary Conversation 命令。還沒打字，標籤頁標題就以 ⏳ 開頭。不過 Codex 要等你發出第一條訊息才給對話分配 ID，Codex Plus 也是這時把它登記成臨時對話。Agent Plus 還把它當臨時對話時，標題裡一直有沙漏，重新命名時它不顯示，也不存進名字。</p>
+<p><img src="/assets/codex-plus/temporary.png" alt="標籤頁標題是 ⏳ 加上第一條訊息開頭的幾個字。"></p>
+<p>關掉臨時對話時，Agent Plus 彈一條通知。選 Keep 就去掉沙漏，對話變成普通對話。</p>
+<p>不選 Keep，到時間 Codex Plus 要先檢查：這個對話和它的子 agent 都沒在這個窗口裡開啟或執行，也沒在別的 VS Code 視窗或 Codex 程序裡開啟。有一條不滿足就不刪，原因告訴 Agent Plus，之後再試。檢查通過後，刪掉的是對話和子 agent 的日誌，以及工作計劃、喚醒等記錄。倉庫裡的檔案、對話建的 git worktree、它起的脫離命令和 <code>claude --bg</code> 會話都不動。</p>
+<p>會話列表本身怎麼用，見 <a href="/agent-plus-session-list/">會話列表</a> 那篇。</p>
+<h2 id="token-模式"><a class="header-anchor" href="#token-模式"></a>token 模式</h2>
+<p>Codex Plus 往 Codex 發給模型的內容里加的文字，統一由 Agent Plus 的 token 模式管。設定項是 <code>agentPlus.tokenMode</code>，也可以點狀態列裡 Agent Plus 的入口來選。一共四檔：Interface features、Essential features、All features（預設）和 Custom。</p>
+<p><img src="/assets/codex-plus/token-mode.png" alt="Agent Plus 的 token 模式列表，當前選的是預設的 All features。"></p>
+<p>Codex Plus 和 Agent Plus 在 VS Code 裡畫出來的東西，都不發給模型。你在 VS Code 裡點的操作中，只有兩個會讓 Codex 呼叫模型：一個是點用量表壓縮，另一個是 Resume Goal（讓目標接著跑新的一輪）。</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>Interface features</th>
+<th>Essential features</th>
+<th>All features</th>
+<th>Custom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作計劃</td>
+<td>關，不載入外掛</td>
+<td>開</td>
+<td>開</td>
+<td><code>codexPlus.workPlan</code></td>
+</tr>
+<tr>
+<td>時區說明（見下文）</td>
+<td>關</td>
+<td>開</td>
+<td>開</td>
+<td><code>codexPlus.tellCodexYourTimeZone</code></td>
+</tr>
+<tr>
+<td>對話簡報（見下文）</td>
+<td>關</td>
+<td>關</td>
+<td>開</td>
+<td><code>codexPlus.conversationBrief</code></td>
+</tr>
+<tr>
+<td>喚醒</td>
+<td>關</td>
+<td>關</td>
+<td>開</td>
+<td><code>codexPlus.wakeUps</code></td>
+</tr>
+<tr>
+<td>脫離執行的命令結束、<code>claude --bg</code> 會話變化時的通知</td>
+<td>關</td>
+<td>關</td>
+<td>開</td>
+<td><code>codexPlus.detachedEndNotices</code>（兩種通知共用）</td>
+</tr>
+<tr>
+<td>回覆裡圖片的說明</td>
+<td>關，不載入外掛</td>
+<td>跟著 <code>codexPlus.replyImages</code>（不受檔位開關）</td>
+<td>跟著 <code>codexPlus.replyImages</code>（不受檔位開關）</td>
+<td><code>codexPlus.replyImages</code></td>
+</tr>
+</tbody>
+</table>
+<p>Custom 那一列寫的是各項對應的設定名，選了 Custom 才由它們決定開關。除了圖片說明那一行，在別的檔位下這些設定不起作用，切換檔位也不會改動它們的值。</p>
+<p>計劃裡有沒完成的行時，每條訊息都會帶上工作計劃的文字：</p>
+<ul>
+<li>工作計劃文字第一次出現的那條訊息，以及每次壓縮後的第一條訊息，附完整版：各個狀態是什麼意思，怎麼改一行。</li>
+<li>之後計劃的行有變化時，帶上沒完成的行，前面加個簡短的頭。</li>
+<li>行都沒變時，訊息只帶一行字：doing 和 waiting 各有幾行，後面跟著計劃檔案的路徑。</li>
+</ul>
+<p>整塊文字最多 6,000 個字元。</p>
+<p>Codex 跑在另一臺機器上時，時區說明由工作計劃外掛發出，內容是你的時區、那臺機器的時區和當前時間。自上次壓縮以來，Codex 自己的頁面如果已經給過你的時區，就不再發這段說明。</p>
+<p>對話簡報（brief）是 Codex 為每個對話寫的摘要和現狀，token 模式是 All features、或是 Custom 並開著 <code>codexPlus.conversationBrief</code> 時才寫。想看某個對話的簡報，在 Agent Plus 面板的 Conversations（會話列表）裡點它，簡報顯示在 Answer 檢視（回答檢視）裡。</p>
+<p>每一項最多加多少字元，列在 Codex Plus 倉庫的 <a href="https://github.com/xnervwang/vscode-codex-plus/blob/v1.10.0/docs/token-costs.md"><code>docs/token-costs.md</code></a>。</p>
+<h2 id="和另外两个插件共用的功能"><a class="header-anchor" href="#和另外两个插件共用的功能"></a>和另外兩個外掛共用的功能</h2>
+<p>Codex Plus 把 Codex 的對話放進 Agent Plus 的 Conversations 和 Work plan 檢視。Claude Code Plus 和 OpenCode Agent Plus 也用 Agent Plus，所以下面的功能三個外掛裡都有，各有一篇文章：</p>
+<ul>
+<li><a href="/agent-plus-supervisor/">Supervisor（主管）</a>：讓一個對話照看別的對話，替你把話轉給它們。</li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒</a>：後臺對話在幹活、幹完、等你時，狀態分別顯示在哪裡。</li>
+<li><a href="/agent-plus-session-list/">Conversations（會話列表）</a>：在同一個列表裡找這個工作區各個 agent 的對話。</li>
+<li><a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>：看對話的計劃，其中的問題也在這裡回答。</li>
+</ul>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li><a href="/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li>Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</title>
+    <url>/zh-tw/opencode-agent-plus/</url>
+    <content><![CDATA[<p>OpenCode Agent Plus 是一個 VS Code 擴充套件，啟動開源的程式設計 agent OpenCode，讓你在編輯器標籤頁裡和它對話。每個對話的標籤頁都能像開啟的檔案一樣分屏、拖動；工具呼叫、許可權確認和改動都畫在聊天頁裡，不用到終端裡看。聊天頁的介面照著 Anthropic 的 Claude Code VS Code 擴充套件做。</p>
+<p>本文講 OpenCode Agent Plus 1.6.0，配合會一起裝上、提供會話列表的 Agent Plus 1.13.0，兩個都已釋出在 VS Code Marketplace 和 Open VSX。OpenCode 官方的正式版擴充套件則是在終端裡跑 OpenCode，下一節細說。</p>
+<p><img src="/assets/opencode-agent-plus/overview.png" alt="在演示工程裡用免費模型 Big Pickle 跑的一輪對話：左邊是會話列表，右邊是聊天頁"></p>
+<p>只要從市場裝 OpenCode Agent Plus 就能開始。Conversations（會話列表）由同一作者的另一個擴充套件 Agent Plus 提供，VS Code 會一起裝上。機器上還沒有 OpenCode 的話，OpenCode Agent Plus 會提示你下載一份。不用先配置任何賬號，OpenCode 自帶幾個可以直接用的模型，上圖用的就是其中的 Big Pickle（詳見“連線模型提供方”一節）。</p>
+<h2 id="和-OpenCode-官方的-VS-Code-扩展有什么不同"><a class="header-anchor" href="#和-OpenCode-官方的-VS-Code-扩展有什么不同"></a>和 OpenCode 官方的 VS Code 擴充套件有什麼不同</h2>
+<p>OpenCode 官方在 VS Code 市場上釋出了兩個擴充套件，正式版 opencode 和 OpenCode Beta，下面拿它們和 OpenCode Agent Plus 比。</p>
+<p>表裡的版本是寫這篇文章時的。下文說的“終端介面”，指 OpenCode 在終端裡執行時的全屏文字介面。</p>
+<table>
+<thead>
+<tr>
+<th>擴充套件</th>
+<th>市場標識</th>
+<th>版本</th>
+<th>對話在哪裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>opencode（OpenCode 官方）</td>
+<td><code>sst-dev.opencode</code></td>
+<td>1.0.0，2026-10-14 釋出</td>
+<td>編輯器旁邊的終端裡</td>
+</tr>
+<tr>
+<td>OpenCode Beta（OpenCode 官方）</td>
+<td><code>sst-dev.opencode-v2</code></td>
+<td>0.1.1，2025-12-04 釋出，之後沒有更新</td>
+<td>側欄裡的聊天面板</td>
+</tr>
+<tr>
+<td>OpenCode Agent Plus</td>
+<td><code>xnervwang.opencode-agent-plus</code></td>
+<td>1.6.0</td>
+<td>編輯器標籤頁裡的聊天頁</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://marketplace.visualstudio.com/items?itemName=sst-dev.opencode">官方正式版 opencode</a>的原始碼在 <a href="https://github.com/sst/opencode/tree/dev/sdks/vscode">sst/opencode 倉庫 dev 分支的 <code>sdks/vscode</code> 目錄</a>。它有三個快捷鍵，括號裡是 Windows、Linux 上的寫法：</p>
+<ul>
+<li><code>Cmd+Esc</code>（<code>Ctrl+Esc</code>）：在編輯器旁邊分屏開一個終端跑 OpenCode；已經開著就切過去。</li>
+<li><code>Cmd+Shift+Esc</code>（<code>Ctrl+Shift+Esc</code>）：再開一個新的終端。</li>
+<li><code>Cmd+Option+K</code>（<code>Alt+Ctrl+K</code>）：把當前檔案和選中的行以 <code>@File#L37-42</code> 這樣的格式插進當前的 OpenCode 終端。</li>
+</ul>
+<p>它的市場頁還寫著，擴充套件會把當前選區或當前標籤頁自動告訴 OpenCode。對話、確認許可權、換模型都在終端介面裡做。</p>
+<h2 id="安装"><a class="header-anchor" href="#安装"></a>安裝</h2>
+<ol>
+<li>
+<p>在擴充套件視圖裡搜尋 <code>OpenCode Agent Plus</code> 並安裝，需要 VS Code 1.96 或更新。市場頁在 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code Marketplace</a> 和 <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a>。也可以在命令列裝：</p>
+<figure class="highlight sh"><table><tr><td class="code"><pre><span class="line">code --install-extension xnervwang.opencode-agent-plus</span><br></pre></td></tr></table></figure>
+</li>
+<li>
+<p>點活動欄裡的 Conversations 圖示，開啟<a href="/agent-plus-session-list/">會話列表</a>。</p>
+</li>
+<li>
+<p>如果列表上方提示 “OpenCode was not found…”（右下角也會彈出一條通知），點提示或通知上的 <code>Download OpenCode</code>，下載完不用過載視窗。</p>
+<p><img src="/assets/opencode-agent-plus/not-found.png" alt="沒裝 OpenCode 時，會話列表上方和右下角都提示下載"></p>
+</li>
+<li>
+<p>在列表頂部的 New 欄裡，點左邊的 agent 圖示，選 <code>OpenCode Agent Plus</code>，再點 <code>New in tab</code>。</p>
+<p><img src="/assets/opencode-agent-plus/new-bar.png" alt="New 欄的 agent 選單"></p>
+</li>
+<li>
+<p>發第一條訊息。</p>
+</li>
+</ol>
+<p>還沒設預設模型時，擴充套件會讓你選一個模型，之後的新對話都用它。怎麼選、怎麼連自己的模型提供方，見“連線模型提供方”一節。</p>
+<p>開新對話，除了會話列表，還可以點編輯器標題欄上的 OpenCode Agent Plus 圖示，或者在命令面板裡執行 <code>OpenCode Agent Plus: New Conversation</code>。新對話從視窗的第一個工作區資料夾開始。</p>
+<p><code>Download OpenCode</code> 會從 OpenCode 在 GitHub 上的釋出頁下載 2.4.1，放到 <code>~/.opencode-agent-plus/opencode/2.4.1/</code>。macOS、Linux、Windows 的 x64 和 arm64 都支援，包的大小按平臺在 110 到 126 MB 之間，第 3 步截圖裡的是 125 MB。在命令面板裡執行 <code>OpenCode Agent Plus: Download OpenCode 2.4.1</code>，效果一樣。</p>
+<p>想自己裝也行：</p>
+<figure class="highlight sh"><table><tr><td class="code"><pre><span class="line">npm install -g @opencode/cli</span><br></pre></td></tr></table></figure>
+<p>裝上的是 OpenCode 2 的最新版。自己裝的和擴充套件下載的同時存在時，優先用自己裝的。</p>
+<h3 id="功能与版本要求"><a class="header-anchor" href="#功能与版本要求"></a>功能與版本要求</h3>
+<p>OpenCode 1 也能聊天，但下表這幾樣要求更新的版本；擴充套件下載的 OpenCode 2.4.1 都滿足：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>OpenCode 版本</th>
+<th>另外需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/agent-plus-work-plan/">Work plan（工作計劃）</a></td>
+<td>2</td>
+<td>Python 3.7 或更新；Windows 上擴充套件會問你要不要下載一個</td>
+</tr>
+<tr>
+<td>給對話改名</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>回退（<code>Rewind to here</code>）</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>從某條訊息分叉（<code>Fork from here</code>）</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>看子 agent（模型另起的助手）的進度</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>模型用表單向你提問</td>
+<td>2.4.1 或更新</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="连接模型提供方"><a class="header-anchor" href="#连接模型提供方"></a>連線模型提供方</h2>
+<p>不連任何模型提供方也能先用 OpenCode 自帶的免費模型。要用自己的提供方，在模型列表（點輸入框下的模型按鈕開啟）裡點 <code>Connect a provider…</code>。</p>
+<h3 id="模型列表、effort-和免费模型"><a class="header-anchor" href="#模型列表、effort-和免费模型"></a>模型列表、effort 和免費模型</h3>
+<p>模型按鈕在輸入框下面，點開是蓋在輸入框上方的一張列表。最上面是過濾框，接著固定兩項 <code>Connect a provider…</code> 和 <code>Reload the model list</code>，再往下是模型，按提供方分組，組內按名字排序。過濾時，你輸入的每個詞都要能在模型名、ID、提供方或地區裡找到。effort（推理強度）在輸入框下模型按鈕旁的 <code>Effort</code> 下拉里選，只在模型支援時出現。</p>
+<p><img src="/assets/opencode-agent-plus/model-list.png" alt="模型列表：頂部是過濾框和 Connect a provider…，下面是 OpenCode 自帶的免費模型"></p>
+<p>預設設定下（<code>opencodeAgentPlus.openCodeModels</code> 為 <code>auto</code>），列表裡有 OpenCode 自帶的免費模型。它們跑在 <a href="http://opencode.ai">opencode.ai</a> 上。連上別的提供方之後，這一組就不再列了。設成 <code>show</code> 一直列，設成 <code>hide</code> 不列。不管是 <code>auto</code> 還是 <code>hide</code>，對話已經在用的免費模型都會留在那個對話的列表裡。</p>
+<h3 id="连接自己的提供方"><a class="header-anchor" href="#连接自己的提供方"></a>連線自己的提供方</h3>
+<p>點 <code>Connect a provider…</code>，擴充套件會在 VS Code 的終端裡執行 OpenCode 自己的登入嚮導 <code>opencode auth login</code>，按提示選提供方、填憑據。關掉終端後 OpenCode 重啟，各個聊天頁重新整理模型列表。通知會告訴你這次登入的結果。</p>
+<p>命令面板裡也有 <code>OpenCode Agent Plus: Connect a Model Provider</code>。</p>
+<h3 id="Amazon-Bedrock"><a class="header-anchor" href="#Amazon-Bedrock"></a>Amazon Bedrock</h3>
+<p>Bedrock 另有幾項設定：AWS profile（<code>opencodeAgentPlus.bedrock.profile</code>）和 Region（<code>opencodeAgentPlus.bedrock.region</code>）。也可以執行命令 <code>OpenCode Agent Plus: Set Amazon Bedrock API Key</code>，把 Bedrock API key 存進 VS Code 的金鑰儲存。</p>
+<p>Bedrock 上同一個模型在不同地區（Global、US、EU、APAC（亞太）等）有不同的 ID 字首。列表裡把它們合成一行，右邊用灰字列出有哪些地區，點開再選。</p>
+<p>想確認連得通不通，執行 <code>OpenCode Agent Plus: Test OpenCode Connection</code>。輸出像這樣：“OpenCode 2.4.1 is connected: 120 models, 40 of them on Amazon Bedrock.”。憑據有問題時，它會把 Bedrock 返回的錯誤報出來。</p>
+<h3 id="Remote-SSH-下凭据放在哪"><a class="header-anchor" href="#Remote-SSH-下凭据放在哪"></a>Remote-SSH 下憑據放在哪</h3>
+<p>在 Remote-SSH 窗口裡，擴充套件、OpenCode 和 <code>Connect a provider…</code> 開啟的終端都在遠端機器上，所以登入嚮導存下的憑據也在那邊。</p>
+<p>用 <code>Set Amazon Bedrock API Key</code> 存的 key 是例外：它留在你自己電腦上 VS Code 的金鑰儲存裡，由擴充套件轉交給遠端的 OpenCode。</p>
+<h2 id="聊天页"><a class="header-anchor" href="#聊天页"></a>聊天頁</h2>
+<h3 id="工具调用、权限确认和模型提问"><a class="header-anchor" href="#工具调用、权限确认和模型提问"></a>工具呼叫、許可權確認和模型提問</h3>
+<p>回覆是流式出現的。模型每呼叫一次工具佔一行：粗體的工具名，後面跟引數。點開能看到輸入（IN）和輸出（OUT），呼叫失敗的會自動展開。改檔案的那一行顯示加減了幾行，比如 <code>+3 -1</code>，展開後刪掉的行是紅底，加上的行是綠底。</p>
+<p>OpenCode 2 的待辦工具 <code>todowrite</code> 預設是關的，OpenCode Agent Plus 替你打開了，它那一行會把待辦逐項列出來。</p>
+<p>輸入框下有一個帶綠點的小標籤，數著這個對話正在跑的子 agent 和後臺命令，比如 “1 subagent, 1 command running”，點開會列出每一個。Linux 上它還會數那些脫離了 OpenCode 仍在跑的命令（比如用 <code>nohup … &amp;</code> 起的）和 <code>opencode run</code>（OpenCode 不開終端介面、直接跑一條提示的命令）。</p>
+<p>在 OpenCode 2 裡，啟動子 agent 的那行工具呼叫帶一個框，裡面是發給子 agent 的提示和它的結果。框下一行是子 agent 的標題和狀態，跑的時候還顯示最近一步。展開 <code>Its steps (n)</code>（n 是總步數）能看最近 60 步。</p>
+<p>預設設定下，OpenCode 在改檔案、跑命令、抓網頁、讀寫工程以外的路徑之前會先問你。問的時候輸入框上方出現一個框，第一行是粗體的問題，跑命令時下面顯示原樣的命令。</p>
+<p><img src="/assets/opencode-agent-plus/permission.png" alt="模型要改 expenses/cli.py 時彈出的確認框"></p>
+<p>三個選項，輸入框沒有焦點時按括號裡的數字就能選：</p>
+<ul>
+<li><code>Allow once</code>（按 1）：只放行這次。</li>
+<li><code>Allow in this project</code>（按 2）：讓 OpenCode 記住請求裡寫的模式（比如一條命令或一個檔案路徑），這個工程裡的所有對話之後遇到匹配它的請求都不再問，OpenCode 重啟後也算。</li>
+<li><code>Deny</code>（按 3）：拒絕。</li>
+</ul>
+<p>按 Esc 會停掉正在跑的這一輪。改檔案的請求可以點 <code>View diff</code>，在 VS Code 的 diff 編輯器裡看改動，diff 的標題欄上也有這三個按鈕。</p>
+<p>模型提問時以表單出現，支援單選、多選、是否、數字和文字（版本要求見“安裝”一節的“功能與版本要求”）。</p>
+<p>需要你回來處理時會響提示音：一輪結束、請求許可權、模型提問各是一種聲音，傳送按鈕旁的音符按鈕可以靜音。</p>
+<h3 id="模式"><a class="header-anchor" href="#模式"></a>模式</h3>
+<p>模式決定 OpenCode 改檔案之前要不要先問你。按鈕在輸入框下一行的右邊，有三種：</p>
+<ul>
+<li><code>Ask before edits</code>：改檔案前先問。</li>
+<li><code>Edit automatically</code>：工程資料夾裡的檔案直接改；跑命令、髮網絡請求、碰資料夾外的路徑照樣會問。</li>
+<li><code>Plan</code>：只看工程、做計劃，不改工程檔案。</li>
+</ul>
+<p>每個對話的模式和 effort 各自儲存，關掉標籤再開啟也還是你選的那個。</p>
+<h3 id="回复和上下文"><a class="header-anchor" href="#回复和上下文"></a>回覆和上下文</h3>
+<p>每條回覆的最後一行，先是回覆到達的時間，然後是這條回覆的耗時、上下文視窗用了百分之幾、這個對話累計的花費、模型和 effort。後面這幾項長這樣：</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">2m10s · ctx 33% · $0.42 · grok-4.7 (US) low</span><br></pre></td></tr></table></figure>
+<p>下面是前面改 <code>expenses/cli.py</code> 的那一輪跑完之後的樣子。</p>
+<p><img src="/assets/opencode-agent-plus/reply.png" alt="同一輪結束後：改動、跑測試前的許可權記錄和最後的回覆"></p>
+<p>輸入框下的圓環顯示上下文視窗用了多少，剩餘不到 15% 時圓環外會加一圈描邊。OpenCode 壓縮舊對話時，對話裡會出現一條分隔線，展開 <code>Summary</code> 能看到它是怎麼概括的；也可以輸入 <code>/compact</code> 手動壓縮。</p>
+<p>回覆裡提到別的對話（會話 ID 或標題）會變成連結，給出執行 OpenCode 的機器上的圖片路徑會直接顯示成圖片。</p>
+<h3 id="写消息"><a class="header-anchor" href="#写消息"></a>寫訊息</h3>
+<p>在輸入框裡打 <code>/</code> 列出 OpenCode 的命令，打 <code>@</code> 搜工作區檔案。</p>
+<p>編輯器裡選中的行會隨訊息一起發出；沒選時，發的是你最後切到的那個檔案。輸入框下有個小標籤顯示發了什麼，比如 <code>extension.js:12-20</code>，點 × 就不帶這條。在編輯器裡按 <code>Alt+K</code>，把當前檔案或選區的引用插進輸入框。</p>
+<p>圖片可以貼上或拖進輸入框，每條訊息最多 8 張，每張 5 MB 以內。編輯器裡有報錯或警告時，快速修復選單裡有 <code>Fix with OpenCode Agent Plus</code>，它把檔案、行號和問題追加到輸入框的草稿裡。</p>
+<p>隨訊息發給模型的還有 OpenCode Agent Plus 附加的內容：工作計劃（Work plan，模型在 Agent Plus 裡為這個對話記下的剩餘事項）、時區說明、“頁面能顯示圖片”的說明、對話簡介（模型自己寫的對話摘要和當前狀態）。附不附由 VS Code 狀態列裡 Agent Plus 那一項（Token mode）決定。預設的 <code>All features</code> 四樣都附加；選 <code>Interface features</code> 就什麼都不附加，聊天頁的功能照常。改了之後從下一條訊息起生效，不用重啟 OpenCode。</p>
+<h3 id="长对话、回退和分叉"><a class="header-anchor" href="#长对话、回退和分叉"></a>長對話、回退和分叉</h3>
+<p>聊天頁右邊緣有一列小按鈕，可以在你發的訊息之間跳，也能開啟一個可過濾的訊息列表。<code>Focus view</code> 只顯示你的訊息和每輪最後一條回覆，再加上正等你回答的請求，用 <code>Ctrl+Alt+F</code> 切換。往下滾一條長回覆時，你發的、引出這條回覆的那條訊息會釘在頂部。</p>
+<p>滑鼠移到自己的某條訊息上，有兩個選項：</p>
+<ul>
+<li><code>Rewind to here</code>：對話回到這條訊息之前。在 Git 倉庫裡會同時還原檔案，確認前會列出哪些檔案會被改回去。</li>
+<li><code>Fork from here</code>：把這條訊息之前的對話複製到一個新標籤頁。</li>
+</ul>
+<p>這兩項都要 OpenCode 2（見“功能與版本要求”）。</p>
+<h2 id="会话列表里的-OpenCode-对话"><a class="header-anchor" href="#会话列表里的-OpenCode-对话"></a>會話列表裡的 OpenCode 對話</h2>
+<p>會話列表會列出這個視窗工作區資料夾裡的 OpenCode 對話，同一倉庫關聯的 Git worktree（另一份檢出）裡的也算在內。對話正在別處開著時，列表認得出來，還會告訴你該怎麼接手。</p>
+<p>兩個程序同時往一個對話裡寫，有的輪次會丟掉，所以列表要把佔用標出來。幾個程序同時開著一個對話時，列表裡那一行顯示 <code>· N processes</code>，N 是程序數。別處開著的對話，那一行會變暗，開頭是一條空心的豎條。</p>
+<table>
+<thead>
+<tr>
+<th>誰佔著</th>
+<th>怎麼認出</th>
+<th>怎麼辦</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>另一個 VS Code 視窗</td>
+<td>滑鼠懸停，顯示那個視窗的名字</td>
+<td>點這個對話，會把那個視窗帶到前面。那個視窗連不上了時（比如 Remote-SSH 斷開了），就在這個視窗開啟這個對話，並在通知裡選 <code>Take over here</code>；那個視窗會停掉正在跑的一輪，並在那邊關掉這個對話</td>
+</tr>
+<tr>
+<td>OpenCode 終端介面裡的一個標籤</td>
+<td>滑鼠懸停，寫著 “terminal … in &lt;資料夾&gt;” 和 “OpenCode's terminal interface, process &lt;程序號&gt;”</td>
+<td>先關掉終端介面裡那個標籤，VS Code 這邊就能打開了</td>
+</tr>
+<tr>
+<td><code>opencode run</code></td>
+<td>滑鼠懸停，寫著 “opencode run in &lt;資料夾&gt;” 和程序號</td>
+<td>等那次執行結束再開啟</td>
+</tr>
+</tbody>
+</table>
+<p>已讀狀態也同步：在 VS Code 裡看過的回覆，在 OpenCode 終端介面裡也算已讀，反過來也一樣。</p>
+<p>滑鼠移到列表裡的那一行上，或者右鍵它，可以改名、分叉、歸檔。普通對話（臨時對話見下一段）只能由你來刪，模型不能刪，<a href="/agent-plus-supervisor/">Supervisor（主管）</a>也不能刪。刪除要在 Archived（歸檔）區裡右鍵那一行，選 <code>Delete...</code>，確認後才刪。</p>
+<p>臨時對話是關掉後自動刪的那種：點 New 欄的沙漏按鈕，下一個新對話就是臨時的，標籤上標 ⏳。關掉標籤後預設 10 分鐘會被刪除，通知裡可以選 <code>Keep</code> 留下，或者選 <code>Delete Now</code> 立刻刪。</p>
+<h2 id="和-Agent-Plus-共用的功能"><a class="header-anchor" href="#和-Agent-Plus-共用的功能"></a>和 Agent Plus 共用的功能</h2>
+<p>下面四樣功能各有一篇單獨的文章細講：</p>
+<ul>
+<li><a href="/agent-plus-session-list/">Conversations（會話列表）</a>：Claude Code、Codex 和 OpenCode 的對話合在一個列表裡，可以分組、置頂、篩選。</li>
+<li><a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>：模型自己記下這個對話還剩哪些事，進度顯示在輸入框上方的計劃條裡，計劃的每一行都能在 Agent Plus 的 Work plan 視圖裡看到。</li>
+<li><a href="/agent-plus-supervisor/">Supervisor（主管）</a>：由 Claude Code Plus 裡的一個 Claude Code 對話擔任，可以照看 OpenCode Agent Plus 的對話，也能替你給它們發訊息。</li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒</a>：標籤頁圖示上的綠點表示在跑，紅點表示在等你，信封表示有回覆還沒看。</li>
+</ul>
+<p>OpenCode Agent Plus 的原始碼在 <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">GitHub</a>，採用 BSD 3-Clause 許可證。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li><a href="/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li><a href="/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</a></li>
+<li>OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/opencode-agent-plus/">https://xnerv.wang/opencode-agent-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
     <title>BOA的自動還款可能隨時無故取消，不會提前通知</title>
     <url>/zh-tw/bank-of-america-silent-autopay-cancellation-credit-score-drop/</url>
     <content><![CDATA[<p>如果你使用美國銀行（Bank of America, BOA, BofA）的信用卡，需要特別注意他們的自動還款（autopay）功能。按理說，自動還款應該讓還款更方便，但根據我的經歷，以及很多其他使用者的反饋，BOA的自動還款可能會在沒有任何通知的情況下被取消，導致逾期還款，影響信用評分。建議大家設個每月提醒，定期檢查自己的自動還款狀態，以免被坑。</p>

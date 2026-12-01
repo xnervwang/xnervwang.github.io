@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條 | XNERV JOURNAL</title>
+<meta name="description" content="Codex Plus 1.10.0 給 OpenAI 的 Codex VS Code 擴充套件補上訊息時間、右側發言列表、計劃條、用量表和標籤頁狀態點。">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/codex-plus/","zh-TW":"/zh-tw/codex-plus/","en":"/en/codex-plus/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/codex-plus/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/codex-plus/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/codex-plus/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/codex-plus/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/codex-plus/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條">
+<meta property="og:description" content="Codex Plus 1.10.0 給 OpenAI 的 Codex VS Code 擴充套件補上訊息時間、右側發言列表、計劃條、用量表和標籤頁狀態點。">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/codex-plus/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://xnerv.wang/assets/codex-plus/overview.png">
+<meta property="article:published_time" content="2026-11-30T21:02:00-08:00">
+<meta property="article:tag" content="Agent Plus">
+<meta property="article:tag" content="Codex Plus">
+<meta property="article:tag" content="Agent map">
+<meta property="article:tag" content="Supervisor">
+<meta property="article:tag" content="Work plan">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="語言"><a href="/codex-plus/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/codex-plus/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/essays/">隨筆</a>
+    <a href="/zh-tw/acg/">ACG</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 74</p>
+  <h1 class="post-title">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-11-30T21:02:00-08:00">2026 年 11 月 30 日</time><span>約 27 分鐘</span><span>6,768 字</span><span>879 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
+      <li><a href="/zh-tw/tags/Codex-Plus/">Codex Plus</a></li>
+      <li><a href="/zh-tw/tags/Agent-map/">Agent map</a></li>
+      <li><a href="/zh-tw/tags/Supervisor/">Supervisor</a></li>
+      <li><a href="/zh-tw/tags/Work-plan/">Work plan</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E6%92%A4%E9%94%80"><span class="toc-text">安裝與撤銷</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安裝</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A3%80%E6%9F%A5%E4%B8%8E%E6%8E%92%E9%94%99"><span class="toc-text">檢查與排錯</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0"><span class="toc-text">更新</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E6%8E%89%E3%80%81%E7%A7%BB%E9%99%A4%E8%A1%A5%E4%B8%81%E5%92%8C%E5%8D%B8%E8%BD%BD"><span class="toc-text">關掉、移除補丁和解除安裝</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E9%A1%B5%E4%B8%8A%E5%A4%9A%E5%87%BA%E6%9D%A5%E7%9A%84%E4%B8%9C%E8%A5%BF"><span class="toc-text">對話頁上多出來的東西</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%B6%E9%97%B4%E5%92%8C%E5%9B%9E%E5%90%88%E6%95%B0%E6%8D%AE"><span class="toc-text">時間和回合資料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%A0%E8%87%AA%E5%B7%B1%E7%9A%84%E6%B6%88%E6%81%AF"><span class="toc-text">你自己的訊息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%98%E5%8F%A0%E8%B5%B7%E6%9D%A5%E7%9A%84-hook-%E6%8F%90%E7%A4%BA%E5%92%8C%E9%80%9A%E7%9F%A5"><span class="toc-text">摺疊起來的 hook 提示和通知</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E7%AE%A1%E5%8F%91%E6%9D%A5%E7%9A%84%E6%B6%88%E6%81%AF"><span class="toc-text">主管發來的訊息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9E%E5%A4%8D%E9%87%8C%E6%8F%90%E5%88%B0%E5%88%AB%E7%9A%84%E5%AF%B9%E8%AF%9D"><span class="toc-text">回覆裡提到別的對話</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9E%E5%A4%8D%E9%87%8C%E7%9A%84%E5%9B%BE%E7%89%87"><span class="toc-text">回覆裡的圖片</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A1%86%E4%B8%80%E5%B8%A6"><span class="toc-text">輸入框一帶</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E6%9D%A1"><span class="toc-text">計劃條</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%A1%E6%81%AF%E6%8C%89%E9%92%AE%E5%92%8C%E6%8F%90%E7%A4%BA%E9%9F%B3"><span class="toc-text">資訊按鈕和提示音</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E7%94%A8%E9%87%8F%E8%A1%A8%E5%92%8C%E5%8E%8B%E7%BC%A9"><span class="toc-text">上下文用量表和壓縮</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Agent-map"><span class="toc-text">Agent map</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A1%86%E4%B8%8B%E6%96%B9%E9%82%A3%E4%B8%80%E8%A1%8C"><span class="toc-text">輸入框下方那一行</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E7%AD%BE%E9%A1%B5"><span class="toc-text">標籤頁</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E7%82%B9%E5%92%8C%E4%BF%A1%E5%B0%81"><span class="toc-text">狀態點和信封</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%87%E7%AD%BE%E6%A0%8F%E6%8C%89%E9%92%AE%E5%92%8C%E9%87%8D%E6%96%B0%E6%89%93%E5%BC%80"><span class="toc-text">標籤欄按鈕和重新開啟</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%B4%E6%97%B6%E5%AF%B9%E8%AF%9D"><span class="toc-text">臨時對話</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#token-%E6%A8%A1%E5%BC%8F"><span class="toc-text">token 模式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%92%8C%E5%8F%A6%E5%A4%96%E4%B8%A4%E4%B8%AA%E6%8F%92%E4%BB%B6%E5%85%B1%E7%94%A8%E7%9A%84%E5%8A%9F%E8%83%BD"><span class="toc-text">和另外兩個外掛共用的功能</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><p>Codex Plus 是一個 VS Code 擴充套件，給 OpenAI 的 Codex VS Code 擴充套件（擴充套件 ID <code>openai.chatgpt</code>）加功能。本文講 1.10.0，也就是 2026 年 11 月 Open VSX 和 VS Code Marketplace 上的版本。</p>
+<p>裝上之後，Codex 裡多了幾樣東西：你自己的發言在對話右邊緣排成一列，點一下就跳回那條；顯示這個對話<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>的計劃條佔輸入框上方的一行；對話在幹活或在等你時，Codex 標籤頁的 logo 上有一個點，標籤頁在後臺時收到回覆，標題後面多一個信封。</p>
+<p>每條訊息上方的時間改用你所在的時區，回覆旁邊還寫上下文佔用和模型；上下文用量表換成了新的，點一下就像 <code>/compact</code> 一樣壓縮對話。</p>
+<p>從任一市場裝 Codex Plus，它的伴隨擴充套件 Agent Plus 會跟著裝上。Codex Plus 啟動時自動給 Codex 打補丁，你要做的是信任它裝的 hooks、過載一次視窗，細節見「安裝與撤銷」一節。為什麼做這幾個外掛、它們彼此是什麼關係，見<a href="/zh-tw/agent-plus-series/">系列總覽</a>。</p>
+<p><img src="/assets/codex-plus/overview.png" alt="左邊是 Agent Plus 的 Work plan 檢視，列著給記賬小工具 expense-tracker 加“匯入銀行流水”功能的工作計劃，右邊是 Codex 的對話標籤頁。"></p>
+<h2 id="安装与撤销"><a class="header-anchor" href="#安装与撤销"></a>安裝與撤銷</h2>
+<h3 id="安装"><a class="header-anchor" href="#安装"></a>安裝</h3>
+<p>兩個市場都能裝：<a href="https://open-vsx.org/extension/xnervwang/codex-plus">Open VSX</a> 和 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.codex-plus">VS Code Marketplace</a>。副檔名是 Codex Plus，ID 是 <code>xnervwang.codex-plus</code>。</p>
+<p>Codex Plus 的 <code>package.json</code> 宣告依賴兩個擴充套件：<code>openai.chatgpt</code>（Codex）和 <code>xnervwang.agent-plus</code>（Agent Plus）。從市場裝 Codex Plus 時，VS Code 會把 Agent Plus 一起裝上。原始碼在 <a href="https://github.com/xnervwang/vscode-codex-plus">GitHub</a>。在 Remote SSH 窗口裡用時，Codex Plus 和 Agent Plus 都裝在遠端。</p>
+<p>Codex Plus 啟動時不會先問你，直接把工作計劃外掛裝進 Codex，並修改 Codex 已安裝的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code> 這三個檔案。Codex Plus 的 README 把這些修改叫作補丁（the patch）；Codex 頁面、輸入框和標籤頁上畫出來的東西，大多要靠它。</p>
+<ol>
+<li>Codex 問你要不要信任工作計劃外掛的 hooks 時，選信任。hooks 是 Codex 在固定時機執行的指令碼，比如你發出一條訊息時，或者 Codex 做完一輪（turn）時。一輪就是你的一條訊息加上 Codex 為它做的全部工作。也可以以後在 Codex 的 Settings &gt; Hooks 裡信任。</li>
+<li>彈出過載視窗的提示後，點一次就行。Codex 的頁面會一直執行它開啟時那份指令碼，所以補丁要過載窗口才生效。</li>
+</ol>
+<p>在 VS Code 的受限模式（Restricted Mode）下，Codex Plus 不會往 Codex 裡裝東西或寫檔案，補丁也不會打。</p>
+<h3 id="检查与排错"><a class="header-anchor" href="#检查与排错"></a>檢查與排錯</h3>
+<p><code>Codex Plus: Show Status</code> 往 Codex Plus 的輸出面板寫一份報告，列出裝了什麼、補丁打在哪裡、在 Agent Plus 登記了什麼。報告裡還會說明你裝的 Codex 構建有沒有被這個版本的 Codex Plus 核對過。附加功能被關掉、補丁被移除、外掛裝了卻沒載入、缺 Python 時，也會寫明。</p>
+<p>Agent Plus 的 Work plan（工作計劃）檢視頂上的提示一次只顯示一個問題，先顯示下表裡排在前面的；問題解決後提示消失。</p>
+<table>
+<thead>
+<tr>
+<th>提示說的問題</th>
+<th>點它會做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>安裝失敗</td>
+<td>重試安裝</td>
+</tr>
+<tr>
+<td>找不到 Python</td>
+<td>Windows 上下載 Python 並重裝外掛；其他系統上，在你裝好 Python 3.7 或更高版本之後重灌外掛</td>
+</tr>
+<tr>
+<td>hooks 還沒被信任</td>
+<td>信任 hooks</td>
+</tr>
+</tbody>
+</table>
+<p>工作計劃外掛的 hooks 和它的 MCP 服務需要 Python 3.7 或更高版本。找不到 Python 時，外掛照樣裝進 Codex，但不帶 hooks、MCP 服務和 skill，工作計劃會一直是空的。Windows 上按 <code>py -3</code>、<code>python</code>、<code>python3</code> 的順序找，其他系統是 <code>python3</code>、<code>python</code>。</p>
+<p>在 Windows 上點「找不到 Python」那條提示，Codex Plus 會把 <a href="http://python.org">python.org</a> 的嵌入版 Python（11 MB）下載到自己的儲存目錄，核對事先記錄的 SHA-256，再重灌外掛。它不做系統級安裝，你點按鈕之前也不會下載任何東西。<a href="http://python.org">python.org</a> 只為 Windows 釋出嵌入版，其他系統得自己裝 Python 3，裝好後點那條提示重灌外掛，也可以直接執行 <code>Codex Plus: Install the Work Plan Plugin into Codex</code>。</p>
+<h3 id="更新"><a class="header-anchor" href="#更新"></a>更新</h3>
+<p>Codex 大約每週發一個新構建。對 Codex Plus 沒核對過的構建，只要補丁要改的每一處都能找到，照樣打補丁；缺一處就不打。這時 <code>Codex Plus: Show Status</code> 裡會寫明，還會彈一條提示，說這個 Codex 版本還不支援。提示文字跟隨 VS Code 的顯示語言，有英文、簡體中文和繁體中文三種。點提示上的 Show Details，就會執行 <code>Codex Plus: Show Status</code>。</p>
+<p>Codex Plus 自己更新後，幾秒內會用新補丁覆蓋 Codex 裡的舊補丁，並彈出過載視窗的提示，點一下就行。你移除過補丁的話，更新後仍然不會打。補丁寫在這臺機器上所有視窗共用的那份 Codex 裡，別的視窗下次獲得焦點時也會提示過載一次。</p>
+<h3 id="关掉、移除补丁和卸载"><a class="header-anchor" href="#关掉、移除补丁和卸载"></a>關掉、移除補丁和解除安裝</h3>
+<p>哪些功能能往 Codex 發給模型的內容里加字，由 Agent Plus 的 token 模式設定決定，下表裡會用到。</p>
+<table>
+<thead>
+<tr>
+<th>想做什麼</th>
+<th>命令或設定</th>
+<th>改變什麼</th>
+<th>留下什麼</th>
+<th>怎麼恢復</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不再在 Codex 頁面和標籤頁上畫 Codex Plus 加的東西</td>
+<td><code>Codex Plus: Turn Off</code>（或 <code>Codex Plus: Toggle On/Off</code>、設定 <code>codexPlus.enabled</code>）</td>
+<td>時間、發言列表、配色、提示音、按鈕、用量表、標籤頁上的點和信封都不再畫</td>
+<td>已打的補丁留在 Codex 的檔案裡；各項設定不變</td>
+<td><code>Codex Plus: Turn On</code></td>
+</tr>
+<tr>
+<td>不讓 Codex Plus 往 Codex 發給模型的內容里加字</td>
+<td>把 token 模式（<code>agentPlus.tokenMode</code>）設成 Interface features</td>
+<td>Codex Plus 不再往發給模型的內容里加任何字（見「token 模式」一節）</td>
+<td>工作計劃外掛、它在 Codex 裡的登記、你對它 hooks 的信任</td>
+<td>換回別的檔位</td>
+</tr>
+<tr>
+<td>還原 Codex 自己的檔案</td>
+<td><code>Codex Plus: Remove the Patch from Codex</code>，然後過載視窗</td>
+<td>還原 Codex 的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code></td>
+<td>Codex Plus 記住你移除過，不會自己再打補丁</td>
+<td><code>Codex Plus: Turn On</code> 或 <code>Codex Plus: Toggle On/Off</code>，會重新打補丁並提示過載</td>
+</tr>
+</tbody>
+</table>
+<p>解除安裝 Codex Plus 時，Codex 的 <code>out/extension.js</code>、<code>webview/index.html</code> 和 <code>package.json</code> 也會還原。機器上最後一個裝著 Codex Plus 的編輯器解除安裝它之後，工作計劃外掛也會從 Codex 裡移除。計劃在移除前拷到 Codex 主目錄（<code>CODEX_HOME</code>，預設 <code>~/.codex</code>）下的 <code>agent-work-plan-plans-&lt;时间&gt;</code>。</p>
+<h2 id="对话页上多出来的东西"><a class="header-anchor" href="#对话页上多出来的东西"></a>對話頁上多出來的東西</h2>
+<p><img src="/assets/codex-plus/conversation.png" alt="標有 1 到 6 編號的對話頁截圖"></p>
+<ol>
+<li>你的訊息上方的時間。</li>
+<li>回覆上方的時間和回合資料（見「時間和回合資料」）。</li>
+<li>你的訊息左側的豎條和淺色底。</li>
+<li>對話右邊緣發言列表的按鈕。</li>
+<li>計劃條（見「輸入框一帶」）。</li>
+<li>輸入框工具欄裡 Codex Plus 加的控制元件：資訊按鈕、提示音按鈕、上下文用量表和 Agent map 按鈕。</li>
+</ol>
+<p>看不到這些變化時，先看「安裝與撤銷」裡的「檢查與排錯」。</p>
+<h3 id="时间和回合数据"><a class="header-anchor" href="#时间和回合数据"></a>時間和回合資料</h3>
+<p>每條訊息、每個回覆塊上方都有時間，按你自己的時區顯示。一輪正在執行時你發出的訊息也有。它取代了 Codex 原來顯示在回覆下方和你訊息旁邊的時間。</p>
+<p>有沒有秒，要看時間是從哪讀到的：</p>
+<ul>
+<li>從對話記錄讀到的，帶秒，寫成 <code>HH:MM:SS</code>。</li>
+<li>從 Codex 頁面上的時鐘讀到的，只到分鐘。</li>
+</ul>
+<p>別的日子的訊息，時間以 <code>MM/DD HH:MM:SS</code> 開頭，不是今年的還帶年份（<code>YYYY/MM/DD</code>）。</p>
+<p>回覆的時間旁邊寫著這輪占上下文視窗的比例、模型和推理強度，比如 <code>14:02:11  ctx 33% · gpt-6.1-sol high</code>。上圖裡那條回覆寫的是 <code>11/10 02:03:07 ctx 53% · gpt-6.1-sol ultra</code>。</p>
+<p>Codex 的 &quot;Worked for&quot; 只在回覆之前做過事的輪裡才有。沒有 &quot;Worked for&quot; 的輪，時間後面補上這輪的耗時，比如 <code>14:02:11  9s · ctx 33% · …</code>。</p>
+<p>時間、回合資料、耗時分別對應 <code>codexPlus.timestamps</code>、<code>codexPlus.turnFigures</code>、<code>codexPlus.replyDuration</code>。關掉 <code>codexPlus.turnFigures</code> 時，輸入框下方那一行里正在執行的工具呼叫和仍在執行的命令數也不再顯示（見「輸入框下方那一行」）。</p>
+<h3 id="你自己的消息"><a class="header-anchor" href="#你自己的消息"></a>你自己的訊息</h3>
+<p>對話右邊緣有一列，列出你自己的每條訊息，每行是時間加開頭幾個字，也標出 Codex 壓縮上下文的位置。壓縮（compaction）指上下文快滿時，Codex 把之前的對話換成一份摘要。</p>
+<p>點一行就滾到那條訊息。用方向鍵或 <code>,</code> 和 <code>.</code> 一條條走；也能過濾，或直接跳到最上或最下。</p>
+<p>列表寬 280 px，每行 44 個字元，和 Claude Code Plus 的一樣。滑鼠停在一行上，旁邊的框裡顯示那條訊息的時間和前 220 個字元。</p>
+<p>跳過去以後，Codex 的內容還要變動一秒左右，檢視在這段時間裡固定在那條訊息上；一用滾輪、觸控或按鍵，就不再固定。</p>
+<p>開頭幾個字是從頁面裡讀的，只顯示在頁面裡，不會發到任何地方。關掉 <code>codexPlus.conversationNavigation</code> 就沒有這一列。</p>
+<p><img src="/assets/codex-plus/navigation.png" alt="展開的發言列表裡有三條訊息，滑鼠停在 02:05:36 那條上，左邊的框顯示它的全文"></p>
+<p>你的訊息左側有一條豎條，用主題的焦點色，再配一層主題藍色的淺底。豎條和淺底共用一個開關 <code>codexPlus.userMessageEdge</code>，關掉就都沒有了。</p>
+<p><code>codexPlus.userMessageColor</code> 設文字顏色，填 CSS 顏色，比如 <code>#90EE90</code>、<code>lightgreen</code>。留空（預設）就用 Codex 的顏色。</p>
+<h3 id="折叠起来的-hook-提示和通知"><a class="header-anchor" href="#折叠起来的-hook-提示和通知"></a>摺疊起來的 hook 提示和通知</h3>
+<p>Stop hook 可以給 Codex 一段提示，讓它把這輪接著做下去。Codex 把這段提示畫在你訊息所在的那一側，下面寫著 &quot;Hook feedback&quot;。工作計劃外掛在一輪結束時就用這個辦法提醒 Codex 更新計劃，提示有好幾行。</p>
+<p>Codex Plus 把這種氣泡折成一行暗色的字，去掉氣泡底色，也不加你訊息的豎條和文字顏色。點這一行展開全文，再點一次折回去。摺疊沒有單獨的開關。</p>
+<p>在對話裡用 <code>nohup</code> 或 <code>setsid</code> 把命令放到後臺脫離執行，命令停下時，Codex Plus 會往這個對話裡排一條通知。對話起的後臺 Claude Code 會話（<code>claude --bg</code>）完成、失敗、等待回答或停止時也一樣。Codex 收到的通知是一條使用者訊息。通知以 &quot;Codex Plus notice, not a message from the user&quot; 開頭，摺疊和展開的方式和 Stop hook 的提示一樣。</p>
+<p>Codex Plus 靠讀 <code>/proc</code> 找到脫離執行的命令，所以脫離命令停下的通知只在 Linux 上有。兩種通知都要求 token 模式是 All features，或者是 Custom 並開著 <code>codexPlus.detachedEndNotices</code>，見「token 模式」一節。</p>
+<p><img src="/assets/codex-plus/hook-fold.png" alt="後臺 sleep 結束後，Codex Plus 發來的通知折成一行，下面是 Codex 的回覆"></p>
+<h3 id="主管发来的消息"><a class="header-anchor" href="#主管发来的消息"></a>主管發來的訊息</h3>
+<p>主管（Supervisor）是你指定來照看這個 Codex 對話的另一個對話，比如 Claude Code 裡的一個。主管由 Claude Code Plus 管理，Agent Plus 列出每個對話有哪些主管。主管怎麼工作見 <a href="/zh-tw/agent-plus-supervisor/">主管</a>。</p>
+<p>主管可以把你的話轉給 Codex。Codex Plus 不經過輸入框，直接把它當作一條使用者訊息發出去，所以你在輸入框裡沒寫完的草稿不受影響。正在執行的一輪會直接收到這條訊息。</p>
+<p>這條訊息以 <code>Sent by the supervisor &quot;&lt;title&gt;&quot; (&lt;session id&gt;) for the user:</code> 開頭，模型讀到的是整條訊息，包括這行。頁面上 Codex Plus 把這行藏起來，在訊息時間下面放一個標記：一個小指南針圖示，後面是 <code>Instruction from supervisor &lt;主管标题&gt;</code>，旁邊是連結 <code>Open the supervisor ↗</code>。中文版寫成 <code>主管「&lt;标题&gt;」的指示</code>，旁邊是 <code>打开主管 ↗</code>。用哪種語言由 <code>codexPlus.supervisorBadgeLanguage</code> 決定，預設 <code>auto</code>，跟著 VS Code 的顯示語言。</p>
+<p><img src="/assets/codex-plus/supervisor.png" alt="標題為 &quot;Weekly review&quot; 的演示主管轉來的訊息，最後一句帶著 (the supervisor's arrangement)，下面是 Codex 的回覆"></p>
+<p>點連結，Agent Plus 會在主管所屬的 agent（比如 Claude Code）裡開啟主管的對話。</p>
+<p>主管的訊息用紫色豎條和淡紫底，代替你自己訊息的豎條和藍底。主管標成自己的安排或自己查到的結論的那一句，用更深一點的紫色高亮。識別的依據是句末的 <code>(the supervisor's arrangement)</code>、<code>(what the supervisor found)</code>、<code>（主管的安排）</code> 或 <code>（主管查到的）</code>。</p>
+<p>頁面寬度在 560 px 以內時（包括窄的 Codex 側欄），標記只剩指南針和主管標題，連結藏起來，點標記本身就開啟主管的對話。</p>
+<h3 id="回复里提到别的对话"><a class="header-anchor" href="#回复里提到别的对话"></a>回覆裡提到別的對話</h3>
+<p>回覆裡寫到你另一個對話的標題或 ID 時，Codex Plus 把它畫成連結，用主題的連結顏色。能鏈的對話由 Agent Plus 提供。它知道的所有 agent 的對話都算，包括 Claude Code。</p>
+<p>這幾類文字不會變成連結：</p>
+<ul>
+<li>當前這個對話。</li>
+<li>&quot;untitled&quot; 和 &quot;New chat&quot; 這類佔位標題。</li>
+<li>程式碼塊裡的內容。</li>
+<li>已經是連結的文字。</li>
+</ul>
+<p>行內程式碼裡只有對話 ID 能變成連結，標題不行。緊挨著斜槓、或後面跟著副檔名的 ID 也不算。</p>
+<p>剩下的文字按下表判斷：</p>
+<table>
+<thead>
+<tr>
+<th>寫法</th>
+<th>什麼時候算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>寫在「和」之間的完整標題</td>
+<td>至少 4 個字元，或至少 2 箇中日韓文字</td>
+</tr>
+<tr>
+<td>不加括號的完整標題</td>
+<td>至少 10 個字元寬（一箇中日韓文字算兩個），前後緊挨著的不是字母或數字</td>
+</tr>
+<tr>
+<td>完整的對話 ID</td>
+<td>除上面排除的以外都算</td>
+</tr>
+<tr>
+<td>對話 ID 的前 8 個字元</td>
+<td>沒有別的對話的 ID 以這 8 個字元開頭時</td>
+</tr>
+</tbody>
+</table>
+<p>表裡這些下限，是為了不讓短標題撞上普通的詞。</p>
+<p>Codex 寫回復的過程中，Codex Plus 不去改動內容。回覆寫完、Codex 重畫之後大約半秒，連結才加上去。</p>
+<p>滑鼠停在連結上，懸停框裡顯示那個對話的標題、所屬的 agent、ID 的前 8 個字元和最近一次活躍距今多久。好幾個對話同名時，連結開啟最近活躍的那個，懸停框列出其餘的。</p>
+<p>點連結，通過 Agent Plus 開啟那個對話。已經有 VS Code 視窗顯示著它，就把那個視窗帶到前面。</p>
+<p>連結不往 Codex 發給模型的內容里加任何東西。<code>codexPlus.conversationLinks</code> 預設開著。</p>
+<p><img src="/assets/codex-plus/conversation-links.png" alt="回覆裡的「Add a dry-run flag to the cleanup script」是同一工作區裡另一個演示對話的標題，已經變成連結，滑鼠停在上面時彈出懸停框"></p>
+<h3 id="回复里的图片"><a class="header-anchor" href="#回复里的图片"></a>回覆裡的圖片</h3>
+<p>Codex 的 VS Code 面板能顯示回覆裡用絕對本地路徑、<code>file://</code> URL 或 <code>data:</code> URL 連結的圖片，相對路徑顯示不出來。</p>
+<p><code>codexPlus.replyImages</code> 開著時（預設開），工作計劃外掛會在面板裡的對話開始時和每次壓縮之後，給模型發一段約 450 字元的說明：</p>
+<ul>
+<li>面板能顯示圖片。</li>
+<li>請把 PNG 或 SVG 存到這個對話的資料夾裡，檔名只用 ASCII，回覆裡用絕對路徑連結這個檔案。</li>
+<li>網頁上的圖先下載到那個資料夾。</li>
+</ul>
+<p>token 模式是 Interface features 時不發這段說明，見「token 模式」一節。</p>
+<p>反過來，關掉 <code>codexPlus.replyImages</code> 後，補丁把回覆裡的圖片（網頁圖片除外）顯示成 <code>[Image]</code>，懸停顯示路徑。之前發過說明的對話，下一條訊息會告訴模型面板不再顯示圖片。</p>
+<p>顯示尺寸也改了。Codex 原本把回覆裡的圖片畫成最高 10rem 的縮圖，補丁改成按圖的原尺寸顯示，必要時縮小到 640×480 畫素以內，並且不超過面板高度的 70%。</p>
+<p>網頁圖片一律顯示成普通連結，Codex Plus 不去取它。</p>
+<p><img src="/assets/codex-plus/images-in-replies.png" alt="演示對話的回覆裡直接顯示著十月分類開銷的柱狀圖（PNG）"></p>
+<h2 id="输入框一带"><a class="header-anchor" href="#输入框一带"></a>輸入框一帶</h2>
+<h3 id="计划条"><a class="header-anchor" href="#计划条"></a>計劃條</h3>
+<p>工作計劃是一列編號行，有的嵌在別的行下面，每行有一個狀態，由 Codex 通過工作計劃外掛的工具維護。完整介紹見<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>。</p>
+<p>計劃條在輸入框正上方，佔一行，和輸入框一樣寬，計劃一變它就更新。沒有工作計劃的對話沒有計劃條。它讓對話區少佔 32 px，不蓋住對話，也不蓋住 Codex 的提問卡片和審批卡片。</p>
+<p>從左到右依次是：</p>
+<ul>
+<li>列表圖示和 “Plan”。</li>
+<li>狀態氣泡按 doing、waiting、discussing、to do 的順序排，哪個狀態還有未完成的行，就有它的氣泡，裡面是狀態圖示和行數。parked 的行沒有氣泡；全部做完時氣泡換成綠色對勾和 “All rows done”。</li>
+<li>“N to decide”：琥珀色底的標籤，數這個對話裡等你回答的計劃問題。</li>
+<li>最後是一個箭頭。</li>
+</ul>
+<p>寬度不到 400 px 時（比如在 Codex 側欄裡），省掉 “Plan” 和箭頭，“N to decide” 只顯示數字。</p>
+<p>滑鼠在計劃條上停 350 ms，上方彈出一個列表。列表的內容看滑鼠停在哪：狀態氣泡上是這個狀態的行，“N to decide” 上是等你回答的問題，其他地方則先給出嵌得最深的那個 doing 行的完整標題，再列最多 30 個未完成的行。</p>
+<p>點計劃條，在 Agent Plus 的 Work plan 視圖裡開啟這個對話的計劃；點 “N to decide”，開啟 Answer 檢視（回答檢視）裡第一個等你回答的問題。</p>
+<p>不想要計劃條，把 <code>codexPlus.planBar</code> 關掉。</p>
+<p><img src="/assets/codex-plus/plan-bar.png" alt="演示對話裡的計劃條：18 行是 to do，1 個問題等你決定"></p>
+<h3 id="信息按钮和提示音"><a class="header-anchor" href="#信息按钮和提示音"></a>資訊按鈕和提示音</h3>
+<p>資訊按鈕（i）顯示當前對話的下列資訊，點哪一項就複製哪一項：</p>
+<ul>
+<li>當前對話的 ID（thread ID）</li>
+<li>這個視窗的 Codex app-server 程序號</li>
+<li>資料夾</li>
+<li>對話日誌和它的大小</li>
+<li>上下文視窗用量</li>
+<li>用掉的 token</li>
+<li>賬號和 token 模式</li>
+</ul>
+<p><code>codexPlus.infoButton</code> 可以隱藏這個按鈕。</p>
+<p>聲音用的是 Claude Code Plus 的那三種：一輪結束時是上行，模型提問等你回答時是下行，Codex 停下等你許可時是三個一樣長的音。聲音在顯示這個對話的頁面裡播放：這個窗口裡的 Codex 標籤頁，或 Codex 側欄；兩邊都在顯示時只有標籤頁響。</p>
+<p>資訊按鈕旁邊的音符按鈕開關提示音，關著時音符上有一道刪除線。<code>codexPlus.chime</code> 關掉提示音本身，<code>codexPlus.chimeButton</code> 只隱藏這個按鈕。</p>
+<p>對話停下等你許可時，Agent Plus 裡顯示為等待中，並彈一條 VS Code 通知（Codex 自己不彈），標籤頁上也會出現紅點（各種標記的意思見下文「標籤頁」一節）。這條通知可以用 <code>agentPlus.notifications.waiting</code> 關掉。</p>
+<h3 id="上下文用量表和压缩"><a class="header-anchor" href="#上下文用量表和压缩"></a>上下文用量表和壓縮</h3>
+<p>用量表在輸入框工具欄裡、模型選擇器的左邊，用圓環和百分比表示已用的上下文視窗。它顯示時，Codex 自己的用量表會藏起來，一行裡只有一個讀數。</p>
+<p>滑鼠停在上面，懸停框裡有：</p>
+<ul>
+<li>用的是哪個上下文視窗、這個視窗大小從哪來</li>
+<li>已用和剩餘的 token</li>
+<li>Codex 在哪裡自動壓縮、還差多遠</li>
+<li>對話的輸入、快取輸入、輸出和推理 token</li>
+<li>模型和推理強度</li>
+<li>自上次壓縮以來工作計劃往上下文里加的內容（見「token 模式」）：次數、字元數，以及約佔已用上下文的比例</li>
+</ul>
+<p>點用量表就立即壓縮，發出的請求和 Codex 的 <code>/compact</code> 是同一個。Codex 只在輸入框為空時才給你 <code>/compact</code>；用量表不碰輸入框，草稿留著。一輪正在執行或正在等審批時點選會被拒絕，Codex 的 <code>/compact</code> 這時也一樣。</p>
+<p>用量表上的百分比怎麼讀：</p>
+<table>
+<thead>
+<tr>
+<th>用量表讀數</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100%</td>
+<td>Codex 報告的上下文視窗，等於模型完整視窗的 95%</td>
+</tr>
+<tr>
+<td>80% 及以上</td>
+<td>用量表外面加一圈描邊（80% 時離自動壓縮約 15 個百分點）</td>
+</tr>
+<tr>
+<td>約 94.7%</td>
+<td>Codex 自動壓縮，等於模型完整視窗的 90%（Codex 的 <code>config.toml</code> 裡的 <code>model_auto_compact_token_limit</code> 更低時以它為準）</td>
+</tr>
+</tbody>
+</table>
+<p>Codex 的用量表和這個可能對不上。Codex 用上一次模型呼叫的輸入加輸出去除以視窗，這個只用輸入，演算法和回覆旁邊的數一樣。這個用量表每 3 秒從對話日誌讀一次。</p>
+<p><code>codexPlus.contextWindow</code> 可以給你在這個設定裡列出的每個模型指定一個上下文視窗，代替 Codex 的預設值。另外兩個設定：<code>codexPlus.contextMeter</code> 關掉用量表，Codex 自己的用量表就回來了；<code>codexPlus.lowContextOutline</code> 控制 80% 以上的描邊。</p>
+<p><img src="/assets/codex-plus/context-meter.png" alt="用量表的懸停框：model_context_window 在 config.toml 裡設為 500.0k，視窗是它的 95%，即 475.0k；已用 57.7k（12%），用到 450.0k（94.7%）時自動壓縮"></p>
+<h3 id="Agent-map"><a class="header-anchor" href="#Agent-map"></a>Agent map</h3>
+<p>只要對話有子 agent、喚醒或目標（喚醒和目標見下文），或者對話起的工作還在執行，輸入框工具欄裡就會出現一個 Agent map 按鈕，樣子像 Claude Code 的那個，比如 <code>2 agents · 1 detached · 1 terminal · 1 timer · goal</code>，其中 timer 指喚醒。</p>
+<p>按鈕上的點：有工作在跑時是綠的，全部結束後變灰；紅點表示有子 agent 在等你。</p>
+<p>點按鈕開啟一個對話方塊，按 Esc 或點外面關掉。對話方塊裡自上而下的區塊如下，空的區塊不顯示：</p>
+<table>
+<thead>
+<tr>
+<th>區塊</th>
+<th>顯示什麼</th>
+<th>能做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This conversation</td>
+<td>對話標題、它標籤頁上的點、模型、上下文裡的 token 數</td>
+<td></td>
+</tr>
+<tr>
+<td>SUB-AGENTS</td>
+<td>每個子 agent 的名字、有沒讀回覆時的信封、上次活躍時間</td>
+<td>點卡片在標籤頁裡開啟這個子 agent</td>
+</tr>
+<tr>
+<td>WORK LEFT RUNNING</td>
+<td>脫離執行的命令、後臺終端、<code>codex exec</code>、<code>claude -p</code>、<code>claude --bg</code>；標題是命令列，第二行是種類、PID（<code>claude --bg</code> 是任務 ID）和開始時間，還在跑的帶綠點</td>
+<td>懸停看完整命令列</td>
+</tr>
+<tr>
+<td>WAKE-UPS</td>
+<td>喚醒提示的第一行、間隔、下次喚醒時間、到期時間</td>
+<td>點卡片看完整提示；Remove 刪掉喚醒</td>
+</tr>
+<tr>
+<td>GOAL</td>
+<td>目標的第一行、狀態、用掉的 token</td>
+<td>點卡片看完整目標；Pause、Resume、Clear</td>
+</tr>
+</tbody>
+</table>
+<p>喚醒（wake-up）是模型用工作計劃外掛的 <code>set_wakeup</code> 工具設的：對話空閒時，Codex Plus 按模型定的間隔把一段提示發進對話，讓沒做完的活接著做。它只在 token 模式是 All features、或 Custom 並開著 <code>codexPlus.wakeUps</code> 時才發（token 模式見後面一節）。</p>
+<p>你讓 Codex 在對話裡設了目標（goal）後，只要對話空閒且目標還在進行，Codex 就再開一輪。</p>
+<p><img src="/assets/codex-plus/agent-map.png" alt="演示對話的 Agent map，列出一條脫離執行的 sleep 1800 和一個每 60 分鐘一次的喚醒（分別在 WORK LEFT RUNNING 和 WAKE-UPS 區塊）"></p>
+<p>後臺工作和提醒這類 Claude Code Plus、Codex Plus 和 OpenCode Agent Plus 共有的部分，見<a href="/zh-tw/agent-plus-background-and-alerts/">後臺工作和提醒</a>。</p>
+<h3 id="输入框下方那一行"><a class="header-anchor" href="#输入框下方那一行"></a>輸入框下方那一行</h3>
+<p>對話裡 Codex 自己顯示正在執行的工具呼叫的那一行滾出視野後，Codex Plus 在輸入框下方加的新行，右端會顯示這個工具呼叫，比如 <code>exec_command running for 2m55s (since 11:11:18)</code>。</p>
+<p>Codex 啟動的命令如果還在跑（比如留在後臺的構建或 <code>sleep</code>），這裡也會計數，直到 Codex 報告程序結束。<code>Codex Plus: Show Status</code> 逐條列出這些命令、開始時間和所屬的對話。</p>
+<p>只有工具欄放不下資訊按鈕、提示音按鈕、上下文用量表和 Agent map 按鈕這四個控制元件，輸入框裡又騰不出單獨一行時，它們才會挪到這行。</p>
+<p>這一行歸 <code>codexPlus.turnFigures</code> 管，這個設定在上文「時間和回合資料」一節講過。</p>
+<h2 id="标签页"><a class="header-anchor" href="#标签页"></a>標籤頁</h2>
+<p>Codex 標籤頁用對話名當標題，新開的對話也一樣。</p>
+<h3 id="状态点和信封"><a class="header-anchor" href="#状态点和信封"></a>狀態點和信封</h3>
+<p>Codex 標籤頁 logo 上的點，顏色和大小跟 Claude Code Plus 的一樣。標籤頁上會出現的標記都在下表裡：</p>
+<table>
+<thead>
+<tr>
+<th>標記</th>
+<th>什麼時候出現</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>綠點</td>
+<td>一輪正在執行</td>
+</tr>
+<tr>
+<td>綠環</td>
+<td>這一輪結束了，但對話起的工作還在跑</td>
+</tr>
+<tr>
+<td>紅點</td>
+<td>在等你的許可或回答；或者一輪在你上一條訊息之後往工作計劃里加了一個給你的問題，這一輪結束之後</td>
+</tr>
+<tr>
+<td>沒有點</td>
+<td>對話停著，logo 是 Codex 原來的樣子</td>
+</tr>
+<tr>
+<td>標題後的信封（📩）</td>
+<td>有沒讀過的回覆；它表示未讀，和上面幾種執行狀態無關</td>
+</tr>
+</tbody>
+</table>
+<p>標籤頁上的點，和這個對話在 Agent Plus 會話列表裡那一行的點一致。</p>
+<p>有沒讀過的回覆時，標題末尾加一個信封（📩），淺色主題裡換成文本樣式的 ✉︎。信封只畫在螢幕上，不是對話名的一部分：重新命名時輸入框裡不帶信封，你自己輸進去的信封也不會存進名字。</p>
+<p>回覆所在的一輪結束得比你上次看這個對話更晚，這條回覆就算“沒讀過”。看有兩種：有焦點的窗口裡顯示著它的標籤頁，或者顯示著它的 Codex 側欄。</p>
+<p><img src="/assets/codex-plus/tabs.png" alt="Codex 標籤頁的三種狀態，自上而下：演示對話正在跑一輪，logo 是綠點；Codex 停下等你允許執行一條命令，變成紅點；切到 README.md 後對話在後臺結束了一輪，標題後面多了信封。"></p>
+<p>Codex 標籤頁和 Claude Code 標籤頁的右鍵選單裡都有 Rename 和 Mark as Unread。Codex 標籤頁上的這兩個命令，作用於你右鍵點的那個對話，哪怕當前顯示在前面的是別的標籤頁。</p>
+<h3 id="标签栏按钮和重新打开"><a class="header-anchor" href="#标签栏按钮和重新打开"></a>標籤欄按鈕和重新開啟</h3>
+<p>補丁生效後，編輯器標籤欄上的 Codex 按鈕換成 Codex Plus 的。預設在標籤頁裡開一個新對話；把 <code>codexPlus.tabBarButton</code> 設成 <code>sidebar</code> 後，改為開啟 Codex 側欄。懸停提示跟著變，設成 <code>sidebar</code> 時是 Open Codex Sidebar，預設的見下圖。</p>
+<p><img src="/assets/codex-plus/tab-button.png" alt="滑鼠停在標籤欄右邊的 Codex Plus 按鈕上，懸停提示是 “Codex Plus: New Codex Conversation in a Tab”。"></p>
+<p>新對話的標籤頁按下面的順序找位置，找到就放進去：</p>
+<ol>
+<li>只有 Codex 標籤頁的編輯器組</li>
+<li>有 Codex 標籤頁的編輯器組</li>
+<li>第一個編輯器組</li>
+</ol>
+<p>它不會新開分欄。打過補丁的 <code>Codex: New Codex Agent</code> 命令每次都開一個單獨的標籤頁。</p>
+<p>Ctrl+Shift+T（Mac 上 Cmd+Shift+T）在你最後關掉的是 Codex 標籤頁時重新開啟那個對話，其他情況下仍是 VS Code 自己的 Reopen Closed Editor。不想要這個行為，把 <code>codexPlus.reopenClosedSessionShortcut</code> 關掉。</p>
+<p>VS Code 重新連上遠端機器後，有些 Codex 標籤頁沒有被恢復，Codex Plus 會把它們重新開啟（<code>codexPlus.reopenDroppedTabs</code>）。</p>
+<p>Codex 自己的報錯，Codex Plus 也會處理下面這些：</p>
+<ul>
+<li>Codex 有時報告一個對話 “open in another app”，視窗過載後也會。Codex Plus 替你點這條提示上的 Retry，最多點兩分鐘。</li>
+<li>Codex Plus 會在同一個標籤頁裡重新載入頁面，觸發條件是頁面的一部分沒載入成功，Codex 把整頁換成了 “ChatGPT hit a snag”。</li>
+</ul>
+<h3 id="临时对话"><a class="header-anchor" href="#临时对话"></a>臨時對話</h3>
+<p>臨時對話由 Agent Plus 記錄：會話列表的所有視圖裡都不顯示它，你關掉後預設 10 分鐘就會去刪它，時長由 <code>agentPlus.temporaryConversations.deleteAfterMinutes</code> 設定。</p>
+<p>在標籤頁裡開臨時 Codex 對話有兩個入口：會話列表裡 New 旁邊的沙漏，或者 Agent Plus 的 New Temporary Conversation 命令。還沒打字，標籤頁標題就以 ⏳ 開頭。不過 Codex 要等你發出第一條訊息才給對話分配 ID，Codex Plus 也是這時把它登記成臨時對話。Agent Plus 還把它當臨時對話時，標題裡一直有沙漏，重新命名時它不顯示，也不存進名字。</p>
+<p><img src="/assets/codex-plus/temporary.png" alt="標籤頁標題是 ⏳ 加上第一條訊息開頭的幾個字。"></p>
+<p>關掉臨時對話時，Agent Plus 彈一條通知。選 Keep 就去掉沙漏，對話變成普通對話。</p>
+<p>不選 Keep，到時間 Codex Plus 要先檢查：這個對話和它的子 agent 都沒在這個窗口裡開啟或執行，也沒在別的 VS Code 視窗或 Codex 程序裡開啟。有一條不滿足就不刪，原因告訴 Agent Plus，之後再試。檢查通過後，刪掉的是對話和子 agent 的日誌，以及工作計劃、喚醒等記錄。倉庫裡的檔案、對話建的 git worktree、它起的脫離命令和 <code>claude --bg</code> 會話都不動。</p>
+<p>會話列表本身怎麼用，見 <a href="/zh-tw/agent-plus-session-list/">會話列表</a> 那篇。</p>
+<h2 id="token-模式"><a class="header-anchor" href="#token-模式"></a>token 模式</h2>
+<p>Codex Plus 往 Codex 發給模型的內容里加的文字，統一由 Agent Plus 的 token 模式管。設定項是 <code>agentPlus.tokenMode</code>，也可以點狀態列裡 Agent Plus 的入口來選。一共四檔：Interface features、Essential features、All features（預設）和 Custom。</p>
+<p><img src="/assets/codex-plus/token-mode.png" alt="Agent Plus 的 token 模式列表，當前選的是預設的 All features。"></p>
+<p>Codex Plus 和 Agent Plus 在 VS Code 裡畫出來的東西，都不發給模型。你在 VS Code 裡點的操作中，只有兩個會讓 Codex 呼叫模型：一個是點用量表壓縮，另一個是 Resume Goal（讓目標接著跑新的一輪）。</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>Interface features</th>
+<th>Essential features</th>
+<th>All features</th>
+<th>Custom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作計劃</td>
+<td>關，不載入外掛</td>
+<td>開</td>
+<td>開</td>
+<td><code>codexPlus.workPlan</code></td>
+</tr>
+<tr>
+<td>時區說明（見下文）</td>
+<td>關</td>
+<td>開</td>
+<td>開</td>
+<td><code>codexPlus.tellCodexYourTimeZone</code></td>
+</tr>
+<tr>
+<td>對話簡報（見下文）</td>
+<td>關</td>
+<td>關</td>
+<td>開</td>
+<td><code>codexPlus.conversationBrief</code></td>
+</tr>
+<tr>
+<td>喚醒</td>
+<td>關</td>
+<td>關</td>
+<td>開</td>
+<td><code>codexPlus.wakeUps</code></td>
+</tr>
+<tr>
+<td>脫離執行的命令結束、<code>claude --bg</code> 會話變化時的通知</td>
+<td>關</td>
+<td>關</td>
+<td>開</td>
+<td><code>codexPlus.detachedEndNotices</code>（兩種通知共用）</td>
+</tr>
+<tr>
+<td>回覆裡圖片的說明</td>
+<td>關，不載入外掛</td>
+<td>跟著 <code>codexPlus.replyImages</code>（不受檔位開關）</td>
+<td>跟著 <code>codexPlus.replyImages</code>（不受檔位開關）</td>
+<td><code>codexPlus.replyImages</code></td>
+</tr>
+</tbody>
+</table>
+<p>Custom 那一列寫的是各項對應的設定名，選了 Custom 才由它們決定開關。除了圖片說明那一行，在別的檔位下這些設定不起作用，切換檔位也不會改動它們的值。</p>
+<p>計劃裡有沒完成的行時，每條訊息都會帶上工作計劃的文字：</p>
+<ul>
+<li>工作計劃文字第一次出現的那條訊息，以及每次壓縮後的第一條訊息，附完整版：各個狀態是什麼意思，怎麼改一行。</li>
+<li>之後計劃的行有變化時，帶上沒完成的行，前面加個簡短的頭。</li>
+<li>行都沒變時，訊息只帶一行字：doing 和 waiting 各有幾行，後面跟著計劃檔案的路徑。</li>
+</ul>
+<p>整塊文字最多 6,000 個字元。</p>
+<p>Codex 跑在另一臺機器上時，時區說明由工作計劃外掛發出，內容是你的時區、那臺機器的時區和當前時間。自上次壓縮以來，Codex 自己的頁面如果已經給過你的時區，就不再發這段說明。</p>
+<p>對話簡報（brief）是 Codex 為每個對話寫的摘要和現狀，token 模式是 All features、或是 Custom 並開著 <code>codexPlus.conversationBrief</code> 時才寫。想看某個對話的簡報，在 Agent Plus 面板的 Conversations（會話列表）裡點它，簡報顯示在 Answer 檢視（回答檢視）裡。</p>
+<p>每一項最多加多少字元，列在 Codex Plus 倉庫的 <a href="https://github.com/xnervwang/vscode-codex-plus/blob/v1.10.0/docs/token-costs.md"><code>docs/token-costs.md</code></a>。</p>
+<h2 id="和另外两个插件共用的功能"><a class="header-anchor" href="#和另外两个插件共用的功能"></a>和另外兩個外掛共用的功能</h2>
+<p>Codex Plus 把 Codex 的對話放進 Agent Plus 的 Conversations 和 Work plan 檢視。Claude Code Plus 和 OpenCode Agent Plus 也用 Agent Plus，所以下面的功能三個外掛裡都有，各有一篇文章：</p>
+<ul>
+<li><a href="/zh-tw/agent-plus-supervisor/">Supervisor（主管）</a>：讓一個對話照看別的對話，替你把話轉給它們。</li>
+<li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺工作和提醒</a>：後臺對話在幹活、幹完、等你時，狀態分別顯示在哪裡。</li>
+<li><a href="/zh-tw/agent-plus-session-list/">Conversations（會話列表）</a>：在同一個列表裡找這個工作區各個 agent 的對話。</li>
+<li><a href="/zh-tw/agent-plus-work-plan/">Work plan（工作計劃）</a>：看對話的計劃，其中的問題也在這裡回答。</li>
+</ul>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/zh-tw/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li><a href="/zh-tw/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li><a href="/zh-tw/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li><a href="/zh-tw/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li><a href="/zh-tw/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li>Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</li>
+<li><a href="/zh-tw/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/codex-plus/">https://xnerv.wang/zh-tw/codex-plus/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/opencode-agent-plus/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 73</span>
+      <span class="post-nav-title">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/claude-code-plus/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 75</span>
+      <span class="post-nav-title">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"toc":{"label":"文章目錄","close":"關閉"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

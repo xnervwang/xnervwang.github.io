@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Agent Plus: talk to OpenCode in VS Code editor tabs | XNERV JOURNAL</title>
+<meta name="description" content="A tour of OpenCode Agent Plus 1.6.0: installing it, connecting a model provider, the chat page and the Conversations list, and how it differs from OpenCode&#39;s own extension.">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/opencode-agent-plus/","zh-TW":"/zh-tw/opencode-agent-plus/","en":"/en/opencode-agent-plus/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/en/opencode-agent-plus/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/opencode-agent-plus/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/opencode-agent-plus/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/opencode-agent-plus/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/opencode-agent-plus/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OpenCode Agent Plus: talk to OpenCode in VS Code editor tabs">
+<meta property="og:description" content="A tour of OpenCode Agent Plus 1.6.0: installing it, connecting a model provider, the chat page and the Conversations list, and how it differs from OpenCode&#39;s own extension.">
+<meta property="og:url" content="https://xnerv.wang/en/opencode-agent-plus/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://xnerv.wang/assets/opencode-agent-plus/overview.png">
+<meta property="article:published_time" content="2026-11-30T21:01:00-08:00">
+<meta property="article:tag" content="Agent Plus">
+<meta property="article:tag" content="OpenCode Agent Plus">
+<meta property="article:tag" content="Conversations">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="Language"><a href="/opencode-agent-plus/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/opencode-agent-plus/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="en" title="English" aria-current="true">EN</span></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/en/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/en/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/en/">Home</a>
+    <a href="/en/tech/" class="active">Tech</a>
+    <a href="/en/life/">Life</a>
+    <a href="/en/essays/">Essays</a>
+    <a href="/en/acg/">ACG</a>
+    <a href="/en/tags/">Tags</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <button type="button" class="nav-search" data-search-open aria-label="Search" title="Search">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 73</p>
+  <h1 class="post-title">OpenCode Agent Plus: talk to OpenCode in VS Code editor tabs</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-11-30T21:01:00-08:00">Nov 30, 2026</time><span>14 min read</span><span>2,703 words</span></p>
+    <ul class="post-info-tags" aria-label="Tags">
+      <li><a href="/en/tags/Agent-Plus/">Agent Plus</a></li>
+      <li><a href="/en/tags/OpenCode-Agent-Plus/">OpenCode Agent Plus</a></li>
+      <li><a href="/en/tags/Conversations/">Conversations</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>Contents</summary>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#How-it-differs-from-OpenCode-s-official-VS-Code-extension"><span class="toc-text">How it differs from OpenCode&#39;s official VS Code extension</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Installing"><span class="toc-text">Installing</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Features-and-the-versions-they-need"><span class="toc-text">Features and the versions they need</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Connecting-a-model-provider"><span class="toc-text">Connecting a model provider</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#The-model-list-and-the-free-models"><span class="toc-text">The model list and the free models</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Connecting-your-own-provider"><span class="toc-text">Connecting your own provider</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Amazon-Bedrock"><span class="toc-text">Amazon Bedrock</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Where-credentials-live-over-Remote-SSH"><span class="toc-text">Where credentials live over Remote-SSH</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-chat-page"><span class="toc-text">The chat page</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Tool-calls-permission-prompts-and-questions"><span class="toc-text">Tool calls, permission prompts and questions</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Modes"><span class="toc-text">Modes</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Replies-and-context"><span class="toc-text">Replies and context</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Writing-a-message"><span class="toc-text">Writing a message</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Long-conversations-rewinding-and-forking"><span class="toc-text">Long conversations, rewinding and forking</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Subagents-and-background-commands"><span class="toc-text">Subagents and background commands</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#OpenCode-conversations-in-the-Conversations-list"><span class="toc-text">OpenCode conversations in the Conversations list</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Features-shared-with-Agent-Plus"><span class="toc-text">Features shared with Agent Plus</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><p>OpenCode Agent Plus is a VS Code extension that starts the open-source coding agent OpenCode so you can talk to it in an editor tab. You can split or move a conversation tab just as you would a file tab. The chat page is modeled on Anthropic's Claude Code extension for VS Code and shows tool calls, permission prompts and file changes. OpenCode's official opencode extension runs the conversation in a terminal.</p>
+<p>The versions here are OpenCode Agent Plus 1.6.0 and Agent Plus 1.13.0, the extension that provides the Conversations list. Both are available on the VS Code Marketplace and Open VSX.</p>
+<p><img src="/assets/opencode-agent-plus/overview.png" alt="One real turn in a demo project on the free model Big Pickle: the Conversations list on the left, the chat page on the right"></p>
+<p>Install just OpenCode Agent Plus. VS Code installs Agent Plus, which is by the same author, alongside it. If OpenCode isn't on your machine, OpenCode Agent Plus offers to download it. OpenCode comes with a few models you can use without setting up an account.</p>
+<h2 id="How-it-differs-from-OpenCode-s-official-VS-Code-extension"><a class="header-anchor" href="#How-it-differs-from-OpenCode-s-official-VS-Code-extension"></a>How it differs from OpenCode's official VS Code extension</h2>
+<table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>Marketplace ID</th>
+<th>Version</th>
+<th>Where the conversation is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>opencode (by OpenCode)</td>
+<td><code>sst-dev.opencode</code></td>
+<td>1.0.0, released 2026-10-14</td>
+<td>in a terminal beside the editor</td>
+</tr>
+<tr>
+<td>OpenCode Beta (by OpenCode)</td>
+<td><code>sst-dev.opencode-v2</code></td>
+<td>0.1.1, released 2025-12-04, not updated since</td>
+<td>in a chat panel in the side bar</td>
+</tr>
+<tr>
+<td>OpenCode Agent Plus</td>
+<td><code>xnervwang.opencode-agent-plus</code></td>
+<td>1.6.0</td>
+<td>on a chat page in an editor tab</td>
+</tr>
+</tbody>
+</table>
+<p>With the official opencode extension, you chat, answer permission prompts and switch models in OpenCode's terminal interface, the full-screen text UI it draws when run from a shell.</p>
+<p>The official extension has three <a href="https://github.com/sst/opencode/tree/dev/sdks/vscode">VS Code shortcuts</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>macOS</th>
+<th>Windows and Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open a terminal split beside the editor and start OpenCode in it. If an OpenCode terminal is already open, switch to it.</td>
+<td><code>Cmd+Esc</code></td>
+<td><code>Ctrl+Esc</code></td>
+</tr>
+<tr>
+<td>Open another OpenCode terminal.</td>
+<td><code>Cmd+Shift+Esc</code></td>
+<td><code>Ctrl+Shift+Esc</code></td>
+</tr>
+<tr>
+<td>Insert a reference to the current file and selected lines into the OpenCode terminal in the form <code>@File#L37-42</code>.</td>
+<td><code>Cmd+Option+K</code></td>
+<td><code>Alt+Ctrl+K</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://marketplace.visualstudio.com/items?itemName=sst-dev.opencode">opencode Marketplace page</a> says the extension automatically shares the current selection or tab with OpenCode.</p>
+<h2 id="Installing"><a class="header-anchor" href="#Installing"></a>Installing</h2>
+<ol>
+<li>
+<p>In the Extensions view, search for OpenCode Agent Plus and install it. It requires VS Code 1.96 or later and is available on the <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code Marketplace</a> and <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a>. To install it from the command line instead, run:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">code --install-extension xnervwang.opencode-agent-plus</span><br></pre></td></tr></table></figure>
+</li>
+<li>
+<p>Click the Conversations icon in the activity bar to open the list.</p>
+</li>
+<li>
+<p>If the note above the list says &quot;OpenCode was not found&quot;, click Download OpenCode. The notification at the bottom right has the same button.</p>
+<p><img src="/assets/opencode-agent-plus/not-found.png" alt="A machine without OpenCode: the download offer in the list and in a notification"></p>
+</li>
+<li>
+<p>In the New bar at the top of Conversations, click the agent logo on the left, choose OpenCode Agent Plus, then click New in tab.</p>
+<p><img src="/assets/opencode-agent-plus/new-bar.png" alt="The agent menu in the New bar"></p>
+</li>
+<li>
+<p>Send your first message.</p>
+</li>
+</ol>
+<p>If you haven't set a default model, the extension asks you to pick one, for this conversation and the ones after it.</p>
+<p>You can also open a conversation from the OpenCode Agent Plus icon in an editor's title bar or with the command <code>OpenCode Agent Plus: New Conversation</code>; either way it starts in the window's first workspace folder.</p>
+<p>The Download OpenCode button fetches version 2.4.1 from the project's GitHub releases and installs it in <code>~/.opencode-agent-plus/opencode/2.4.1/</code>. Downloads are available for macOS, Linux and Windows on x64 and arm64, and range from 110 to 126 MB depending on the platform. The command <code>OpenCode Agent Plus: Download OpenCode 2.4.1</code> does the same. You can use OpenCode without reloading the window.</p>
+<p>The extension uses a copy you install yourself first. To install the latest OpenCode 2, run:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install -g @opencode/cli</span><br></pre></td></tr></table></figure>
+<h3 id="Features-and-the-versions-they-need"><a class="header-anchor" href="#Features-and-the-versions-they-need"></a>Features and the versions they need</h3>
+<p>You can chat with OpenCode 1. The features below need newer versions. The OpenCode 2.4.1 that the extension downloads is new enough for all of them.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>OpenCode</th>
+<th>Also needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/en/agent-plus-work-plan/">Work plan</a>, the model's record in Agent Plus of what is left to do in a conversation</td>
+<td>2</td>
+<td>Python 3.7 or later. On Windows, the extension offers to download it.</td>
+</tr>
+<tr>
+<td>Renaming conversations</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>Rewinding the conversation to a message (<code>Rewind to here</code>)</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>Forking from a message (<code>Fork from here</code>)</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>Seeing subagents' progress (helpers the model starts)</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>Questions from the model as forms</td>
+<td>2.4.1 or later</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="Connecting-a-model-provider"><a class="header-anchor" href="#Connecting-a-model-provider"></a>Connecting a model provider</h2>
+<h3 id="The-model-list-and-the-free-models"><a class="header-anchor" href="#The-model-list-and-the-free-models"></a>The model list and the free models</h3>
+<p>You can start with one of OpenCode's free models without connecting a provider or signing in. These models run on <a href="https://opencode.ai">opencode.ai</a>. To choose one, click the model button under the message box.</p>
+<p><img src="/assets/opencode-agent-plus/model-list.png" alt="The model list: the filter and Connect a provider... at the top, OpenCode's free models below"></p>
+<p>The first two entries, Connect a provider… and Reload the model list, are always there. Below them, the list groups models by provider and sorts each group by model name. To narrow the list, type in Filter models. Each word must match part of the model's name, ID, provider or region. If the model lets you choose how much it reasons, an Effort drop-down appears beside the model button.</p>
+<p>The <code>opencodeAgentPlus.openCodeModels</code> setting defaults to <code>auto</code>, which lists OpenCode's free models until you connect another provider. Set it to <code>show</code> to keep listing them or <code>hide</code> to leave them out. Either way, a free model you are already using in a conversation stays in its list.</p>
+<h3 id="Connecting-your-own-provider"><a class="header-anchor" href="#Connecting-your-own-provider"></a>Connecting your own provider</h3>
+<p>Click Connect a provider… in the model list, or choose <code>OpenCode Agent Plus: Connect a Model Provider</code> from the Command Palette. Both open OpenCode's sign-in wizard, <code>opencode auth login</code>, in a VS Code terminal. Choose a provider and enter its credentials.</p>
+<p>When you close the terminal, OpenCode restarts and each chat page refreshes its model list. A notification then tells you what the sign-in changed.</p>
+<h3 id="Amazon-Bedrock"><a class="header-anchor" href="#Amazon-Bedrock"></a>Amazon Bedrock</h3>
+<p>Amazon Bedrock also has settings of its own: the AWS profile in <code>opencodeAgentPlus.bedrock.profile</code> and the Region in <code>opencodeAgentPlus.bedrock.region</code>. To use a Bedrock API key instead, choose <code>OpenCode Agent Plus: Set Amazon Bedrock API Key</code>. The command saves the key in VS Code's secret storage. You can use these settings instead of the sign-in wizard; other providers ignore them.</p>
+<p>Bedrock gives the same model a different ID prefix in each region group, including Global, US, EU and APAC. The list combines those IDs into one model row and shows the available regions in grey on the right. Open the row to pick a region.</p>
+<p>Use <code>OpenCode Agent Plus: Test OpenCode Connection</code> to check whether OpenCode is installed, how many models it lists and how many of those are on Bedrock. For example: &quot;OpenCode 2.4.1 is connected: 120 models, 40 of them on Amazon Bedrock.&quot; If Bedrock rejects the credentials, the command shows Bedrock's error.</p>
+<h3 id="Where-credentials-live-over-Remote-SSH"><a class="header-anchor" href="#Where-credentials-live-over-Remote-SSH"></a>Where credentials live over Remote-SSH</h3>
+<p>In a Remote-SSH window, the extension and OpenCode both run on the remote machine. Connect a provider… opens a terminal there, and the sign-in wizard saves your credentials on that machine.</p>
+<p>A key saved with <code>OpenCode Agent Plus: Set Amazon Bedrock API Key</code> stays in VS Code's secret storage on your own computer. The extension passes the key to OpenCode on the remote machine.</p>
+<h2 id="The-chat-page"><a class="header-anchor" href="#The-chat-page"></a>The chat page</h2>
+<h3 id="Tool-calls-permission-prompts-and-questions"><a class="header-anchor" href="#Tool-calls-permission-prompts-and-questions"></a>Tool calls, permission prompts and questions</h3>
+<p>Replies stream in as the model works. Each tool call has a row with the tool name in bold followed by its arguments. Click the row to see its input (<code>IN</code>) and output (<code>OUT</code>). Failed calls open automatically. A file edit row shows counts such as <code>+3 -1</code>. Open it to see removed lines on red and added lines on green.</p>
+<p>OpenCode Agent Plus also turns on <code>todowrite</code>, the to-do tool that OpenCode 2 leaves off by default. Its row shows one to-do per line.</p>
+<p>By default, OpenCode asks before it edits files, runs commands, fetches web pages, or reads or writes paths outside the project. The prompt appears above the message box, with the question in bold on the first line. For a command, it shows the command as typed.</p>
+<p><img src="/assets/opencode-agent-plus/permission.png" alt="The prompt when the model wants to edit expenses/cli.py"></p>
+<ul>
+<li><code>1</code> Allow once approves only this request.</li>
+<li><code>2</code> Allow in this project saves the pattern named in the request, such as a command or a file path. OpenCode allows matching requests without asking in every conversation in this project, even after it restarts.</li>
+<li><code>3</code> Deny.</li>
+</ul>
+<p>Click an option or press its number when the message box does not have focus. <code>Esc</code> stops the turn. For a file edit, click View diff to review the proposed change in VS Code's diff editor. Its title bar has the same three buttons.</p>
+<p>With OpenCode 2.4.1 or later, questions from the model appear as forms. Some questions let you choose one or more options; others take a yes or no, a number or text. A question, a permission request and the end of a turn each have a distinct chime. Click the music-note button beside Send to mute them.</p>
+<h3 id="Modes"><a class="header-anchor" href="#Modes"></a>Modes</h3>
+<p>Use the mode button at the right end of the row under the message box to choose how OpenCode handles changes:</p>
+<ul>
+<li>Ask before edits: you approve each file change.</li>
+<li>Edit automatically lets OpenCode change files inside the project folder without asking. It still asks about commands, web requests and paths outside the folder.</li>
+<li>Plan lets OpenCode inspect the project and make a plan without changing project files.</li>
+</ul>
+<p>Each conversation keeps its mode and effort (how much the model reasons) when you close and reopen its tab.</p>
+<h3 id="Replies-and-context"><a class="header-anchor" href="#Replies-and-context"></a>Replies and context</h3>
+<p>The last row of each reply starts with its arrival time. After that come the reply duration, the percentage of the model's context window (how much input it can use at once) in use, the conversation's total cost so far, the model and its effort. For example, <code>2m10s · ctx 33% · $0.42 · grok-4.7 (US) low</code>.</p>
+<p><img src="/assets/opencode-agent-plus/reply.png" alt="The turn that edited , after it ended: the edit, the permission rows for the test runs and the final reply"></p>
+<p>After the approved edit, the model wrote <code>tests/test_list.py</code> and ran the tests twice, asking permission before each command. The final reply shows <code>1m02s · ctx 10% · $0.00 · big-pickle</code>.</p>
+<p>A ring under the message box shows how much of the context window is in use and gains an outline when 15% or less remains. When OpenCode compacts older turns, a divider appears in the conversation. Open Summary on the divider to see how OpenCode summed up the earlier turns. To compact them yourself, enter this in the message box:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/compact</span><br></pre></td></tr></table></figure>
+<p>If a reply mentions another conversation by session ID or title, click the link to open it. Images show inline when a reply gives an absolute path on the machine where OpenCode runs, a <code>file://</code> URL or a <code>data:</code> URL.</p>
+<h3 id="Writing-a-message"><a class="header-anchor" href="#Writing-a-message"></a>Writing a message</h3>
+<p>Type <code>/</code> in the message box to list OpenCode's commands, or <code>@</code> to search for a workspace file. Your message includes the lines selected in the editor, or, if nothing is selected, the file you last switched to.</p>
+<p>A small pill under the box shows what will go with the message, for example <code>extension.js:12-20</code>. Click its × to leave it out of this message. To insert a reference to the current file or selection into the draft, press <code>Alt+K</code> in the editor.</p>
+<p>Paste or drop up to 8 images per message, each up to 5 MB.</p>
+<p>For an error or warning in the editor, choose Fix with OpenCode Agent Plus from its quick fixes. This adds the file, line and problem to your draft.</p>
+<p>Token mode, set from Agent Plus's item in the VS Code status bar, controls what OpenCode Agent Plus adds when it sends a message to the model. The default, All features, includes the Work plan, a time-zone note, a note that the page can display images, and the conversation brief (a short summary of the conversation and its current status, kept by the model). Interface features adds none of these; the chat page's features still work. The change takes effect with your next message, without restarting OpenCode.</p>
+<h3 id="Long-conversations-rewinding-and-forking"><a class="header-anchor" href="#Long-conversations-rewinding-and-forking"></a>Long conversations, rewinding and forking</h3>
+<p>Use the buttons along the right edge to move between your messages or open a filterable list of them. As you scroll down a reply, the message that started it stays pinned at the top. Press <code>Ctrl+Alt+F</code> to toggle Focus view, which shows only your messages, the last reply of each turn and requests waiting for your answer.</p>
+<p>With OpenCode 2, hover over one of your messages and choose Rewind to here to return the conversation to just before that message. In a Git repository, rewinding also restores files. The confirmation dialog lists the files that will change back. To start a separate conversation from the same point, choose Fork from here. It copies the conversation up to, but excluding, that message into a new tab.</p>
+<h3 id="Subagents-and-background-commands"><a class="header-anchor" href="#Subagents-and-background-commands"></a>Subagents and background commands</h3>
+<p>A pill with a green dot under the message box counts the conversation's running subagents (helper agents the model starts) and background commands. Click a count such as &quot;1 subagent, 1 command running&quot; to open the list. On Linux, the pill also shows separate counts for <code>opencode run</code> processes (OpenCode answering one prompt without its terminal interface) and for commands that keep running after leaving OpenCode, such as those started with <code>nohup … &amp;</code>.</p>
+<p>With OpenCode 2, the tool row that starts a subagent has a box showing the prompt sent to it and its result. The line below shows the subagent's title and status, plus its latest step while it runs. Open <code>Its steps (n)</code>, where n is the total number of steps, to see the last 60.</p>
+<h2 id="OpenCode-conversations-in-the-Conversations-list"><a class="header-anchor" href="#OpenCode-conversations-in-the-Conversations-list"></a>OpenCode conversations in the Conversations list</h2>
+<p>For each workspace folder in this window, the list includes OpenCode conversations from both the folder and its linked Git worktrees (other checkouts of the same repository).</p>
+<p>When two processes write to the same conversation, turns can be lost. A conversation's row shows <code>· N processes</code> when several processes have it open. A dimmed row with an outlined stripe at its start means the conversation is open somewhere else.</p>
+<table>
+<thead>
+<tr>
+<th>Who has it</th>
+<th>How to tell</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Another VS Code window</td>
+<td>The window's name, on hover.</td>
+<td>Click the row to bring that window to the front. If it has lost its connection, for example after a Remote-SSH disconnect, open the conversation in this window and choose <code>Take over here</code> in the notification. The other window stops any running turn and closes the conversation.</td>
+</tr>
+<tr>
+<td>A tab of OpenCode's terminal interface</td>
+<td>The tooltip shows <code>terminal … in &lt;folder&gt;</code> and <code>OpenCode's terminal interface, process &lt;process ID&gt;</code>.</td>
+<td>Close that tab in the terminal interface, then open the conversation in VS Code.</td>
+</tr>
+<tr>
+<td><code>opencode run</code></td>
+<td><code>opencode run in &lt;folder&gt;</code> and the process ID.</td>
+<td>Wait for the run to finish.</td>
+</tr>
+</tbody>
+</table>
+<p>A reply you read in VS Code counts as read in OpenCode's terminal interface, and a reply shown in the terminal interface counts as read in VS Code.</p>
+<p>Hover over a row or right-click it to rename, fork or archive the conversation. Only you can delete a conversation; the model and a <a href="/en/agent-plus-supervisor/">Supervisor</a> cannot. To delete one, archive it, then right-click its row in the Archived section, choose <code>Delete...</code> and confirm.</p>
+<p>Click the hourglass in the New bar to make the next conversation you create temporary. Its tab shows ⏳. When you close the tab, a notification offers <code>Keep</code> and <code>Delete Now</code>. By default, the conversation is deleted 10 minutes later.</p>
+<h2 id="Features-shared-with-Agent-Plus"><a class="header-anchor" href="#Features-shared-with-Agent-Plus"></a>Features shared with Agent Plus</h2>
+<p>Each of these has its own post:</p>
+<ul>
+<li><a href="/en/agent-plus-session-list/">Conversations</a>: Claude Code, Codex and OpenCode conversations share one list with groups, pins and filters.</li>
+<li><a href="/en/agent-plus-work-plan/">Work plan</a>: The model tracks what's left to do in the conversation. The plan bar above the message box shows progress, and each item gets its own row in Agent Plus's Work plan view.</li>
+<li><a href="/en/agent-plus-supervisor/">Supervisor</a>: In Claude Code Plus, a Claude Code conversation can act as a Supervisor. It can look after OpenCode Agent Plus conversations and send them messages for you.</li>
+<li><a href="/en/agent-plus-background-and-alerts/">Background work and alerts</a>: On a conversation's tab icon, a green dot means the agent is working, a red dot means it's waiting for you, and an envelope means you have an unread reply.</li>
+</ul>
+<p>The <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">OpenCode Agent Plus source</a> is on GitHub under the BSD 3-Clause license.</p>
+<p><strong>In this series</strong></p>
+<ol>
+<li><a href="/en/agent-plus-series/">Claude Code Plus, Codex Plus and OpenCode Agent Plus: series overview</a></li>
+<li><a href="/en/agent-plus-supervisor/">Supervisor: one conversation that looks after the others</a></li>
+<li><a href="/en/agent-plus-background-and-alerts/">Background work and alerts: see which conversation is running and which is waiting for you</a></li>
+<li><a href="/en/agent-plus-session-list/">Conversations: one side bar list for Claude Code, Codex and OpenCode</a></li>
+<li><a href="/en/agent-plus-work-plan/">Work plan: keep long conversations on track and answer their questions in one place</a></li>
+<li><a href="/en/claude-code-plus/">Claude Code Plus: times, cost and a message list in the Claude Code panel</a></li>
+<li><a href="/en/codex-plus/">What Codex Plus 1.10.0 adds to Codex in VS Code</a></li>
+<li>OpenCode Agent Plus: talk to OpenCode in VS Code editor tabs</li>
+</ol>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/opencode-agent-plus/">https://xnerv.wang/en/opencode-agent-plus/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/en/bank-of-america-silent-autopay-cancellation-credit-score-drop/" rel="prev">
+      <span class="post-nav-label">Previous<span class="sep" aria-hidden="true">·</span>No. 72</span>
+      <span class="post-nav-title">BOA&#39;s autopay can randomly cancel itself without warning</span>
+    </a>
+    <a class="post-nav-newer" href="/en/codex-plus/" rel="next">
+      <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 74</span>
+      <span class="post-nav-title">What Codex Plus 1.10.0 adds to Codex in VS Code</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">Powered by <a href="https://hexo.io/">Hexo</a><span class="sep" aria-hidden="true">·</span>Theme <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search posts" aria-label="Search posts">
+      <button type="button" class="search-close" data-search-close>Close</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"Copy","copied":"Copied","failed":"Copy failed"},"search":{"path":"/en/search.xml","hotkey":true,"limit":30,"loading":"Loading…","empty":"No matching posts","hits":"Results: %s","failed":"Could not load the search index"},"top":{"label":"Back to top"},"toc":{"label":"Table of contents","close":"Close"},"zoom":{"close":"Close"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

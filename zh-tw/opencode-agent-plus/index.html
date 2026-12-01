@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話 | XNERV JOURNAL</title>
+<meta name="description" content="OpenCode Agent Plus 1.6.0 入門：在 VS Code 標籤頁裡和 OpenCode 對話，講安裝、連模型、聊天頁，以及和官方擴充套件的區別。">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/opencode-agent-plus/","zh-TW":"/zh-tw/opencode-agent-plus/","en":"/en/opencode-agent-plus/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/opencode-agent-plus/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/opencode-agent-plus/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/opencode-agent-plus/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/opencode-agent-plus/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/opencode-agent-plus/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話">
+<meta property="og:description" content="OpenCode Agent Plus 1.6.0 入門：在 VS Code 標籤頁裡和 OpenCode 對話，講安裝、連模型、聊天頁，以及和官方擴充套件的區別。">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/opencode-agent-plus/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://xnerv.wang/assets/opencode-agent-plus/overview.png">
+<meta property="article:published_time" content="2026-11-30T21:01:00-08:00">
+<meta property="article:tag" content="Agent Plus">
+<meta property="article:tag" content="OpenCode Agent Plus">
+<meta property="article:tag" content="Conversations">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="語言"><a href="/opencode-agent-plus/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/opencode-agent-plus/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/essays/">隨筆</a>
+    <a href="/zh-tw/acg/">ACG</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 73</p>
+  <h1 class="post-title">OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-11-30T21:01:00-08:00">2026 年 11 月 30 日</time><span>約 14 分鐘</span><span>3,443 字</span><span>511 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
+      <li><a href="/zh-tw/tags/OpenCode-Agent-Plus/">OpenCode Agent Plus</a></li>
+      <li><a href="/zh-tw/tags/Conversations/">Conversations</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%92%8C-OpenCode-%E5%AE%98%E6%96%B9%E7%9A%84-VS-Code-%E6%89%A9%E5%B1%95%E6%9C%89%E4%BB%80%E4%B9%88%E4%B8%8D%E5%90%8C"><span class="toc-text">和 OpenCode 官方的 VS Code 擴充套件有什麼不同</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安裝</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%9F%E8%83%BD%E4%B8%8E%E7%89%88%E6%9C%AC%E8%A6%81%E6%B1%82"><span class="toc-text">功能與版本要求</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9E%E6%8E%A5%E6%A8%A1%E5%9E%8B%E6%8F%90%E4%BE%9B%E6%96%B9"><span class="toc-text">連線模型提供方</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%88%97%E8%A1%A8%E3%80%81effort-%E5%92%8C%E5%85%8D%E8%B4%B9%E6%A8%A1%E5%9E%8B"><span class="toc-text">模型列表、effort 和免費模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9E%E6%8E%A5%E8%87%AA%E5%B7%B1%E7%9A%84%E6%8F%90%E4%BE%9B%E6%96%B9"><span class="toc-text">連線自己的提供方</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Amazon-Bedrock"><span class="toc-text">Amazon Bedrock</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Remote-SSH-%E4%B8%8B%E5%87%AD%E6%8D%AE%E6%94%BE%E5%9C%A8%E5%93%AA"><span class="toc-text">Remote-SSH 下憑據放在哪</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%81%8A%E5%A4%A9%E9%A1%B5"><span class="toc-text">聊天頁</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%E3%80%81%E6%9D%83%E9%99%90%E7%A1%AE%E8%AE%A4%E5%92%8C%E6%A8%A1%E5%9E%8B%E6%8F%90%E9%97%AE"><span class="toc-text">工具呼叫、許可權確認和模型提問</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A8%A1%E5%BC%8F"><span class="toc-text">模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9E%E5%A4%8D%E5%92%8C%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="toc-text">回覆和上下文</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%99%E6%B6%88%E6%81%AF"><span class="toc-text">寫訊息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%95%BF%E5%AF%B9%E8%AF%9D%E3%80%81%E5%9B%9E%E9%80%80%E5%92%8C%E5%88%86%E5%8F%89"><span class="toc-text">長對話、回退和分叉</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%9A%E8%AF%9D%E5%88%97%E8%A1%A8%E9%87%8C%E7%9A%84-OpenCode-%E5%AF%B9%E8%AF%9D"><span class="toc-text">會話列表裡的 OpenCode 對話</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%92%8C-Agent-Plus-%E5%85%B1%E7%94%A8%E7%9A%84%E5%8A%9F%E8%83%BD"><span class="toc-text">和 Agent Plus 共用的功能</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><p>OpenCode Agent Plus 是一個 VS Code 擴充套件，啟動開源的程式設計 agent OpenCode，讓你在編輯器標籤頁裡和它對話。每個對話的標籤頁都能像開啟的檔案一樣分屏、拖動；工具呼叫、許可權確認和改動都畫在聊天頁裡，不用到終端裡看。聊天頁的介面照著 Anthropic 的 Claude Code VS Code 擴充套件做。</p>
+<p>本文講 OpenCode Agent Plus 1.6.0，配合會一起裝上、提供會話列表的 Agent Plus 1.13.0，兩個都已釋出在 VS Code Marketplace 和 Open VSX。OpenCode 官方的正式版擴充套件則是在終端裡跑 OpenCode，下一節細說。</p>
+<p><img src="/assets/opencode-agent-plus/overview.png" alt="在演示工程裡用免費模型 Big Pickle 跑的一輪對話：左邊是會話列表，右邊是聊天頁"></p>
+<p>只要從市場裝 OpenCode Agent Plus 就能開始。Conversations（會話列表）由同一作者的另一個擴充套件 Agent Plus 提供，VS Code 會一起裝上。機器上還沒有 OpenCode 的話，OpenCode Agent Plus 會提示你下載一份。不用先配置任何賬號，OpenCode 自帶幾個可以直接用的模型，上圖用的就是其中的 Big Pickle（詳見“連線模型提供方”一節）。</p>
+<h2 id="和-OpenCode-官方的-VS-Code-扩展有什么不同"><a class="header-anchor" href="#和-OpenCode-官方的-VS-Code-扩展有什么不同"></a>和 OpenCode 官方的 VS Code 擴充套件有什麼不同</h2>
+<p>OpenCode 官方在 VS Code 市場上釋出了兩個擴充套件，正式版 opencode 和 OpenCode Beta，下面拿它們和 OpenCode Agent Plus 比。</p>
+<p>表裡的版本是寫這篇文章時的。下文說的“終端介面”，指 OpenCode 在終端裡執行時的全屏文字介面。</p>
+<table>
+<thead>
+<tr>
+<th>擴充套件</th>
+<th>市場標識</th>
+<th>版本</th>
+<th>對話在哪裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>opencode（OpenCode 官方）</td>
+<td><code>sst-dev.opencode</code></td>
+<td>1.0.0，2026-10-14 釋出</td>
+<td>編輯器旁邊的終端裡</td>
+</tr>
+<tr>
+<td>OpenCode Beta（OpenCode 官方）</td>
+<td><code>sst-dev.opencode-v2</code></td>
+<td>0.1.1，2025-12-04 釋出，之後沒有更新</td>
+<td>側欄裡的聊天面板</td>
+</tr>
+<tr>
+<td>OpenCode Agent Plus</td>
+<td><code>xnervwang.opencode-agent-plus</code></td>
+<td>1.6.0</td>
+<td>編輯器標籤頁裡的聊天頁</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://marketplace.visualstudio.com/items?itemName=sst-dev.opencode">官方正式版 opencode</a>的原始碼在 <a href="https://github.com/sst/opencode/tree/dev/sdks/vscode">sst/opencode 倉庫 dev 分支的 <code>sdks/vscode</code> 目錄</a>。它有三個快捷鍵，括號裡是 Windows、Linux 上的寫法：</p>
+<ul>
+<li><code>Cmd+Esc</code>（<code>Ctrl+Esc</code>）：在編輯器旁邊分屏開一個終端跑 OpenCode；已經開著就切過去。</li>
+<li><code>Cmd+Shift+Esc</code>（<code>Ctrl+Shift+Esc</code>）：再開一個新的終端。</li>
+<li><code>Cmd+Option+K</code>（<code>Alt+Ctrl+K</code>）：把當前檔案和選中的行以 <code>@File#L37-42</code> 這樣的格式插進當前的 OpenCode 終端。</li>
+</ul>
+<p>它的市場頁還寫著，擴充套件會把當前選區或當前標籤頁自動告訴 OpenCode。對話、確認許可權、換模型都在終端介面裡做。</p>
+<h2 id="安装"><a class="header-anchor" href="#安装"></a>安裝</h2>
+<ol>
+<li>
+<p>在擴充套件視圖裡搜尋 <code>OpenCode Agent Plus</code> 並安裝，需要 VS Code 1.96 或更新。市場頁在 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.opencode-agent-plus">VS Code Marketplace</a> 和 <a href="https://open-vsx.org/extension/xnervwang/opencode-agent-plus">Open VSX</a>。也可以在命令列裝：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">code --install-extension xnervwang.opencode-agent-plus</span><br></pre></td></tr></table></figure>
+</li>
+<li>
+<p>點活動欄裡的 Conversations 圖示，開啟<a href="/zh-tw/agent-plus-session-list/">會話列表</a>。</p>
+</li>
+<li>
+<p>如果列表上方提示 “OpenCode was not found…”（右下角也會彈出一條通知），點提示或通知上的 <code>Download OpenCode</code>，下載完不用過載視窗。</p>
+<p><img src="/assets/opencode-agent-plus/not-found.png" alt="沒裝 OpenCode 時，會話列表上方和右下角都提示下載"></p>
+</li>
+<li>
+<p>在列表頂部的 New 欄裡，點左邊的 agent 圖示，選 <code>OpenCode Agent Plus</code>，再點 <code>New in tab</code>。</p>
+<p><img src="/assets/opencode-agent-plus/new-bar.png" alt="New 欄的 agent 選單"></p>
+</li>
+<li>
+<p>發第一條訊息。</p>
+</li>
+</ol>
+<p>還沒設預設模型時，擴充套件會讓你選一個模型，之後的新對話都用它。怎麼選、怎麼連自己的模型提供方，見“連線模型提供方”一節。</p>
+<p>開新對話，除了會話列表，還可以點編輯器標題欄上的 OpenCode Agent Plus 圖示，或者在命令面板裡執行 <code>OpenCode Agent Plus: New Conversation</code>。新對話從視窗的第一個工作區資料夾開始。</p>
+<p><code>Download OpenCode</code> 會從 OpenCode 在 GitHub 上的釋出頁下載 2.4.1，放到 <code>~/.opencode-agent-plus/opencode/2.4.1/</code>。macOS、Linux、Windows 的 x64 和 arm64 都支援，包的大小按平臺在 110 到 126 MB 之間，第 3 步截圖裡的是 125 MB。在命令面板裡執行 <code>OpenCode Agent Plus: Download OpenCode 2.4.1</code>，效果一樣。</p>
+<p>想自己裝也行：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install -g @opencode/cli</span><br></pre></td></tr></table></figure>
+<p>裝上的是 OpenCode 2 的最新版。自己裝的和擴充套件下載的同時存在時，優先用自己裝的。</p>
+<h3 id="功能与版本要求"><a class="header-anchor" href="#功能与版本要求"></a>功能與版本要求</h3>
+<p>OpenCode 1 也能聊天，但下表這幾樣要求更新的版本；擴充套件下載的 OpenCode 2.4.1 都滿足：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>OpenCode 版本</th>
+<th>另外需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/zh-tw/agent-plus-work-plan/">Work plan（工作計劃）</a></td>
+<td>2</td>
+<td>Python 3.7 或更新；Windows 上擴充套件會問你要不要下載一個</td>
+</tr>
+<tr>
+<td>給對話改名</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>回退（<code>Rewind to here</code>）</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>從某條訊息分叉（<code>Fork from here</code>）</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>看子 agent（模型另起的助手）的進度</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>模型用表單向你提問</td>
+<td>2.4.1 或更新</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="连接模型提供方"><a class="header-anchor" href="#连接模型提供方"></a>連線模型提供方</h2>
+<p>不連任何模型提供方也能先用 OpenCode 自帶的免費模型。要用自己的提供方，在模型列表（點輸入框下的模型按鈕開啟）裡點 <code>Connect a provider…</code>。</p>
+<h3 id="模型列表、effort-和免费模型"><a class="header-anchor" href="#模型列表、effort-和免费模型"></a>模型列表、effort 和免費模型</h3>
+<p>模型按鈕在輸入框下面，點開是蓋在輸入框上方的一張列表。最上面是過濾框，接著固定兩項 <code>Connect a provider…</code> 和 <code>Reload the model list</code>，再往下是模型，按提供方分組，組內按名字排序。過濾時，你輸入的每個詞都要能在模型名、ID、提供方或地區裡找到。effort（推理強度）在輸入框下模型按鈕旁的 <code>Effort</code> 下拉里選，只在模型支援時出現。</p>
+<p><img src="/assets/opencode-agent-plus/model-list.png" alt="模型列表：頂部是過濾框和 Connect a provider…，下面是 OpenCode 自帶的免費模型"></p>
+<p>預設設定下（<code>opencodeAgentPlus.openCodeModels</code> 為 <code>auto</code>），列表裡有 OpenCode 自帶的免費模型。它們跑在 <a href="http://opencode.ai">opencode.ai</a> 上。連上別的提供方之後，這一組就不再列了。設成 <code>show</code> 一直列，設成 <code>hide</code> 不列。不管是 <code>auto</code> 還是 <code>hide</code>，對話已經在用的免費模型都會留在那個對話的列表裡。</p>
+<h3 id="连接自己的提供方"><a class="header-anchor" href="#连接自己的提供方"></a>連線自己的提供方</h3>
+<p>點 <code>Connect a provider…</code>，擴充套件會在 VS Code 的終端裡執行 OpenCode 自己的登入嚮導 <code>opencode auth login</code>，按提示選提供方、填憑據。關掉終端後 OpenCode 重啟，各個聊天頁重新整理模型列表。通知會告訴你這次登入的結果。</p>
+<p>命令面板裡也有 <code>OpenCode Agent Plus: Connect a Model Provider</code>。</p>
+<h3 id="Amazon-Bedrock"><a class="header-anchor" href="#Amazon-Bedrock"></a>Amazon Bedrock</h3>
+<p>Bedrock 另有幾項設定：AWS profile（<code>opencodeAgentPlus.bedrock.profile</code>）和 Region（<code>opencodeAgentPlus.bedrock.region</code>）。也可以執行命令 <code>OpenCode Agent Plus: Set Amazon Bedrock API Key</code>，把 Bedrock API key 存進 VS Code 的金鑰儲存。</p>
+<p>Bedrock 上同一個模型在不同地區（Global、US、EU、APAC（亞太）等）有不同的 ID 字首。列表裡把它們合成一行，右邊用灰字列出有哪些地區，點開再選。</p>
+<p>想確認連得通不通，執行 <code>OpenCode Agent Plus: Test OpenCode Connection</code>。輸出像這樣：“OpenCode 2.4.1 is connected: 120 models, 40 of them on Amazon Bedrock.”。憑據有問題時，它會把 Bedrock 返回的錯誤報出來。</p>
+<h3 id="Remote-SSH-下凭据放在哪"><a class="header-anchor" href="#Remote-SSH-下凭据放在哪"></a>Remote-SSH 下憑據放在哪</h3>
+<p>在 Remote-SSH 窗口裡，擴充套件、OpenCode 和 <code>Connect a provider…</code> 開啟的終端都在遠端機器上，所以登入嚮導存下的憑據也在那邊。</p>
+<p>用 <code>Set Amazon Bedrock API Key</code> 存的 key 是例外：它留在你自己電腦上 VS Code 的金鑰儲存裡，由擴充套件轉交給遠端的 OpenCode。</p>
+<h2 id="聊天页"><a class="header-anchor" href="#聊天页"></a>聊天頁</h2>
+<h3 id="工具调用、权限确认和模型提问"><a class="header-anchor" href="#工具调用、权限确认和模型提问"></a>工具呼叫、許可權確認和模型提問</h3>
+<p>回覆是流式出現的。模型每呼叫一次工具佔一行：粗體的工具名，後面跟引數。點開能看到輸入（IN）和輸出（OUT），呼叫失敗的會自動展開。改檔案的那一行顯示加減了幾行，比如 <code>+3 -1</code>，展開後刪掉的行是紅底，加上的行是綠底。</p>
+<p>OpenCode 2 的待辦工具 <code>todowrite</code> 預設是關的，OpenCode Agent Plus 替你打開了，它那一行會把待辦逐項列出來。</p>
+<p>輸入框下有一個帶綠點的小標籤，數著這個對話正在跑的子 agent 和後臺命令，比如 “1 subagent, 1 command running”，點開會列出每一個。Linux 上它還會數那些脫離了 OpenCode 仍在跑的命令（比如用 <code>nohup … &amp;</code> 起的）和 <code>opencode run</code>（OpenCode 不開終端介面、直接跑一條提示的命令）。</p>
+<p>在 OpenCode 2 裡，啟動子 agent 的那行工具呼叫帶一個框，裡面是發給子 agent 的提示和它的結果。框下一行是子 agent 的標題和狀態，跑的時候還顯示最近一步。展開 <code>Its steps (n)</code>（n 是總步數）能看最近 60 步。</p>
+<p>預設設定下，OpenCode 在改檔案、跑命令、抓網頁、讀寫工程以外的路徑之前會先問你。問的時候輸入框上方出現一個框，第一行是粗體的問題，跑命令時下面顯示原樣的命令。</p>
+<p><img src="/assets/opencode-agent-plus/permission.png" alt="模型要改 expenses/cli.py 時彈出的確認框"></p>
+<p>三個選項，輸入框沒有焦點時按括號裡的數字就能選：</p>
+<ul>
+<li><code>Allow once</code>（按 1）：只放行這次。</li>
+<li><code>Allow in this project</code>（按 2）：讓 OpenCode 記住請求裡寫的模式（比如一條命令或一個檔案路徑），這個工程裡的所有對話之後遇到匹配它的請求都不再問，OpenCode 重啟後也算。</li>
+<li><code>Deny</code>（按 3）：拒絕。</li>
+</ul>
+<p>按 Esc 會停掉正在跑的這一輪。改檔案的請求可以點 <code>View diff</code>，在 VS Code 的 diff 編輯器裡看改動，diff 的標題欄上也有這三個按鈕。</p>
+<p>模型提問時以表單出現，支援單選、多選、是否、數字和文字（版本要求見“安裝”一節的“功能與版本要求”）。</p>
+<p>需要你回來處理時會響提示音：一輪結束、請求許可權、模型提問各是一種聲音，傳送按鈕旁的音符按鈕可以靜音。</p>
+<h3 id="模式"><a class="header-anchor" href="#模式"></a>模式</h3>
+<p>模式決定 OpenCode 改檔案之前要不要先問你。按鈕在輸入框下一行的右邊，有三種：</p>
+<ul>
+<li><code>Ask before edits</code>：改檔案前先問。</li>
+<li><code>Edit automatically</code>：工程資料夾裡的檔案直接改；跑命令、髮網絡請求、碰資料夾外的路徑照樣會問。</li>
+<li><code>Plan</code>：只看工程、做計劃，不改工程檔案。</li>
+</ul>
+<p>每個對話的模式和 effort 各自儲存，關掉標籤再開啟也還是你選的那個。</p>
+<h3 id="回复和上下文"><a class="header-anchor" href="#回复和上下文"></a>回覆和上下文</h3>
+<p>每條回覆的最後一行，先是回覆到達的時間，然後是這條回覆的耗時、上下文視窗用了百分之幾、這個對話累計的花費、模型和 effort。後面這幾項長這樣：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">2m10s · ctx 33% · $0.42 · grok-4.7 (US) low</span><br></pre></td></tr></table></figure>
+<p>下面是前面改 <code>expenses/cli.py</code> 的那一輪跑完之後的樣子。</p>
+<p><img src="/assets/opencode-agent-plus/reply.png" alt="同一輪結束後：改動、跑測試前的許可權記錄和最後的回覆"></p>
+<p>輸入框下的圓環顯示上下文視窗用了多少，剩餘不到 15% 時圓環外會加一圈描邊。OpenCode 壓縮舊對話時，對話裡會出現一條分隔線，展開 <code>Summary</code> 能看到它是怎麼概括的；也可以輸入 <code>/compact</code> 手動壓縮。</p>
+<p>回覆裡提到別的對話（會話 ID 或標題）會變成連結，給出執行 OpenCode 的機器上的圖片路徑會直接顯示成圖片。</p>
+<h3 id="写消息"><a class="header-anchor" href="#写消息"></a>寫訊息</h3>
+<p>在輸入框裡打 <code>/</code> 列出 OpenCode 的命令，打 <code>@</code> 搜工作區檔案。</p>
+<p>編輯器裡選中的行會隨訊息一起發出；沒選時，發的是你最後切到的那個檔案。輸入框下有個小標籤顯示發了什麼，比如 <code>extension.js:12-20</code>，點 × 就不帶這條。在編輯器裡按 <code>Alt+K</code>，把當前檔案或選區的引用插進輸入框。</p>
+<p>圖片可以貼上或拖進輸入框，每條訊息最多 8 張，每張 5 MB 以內。編輯器裡有報錯或警告時，快速修復選單裡有 <code>Fix with OpenCode Agent Plus</code>，它把檔案、行號和問題追加到輸入框的草稿裡。</p>
+<p>隨訊息發給模型的還有 OpenCode Agent Plus 附加的內容：工作計劃（Work plan，模型在 Agent Plus 裡為這個對話記下的剩餘事項）、時區說明、“頁面能顯示圖片”的說明、對話簡介（模型自己寫的對話摘要和當前狀態）。附不附由 VS Code 狀態列裡 Agent Plus 那一項（Token mode）決定。預設的 <code>All features</code> 四樣都附加；選 <code>Interface features</code> 就什麼都不附加，聊天頁的功能照常。改了之後從下一條訊息起生效，不用重啟 OpenCode。</p>
+<h3 id="长对话、回退和分叉"><a class="header-anchor" href="#长对话、回退和分叉"></a>長對話、回退和分叉</h3>
+<p>聊天頁右邊緣有一列小按鈕，可以在你發的訊息之間跳，也能開啟一個可過濾的訊息列表。<code>Focus view</code> 只顯示你的訊息和每輪最後一條回覆，再加上正等你回答的請求，用 <code>Ctrl+Alt+F</code> 切換。往下滾一條長回覆時，你發的、引出這條回覆的那條訊息會釘在頂部。</p>
+<p>滑鼠移到自己的某條訊息上，有兩個選項：</p>
+<ul>
+<li><code>Rewind to here</code>：對話回到這條訊息之前。在 Git 倉庫裡會同時還原檔案，確認前會列出哪些檔案會被改回去。</li>
+<li><code>Fork from here</code>：把這條訊息之前的對話複製到一個新標籤頁。</li>
+</ul>
+<p>這兩項都要 OpenCode 2（見“功能與版本要求”）。</p>
+<h2 id="会话列表里的-OpenCode-对话"><a class="header-anchor" href="#会话列表里的-OpenCode-对话"></a>會話列表裡的 OpenCode 對話</h2>
+<p>會話列表會列出這個視窗工作區資料夾裡的 OpenCode 對話，同一倉庫關聯的 Git worktree（另一份檢出）裡的也算在內。對話正在別處開著時，列表認得出來，還會告訴你該怎麼接手。</p>
+<p>兩個程序同時往一個對話裡寫，有的輪次會丟掉，所以列表要把佔用標出來。幾個程序同時開著一個對話時，列表裡那一行顯示 <code>· N processes</code>，N 是程序數。別處開著的對話，那一行會變暗，開頭是一條空心的豎條。</p>
+<table>
+<thead>
+<tr>
+<th>誰佔著</th>
+<th>怎麼認出</th>
+<th>怎麼辦</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>另一個 VS Code 視窗</td>
+<td>滑鼠懸停，顯示那個視窗的名字</td>
+<td>點這個對話，會把那個視窗帶到前面。那個視窗連不上了時（比如 Remote-SSH 斷開了），就在這個視窗開啟這個對話，並在通知裡選 <code>Take over here</code>；那個視窗會停掉正在跑的一輪，並在那邊關掉這個對話</td>
+</tr>
+<tr>
+<td>OpenCode 終端介面裡的一個標籤</td>
+<td>滑鼠懸停，寫著 “terminal … in &lt;資料夾&gt;” 和 “OpenCode's terminal interface, process &lt;程序號&gt;”</td>
+<td>先關掉終端介面裡那個標籤，VS Code 這邊就能打開了</td>
+</tr>
+<tr>
+<td><code>opencode run</code></td>
+<td>滑鼠懸停，寫著 “opencode run in &lt;資料夾&gt;” 和程序號</td>
+<td>等那次執行結束再開啟</td>
+</tr>
+</tbody>
+</table>
+<p>已讀狀態也同步：在 VS Code 裡看過的回覆，在 OpenCode 終端介面裡也算已讀，反過來也一樣。</p>
+<p>滑鼠移到列表裡的那一行上，或者右鍵它，可以改名、分叉、歸檔。普通對話（臨時對話見下一段）只能由你來刪，模型不能刪，<a href="/zh-tw/agent-plus-supervisor/">Supervisor（主管）</a>也不能刪。刪除要在 Archived（歸檔）區裡右鍵那一行，選 <code>Delete...</code>，確認後才刪。</p>
+<p>臨時對話是關掉後自動刪的那種：點 New 欄的沙漏按鈕，下一個新對話就是臨時的，標籤上標 ⏳。關掉標籤後預設 10 分鐘會被刪除，通知裡可以選 <code>Keep</code> 留下，或者選 <code>Delete Now</code> 立刻刪。</p>
+<h2 id="和-Agent-Plus-共用的功能"><a class="header-anchor" href="#和-Agent-Plus-共用的功能"></a>和 Agent Plus 共用的功能</h2>
+<p>下面四樣功能各有一篇單獨的文章細講：</p>
+<ul>
+<li><a href="/zh-tw/agent-plus-session-list/">Conversations（會話列表）</a>：Claude Code、Codex 和 OpenCode 的對話合在一個列表裡，可以分組、置頂、篩選。</li>
+<li><a href="/zh-tw/agent-plus-work-plan/">Work plan（工作計劃）</a>：模型自己記下這個對話還剩哪些事，進度顯示在輸入框上方的計劃條裡，計劃的每一行都能在 Agent Plus 的 Work plan 視圖裡看到。</li>
+<li><a href="/zh-tw/agent-plus-supervisor/">Supervisor（主管）</a>：由 Claude Code Plus 裡的一個 Claude Code 對話擔任，可以照看 OpenCode Agent Plus 的對話，也能替你給它們發訊息。</li>
+<li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺工作和提醒</a>：標籤頁圖示上的綠點表示在跑，紅點表示在等你，信封表示有回覆還沒看。</li>
+</ul>
+<p>OpenCode Agent Plus 的原始碼在 <a href="https://github.com/xnervwang/vscode-opencode-agent-plus">GitHub</a>，採用 BSD 3-Clause 許可證。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/zh-tw/agent-plus-series/">Claude Code Plus、Codex Plus 與 OpenCode Agent Plus：系列總覽</a></li>
+<li><a href="/zh-tw/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺工作和提醒：一眼看出哪個對話在跑、哪個在等你</a></li>
+<li><a href="/zh-tw/agent-plus-session-list/">會話列表：把 Claude Code、Codex 和 OpenCode 的對話放進一個側欄</a></li>
+<li><a href="/zh-tw/agent-plus-work-plan/">工作計劃：長對話不丟主線，各對話的問題集中回答</a></li>
+<li><a href="/zh-tw/claude-code-plus/">Claude Code Plus：給 Claude Code 面板加上時間、花費和發言目錄</a></li>
+<li><a href="/zh-tw/codex-plus/">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</a></li>
+<li>OpenCode Agent Plus：在 VS Code 標籤頁裡和 OpenCode 對話</li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/opencode-agent-plus/">https://xnerv.wang/zh-tw/opencode-agent-plus/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/bank-of-america-silent-autopay-cancellation-credit-score-drop/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 72</span>
+      <span class="post-nav-title">BOA的自動還款可能隨時無故取消，不會提前通知</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/codex-plus/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 74</span>
+      <span class="post-nav-title">Codex Plus 1.10.0：給 VS Code 裡的 Codex 補上時間、發言列表和計劃條</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"toc":{"label":"文章目錄","close":"關閉"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>
