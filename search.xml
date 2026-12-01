@@ -2311,6 +2311,21 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
+    <title>先给自己多一点选择</title>
+    <url>/blog-20131012/</url>
+    <content><![CDATA[<p>不要去过多想走上了某一条路之后会怎样，先多给自己一些选择。<br>
+专注于事情，不要贪多。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20131012/">https://xnerv.wang/blog-20131012/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>卡兰福音</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>琉璃之梦</title>
     <url>/blog-20131025/</url>
     <content><![CDATA[<style type="text/css">
@@ -2332,21 +2347,6 @@ text-indent: 2em; /*首行缩进*/
       </categories>
       <tags>
         <tag>白色相簿</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>先给自己多一点选择</title>
-    <url>/blog-20131012/</url>
-    <content><![CDATA[<p>不要去过多想走上了某一条路之后会怎样，先多给自己一些选择。<br>
-专注于事情，不要贪多。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20131012/">https://xnerv.wang/blog-20131012/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>卡兰福音</tag>
       </tags>
   </entry>
   <entry>
@@ -2653,6 +2653,136 @@ text-indent: 2em; /*首行缩进*/
       </categories>
       <tags>
         <tag>彼岸花开</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>【Agent Plus 系列 ⑥】Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</title>
+    <url>/claude-code-plus/</url>
+    <content><![CDATA[<p>Claude Code Plus 是一个 VS Code 扩展，往 Anthropic 官方 Claude Code 扩展的对话面板上加功能。**它给 Claude Code 加上工作计划，你换了话题、或者早先的对话被压缩成摘要之后，Claude 仍然记得还没做完的事。**主要有这几样：每条回复的时间和数据，回复里的图片和对话链接，你自己发言的目录，输入框上方的 Work plan（工作计划）概况，以及页脚多出来的几个按钮。</p>
+<p><img src="/assets/claude-code-plus/overview.png" alt="演示对话：左边是随 Claude Code Plus 一起安装的 Agent Plus 的 Conversations（会话列表），右边是对话；每条消息前有时间，每条回复第一行有时间、用时、上下文窗口已用的比例 ctx、这个对话到目前的花费、模型和推理档位"></p>
+<p>Claude Code Plus 还在 Claude Code 里注册了一个工作计划插件：Claude 为每个对话记一份待办清单，一行一件事。细节在「和 Agent Plus 一起提供的功能」一节的链接里。</p>
+<p>装 Claude Code Plus 时，VS Code 会把官方 Claude Code 扩展和 Agent Plus 作为依赖一起装上。Agent Plus 单独装什么也不做，它提供三个视图：Work plan 视图看计划，Conversations 视图列出对话，Answer 视图（回答视图）处理计划里等你回答的问题。你在 Answer 视图里写的内容，会作为你的消息发给提问的那个对话。</p>
+<p>本文讲的是 1.13.0，VS Code Marketplace 和 Open VSX 上现在都是这个版本，装法见「安装」一节。源码在 <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a>，BSD 3-Clause 许可。这个系列为什么做 Claude Code Plus 和同系列的另外几个扩展、它们和 Agent Plus 是什么关系，见<a href="/agent-plus-series/">总览</a>。</p>
+<h2 id="安装"><a class="header-anchor" href="#安装"></a>安装</h2>
+<p>VS Code 需要 1.96 或更新的版本；用工作计划的话，还得有 Python 3.7 以上。Windows 上没装 Python 时，扩展会问你要不要从 <a href="http://python.org">python.org</a> 下载（11 MB）。</p>
+<p>在 VS Code 的扩展视图里搜 <code>Claude Code Plus</code> 就能装，也可以在终端运行 <code>code --install-extension xnervwang.claude-code-plus</code>。两个市场都有它的页面：<a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code Marketplace</a> 和 <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a>。用 Remote SSH 时，要装在远端机器上。</p>
+<p>Claude Code Plus 给你已经装好的官方 Claude Code 扩展打补丁，直接改里面的文件。**所以装完要把 VS Code 窗口重载两次。**运行命令 <code>Claude Code Plus: Show Status</code> 可以看补丁状态，以及改了哪些文件。</p>
+<h2 id="关掉某一项，或者卸载"><a class="header-anchor" href="#关掉某一项，或者卸载"></a>关掉某一项，或者卸载</h2>
+<p>运行 <code>Claude Code Plus: Settings</code> 会打开这个扩展的全部 37 个设置。多数设置改了马上生效，不用重载窗口。</p>
+<p><code>claudeCodePlus.enabled</code> 一个开关管时间、回复数据和子 agent 消息上的任务标签。面板上画的其他内容用 <code>claudeCodePlus.show.*</code> 开关分别控制，例如 <code>claudeCodePlus.show.chime</code>、<code>claudeCodePlus.show.contextMeter</code>、<code>claudeCodePlus.show.replyImages</code>。往 Claude 上下文里加文字的那几项大多另有自己的设置，见 Token 模式一节。</p>
+<p><img src="/assets/claude-code-plus/settings.png" alt="设置界面，搜索框里是 @ext:xnervwang.claude-code-plus show，找到 26 个设置，前面几个是 Show: 开关，每个都是勾选框加一句说明。"></p>
+<p>**禁用不会还原补丁。**先运行 <code>Claude Code Plus: Remove from Claude Code (restore original files)</code>，再禁用；直接卸载也行。</p>
+<p>卸载会把官方 Claude Code 扩展里被改过的文件还原，并注销工作计划插件，计划文件会先复制一份到 <code>~/.claude/agent-work-plan-plans-&lt;时间&gt;/</code>。复制失败时卸载照样继续，所以重要的计划自己另留一份。计划文件每个对话一个，按会话 ID 命名，在 <code>~/.claude/plugins/data/agent-work-plan-claude-code-extras/</code> 下。</p>
+<h2 id="每条回复的时间和数据"><a class="header-anchor" href="#每条回复的时间和数据"></a>每条回复的时间和数据</h2>
+<p>每条消息、回复里的每一块都带时间，取自对话记录。工具调用带开始和出结果两个时间，写成 <code>开始→结果</code>。这项开着时，Claude Code 自己的消息时间会隐藏。</p>
+<p>每条回复的第一行带一串数据：这一轮用了多久、上下文窗口用了多少、这个对话到目前为止的花费、模型和推理档位，例如 <code>2m10s · ctx 33% · cost $0.42 · opus-5 high</code>。开头的截图里能看到这一行。</p>
+<p><code>ctx</code> 算的是整个上下文窗口里已用的比例，和 Claude Code 的 <code>/context</code> 命令报的是同一个数。上下文占比和花费在回复完成时存下来，重载窗口或重新打开对话后照样显示。更新到会存这两个值的版本之前的旧回复没存，不显示。</p>
+<p>Claude 跑在另一个时区的机器上时，比如用 Remote SSH，扩展会把你的时区告诉它，回复里给的时间就按你那边的时间写。</p>
+<p>子 agent 的消息都标着它的任务，是 <code>#look up tomorrow's weather</code> 这样的标签。页脚有一个筛选，可以只看主线程或某一个子 agent。</p>
+<h2 id="回复里的图片和对话链接"><a class="header-anchor" href="#回复里的图片和对话链接"></a>回复里的图片和对话链接</h2>
+<p>Claude 用绝对路径或 <code>file://</code> 地址给出的本地图片（PNG、JPEG、GIF、WebP 或 SVG，每张不超过 8 MB），以及 <code>data:</code> 图片，会直接显示在回复里，最大 640×480 像素。显示得比原图小的，点一下可以放大到面板放得下的最大尺寸。网络地址上的图片仍然是链接。</p>
+<p><img src="/assets/claude-code-plus/reply-image.png" alt="一条回复里直接显示着 Claude 画的按月、按类别的支出柱状图。"></p>
+<p>扩展会告诉 Claude 把图存到这个对话自己的文件夹里，网上的图先下载到那里。<code>claudeCodePlus.show.replyImages</code> 把图片显示和给 Claude 的这段说明一起关掉。</p>
+<p>回复里写到另一个对话的名字或会话 ID 时，这段文字就变成链接。ID 写完整或只写前 8 位都行。鼠标停在链接上会显示那是哪个 agent 的对话、那个对话最近什么时候活动过，点一下就在显示那个对话的 VS Code 窗口里打开它，Codex 的对话也一样。</p>
+<h2 id="发言目录"><a class="header-anchor" href="#发言目录"></a>发言目录</h2>
+<p>Claude Code Plus 在面板右边缘加了一个把手，点开就是发言目录，列的是你自己发过的消息。每行写着时间和消息开头的几个词。</p>
+<p><img src="/assets/claude-code-plus/navigation.png" alt="打开的发言目录，鼠标停在其中一行上，旁边弹出这条消息的完整开头"></p>
+<p>目录里还会标出压缩（compaction）的位置，也就是上下文快满时 Claude Code 把早先的对话换成一段摘要的地方。</p>
+<p>长对话里找某条消息，可以先筛选目录，再点一行，对话就滚到那条消息。想在自己发过的消息之间一条条跳，面板右边缘还有一列按钮，点其中的上下箭头，或者按 <code>,</code>、<code>.</code> 键；这列按钮也能直接跳到最上面或最下面。</p>
+<h2 id="输入框上下：计划条、页脚按钮和上下文用量"><a class="header-anchor" href="#输入框上下：计划条、页脚按钮和上下文用量"></a>输入框上下：计划条、页脚按钮和上下文用量</h2>
+<p>对话里有工作计划时，输入框正上方会多出一条计划条。它按状态分段，每一段对应该状态下还没完成的行数，实心的琥珀色那一段是等你回答的问题数。点计划条打开 Agent Plus 的 Work plan 视图，点问题数去回答。</p>
+<p>Claude Code Plus 在页脚加了一个按钮，用来开关 Claude Code 自带的 Focus view（只看对话）：它只显示消息和回复正文，思考和工具调用折成一行。你在 Focus view 里手动展开过的工具调用，点这个按钮会重新折起来。Focus view 开着、Claude 正在干活时，提示它正在工作的那行状态会显示最近一次工具调用和它跑了多久，例如 <code>Bash running for 2m55s (since 11:11:18)</code>。</p>
+<p>一轮结束、Claude 请求权限或向你提问时，你看面板的那台电脑会发出一声短音；想静音，点页脚的提示音按钮。</p>
+<p>页脚的信息按钮显示会话 ID、Claude 的进程号、启动目录、对话记录文件的位置和大小，以及当前的 token 模式。点某个值就复制。token 模式决定往模型上下文里加哪些内容，后面「Token 模式」一节再讲。</p>
+<p>面板上的上下文用量指示器是 Claude Code 自带的。Claude Code Plus 让它一直显示，上下文剩下 15% 时给它加一圈描边。鼠标在上面停两秒，会弹出一个明细，列出各类别、各记忆文件、各自定义 agent 用了多少。</p>
+<p><img src="/assets/claude-code-plus/footer-context.png" alt="页脚的信息、Focus view、提示音三个按钮，以及上下文用量的分解弹框，弹框里列着 Free space、Messages、Autocompact buffer、System prompt、Skills，以及工作计划往上下文里加了多少"></p>
+<p>弹框最下面一行是工作计划往上下文里加了多少。统计的是自上次压缩以来加了几次（还没压缩过就从对话开始算），按字符数除以 4 估出约多少 token，占整个上下文窗口的多少。</p>
+<h2 id="Token-模式：哪些功能会花-token"><a class="header-anchor" href="#Token-模式：哪些功能会花-token"></a>Token 模式：哪些功能会花 token</h2>
+<p>Claude Code Plus 在 VS Code 里画的界面，比如回复时间、发言目录、页脚按钮，都不往模型发任何东西。往 Claude Code 发给模型的内容里加文字的，主要是它注册在 Claude Code 里的工作计划插件。工作计划和提醒（回合结束时让 Claude 回头更新计划的那几句）来自这个插件。告诉 Claude 你的时区、告诉 Claude 怎么给图（见回复里的图片一节），也是这个插件加的。</p>
+<p>有两类例外是扩展自己发进对话的：一类是主管（见下文 Supervisor 一项）收到的通知和被管的对话转给它的消息；另一类是从对话启动、在 Claude Code 之外继续运行的命令结束时，发给那个对话的通知。</p>
+<p>加进对话的文字会留在上下文里，之后每次调用模型都带着，直到压缩把对话换成摘要。</p>
+<p>加哪些由 token 模式决定。它在 Agent Plus 的状态栏条目里选，有四档：<code>Interface features</code>、<code>Essential features</code>、<code>All features</code>（默认）和 <code>Custom</code>。下表列出四档各开哪几项。<code>Interface features</code> 档下插件不加载，插件加的这些都不加，画在面板上的功能照常可用。</p>
+<p>对话简报是一段摘要，加上对话现在进行到哪。在 Agent Plus 面板区的 Conversations 视图里点这个对话时，显示的是它的简报，而不是跳到对话本身。脱离命令是留在 Claude Code 之外继续运行的命令（例如用 <code>setsid</code> 或 <code>nohup</code> 启动的），只在 Linux 上能发现：Claude Code Plus 通过 <code>/proc</code> 找到它们。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>Interface features</code></th>
+<th><code>Essential features</code></th>
+<th><code>All features</code></th>
+<th><code>Custom</code> 看这个设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作计划</td>
+<td>关（插件不加载）</td>
+<td>开</td>
+<td>开</td>
+<td><code>claudeCodePlus.workPlan</code></td>
+</tr>
+<tr>
+<td>告诉 Claude 你的时区</td>
+<td>关</td>
+<td>开</td>
+<td>开</td>
+<td><code>claudeCodePlus.tellClaudeYourTimeZone</code></td>
+</tr>
+<tr>
+<td>对话简报</td>
+<td>关</td>
+<td>关</td>
+<td>开</td>
+<td><code>claudeCodePlus.conversationBrief</code></td>
+</tr>
+<tr>
+<td>脱离命令结束的通知</td>
+<td>关</td>
+<td>关</td>
+<td>开</td>
+<td><code>claudeCodePlus.detachedEndNotices</code></td>
+</tr>
+</tbody>
+</table>
+<p>以工作计划为例：对话的第一条消息和每次压缩后的第一条消息，会加完整的一块（计划只有一行时约 1,489 字符）。其余消息只加一个短的头，自上一条消息以来计划没变时只有一行，约 240 字符。</p>
+<p>每一项什么时候发、最多多大、用哪个设置关，写在仓库文档 <a href="https://github.com/xnervwang/vscode-claude-code-plus/blob/v1.13.0/docs/token-costs.md">token-costs.md</a> 里。</p>
+<p>运行 <code>Claude Code Plus: Show Status</code> 会显示当前的 token 模式和哪些功能在运行。</p>
+<h2 id="和-Agent-Plus-一起提供的功能"><a class="header-anchor" href="#和-Agent-Plus-一起提供的功能"></a>和 Agent Plus 一起提供的功能</h2>
+<p>主管面板、标签页上的状态点和信封来自 Claude Code Plus，Work plan 视图、Answer 视图、侧栏的会话列表和别的窗口里的对话在等你时的通知来自 Agent Plus，下面四项各有一篇专文。</p>
+<ul>
+<li><a href="/agent-plus-work-plan/">工作计划</a>：每一轮 Claude 拿到这个对话计划里还没完成的行，行编号形如 1、2、2.1，可以按编号回某一行，例如 <code>2.1: not now</code>，一条消息里能这样回好几行。</li>
+<li><a href="/agent-plus-supervisor/">Supervisor（主管）</a>：在 Supervisor 面板里勾上别的对话，当前对话就成了它们的主管；被勾上的对话需要你或停下时，主管会收到通知，并把它们的问题原样转达给你；你也可以让主管给某个对话发消息。</li>
+<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒</a>：标签页 logo 上有状态点，实心绿点表示一轮正在跑，绿环表示只剩后台工作在跑，红点表示在等你；有未读回复时，标签标题末尾会出现信封；页脚的 Agents 按钮会打开 Agent map，列出这个对话的子 agent 和后台工作。</li>
+<li><a href="/agent-plus-session-list/">会话列表</a>：Agent Plus 侧栏里的 Conversations 把这个窗口打开的文件夹里的 Claude Code 对话和其他 agent 的对话列在一起，可以在那里打开、改名、归档、分组、置顶和删除。</li>
+</ul>
+<p>同系列的另外两个扩展：<a href="/codex-plus/">Codex Plus</a> 和 <a href="/opencode-agent-plus/">OpenCode Agent Plus</a>。</p>
+<h2 id="已知限制"><a class="header-anchor" href="#已知限制"></a>已知限制</h2>
+<p>Claude Code Plus 是给官方扩展的文件打补丁，所以依赖 Claude Code 的具体版本。1.13.0 在 Claude Code 2.1.328 到 2.1.332 上验证过。面板右上角出现一个黄色圆圈加感叹号，表示你用的 Claude Code 版本改了补丁依赖的东西。这时有些面板功能不工作。</p>
+<p>有些 Claude Code 标签页在窗口关闭时还开着，但 VS Code 没有恢复，比如远程连接断开之后。窗口启动时，Claude Code Plus 会把它们重新打开。连着远端时关掉的标签页不会重开，但连不上远端时关的那些，关闭没能记下来，下次窗口启动还会打开。连上之后再关一次。</p>
+<p>远程连接断开后重载窗口，远端机器会让重载前的 Claude Code 进程再跑五分钟，然后把它们停掉。VS Code 没恢复、对话又还在远端跑着的标签页，要等到进程被停掉才会打开。如果 Claude 正在回复，回复会在那一刻中断，已有的内容还留在对话里。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 与 OpenCode Agent Plus：系列总览</a></li>
+<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
+<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒：一眼看出哪个对话在跑、哪个在等你</a></li>
+<li><a href="/agent-plus-session-list/">会话列表：把 Claude Code、Codex 和 OpenCode 的对话放进一个侧栏</a></li>
+<li><a href="/agent-plus-work-plan/">工作计划：长对话不丢主线，各对话的问题集中回答</a></li>
+<li>Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</li>
+<li><a href="/codex-plus/">Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</a></li>
+<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 标签页里和 OpenCode 对话</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/claude-code-plus/">https://xnerv.wang/claude-code-plus/</a></p>
+]]></content>
+      <categories>
+        <category>VS Code 插件</category>
+      </categories>
+      <tags>
+        <tag>Agent Plus</tag>
+        <tag>Claude Code Plus</tag>
+        <tag>Agent map</tag>
+        <tag>Supervisor</tag>
+        <tag>Work plan</tag>
       </tags>
   </entry>
   <entry>
@@ -3925,6 +4055,76 @@ Ref to <a href="http://definedbehavior.blogspot.sg/2011/08/value-semantics-nrvo.
       </tags>
   </entry>
   <entry>
+    <title>关于Linux X-Window的一些名词深究</title>
+    <url>/linux-xwindow-investigation/</url>
+    <content><![CDATA[<p>一直以来对X-Window、Xrdp、KDE、VNC等词半懂不懂，因此大致地调查了下。这篇文章包括了一些我自己的总结，因此可能有一些地方有不准确之处，敬请谅解。参考了<a href="http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php">http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php</a>。</p>
+<p><strong>X-Window/X Protocol</strong>：在<a href="https://jin-yang.github.io/post/linux-xwindows-introduce.html">XWindow 简介</a>中有比较好的解释，这其实是一套图形接口（协议）。不同于Windows已经将图形接口与操作系统完全融为一体的做法，Linux的图形接口是可选的。而X-Window就是这样的一种图形接口。这个图形接口是属于CS架构的（client/server）。X Server负责画面的绘制和显示，以及接收用户的输入并传到给X Client。X Client负责处理传递过来的用户输入并决定呈现数据，然后由X Server来进行绘制。这与通常的对于CS架构的理解是相反的，与用户直接沟通的其实是X Server。</p>
+<p>X-Window是一种协议，因此还需要具体的实现，例如Xfree86、Xorg，Xming和Xnest。</p>
+<p><strong>X11R6</strong>：X Protocol version 11 Release 6（X协议第11版第六次发行）。</p>
+<span id="more"></span>
+<p><strong>Window Manager（WM）</strong>：个人看法，每一个窗口程序可能就对应一个（或多个？）X Client，而WM就是管理这些窗口移动、窗口大小和重叠显示的管理程序，常见的WM有GNOME、KDE、XFCE。</p>
+<p><strong>远程桌面</strong>：当你从另一台电脑上（主要是Windows）上想要通过图形化界面操作远程Linux时需要用到。常见的图形化远程桌面连接协议是RDP和VNC。Windows远程桌面用的就是RDP。RDP和VNC的区别可以参考<a href="https://blog.csdn.net/Cheese_pop/article/details/102958997">VNC与RDP的区别</a>。VNC主要传图像，适用于瘦客户端。RDP主要传指令，适用于低速网络。此外微软还有一项针对RDP的增强技术RemoteFX。</p>
+<p>常见的VNC服务器软件有vnc4server、TightVNC，RealVNC等。</p>
+<p>常见的VNC客户端有RealVNC Viewer、Ultra VNC等。</p>
+<p>而如果你想用Windows自带的远程桌面连接Linux机器时，就必须用RDP协议了。需要在Linux上装兼容RDP的服务器，例如<a href="https://wiki.archlinux.org/index.php/Xrdp">Xrdp</a>。Xrdp使用Xvnc，X11rdp或xorgxrdp作为后端（<a href="https://blog.csdn.net/Robinsone/article/details/46686531">XRDP与VNC的关系</a>）。如果在Windows Hyper-V中安装Ubuntu等，在登录的时候就需要从几个选项中选择一个后端。根据<a href="https://www.linuxquestions.org/questions/ubuntu-63/what-is-x11rdp-4175556435/">What is x11rdp?</a>和<a href="https://tigervnc.org/doc/Xvnc.html">Xvnc</a>中所提到的，X11rdp和Xvnc都属于X Server，用于显示“虚拟屏幕”，而不是物理屏幕。而<a href="https://wiki.archlinux.org/index.php/Xorg">Xorg</a>中证实了Xorg是X-Window的一种实现，那感觉Xorg和Xvnc等并不是同一个层面上的概念，Xorg包括了X Server和X Client，而Xvnc只是X Server的一种实现。同时Xvnc对于用户而言又是VNC Server。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-xwindow-investigation/">https://xnerv.wang/linux-xwindow-investigation/</a></p>
+]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>Linux</tag>
+        <tag>图形界面</tag>
+        <tag>X-Window</tag>
+        <tag>X协议</tag>
+        <tag>远程桌面</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>关于MinGW和Cygwin的一些个人总结和推测</title>
+    <url>/mingw-cygwin-summary-and-thinking/</url>
+    <content><![CDATA[<p>本文主要是对MinGW和Cygwin相关的一些名词的研究和推测，以求澄清一些似乎而非的概念，并记录当前已经弄清楚的一些问题，以及还需要进一步调研的一些细节。所有调研都基于Windows平台。</p>
+<h2 id="关于MinGW和Cygwin的关系"><a class="header-anchor" href="#关于MinGW和Cygwin的关系"></a>关于MinGW和Cygwin的关系</h2>
+<p>网上大部分博文复制粘贴的文章都是讨论MinGW和Cygwin的区别和优劣。而我主要是分析两者的联系，以及一些需要同时用到MinGW和Cygwin的交叉编译场景。</p>
+<p>从<a href="https://en.wikipedia.org/wiki/MinGW">MinGW的维基百科</a>上看，Cygwin是提供一个模拟的POSIX层（cygwin1.dll）。我推测Cygwin也提供了一系列基于Cygwin的编译工具，在将需要移植的Linux代码在Cygwin上重新编译后，可以获得可以在Windows上直接运行的exe，而这个exe调用的还是POSIX风格的API，只不过这些API由cygwin1.dll提供模拟实现。而MinGW也提供了一系列编译工具，但MinGW-GCC是在编译时将代码中的POSIX API调用直接修改为对应的Windows API调用，从而不需要一个额外的dll转换层。这可能是通过修改某些系统库头文件做到的。需要额外提到的是，gcc的这种在编译时直接修改调用的API的行为不仅不少见，而且非常常见，在64位Linux上编译C++程序时，例如调用open这个函数，实际上在gcc编译后，调用的是libc中的open64函数，这个可以通过objdump导出外部依赖符号表来确认。另外就是，MinGW并不提供某些难以用Windows API实现的POSIX API，例如fork()，mmap()和ioctl()。</p>
+<span id="more"></span>
+<h2 id="MinGW和MinGW-w64"><a class="header-anchor" href="#MinGW和MinGW-w64"></a>MinGW和MinGW-w64</h2>
+<p>MinGW（mingw32）据说更新太慢代码太老，因此另一帮人就新搞了一个MinGW-w64，据说老的MinGW不支持编译64位程序。不知道是不是这就意味着可以完全放弃掉MinGW而直接采用MinGW-x64？</p>
+<p>在安装MinGW时需要选择线程模型：posix或win32。从<a href="https://stackoverflow.com/questions/17242516/mingw-w64-threads-posix-vs-win32">mingw-w64 threads: posix vs win32</a>看来，win32是在C++11之前MinGW-GCC搞的一套基于win32 threads模型的多线程库，而posix则是基于libwinpthreads，支持C++11的一些新的头文件。有另外一个单独的GitHub项目<a href="https://github.com/meganz/mingw-std-threads">mingw-std-threads</a>可以让win32模型也支持这些C++11头文件。</p>
+<p>MinGW-w64可以安装在Windows上，可以安装在Linux上，甚至可以安装在Cygwin里（<a href="https://cygwin.com/install.html">而CygWin看起来只能安装在Windows中</a>）。MinGW（mingw32）好像有另外一个相关项目<a href="http://www.mingw.org/wiki/linuxcrossmingw">MinGW cross compiling environment</a>提供Linux安装，但感觉项目不是很活跃。并且从这篇<a href="https://mxe.cc/#history">更新日志</a>来看，似乎作者已经放弃更新并转向MinGW-w64。</p>
+<h2 id="MSYS"><a class="header-anchor" href="#MSYS"></a>MSYS</h2>
+<p>根据<a href="http://www.mingw.org/wiki/msys">MinGW官网对于MSYS的描述</a>，MSYS是对MinGW的补充，提供了bash，make， gawk和grep等GNU工具来辅助编译。从网上可以找到的一些MinGW编译入门文章来看，完全可以在Windows cmd环境中调用MinGW的gcc命令行去编译基于MinGW的Windows程序，并不是一定需要在bash环境中进行，但是像bash脚本这种应该还是需要bash环境的。另外据说<a href="https://github.com/msys2/msys2/wiki/History">MSYS是从Cygwin派生出来的分支</a>，本来我推测像MSYS中的gcc应该是运行在cygwin1.dll或者类似名字的dll模拟层上。但是检查了gcc的dll依赖关系：<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png" alt=""></p>
+<p>发现MinGW上的gcc最终似乎是直接依赖于Windows的dlls，并没有类似cygwin1.dll的东西。这种有点奇怪了，难道这个gcc是通过Cygwin上的MinGW-GCC用自举（bootstrapping）的方式创建出来的？找到关于MinGW-x64有关自举编译的一篇文章<a href="https://sourceforge.net/p/mingw-w64/wiki2/Native%20Win64%20compiler/">Creating a native Win64 compiler</a>，我怀疑MinGW是不是也是用的类似的自举编译gcc。</p>
+<p>但是再看bash的话，bash.exe却还是依赖于msys1.0.dll以及其它一些msys开头的dlls。猜测这些dlls应该就是类似于cygwin1.dll的模拟层。MinGW和MSYS是通过同一个安装程序来安装，推测由于gcc.exe属于MinGW，而bash.exe属于MSYS，而只有MSYS的工具才需要依赖msys相关的dlls。检查安装路径后果然发现，gcc.exe是在<code>C:\MinGW\bin</code>下面，而bash.exe是在<code>C:\MinGW\msys\1.0\bin</code>下面，印证了我的想法。<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-bash-dep.png" alt=""></p>
+<p>此外结合<a href="https://zh.wikipedia.org/wiki/MinGW">MinGW的中文维基百科</a>和我自己的MinGW-w64安装经历，选择i686工具链时可以从DWARF和SJLJ这两种异常实现机制中二选一，而选择x86_64时需要从SEH和SJLJ中二选一。</p>
+<h2 id="MSYS2"><a class="header-anchor" href="#MSYS2"></a>MSYS2</h2>
+<p>回过头来再看看MSYS2。MSYS2似乎是配套MinGW-w64出现的，提供三种配置的模式：msys2，mingw64（使用mingw-w64 x86_64 toolchain工具链）和mingw32（使用mingw-w64 i686 toolchain工具链）。个人推测msys2模式编译出来的程序需要依赖msys2.0.dll，就像Cygwin下编译出来的程序一样。据说MSYS2相对于Cygwin的最大区别是移植了包管理工具Pacman。据说三种模式的主要区别是在$PATH中的搜索优先顺序不同，msys2只使用<code>/usr/local/bin</code>和<code>/usr/bin</code>下的工具，mingw64优先使用<code>/mingw64/bin</code>下的工具，mingw32优先使用<code>/mingw32/bin</code>下的工具。</p>
+<p>类似于MinGW和MSYS，安装MSYS2的时候也会自动安装MinGW-w64。而且看起来在x64平台上是mingw64和mingw32会同时被安装。</p>
+<p>我首先单独安装了MinGW-w64，看起来其中的gcc等工具也是直接依赖于Windows的dlls，并没有一个中间层dll。并且在安装的时候需要选择是用x86_64工具链还是i686工具链，以及异常的处理方式。这么看来安装MSYS2的话就可以同时拥有两种工具链了。安装MSYS2时并没有要求选择异常处理机制和所使用的线程库，根据<a href="https://sourceforge.net/p/mingw-w64/discussion/723797/thread/ef7d51a4/">What's the difference between Mingw-builds and Mingw packages in Msys2</a>这个帖子中的讨论，看起来</p>
+<blockquote>
+<p>MSYS2 only provides posix thread model, dwarf for i686, seh for x86_64</p>
+</blockquote>
+<p>使用Pacman直接安装的gcc依赖于msys2系列的dlls。我估计这就类似于在Cygwin上直接安装gcc，会依赖于cygwin1.dll。如果要安装只依赖于Windows native dlls的gcc，应该安装mingw版本的gcc。<br>
+<img src="/assets/mingw-cygwin-summary-and-thinking/msys2-usr-gcc-dep.png" alt=""></p>
+<p>安装mingw-w64-i686-toolchain和mingw-w64-x86_64-toolchain则分别会在<code>mingw32\bin</code>和<code>mingw64\bin</code>目录下产生gcc.exe，并且只依赖于Windows dlls和libwinpthread-1.dll，看来这个就是MinGW-w64版本的gcc，可以生成不依赖于任何dll的Windows程序。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/mingw-cygwin-summary-and-thinking/">https://xnerv.wang/mingw-cygwin-summary-and-thinking/</a></p>
+]]></content>
+      <categories>
+        <category>编译器</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>MinGW</tag>
+        <tag>编译器</tag>
+        <tag>Cygwin</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>Linux进程、内核及文件系统总结</title>
     <url>/linux-process-kernel-and-file-system-summary/</url>
     <content><![CDATA[<h2 id="fork"><a class="header-anchor" href="#fork"></a>fork</h2>
@@ -4087,206 +4287,6 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
         <tag>中断</tag>
         <tag>内核态与用户态</tag>
         <tag>文件系统</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>关于Linux X-Window的一些名词深究</title>
-    <url>/linux-xwindow-investigation/</url>
-    <content><![CDATA[<p>一直以来对X-Window、Xrdp、KDE、VNC等词半懂不懂，因此大致地调查了下。这篇文章包括了一些我自己的总结，因此可能有一些地方有不准确之处，敬请谅解。参考了<a href="http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php">http://cn.linux.vbird.org/linux_basic/0590xwindow_1.php</a>。</p>
-<p><strong>X-Window/X Protocol</strong>：在<a href="https://jin-yang.github.io/post/linux-xwindows-introduce.html">XWindow 简介</a>中有比较好的解释，这其实是一套图形接口（协议）。不同于Windows已经将图形接口与操作系统完全融为一体的做法，Linux的图形接口是可选的。而X-Window就是这样的一种图形接口。这个图形接口是属于CS架构的（client/server）。X Server负责画面的绘制和显示，以及接收用户的输入并传到给X Client。X Client负责处理传递过来的用户输入并决定呈现数据，然后由X Server来进行绘制。这与通常的对于CS架构的理解是相反的，与用户直接沟通的其实是X Server。</p>
-<p>X-Window是一种协议，因此还需要具体的实现，例如Xfree86、Xorg，Xming和Xnest。</p>
-<p><strong>X11R6</strong>：X Protocol version 11 Release 6（X协议第11版第六次发行）。</p>
-<span id="more"></span>
-<p><strong>Window Manager（WM）</strong>：个人看法，每一个窗口程序可能就对应一个（或多个？）X Client，而WM就是管理这些窗口移动、窗口大小和重叠显示的管理程序，常见的WM有GNOME、KDE、XFCE。</p>
-<p><strong>远程桌面</strong>：当你从另一台电脑上（主要是Windows）上想要通过图形化界面操作远程Linux时需要用到。常见的图形化远程桌面连接协议是RDP和VNC。Windows远程桌面用的就是RDP。RDP和VNC的区别可以参考<a href="https://blog.csdn.net/Cheese_pop/article/details/102958997">VNC与RDP的区别</a>。VNC主要传图像，适用于瘦客户端。RDP主要传指令，适用于低速网络。此外微软还有一项针对RDP的增强技术RemoteFX。</p>
-<p>常见的VNC服务器软件有vnc4server、TightVNC，RealVNC等。</p>
-<p>常见的VNC客户端有RealVNC Viewer、Ultra VNC等。</p>
-<p>而如果你想用Windows自带的远程桌面连接Linux机器时，就必须用RDP协议了。需要在Linux上装兼容RDP的服务器，例如<a href="https://wiki.archlinux.org/index.php/Xrdp">Xrdp</a>。Xrdp使用Xvnc，X11rdp或xorgxrdp作为后端（<a href="https://blog.csdn.net/Robinsone/article/details/46686531">XRDP与VNC的关系</a>）。如果在Windows Hyper-V中安装Ubuntu等，在登录的时候就需要从几个选项中选择一个后端。根据<a href="https://www.linuxquestions.org/questions/ubuntu-63/what-is-x11rdp-4175556435/">What is x11rdp?</a>和<a href="https://tigervnc.org/doc/Xvnc.html">Xvnc</a>中所提到的，X11rdp和Xvnc都属于X Server，用于显示“虚拟屏幕”，而不是物理屏幕。而<a href="https://wiki.archlinux.org/index.php/Xorg">Xorg</a>中证实了Xorg是X-Window的一种实现，那感觉Xorg和Xvnc等并不是同一个层面上的概念，Xorg包括了X Server和X Client，而Xvnc只是X Server的一种实现。同时Xvnc对于用户而言又是VNC Server。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/linux-xwindow-investigation/">https://xnerv.wang/linux-xwindow-investigation/</a></p>
-]]></content>
-      <categories>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>Linux</tag>
-        <tag>图形界面</tag>
-        <tag>X-Window</tag>
-        <tag>X协议</tag>
-        <tag>远程桌面</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>关于MinGW和Cygwin的一些个人总结和推测</title>
-    <url>/mingw-cygwin-summary-and-thinking/</url>
-    <content><![CDATA[<p>本文主要是对MinGW和Cygwin相关的一些名词的研究和推测，以求澄清一些似乎而非的概念，并记录当前已经弄清楚的一些问题，以及还需要进一步调研的一些细节。所有调研都基于Windows平台。</p>
-<h2 id="关于MinGW和Cygwin的关系"><a class="header-anchor" href="#关于MinGW和Cygwin的关系"></a>关于MinGW和Cygwin的关系</h2>
-<p>网上大部分博文复制粘贴的文章都是讨论MinGW和Cygwin的区别和优劣。而我主要是分析两者的联系，以及一些需要同时用到MinGW和Cygwin的交叉编译场景。</p>
-<p>从<a href="https://en.wikipedia.org/wiki/MinGW">MinGW的维基百科</a>上看，Cygwin是提供一个模拟的POSIX层（cygwin1.dll）。我推测Cygwin也提供了一系列基于Cygwin的编译工具，在将需要移植的Linux代码在Cygwin上重新编译后，可以获得可以在Windows上直接运行的exe，而这个exe调用的还是POSIX风格的API，只不过这些API由cygwin1.dll提供模拟实现。而MinGW也提供了一系列编译工具，但MinGW-GCC是在编译时将代码中的POSIX API调用直接修改为对应的Windows API调用，从而不需要一个额外的dll转换层。这可能是通过修改某些系统库头文件做到的。需要额外提到的是，gcc的这种在编译时直接修改调用的API的行为不仅不少见，而且非常常见，在64位Linux上编译C++程序时，例如调用open这个函数，实际上在gcc编译后，调用的是libc中的open64函数，这个可以通过objdump导出外部依赖符号表来确认。另外就是，MinGW并不提供某些难以用Windows API实现的POSIX API，例如fork()，mmap()和ioctl()。</p>
-<span id="more"></span>
-<h2 id="MinGW和MinGW-w64"><a class="header-anchor" href="#MinGW和MinGW-w64"></a>MinGW和MinGW-w64</h2>
-<p>MinGW（mingw32）据说更新太慢代码太老，因此另一帮人就新搞了一个MinGW-w64，据说老的MinGW不支持编译64位程序。不知道是不是这就意味着可以完全放弃掉MinGW而直接采用MinGW-x64？</p>
-<p>在安装MinGW时需要选择线程模型：posix或win32。从<a href="https://stackoverflow.com/questions/17242516/mingw-w64-threads-posix-vs-win32">mingw-w64 threads: posix vs win32</a>看来，win32是在C++11之前MinGW-GCC搞的一套基于win32 threads模型的多线程库，而posix则是基于libwinpthreads，支持C++11的一些新的头文件。有另外一个单独的GitHub项目<a href="https://github.com/meganz/mingw-std-threads">mingw-std-threads</a>可以让win32模型也支持这些C++11头文件。</p>
-<p>MinGW-w64可以安装在Windows上，可以安装在Linux上，甚至可以安装在Cygwin里（<a href="https://cygwin.com/install.html">而CygWin看起来只能安装在Windows中</a>）。MinGW（mingw32）好像有另外一个相关项目<a href="http://www.mingw.org/wiki/linuxcrossmingw">MinGW cross compiling environment</a>提供Linux安装，但感觉项目不是很活跃。并且从这篇<a href="https://mxe.cc/#history">更新日志</a>来看，似乎作者已经放弃更新并转向MinGW-w64。</p>
-<h2 id="MSYS"><a class="header-anchor" href="#MSYS"></a>MSYS</h2>
-<p>根据<a href="http://www.mingw.org/wiki/msys">MinGW官网对于MSYS的描述</a>，MSYS是对MinGW的补充，提供了bash，make， gawk和grep等GNU工具来辅助编译。从网上可以找到的一些MinGW编译入门文章来看，完全可以在Windows cmd环境中调用MinGW的gcc命令行去编译基于MinGW的Windows程序，并不是一定需要在bash环境中进行，但是像bash脚本这种应该还是需要bash环境的。另外据说<a href="https://github.com/msys2/msys2/wiki/History">MSYS是从Cygwin派生出来的分支</a>，本来我推测像MSYS中的gcc应该是运行在cygwin1.dll或者类似名字的dll模拟层上。但是检查了gcc的dll依赖关系：<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-gcc-dep.png" alt=""></p>
-<p>发现MinGW上的gcc最终似乎是直接依赖于Windows的dlls，并没有类似cygwin1.dll的东西。这种有点奇怪了，难道这个gcc是通过Cygwin上的MinGW-GCC用自举（bootstrapping）的方式创建出来的？找到关于MinGW-x64有关自举编译的一篇文章<a href="https://sourceforge.net/p/mingw-w64/wiki2/Native%20Win64%20compiler/">Creating a native Win64 compiler</a>，我怀疑MinGW是不是也是用的类似的自举编译gcc。</p>
-<p>但是再看bash的话，bash.exe却还是依赖于msys1.0.dll以及其它一些msys开头的dlls。猜测这些dlls应该就是类似于cygwin1.dll的模拟层。MinGW和MSYS是通过同一个安装程序来安装，推测由于gcc.exe属于MinGW，而bash.exe属于MSYS，而只有MSYS的工具才需要依赖msys相关的dlls。检查安装路径后果然发现，gcc.exe是在<code>C:\MinGW\bin</code>下面，而bash.exe是在<code>C:\MinGW\msys\1.0\bin</code>下面，印证了我的想法。<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/mingw-bash-dep.png" alt=""></p>
-<p>此外结合<a href="https://zh.wikipedia.org/wiki/MinGW">MinGW的中文维基百科</a>和我自己的MinGW-w64安装经历，选择i686工具链时可以从DWARF和SJLJ这两种异常实现机制中二选一，而选择x86_64时需要从SEH和SJLJ中二选一。</p>
-<h2 id="MSYS2"><a class="header-anchor" href="#MSYS2"></a>MSYS2</h2>
-<p>回过头来再看看MSYS2。MSYS2似乎是配套MinGW-w64出现的，提供三种配置的模式：msys2，mingw64（使用mingw-w64 x86_64 toolchain工具链）和mingw32（使用mingw-w64 i686 toolchain工具链）。个人推测msys2模式编译出来的程序需要依赖msys2.0.dll，就像Cygwin下编译出来的程序一样。据说MSYS2相对于Cygwin的最大区别是移植了包管理工具Pacman。据说三种模式的主要区别是在$PATH中的搜索优先顺序不同，msys2只使用<code>/usr/local/bin</code>和<code>/usr/bin</code>下的工具，mingw64优先使用<code>/mingw64/bin</code>下的工具，mingw32优先使用<code>/mingw32/bin</code>下的工具。</p>
-<p>类似于MinGW和MSYS，安装MSYS2的时候也会自动安装MinGW-w64。而且看起来在x64平台上是mingw64和mingw32会同时被安装。</p>
-<p>我首先单独安装了MinGW-w64，看起来其中的gcc等工具也是直接依赖于Windows的dlls，并没有一个中间层dll。并且在安装的时候需要选择是用x86_64工具链还是i686工具链，以及异常的处理方式。这么看来安装MSYS2的话就可以同时拥有两种工具链了。安装MSYS2时并没有要求选择异常处理机制和所使用的线程库，根据<a href="https://sourceforge.net/p/mingw-w64/discussion/723797/thread/ef7d51a4/">What's the difference between Mingw-builds and Mingw packages in Msys2</a>这个帖子中的讨论，看起来</p>
-<blockquote>
-<p>MSYS2 only provides posix thread model, dwarf for i686, seh for x86_64</p>
-</blockquote>
-<p>使用Pacman直接安装的gcc依赖于msys2系列的dlls。我估计这就类似于在Cygwin上直接安装gcc，会依赖于cygwin1.dll。如果要安装只依赖于Windows native dlls的gcc，应该安装mingw版本的gcc。<br>
-<img src="/assets/mingw-cygwin-summary-and-thinking/msys2-usr-gcc-dep.png" alt=""></p>
-<p>安装mingw-w64-i686-toolchain和mingw-w64-x86_64-toolchain则分别会在<code>mingw32\bin</code>和<code>mingw64\bin</code>目录下产生gcc.exe，并且只依赖于Windows dlls和libwinpthread-1.dll，看来这个就是MinGW-w64版本的gcc，可以生成不依赖于任何dll的Windows程序。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/mingw-cygwin-summary-and-thinking/">https://xnerv.wang/mingw-cygwin-summary-and-thinking/</a></p>
-]]></content>
-      <categories>
-        <category>编译器</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>MinGW</tag>
-        <tag>编译器</tag>
-        <tag>Cygwin</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>【Agent Plus 系列 ⑥】Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</title>
-    <url>/claude-code-plus/</url>
-    <content><![CDATA[<p>Claude Code Plus 是一个 VS Code 扩展，往 Anthropic 官方 Claude Code 扩展的对话面板上加功能。**它给 Claude Code 加上工作计划，你换了话题、或者早先的对话被压缩成摘要之后，Claude 仍然记得还没做完的事。**主要有这几样：每条回复的时间和数据，回复里的图片和对话链接，你自己发言的目录，输入框上方的 Work plan（工作计划）概况，以及页脚多出来的几个按钮。</p>
-<p><img src="/assets/claude-code-plus/overview.png" alt="演示对话：左边是随 Claude Code Plus 一起安装的 Agent Plus 的 Conversations（会话列表），右边是对话；每条消息前有时间，每条回复第一行有时间、用时、上下文窗口已用的比例 ctx、这个对话到目前的花费、模型和推理档位"></p>
-<p>Claude Code Plus 还在 Claude Code 里注册了一个工作计划插件：Claude 为每个对话记一份待办清单，一行一件事。细节在「和 Agent Plus 一起提供的功能」一节的链接里。</p>
-<p>装 Claude Code Plus 时，VS Code 会把官方 Claude Code 扩展和 Agent Plus 作为依赖一起装上。Agent Plus 单独装什么也不做，它提供三个视图：Work plan 视图看计划，Conversations 视图列出对话，Answer 视图（回答视图）处理计划里等你回答的问题。你在 Answer 视图里写的内容，会作为你的消息发给提问的那个对话。</p>
-<p>本文讲的是 1.13.0，VS Code Marketplace 和 Open VSX 上现在都是这个版本，装法见「安装」一节。源码在 <a href="https://github.com/xnervwang/vscode-claude-code-plus">GitHub</a>，BSD 3-Clause 许可。这个系列为什么做 Claude Code Plus 和同系列的另外几个扩展、它们和 Agent Plus 是什么关系，见<a href="/agent-plus-series/">总览</a>。</p>
-<h2 id="安装"><a class="header-anchor" href="#安装"></a>安装</h2>
-<p>VS Code 需要 1.96 或更新的版本；用工作计划的话，还得有 Python 3.7 以上。Windows 上没装 Python 时，扩展会问你要不要从 <a href="http://python.org">python.org</a> 下载（11 MB）。</p>
-<p>在 VS Code 的扩展视图里搜 <code>Claude Code Plus</code> 就能装，也可以在终端运行 <code>code --install-extension xnervwang.claude-code-plus</code>。两个市场都有它的页面：<a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.claude-code-plus">VS Code Marketplace</a> 和 <a href="https://open-vsx.org/extension/xnervwang/claude-code-plus">Open VSX</a>。用 Remote SSH 时，要装在远端机器上。</p>
-<p>Claude Code Plus 给你已经装好的官方 Claude Code 扩展打补丁，直接改里面的文件。**所以装完要把 VS Code 窗口重载两次。**运行命令 <code>Claude Code Plus: Show Status</code> 可以看补丁状态，以及改了哪些文件。</p>
-<h2 id="关掉某一项，或者卸载"><a class="header-anchor" href="#关掉某一项，或者卸载"></a>关掉某一项，或者卸载</h2>
-<p>运行 <code>Claude Code Plus: Settings</code> 会打开这个扩展的全部 37 个设置。多数设置改了马上生效，不用重载窗口。</p>
-<p><code>claudeCodePlus.enabled</code> 一个开关管时间、回复数据和子 agent 消息上的任务标签。面板上画的其他内容用 <code>claudeCodePlus.show.*</code> 开关分别控制，例如 <code>claudeCodePlus.show.chime</code>、<code>claudeCodePlus.show.contextMeter</code>、<code>claudeCodePlus.show.replyImages</code>。往 Claude 上下文里加文字的那几项大多另有自己的设置，见 Token 模式一节。</p>
-<p><img src="/assets/claude-code-plus/settings.png" alt="设置界面，搜索框里是 @ext:xnervwang.claude-code-plus show，找到 26 个设置，前面几个是 Show: 开关，每个都是勾选框加一句说明。"></p>
-<p>**禁用不会还原补丁。**先运行 <code>Claude Code Plus: Remove from Claude Code (restore original files)</code>，再禁用；直接卸载也行。</p>
-<p>卸载会把官方 Claude Code 扩展里被改过的文件还原，并注销工作计划插件，计划文件会先复制一份到 <code>~/.claude/agent-work-plan-plans-&lt;时间&gt;/</code>。复制失败时卸载照样继续，所以重要的计划自己另留一份。计划文件每个对话一个，按会话 ID 命名，在 <code>~/.claude/plugins/data/agent-work-plan-claude-code-extras/</code> 下。</p>
-<h2 id="每条回复的时间和数据"><a class="header-anchor" href="#每条回复的时间和数据"></a>每条回复的时间和数据</h2>
-<p>每条消息、回复里的每一块都带时间，取自对话记录。工具调用带开始和出结果两个时间，写成 <code>开始→结果</code>。这项开着时，Claude Code 自己的消息时间会隐藏。</p>
-<p>每条回复的第一行带一串数据：这一轮用了多久、上下文窗口用了多少、这个对话到目前为止的花费、模型和推理档位，例如 <code>2m10s · ctx 33% · cost $0.42 · opus-5 high</code>。开头的截图里能看到这一行。</p>
-<p><code>ctx</code> 算的是整个上下文窗口里已用的比例，和 Claude Code 的 <code>/context</code> 命令报的是同一个数。上下文占比和花费在回复完成时存下来，重载窗口或重新打开对话后照样显示。更新到会存这两个值的版本之前的旧回复没存，不显示。</p>
-<p>Claude 跑在另一个时区的机器上时，比如用 Remote SSH，扩展会把你的时区告诉它，回复里给的时间就按你那边的时间写。</p>
-<p>子 agent 的消息都标着它的任务，是 <code>#look up tomorrow's weather</code> 这样的标签。页脚有一个筛选，可以只看主线程或某一个子 agent。</p>
-<h2 id="回复里的图片和对话链接"><a class="header-anchor" href="#回复里的图片和对话链接"></a>回复里的图片和对话链接</h2>
-<p>Claude 用绝对路径或 <code>file://</code> 地址给出的本地图片（PNG、JPEG、GIF、WebP 或 SVG，每张不超过 8 MB），以及 <code>data:</code> 图片，会直接显示在回复里，最大 640×480 像素。显示得比原图小的，点一下可以放大到面板放得下的最大尺寸。网络地址上的图片仍然是链接。</p>
-<p><img src="/assets/claude-code-plus/reply-image.png" alt="一条回复里直接显示着 Claude 画的按月、按类别的支出柱状图。"></p>
-<p>扩展会告诉 Claude 把图存到这个对话自己的文件夹里，网上的图先下载到那里。<code>claudeCodePlus.show.replyImages</code> 把图片显示和给 Claude 的这段说明一起关掉。</p>
-<p>回复里写到另一个对话的名字或会话 ID 时，这段文字就变成链接。ID 写完整或只写前 8 位都行。鼠标停在链接上会显示那是哪个 agent 的对话、那个对话最近什么时候活动过，点一下就在显示那个对话的 VS Code 窗口里打开它，Codex 的对话也一样。</p>
-<h2 id="发言目录"><a class="header-anchor" href="#发言目录"></a>发言目录</h2>
-<p>Claude Code Plus 在面板右边缘加了一个把手，点开就是发言目录，列的是你自己发过的消息。每行写着时间和消息开头的几个词。</p>
-<p><img src="/assets/claude-code-plus/navigation.png" alt="打开的发言目录，鼠标停在其中一行上，旁边弹出这条消息的完整开头"></p>
-<p>目录里还会标出压缩（compaction）的位置，也就是上下文快满时 Claude Code 把早先的对话换成一段摘要的地方。</p>
-<p>长对话里找某条消息，可以先筛选目录，再点一行，对话就滚到那条消息。想在自己发过的消息之间一条条跳，面板右边缘还有一列按钮，点其中的上下箭头，或者按 <code>,</code>、<code>.</code> 键；这列按钮也能直接跳到最上面或最下面。</p>
-<h2 id="输入框上下：计划条、页脚按钮和上下文用量"><a class="header-anchor" href="#输入框上下：计划条、页脚按钮和上下文用量"></a>输入框上下：计划条、页脚按钮和上下文用量</h2>
-<p>对话里有工作计划时，输入框正上方会多出一条计划条。它按状态分段，每一段对应该状态下还没完成的行数，实心的琥珀色那一段是等你回答的问题数。点计划条打开 Agent Plus 的 Work plan 视图，点问题数去回答。</p>
-<p>Claude Code Plus 在页脚加了一个按钮，用来开关 Claude Code 自带的 Focus view（只看对话）：它只显示消息和回复正文，思考和工具调用折成一行。你在 Focus view 里手动展开过的工具调用，点这个按钮会重新折起来。Focus view 开着、Claude 正在干活时，提示它正在工作的那行状态会显示最近一次工具调用和它跑了多久，例如 <code>Bash running for 2m55s (since 11:11:18)</code>。</p>
-<p>一轮结束、Claude 请求权限或向你提问时，你看面板的那台电脑会发出一声短音；想静音，点页脚的提示音按钮。</p>
-<p>页脚的信息按钮显示会话 ID、Claude 的进程号、启动目录、对话记录文件的位置和大小，以及当前的 token 模式。点某个值就复制。token 模式决定往模型上下文里加哪些内容，后面「Token 模式」一节再讲。</p>
-<p>面板上的上下文用量指示器是 Claude Code 自带的。Claude Code Plus 让它一直显示，上下文剩下 15% 时给它加一圈描边。鼠标在上面停两秒，会弹出一个明细，列出各类别、各记忆文件、各自定义 agent 用了多少。</p>
-<p><img src="/assets/claude-code-plus/footer-context.png" alt="页脚的信息、Focus view、提示音三个按钮，以及上下文用量的分解弹框，弹框里列着 Free space、Messages、Autocompact buffer、System prompt、Skills，以及工作计划往上下文里加了多少"></p>
-<p>弹框最下面一行是工作计划往上下文里加了多少。统计的是自上次压缩以来加了几次（还没压缩过就从对话开始算），按字符数除以 4 估出约多少 token，占整个上下文窗口的多少。</p>
-<h2 id="Token-模式：哪些功能会花-token"><a class="header-anchor" href="#Token-模式：哪些功能会花-token"></a>Token 模式：哪些功能会花 token</h2>
-<p>Claude Code Plus 在 VS Code 里画的界面，比如回复时间、发言目录、页脚按钮，都不往模型发任何东西。往 Claude Code 发给模型的内容里加文字的，主要是它注册在 Claude Code 里的工作计划插件。工作计划和提醒（回合结束时让 Claude 回头更新计划的那几句）来自这个插件。告诉 Claude 你的时区、告诉 Claude 怎么给图（见回复里的图片一节），也是这个插件加的。</p>
-<p>有两类例外是扩展自己发进对话的：一类是主管（见下文 Supervisor 一项）收到的通知和被管的对话转给它的消息；另一类是从对话启动、在 Claude Code 之外继续运行的命令结束时，发给那个对话的通知。</p>
-<p>加进对话的文字会留在上下文里，之后每次调用模型都带着，直到压缩把对话换成摘要。</p>
-<p>加哪些由 token 模式决定。它在 Agent Plus 的状态栏条目里选，有四档：<code>Interface features</code>、<code>Essential features</code>、<code>All features</code>（默认）和 <code>Custom</code>。下表列出四档各开哪几项。<code>Interface features</code> 档下插件不加载，插件加的这些都不加，画在面板上的功能照常可用。</p>
-<p>对话简报是一段摘要，加上对话现在进行到哪。在 Agent Plus 面板区的 Conversations 视图里点这个对话时，显示的是它的简报，而不是跳到对话本身。脱离命令是留在 Claude Code 之外继续运行的命令（例如用 <code>setsid</code> 或 <code>nohup</code> 启动的），只在 Linux 上能发现：Claude Code Plus 通过 <code>/proc</code> 找到它们。</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th><code>Interface features</code></th>
-<th><code>Essential features</code></th>
-<th><code>All features</code></th>
-<th><code>Custom</code> 看这个设置</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>工作计划</td>
-<td>关（插件不加载）</td>
-<td>开</td>
-<td>开</td>
-<td><code>claudeCodePlus.workPlan</code></td>
-</tr>
-<tr>
-<td>告诉 Claude 你的时区</td>
-<td>关</td>
-<td>开</td>
-<td>开</td>
-<td><code>claudeCodePlus.tellClaudeYourTimeZone</code></td>
-</tr>
-<tr>
-<td>对话简报</td>
-<td>关</td>
-<td>关</td>
-<td>开</td>
-<td><code>claudeCodePlus.conversationBrief</code></td>
-</tr>
-<tr>
-<td>脱离命令结束的通知</td>
-<td>关</td>
-<td>关</td>
-<td>开</td>
-<td><code>claudeCodePlus.detachedEndNotices</code></td>
-</tr>
-</tbody>
-</table>
-<p>以工作计划为例：对话的第一条消息和每次压缩后的第一条消息，会加完整的一块（计划只有一行时约 1,489 字符）。其余消息只加一个短的头，自上一条消息以来计划没变时只有一行，约 240 字符。</p>
-<p>每一项什么时候发、最多多大、用哪个设置关，写在仓库文档 <a href="https://github.com/xnervwang/vscode-claude-code-plus/blob/v1.13.0/docs/token-costs.md">token-costs.md</a> 里。</p>
-<p>运行 <code>Claude Code Plus: Show Status</code> 会显示当前的 token 模式和哪些功能在运行。</p>
-<h2 id="和-Agent-Plus-一起提供的功能"><a class="header-anchor" href="#和-Agent-Plus-一起提供的功能"></a>和 Agent Plus 一起提供的功能</h2>
-<p>主管面板、标签页上的状态点和信封来自 Claude Code Plus，Work plan 视图、Answer 视图、侧栏的会话列表和别的窗口里的对话在等你时的通知来自 Agent Plus，下面四项各有一篇专文。</p>
-<ul>
-<li><a href="/agent-plus-work-plan/">工作计划</a>：每一轮 Claude 拿到这个对话计划里还没完成的行，行编号形如 1、2、2.1，可以按编号回某一行，例如 <code>2.1: not now</code>，一条消息里能这样回好几行。</li>
-<li><a href="/agent-plus-supervisor/">Supervisor（主管）</a>：在 Supervisor 面板里勾上别的对话，当前对话就成了它们的主管；被勾上的对话需要你或停下时，主管会收到通知，并把它们的问题原样转达给你；你也可以让主管给某个对话发消息。</li>
-<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒</a>：标签页 logo 上有状态点，实心绿点表示一轮正在跑，绿环表示只剩后台工作在跑，红点表示在等你；有未读回复时，标签标题末尾会出现信封；页脚的 Agents 按钮会打开 Agent map，列出这个对话的子 agent 和后台工作。</li>
-<li><a href="/agent-plus-session-list/">会话列表</a>：Agent Plus 侧栏里的 Conversations 把这个窗口打开的文件夹里的 Claude Code 对话和其他 agent 的对话列在一起，可以在那里打开、改名、归档、分组、置顶和删除。</li>
-</ul>
-<p>同系列的另外两个扩展：<a href="/codex-plus/">Codex Plus</a> 和 <a href="/opencode-agent-plus/">OpenCode Agent Plus</a>。</p>
-<h2 id="已知限制"><a class="header-anchor" href="#已知限制"></a>已知限制</h2>
-<p>Claude Code Plus 是给官方扩展的文件打补丁，所以依赖 Claude Code 的具体版本。1.13.0 在 Claude Code 2.1.328 到 2.1.332 上验证过。面板右上角出现一个黄色圆圈加感叹号，表示你用的 Claude Code 版本改了补丁依赖的东西。这时有些面板功能不工作。</p>
-<p>有些 Claude Code 标签页在窗口关闭时还开着，但 VS Code 没有恢复，比如远程连接断开之后。窗口启动时，Claude Code Plus 会把它们重新打开。连着远端时关掉的标签页不会重开，但连不上远端时关的那些，关闭没能记下来，下次窗口启动还会打开。连上之后再关一次。</p>
-<p>远程连接断开后重载窗口，远端机器会让重载前的 Claude Code 进程再跑五分钟，然后把它们停掉。VS Code 没恢复、对话又还在远端跑着的标签页，要等到进程被停掉才会打开。如果 Claude 正在回复，回复会在那一刻中断，已有的内容还留在对话里。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Claude Code Plus、Codex Plus 与 OpenCode Agent Plus：系列总览</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台工作和提醒：一眼看出哪个对话在跑、哪个在等你</a></li>
-<li><a href="/agent-plus-session-list/">会话列表：把 Claude Code、Codex 和 OpenCode 的对话放进一个侧栏</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：长对话不丢主线，各对话的问题集中回答</a></li>
-<li>Claude Code Plus：给 Claude Code 面板加上时间、花费和发言目录</li>
-<li><a href="/codex-plus/">Codex Plus 1.10.0：给 VS Code 里的 Codex 补上时间、发言列表和计划条</a></li>
-<li><a href="/opencode-agent-plus/">OpenCode Agent Plus：在 VS Code 标签页里和 OpenCode 对话</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/claude-code-plus/">https://xnerv.wang/claude-code-plus/</a></p>
-]]></content>
-      <categories>
-        <category>VS Code 插件</category>
-      </categories>
-      <tags>
-        <tag>Agent Plus</tag>
-        <tag>Claude Code Plus</tag>
-        <tag>Agent map</tag>
-        <tag>Supervisor</tag>
-        <tag>Work plan</tag>
       </tags>
   </entry>
   <entry>
@@ -4914,6 +4914,94 @@ Zdzisław Beksiński (24 February 1929 – 21 February 2005) was a renowned Poli
       </tags>
   </entry>
   <entry>
+    <title>分布式理论及架构的一些整理</title>
+    <url>/summary-of-distributed-theory-and-architecture/</url>
+    <content><![CDATA[<h2 id="CAP理论及BASE理论"><a class="header-anchor" href="#CAP理论及BASE理论"></a>CAP理论及BASE理论</h2>
+<p><img src="http://www.hollischuang.com/wp-content/uploads/2015/12/cap.jpg" alt="分布式系统的CAP理论"></p>
+<h3 id="分布式系统的CAP理论"><a class="header-anchor" href="#分布式系统的CAP理论"></a><a href="http://www.hollischuang.com/archives/666">分布式系统的CAP理论</a></h3>
+<blockquote>
+<p>一个分布式系统最多只能同时满足一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）这三项中的两项。<br>
+<a href="http://www.glassbeam.com/sites/all/themes/glassbeam/images/blog/10.1.1.67.6951.pdf">麻省理工学院的Seth Gilbert和Nancy Lynch从理论上证明了CAP</a></p>
+</blockquote>
+<span id="more"></span>
+<h3 id="分布式系统的BASE理论"><a class="header-anchor" href="#分布式系统的BASE理论"></a><a href="http://www.hollischuang.com/archives/672">分布式系统的BASE理论</a></h3>
+<blockquote>
+<p>eBay的架构师Dan Pritchett源于对大规模分布式系统的实践总结，在ACM上发表文章提出BASE理论，BASE理论是对CAP理论的延伸，核心思想是即使无法做到强一致性（Strong Consistency，CAP的一致性就是强一致性），但应用可以采用适合的方式达到最终一致性（Eventual Consitency）。</p>
+<blockquote>
+<p>BASE是指基本可用（Basically Available）、软状态（ Soft State）、最终一致性（ Eventual Consistency）。</p>
+<ul>
+<li>基本可用（Basically Available）<br>
+基本可用是指分布式系统在出现故障的时候，允许损失部分可用性，即保证核心可用。<br>
+电商大促时，为了应对访问量激增，部分用户可能会被引导到降级页面，服务层也可能只提供降级服务。这就是损失部分可用性的体现。</li>
+<li>软状态（ Soft State）<br>
+软状态是指允许系统存在中间状态，而该中间状态不会影响系统整体可用性。分布式存储中一般一份数据至少会有三个副本，允许不同节点间副本同步的延时就是软状态的体现。mysql replication的异步复制也是一种体现。</li>
+<li>最终一致性（ Eventual Consistency）<br>
+最终一致性是指系统中的所有数据副本经过一定时间后，最终能够达到一致的状态。弱一致性和强一致性相反，最终一致性是弱一致性的一种特殊情况。</li>
+</ul>
+</blockquote>
+</blockquote>
+<p>两阶段提交主要保证了分布式事务的原子性：即所有结点要么全做要么全不做。<br>
+一个协调者，多个参与者。协调者收集参与者的投票，全通过就commit，否则abort。<br>
+将提交分成两阶段进行的目的很明确，就是尽可能晚地提交事务，让事务在提交前尽可能地完成所有能完成的工作，这样，最后的提交阶段将是一个耗时极短的微小操作，这种操作在一个分布式系统中失败的概率是非常小的，也就是所谓的“网络通讯危险期”非常的短暂，这是两阶段提交确保分布式事务原子性的关键所在。（唯一理论上两阶段提交出现问题的情况是当协调者发出提交指令后当机并出现磁盘故障等永久性错误，导致事务不可追踪和恢复）。<br>
+（注意，二阶段提交相对的就是一阶段提交，就是普通的本地事务模式）</p>
+<h3 id="关于分布式事务、两阶段提交协议、三阶提交协议"><a class="header-anchor" href="#关于分布式事务、两阶段提交协议、三阶提交协议"></a><a href="http://www.hollischuang.com/archives/681">关于分布式事务、两阶段提交协议、三阶提交协议</a></h3>
+<blockquote>
+<p>无论是二阶段提交还是三阶段提交都无法彻底解决分布式的一致性问题。Google Chubby的作者Mike Burrows说过， there is only one consensus protocol, and that’s Paxos” – all other approaches are just broken versions of Paxos. 意即世上只有一种一致性算法，那就是Paxos，所有其他一致性算法都是Paxos算法的不完整版。<br>
+3PC在2PC的基础上，加上了第一个CanCommit阶段。在第三个doCommit阶段，如果超时会自动commit，其它阶段超时会自动rollback。</p>
+</blockquote>
+<h4 id="深入理解分布式系统的2PC和3PC"><a class="header-anchor" href="#深入理解分布式系统的2PC和3PC"></a><a href="http://www.hollischuang.com/archives/1580">深入理解分布式系统的2PC和3PC</a></h4>
+<blockquote>
+<p>2PC协议中，如果出现协调者和参与者都挂了的情况，有可能导致数据不一致。（这个应该指的是一个参加者节点在一段很短的时间内处于数据不一致状态，这也是不允许的，即使之后能够逐步恢复）<br>
+简单概括一下就是，如果挂掉的那台机器已经执行了commit，那么协调者可以从所有未挂掉的参与者的状态中分析出来，并执行commit。如果挂掉的那个参与者执行了rollback，那么协调者和其他的参与者执行的肯定也是rollback操作。<br>
+所以，再多引入一个阶段之后，3PC解决了2PC中存在的那种由于协调者和参与者同时挂掉有可能导致的数据一致性问题。<br>
+3PC存在的问题<br>
+在doCommit阶段，如果参与者无法及时接收到来自协调者的doCommit或者rebort请求时，会在等待超时之后，会继续进行事务的提交。<br>
+所以，由于网络原因，协调者发送的abort响应没有及时被参与者接收到，那么参与者在等待超时之后执行了commit操作。这样就和其他接到abort命令并执行回滚的参与者之间存在数据不一致的情况。</p>
+</blockquote>
+<h4 id="XA事务"><a class="header-anchor" href="#XA事务"></a>XA事务</h4>
+<p>MySQL的XA事务，估计就是对XA事务的支持。这样如果有一个XA事务管理器，就可以在MySQL和其它支持XA事务的数据库如SQL Server之间，进行分布式事务处理了。</p>
+<blockquote>
+<p>X/Open 组织（即现在的 Open Group ）定义了分布式事务处理模型。 X/Open DTP 模型（ 1994 ）包括应用程序（ AP ）、事务管理器（ TM ）、资源管理器（ RM ）、通信资源管理器（ CRM ）四部分。一般，常见的事务管理器（ TM ）是交易中间件，常见的资源管理器（ RM ）是数据库，常见的通信资源管理器（ CRM ）是消息中间件。    通常把一个数据库内部的事务处理，如对多个表的操作，作为本地事务看待。数据库的事务处理对象是本地事务，而分布式事务处理的对象是全局事务。<br>
+XA 就是 X/Open DTP 定义的交易中间件与数据库之间的接口规范（即接口函数），交易中间件用它来通知数据库事务的开始、结束以及提交、回滚等。 XA 接口函数由数据库厂商提供。</p>
+</blockquote>
+<h2 id="拜占庭将军问题"><a class="header-anchor" href="#拜占庭将军问题"></a><a href="https://zh.wikipedia.org/wiki/%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98">拜占庭将军问题</a></h2>
+<p>拜占庭将军问题（Byzantine Generals Problem），是由莱斯利兰伯特提出的点对点通信中的基本问题。 在分布式计算上，不同的计算机透过讯息交换，尝试达成共识；但有时候，系统上协调计算机（Coordinator / Commander）或成员计算机 （Member / Lieutanent）可能因系统错误并交换错的讯息，导致影响最终的系统一致性。拜占庭将军问题就根据错误计算机的数量，寻找可能的解决办法 ，这无法找到一个绝对的答案，但只可以用来验证一个机制的有效程度）。</p>
+<h2 id="开源分布式系统"><a class="header-anchor" href="#开源分布式系统"></a>开源分布式系统</h2>
+<h3 id="HBase"><a class="header-anchor" href="#HBase"></a><img src="http://img.blog.csdn.net/20130508221106201" alt="HBase"></h3>
+<p>HBase可以看作对应Google BigTable的开源实现。HBase不同于一般的关系数据库，它是一个适合于非结构化数据存储的数据库。另一个不同的是HBase基于列的而不是基于行的模式。</p>
+<h3 id="解析全球级分布式数据库Google-Spanner"><a class="header-anchor" href="#解析全球级分布式数据库Google-Spanner"></a><a href="http://www.csdn.net/article/2012-09-19/2810132-google-spanner-next-database-datacenter">解析全球级分布式数据库Google Spanner</a></h3>
+<h3 id="OceanBase"><a class="header-anchor" href="#OceanBase"></a><a href="http://blog.csdn.net/expleeve/article/details/8484213">OceanBase</a></h3>
+<p><img src="http://img.my.csdn.net/uploads/201301/09/1357697101_4690.jpg" alt="OceanBase"></p>
+<p>一个高性能的分布式表格系统，提供类似BigTable的性能和扩展性，但表格中保存的是强类型的数据，比如integer, string， datetime等。 它使用C++编写，运行于64位Linux环境下。生产环境下需要使用多台机器搭建OceanBase集群以提供高可用和高性能，但是你也完全可以使用一台机器运行OceanBase。</p>
+<h3 id="TFS（Taobao-FileSystem）"><a class="header-anchor" href="#TFS（Taobao-FileSystem）"></a><a href="http://code.taobao.org/p/tfs/wiki/intro/">TFS（Taobao !FileSystem）</a></h3>
+<p>淘宝针对海量非结构化数据存储设计的分布式系统，构筑在普通的Linux机器集群上，可为外部提供高可靠和高并发的存储访问。高可扩展、高可用、高性能、面向互联网服务。</p>
+<h3 id="Tair"><a class="header-anchor" href="#Tair"></a><a href="http://tair.taobao.org/">Tair</a></h3>
+<blockquote>
+<p>Tair是一个高性能，分布式，可扩展，高可靠的key/value结构存储系统。</p>
+</blockquote>
+<h4 id="tair的总体结构"><a class="header-anchor" href="#tair的总体结构"></a>tair的总体结构</h4>
+<blockquote>
+<p><img src="https://www.lvtao.net/content/uploadfile/201312/3bdf79391dc2ddf5c52a67d08d87ad3720131225075456.jpg" alt="tair的总体结构"></p>
+</blockquote>
+<h4 id="tair的负载均衡算法"><a class="header-anchor" href="#tair的负载均衡算法"></a>tair的负载均衡算法</h4>
+<p><img src="https://www.lvtao.net/content/uploadfile/201312/2a4ba3d47c43013ec31257aee3be666d20131225075456.jpg" alt="tair的负载均衡算法"></p>
+<blockquote>
+<p>tair的分布采用的是一致性哈希算法，对于所有的key，分到Q个桶中，桶是负载均衡和数据迁移的基本单位。config server 根据一定的策略把每个桶指派到不同的data server上。因为数据按照key做hash算法，所以可以认为每个桶中的数据基本是平衡的。保证了桶分布的均衡性，就保证了数据分布的均衡性。</p>
+</blockquote>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">https://xnerv.wang/summary-of-distributed-theory-and-architecture/</a></p>
+]]></content>
+      <categories>
+        <category>分布式及存储</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>分布式及存储</tag>
+        <tag>2PC</tag>
+        <tag>3PC</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>一些大学常用算法及知识点的回顾</title>
     <url>/some-knowledge-points-learned-in-university/</url>
     <content><![CDATA[<p>本文是关于大学时一些常见的数据结构、算法和知识点的总结。其实与其说工作中会用到，不如说面试时被面到的可能性更大一些。不过其中一些特定领域的算法，像银行家算法，BAT的面试中我也还没有遇到过。适当地回顾大学时学到的一些知识点，也许能给自己带来一些快乐吧，一种仅存在于回忆中的快乐。</p>
@@ -5067,91 +5155,37 @@ RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两�
       </tags>
   </entry>
   <entry>
-    <title>分布式理论及架构的一些整理</title>
-    <url>/summary-of-distributed-theory-and-architecture/</url>
-    <content><![CDATA[<h2 id="CAP理论及BASE理论"><a class="header-anchor" href="#CAP理论及BASE理论"></a>CAP理论及BASE理论</h2>
-<p><img src="http://www.hollischuang.com/wp-content/uploads/2015/12/cap.jpg" alt="分布式系统的CAP理论"></p>
-<h3 id="分布式系统的CAP理论"><a class="header-anchor" href="#分布式系统的CAP理论"></a><a href="http://www.hollischuang.com/archives/666">分布式系统的CAP理论</a></h3>
-<blockquote>
-<p>一个分布式系统最多只能同时满足一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）这三项中的两项。<br>
-<a href="http://www.glassbeam.com/sites/all/themes/glassbeam/images/blog/10.1.1.67.6951.pdf">麻省理工学院的Seth Gilbert和Nancy Lynch从理论上证明了CAP</a></p>
-</blockquote>
+    <title>在美国第一次购买和使用树莓派时遇到的一些问题</title>
+    <url>/the-first-time-to-buy-and-use-raspberry-in-usa/</url>
+    <content><![CDATA[<p>新买了一个Raspberry Pi 4 Model B，第一次使用树莓派，遇到一些问题，记录下来希望对自己和他人所有帮助。</p>
+<h2 id="买什么套装"><a class="header-anchor" href="#买什么套装"></a>买什么套装</h2>
+<p>虽然在我买的时候2GB款的树莓派4B税前价格是35刀，但是亚马逊上是不直接卖板子的，一些要捆绑一些配件像Micro SD卡、电源、散热片、Micro HDMI线啥的。众所周知美国这边的各种线卖的巨贵无比，国内淘宝9块9包邮的线，在这边可能就是20刀不包税。而像CanaKit等可以直接卖板子的网站，则一般需要6到7刀左右的邮费。最后我还是在亚马逊上买了一个包括电源和三块散热片的套装，税前45刀左右。</p>
+<p>树莓派4B的电源线是5V3A Type-C接口，我看了一下现在手机的充电线大多是5V2A这个样子，据说只要别接太多额外负载，手机充电线也是可以的。散热片不确定是否是必须的，我在不接散热片的情况下尽跑翻墙代理程序的时候在45摄氏度左右，但西雅图这边气温比较低，夏天最高温度也就32到34摄氏度左右。如果是在国内温度比较高的地区，建议还是贴散热片比较保险。</p>
+<p>盒子的话淘宝20块就能买个很好的了，美国这边差不多20刀不包税。估计盒子会对散热造成一定负面影响，因此还是建议至少贴散热片。另外我一直在找有没有能装下一个2.5英寸或者3.5英寸硬盘的树莓派盒子，但是淘宝和亚马逊上都没有找到，移动硬盘只能单独放盒子外面，通过USB和树莓派连接在一起了。</p>
+<p>如果是把树莓派作为翻墙代理等服务器用途的话，Micro HDMI不是必须的，我下面会讲到怎么远程初始化树莓派。</p>
 <span id="more"></span>
-<h3 id="分布式系统的BASE理论"><a class="header-anchor" href="#分布式系统的BASE理论"></a><a href="http://www.hollischuang.com/archives/672">分布式系统的BASE理论</a></h3>
-<blockquote>
-<p>eBay的架构师Dan Pritchett源于对大规模分布式系统的实践总结，在ACM上发表文章提出BASE理论，BASE理论是对CAP理论的延伸，核心思想是即使无法做到强一致性（Strong Consistency，CAP的一致性就是强一致性），但应用可以采用适合的方式达到最终一致性（Eventual Consitency）。</p>
-<blockquote>
-<p>BASE是指基本可用（Basically Available）、软状态（ Soft State）、最终一致性（ Eventual Consistency）。</p>
-<ul>
-<li>基本可用（Basically Available）<br>
-基本可用是指分布式系统在出现故障的时候，允许损失部分可用性，即保证核心可用。<br>
-电商大促时，为了应对访问量激增，部分用户可能会被引导到降级页面，服务层也可能只提供降级服务。这就是损失部分可用性的体现。</li>
-<li>软状态（ Soft State）<br>
-软状态是指允许系统存在中间状态，而该中间状态不会影响系统整体可用性。分布式存储中一般一份数据至少会有三个副本，允许不同节点间副本同步的延时就是软状态的体现。mysql replication的异步复制也是一种体现。</li>
-<li>最终一致性（ Eventual Consistency）<br>
-最终一致性是指系统中的所有数据副本经过一定时间后，最终能够达到一致的状态。弱一致性和强一致性相反，最终一致性是弱一致性的一种特殊情况。</li>
-</ul>
-</blockquote>
-</blockquote>
-<p>两阶段提交主要保证了分布式事务的原子性：即所有结点要么全做要么全不做。<br>
-一个协调者，多个参与者。协调者收集参与者的投票，全通过就commit，否则abort。<br>
-将提交分成两阶段进行的目的很明确，就是尽可能晚地提交事务，让事务在提交前尽可能地完成所有能完成的工作，这样，最后的提交阶段将是一个耗时极短的微小操作，这种操作在一个分布式系统中失败的概率是非常小的，也就是所谓的“网络通讯危险期”非常的短暂，这是两阶段提交确保分布式事务原子性的关键所在。（唯一理论上两阶段提交出现问题的情况是当协调者发出提交指令后当机并出现磁盘故障等永久性错误，导致事务不可追踪和恢复）。<br>
-（注意，二阶段提交相对的就是一阶段提交，就是普通的本地事务模式）</p>
-<h3 id="关于分布式事务、两阶段提交协议、三阶提交协议"><a class="header-anchor" href="#关于分布式事务、两阶段提交协议、三阶提交协议"></a><a href="http://www.hollischuang.com/archives/681">关于分布式事务、两阶段提交协议、三阶提交协议</a></h3>
-<blockquote>
-<p>无论是二阶段提交还是三阶段提交都无法彻底解决分布式的一致性问题。Google Chubby的作者Mike Burrows说过， there is only one consensus protocol, and that’s Paxos” – all other approaches are just broken versions of Paxos. 意即世上只有一种一致性算法，那就是Paxos，所有其他一致性算法都是Paxos算法的不完整版。<br>
-3PC在2PC的基础上，加上了第一个CanCommit阶段。在第三个doCommit阶段，如果超时会自动commit，其它阶段超时会自动rollback。</p>
-</blockquote>
-<h4 id="深入理解分布式系统的2PC和3PC"><a class="header-anchor" href="#深入理解分布式系统的2PC和3PC"></a><a href="http://www.hollischuang.com/archives/1580">深入理解分布式系统的2PC和3PC</a></h4>
-<blockquote>
-<p>2PC协议中，如果出现协调者和参与者都挂了的情况，有可能导致数据不一致。（这个应该指的是一个参加者节点在一段很短的时间内处于数据不一致状态，这也是不允许的，即使之后能够逐步恢复）<br>
-简单概括一下就是，如果挂掉的那台机器已经执行了commit，那么协调者可以从所有未挂掉的参与者的状态中分析出来，并执行commit。如果挂掉的那个参与者执行了rollback，那么协调者和其他的参与者执行的肯定也是rollback操作。<br>
-所以，再多引入一个阶段之后，3PC解决了2PC中存在的那种由于协调者和参与者同时挂掉有可能导致的数据一致性问题。<br>
-3PC存在的问题<br>
-在doCommit阶段，如果参与者无法及时接收到来自协调者的doCommit或者rebort请求时，会在等待超时之后，会继续进行事务的提交。<br>
-所以，由于网络原因，协调者发送的abort响应没有及时被参与者接收到，那么参与者在等待超时之后执行了commit操作。这样就和其他接到abort命令并执行回滚的参与者之间存在数据不一致的情况。</p>
-</blockquote>
-<h4 id="XA事务"><a class="header-anchor" href="#XA事务"></a>XA事务</h4>
-<p>MySQL的XA事务，估计就是对XA事务的支持。这样如果有一个XA事务管理器，就可以在MySQL和其它支持XA事务的数据库如SQL Server之间，进行分布式事务处理了。</p>
-<blockquote>
-<p>X/Open 组织（即现在的 Open Group ）定义了分布式事务处理模型。 X/Open DTP 模型（ 1994 ）包括应用程序（ AP ）、事务管理器（ TM ）、资源管理器（ RM ）、通信资源管理器（ CRM ）四部分。一般，常见的事务管理器（ TM ）是交易中间件，常见的资源管理器（ RM ）是数据库，常见的通信资源管理器（ CRM ）是消息中间件。    通常把一个数据库内部的事务处理，如对多个表的操作，作为本地事务看待。数据库的事务处理对象是本地事务，而分布式事务处理的对象是全局事务。<br>
-XA 就是 X/Open DTP 定义的交易中间件与数据库之间的接口规范（即接口函数），交易中间件用它来通知数据库事务的开始、结束以及提交、回滚等。 XA 接口函数由数据库厂商提供。</p>
-</blockquote>
-<h2 id="拜占庭将军问题"><a class="header-anchor" href="#拜占庭将军问题"></a><a href="https://zh.wikipedia.org/wiki/%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98">拜占庭将军问题</a></h2>
-<p>拜占庭将军问题（Byzantine Generals Problem），是由莱斯利兰伯特提出的点对点通信中的基本问题。 在分布式计算上，不同的计算机透过讯息交换，尝试达成共识；但有时候，系统上协调计算机（Coordinator / Commander）或成员计算机 （Member / Lieutanent）可能因系统错误并交换错的讯息，导致影响最终的系统一致性。拜占庭将军问题就根据错误计算机的数量，寻找可能的解决办法 ，这无法找到一个绝对的答案，但只可以用来验证一个机制的有效程度）。</p>
-<h2 id="开源分布式系统"><a class="header-anchor" href="#开源分布式系统"></a>开源分布式系统</h2>
-<h3 id="HBase"><a class="header-anchor" href="#HBase"></a><img src="http://img.blog.csdn.net/20130508221106201" alt="HBase"></h3>
-<p>HBase可以看作对应Google BigTable的开源实现。HBase不同于一般的关系数据库，它是一个适合于非结构化数据存储的数据库。另一个不同的是HBase基于列的而不是基于行的模式。</p>
-<h3 id="解析全球级分布式数据库Google-Spanner"><a class="header-anchor" href="#解析全球级分布式数据库Google-Spanner"></a><a href="http://www.csdn.net/article/2012-09-19/2810132-google-spanner-next-database-datacenter">解析全球级分布式数据库Google Spanner</a></h3>
-<h3 id="OceanBase"><a class="header-anchor" href="#OceanBase"></a><a href="http://blog.csdn.net/expleeve/article/details/8484213">OceanBase</a></h3>
-<p><img src="http://img.my.csdn.net/uploads/201301/09/1357697101_4690.jpg" alt="OceanBase"></p>
-<p>一个高性能的分布式表格系统，提供类似BigTable的性能和扩展性，但表格中保存的是强类型的数据，比如integer, string， datetime等。 它使用C++编写，运行于64位Linux环境下。生产环境下需要使用多台机器搭建OceanBase集群以提供高可用和高性能，但是你也完全可以使用一台机器运行OceanBase。</p>
-<h3 id="TFS（Taobao-FileSystem）"><a class="header-anchor" href="#TFS（Taobao-FileSystem）"></a><a href="http://code.taobao.org/p/tfs/wiki/intro/">TFS（Taobao !FileSystem）</a></h3>
-<p>淘宝针对海量非结构化数据存储设计的分布式系统，构筑在普通的Linux机器集群上，可为外部提供高可靠和高并发的存储访问。高可扩展、高可用、高性能、面向互联网服务。</p>
-<h3 id="Tair"><a class="header-anchor" href="#Tair"></a><a href="http://tair.taobao.org/">Tair</a></h3>
-<blockquote>
-<p>Tair是一个高性能，分布式，可扩展，高可靠的key/value结构存储系统。</p>
-</blockquote>
-<h4 id="tair的总体结构"><a class="header-anchor" href="#tair的总体结构"></a>tair的总体结构</h4>
-<blockquote>
-<p><img src="https://www.lvtao.net/content/uploadfile/201312/3bdf79391dc2ddf5c52a67d08d87ad3720131225075456.jpg" alt="tair的总体结构"></p>
-</blockquote>
-<h4 id="tair的负载均衡算法"><a class="header-anchor" href="#tair的负载均衡算法"></a>tair的负载均衡算法</h4>
-<p><img src="https://www.lvtao.net/content/uploadfile/201312/2a4ba3d47c43013ec31257aee3be666d20131225075456.jpg" alt="tair的负载均衡算法"></p>
-<blockquote>
-<p>tair的分布采用的是一致性哈希算法，对于所有的key，分到Q个桶中，桶是负载均衡和数据迁移的基本单位。config server 根据一定的策略把每个桶指派到不同的data server上。因为数据按照key做hash算法，所以可以认为每个桶中的数据基本是平衡的。保证了桶分布的均衡性，就保证了数据分布的均衡性。</p>
-</blockquote>
+<h2 id="没有Micro-HDMI线"><a class="header-anchor" href="#没有Micro-HDMI线"></a>没有Micro HDMI线</h2>
+<p>第一次知道有Micro HDMI接口，所以很显然我没有这种线。电脑大多使用的都是普通大小的HDMI线。在美国买线相当划不来，一根这样的线得一、二十刀。所以我通过网线将树莓派接在路由器上，然后通过远程SSH的方式连接到树莓派上进行配置。</p>
+<p>但是需要注意的是，虽然安装树莓派系统有两种方式（<a href="https://zhuanlan.zhihu.com/p/59027897">如何给树莓派安装操作系统</a>）：<br>
+方式一：将NOOBS写入Micro SD卡<br>
+方式二：直接将操作系统镜像写入Micro SD卡</p>
+<p>但方式一应该是需要将树莓派连接显示器才能操作安装程序的，所以我用的第二种方式，直接将操作系统Raspbian镜像写入Micro SD卡。树莓派上有一个Micro SD卡读卡器，需要将安装了Raspbian的Micro SD卡插入这里。</p>
+<p>此外，树莓派4B的SSH默认是关闭的，在写入镜像完成后，还需要通过电脑在Micro SD里创建一个文件名为SSH的空文件。然后将Micro SD卡插入树莓派卡槽，通电后SSH Server才会启动，这样才能通过SSH Client连接上去。</p>
+<p>然后问题来了，SSH连接的时候如何得知树莓派的IP？如果是自己家，你有路由器的管理密码的话，登录进去找找看所有连接上来的设备，看有没有类似Raspberry名字的设备连接上来。如果没有路由器的管理密码或者想偷懒的话，可以参考<a href="https://blog.wangpengpeng.site/2020/02/28/%E5%A6%82%E4%BD%95%E8%BF%99%E6%B2%A1%E6%9C%89%E6%98%BE%E7%A4%BA%E5%99%A8%E7%9A%84%E6%83%85%E5%86%B5%E4%B8%8B%E8%8E%B7%E5%8F%96%E6%A0%91%E8%8E%93%E6%B4%BEIP%EF%BC%9F/#%E6%9C%80%E5%AE%9E%E9%99%85%E9%83%BD%E5%8A%9E%E6%B3%95">如何这没有显示器的情况下获取树莓派IP？</a>这篇文章，或者用ipscan等局域网内IP扫描工具直接扫描所有IP。</p>
+<h2 id="启用WIFI"><a class="header-anchor" href="#启用WIFI"></a>启用WIFI</h2>
+<p>按照从网上找到的一些教程（例如<a href="https://www.cirmall.com/articles/27944">树莓派4B，3B+和3B，如何配置WiFi和蓝牙</a>），我在执行<code>sudo iwlist wlan0 scan</code>的时候遇到了类似<code>interface doesnt support scanning</code>的错误信息。在执行<code>sudo ifconfig wlan0 up</code>的时候，则遇到了<code>SIOCSIFFLAGS: Operation not possible due to RF-kill</code>的错误信息。据查rfkill是管理WIFI和蓝牙功能的一个软开关，跟控制耗电相关。根据<a href="https://blog.csdn.net/fickyou/article/details/50885824">SIOCSIFFLAGS: Operation not possible due to RF-kill</a>关闭了相关的设置后解决问题。</p>
+<h2 id="通过蓝牙SSH"><a class="header-anchor" href="#通过蓝牙SSH"></a>通过蓝牙SSH</h2>
+<p>参考了一下文章但目前暂时未能解决这个问题，主要的问题是我的笔记本检测不到树莓派的蓝牙信号，虽然我的手机能够检测到树莓派的蓝牙。通过蓝牙SSH并不是刚需，等以后如果我能解决这个问题的时候再补完这一部分。</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/summary-of-distributed-theory-and-architecture/">https://xnerv.wang/summary-of-distributed-theory-and-architecture/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/">https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/</a></p>
 ]]></content>
       <categories>
-        <category>分布式及存储</category>
+        <category>树莓派</category>
       </categories>
       <tags>
         <tag>原创</tag>
-        <tag>分布式及存储</tag>
-        <tag>2PC</tag>
-        <tag>3PC</tag>
+        <tag>树莓派</tag>
+        <tag>Raspberry</tag>
       </tags>
   </entry>
   <entry>
@@ -5362,37 +5396,28 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
       </tags>
   </entry>
   <entry>
-    <title>在美国第一次购买和使用树莓派时遇到的一些问题</title>
-    <url>/the-first-time-to-buy-and-use-raspberry-in-usa/</url>
-    <content><![CDATA[<p>新买了一个Raspberry Pi 4 Model B，第一次使用树莓派，遇到一些问题，记录下来希望对自己和他人所有帮助。</p>
-<h2 id="买什么套装"><a class="header-anchor" href="#买什么套装"></a>买什么套装</h2>
-<p>虽然在我买的时候2GB款的树莓派4B税前价格是35刀，但是亚马逊上是不直接卖板子的，一些要捆绑一些配件像Micro SD卡、电源、散热片、Micro HDMI线啥的。众所周知美国这边的各种线卖的巨贵无比，国内淘宝9块9包邮的线，在这边可能就是20刀不包税。而像CanaKit等可以直接卖板子的网站，则一般需要6到7刀左右的邮费。最后我还是在亚马逊上买了一个包括电源和三块散热片的套装，税前45刀左右。</p>
-<p>树莓派4B的电源线是5V3A Type-C接口，我看了一下现在手机的充电线大多是5V2A这个样子，据说只要别接太多额外负载，手机充电线也是可以的。散热片不确定是否是必须的，我在不接散热片的情况下尽跑翻墙代理程序的时候在45摄氏度左右，但西雅图这边气温比较低，夏天最高温度也就32到34摄氏度左右。如果是在国内温度比较高的地区，建议还是贴散热片比较保险。</p>
-<p>盒子的话淘宝20块就能买个很好的了，美国这边差不多20刀不包税。估计盒子会对散热造成一定负面影响，因此还是建议至少贴散热片。另外我一直在找有没有能装下一个2.5英寸或者3.5英寸硬盘的树莓派盒子，但是淘宝和亚马逊上都没有找到，移动硬盘只能单独放盒子外面，通过USB和树莓派连接在一起了。</p>
-<p>如果是把树莓派作为翻墙代理等服务器用途的话，Micro HDMI不是必须的，我下面会讲到怎么远程初始化树莓派。</p>
-<span id="more"></span>
-<h2 id="没有Micro-HDMI线"><a class="header-anchor" href="#没有Micro-HDMI线"></a>没有Micro HDMI线</h2>
-<p>第一次知道有Micro HDMI接口，所以很显然我没有这种线。电脑大多使用的都是普通大小的HDMI线。在美国买线相当划不来，一根这样的线得一、二十刀。所以我通过网线将树莓派接在路由器上，然后通过远程SSH的方式连接到树莓派上进行配置。</p>
-<p>但是需要注意的是，虽然安装树莓派系统有两种方式（<a href="https://zhuanlan.zhihu.com/p/59027897">如何给树莓派安装操作系统</a>）：<br>
-方式一：将NOOBS写入Micro SD卡<br>
-方式二：直接将操作系统镜像写入Micro SD卡</p>
-<p>但方式一应该是需要将树莓派连接显示器才能操作安装程序的，所以我用的第二种方式，直接将操作系统Raspbian镜像写入Micro SD卡。树莓派上有一个Micro SD卡读卡器，需要将安装了Raspbian的Micro SD卡插入这里。</p>
-<p>此外，树莓派4B的SSH默认是关闭的，在写入镜像完成后，还需要通过电脑在Micro SD里创建一个文件名为SSH的空文件。然后将Micro SD卡插入树莓派卡槽，通电后SSH Server才会启动，这样才能通过SSH Client连接上去。</p>
-<p>然后问题来了，SSH连接的时候如何得知树莓派的IP？如果是自己家，你有路由器的管理密码的话，登录进去找找看所有连接上来的设备，看有没有类似Raspberry名字的设备连接上来。如果没有路由器的管理密码或者想偷懒的话，可以参考<a href="https://blog.wangpengpeng.site/2020/02/28/%E5%A6%82%E4%BD%95%E8%BF%99%E6%B2%A1%E6%9C%89%E6%98%BE%E7%A4%BA%E5%99%A8%E7%9A%84%E6%83%85%E5%86%B5%E4%B8%8B%E8%8E%B7%E5%8F%96%E6%A0%91%E8%8E%93%E6%B4%BEIP%EF%BC%9F/#%E6%9C%80%E5%AE%9E%E9%99%85%E9%83%BD%E5%8A%9E%E6%B3%95">如何这没有显示器的情况下获取树莓派IP？</a>这篇文章，或者用ipscan等局域网内IP扫描工具直接扫描所有IP。</p>
-<h2 id="启用WIFI"><a class="header-anchor" href="#启用WIFI"></a>启用WIFI</h2>
-<p>按照从网上找到的一些教程（例如<a href="https://www.cirmall.com/articles/27944">树莓派4B，3B+和3B，如何配置WiFi和蓝牙</a>），我在执行<code>sudo iwlist wlan0 scan</code>的时候遇到了类似<code>interface doesnt support scanning</code>的错误信息。在执行<code>sudo ifconfig wlan0 up</code>的时候，则遇到了<code>SIOCSIFFLAGS: Operation not possible due to RF-kill</code>的错误信息。据查rfkill是管理WIFI和蓝牙功能的一个软开关，跟控制耗电相关。根据<a href="https://blog.csdn.net/fickyou/article/details/50885824">SIOCSIFFLAGS: Operation not possible due to RF-kill</a>关闭了相关的设置后解决问题。</p>
-<h2 id="通过蓝牙SSH"><a class="header-anchor" href="#通过蓝牙SSH"></a>通过蓝牙SSH</h2>
-<p>参考了一下文章但目前暂时未能解决这个问题，主要的问题是我的笔记本检测不到树莓派的蓝牙信号，虽然我的手机能够检测到树莓派的蓝牙。通过蓝牙SSH并不是刚需，等以后如果我能解决这个问题的时候再补完这一部分。</p>
+    <title>我发图 同时希望你们不要对着画和人物想一些奇怪的事情</title>
+    <url>/tieba-6155676763/</url>
+    <content><![CDATA[<p>我发图 同时希望你们不要对着画和人物想一些奇怪的事情或是seqing的事情。最后，……杉菜水姬画风赛高！</p>
+<p><img src="/assets/tieba-6155676763/1.jpg" alt=""></p>
+<p><img src="/assets/tieba-6155676763/2.jpg" alt=""></p>
+<p><img src="/assets/tieba-6155676763/3.jpg" alt=""></p>
+<p><img src="/assets/tieba-6155676763/4.jpg" alt=""></p>
+<p><img src="/assets/tieba-6155676763/5.jpg" alt=""></p>
+<p><img src="/assets/tieba-6155676763/6.jpg" alt=""></p>
+<p><img src="/assets/tieba-6155676763/7.jpg" alt=""></p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/">https://xnerv.wang/the-first-time-to-buy-and-use-raspberry-in-usa/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/tieba-6155676763/">https://xnerv.wang/tieba-6155676763/</a></p>
+<p class="source-note">转载自：<a href="https://tieba.baidu.com/p/6155676763">我发图 同时希望你们不要对着画和人物想一些奇怪的事情</a></p>
 ]]></content>
       <categories>
-        <category>树莓派</category>
+        <category>同人手绘</category>
       </categories>
       <tags>
-        <tag>原创</tag>
-        <tag>树莓派</tag>
-        <tag>Raspberry</tag>
+        <tag>转载</tag>
+        <tag>同人手绘</tag>
+        <tag>壳之少女</tag>
+        <tag>杉菜水姬</tag>
       </tags>
   </entry>
   <entry>
@@ -5455,28 +5480,19 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
       </tags>
   </entry>
   <entry>
-    <title>我发图 同时希望你们不要对着画和人物想一些奇怪的事情</title>
-    <url>/tieba-6155676763/</url>
-    <content><![CDATA[<p>我发图 同时希望你们不要对着画和人物想一些奇怪的事情或是seqing的事情。最后，……杉菜水姬画风赛高！</p>
-<p><img src="/assets/tieba-6155676763/1.jpg" alt=""></p>
-<p><img src="/assets/tieba-6155676763/2.jpg" alt=""></p>
-<p><img src="/assets/tieba-6155676763/3.jpg" alt=""></p>
-<p><img src="/assets/tieba-6155676763/4.jpg" alt=""></p>
-<p><img src="/assets/tieba-6155676763/5.jpg" alt=""></p>
-<p><img src="/assets/tieba-6155676763/6.jpg" alt=""></p>
-<p><img src="/assets/tieba-6155676763/7.jpg" alt=""></p>
+    <title>为什么Docker能运行不同的Linux发行版？</title>
+    <url>/why-docker-has-ability-to-run-different-linux-distribution/</url>
+    <content><![CDATA[<p>结合<a href="https://stackoverflow.com/questions/18786209/what-is-the-relationship-between-the-docker-host-os-and-the-container-base-image">What is the relationship between the docker host OS and the container base image OS?</a>、<a href="https://stackoverflow.com/questions/32841982/how-can-docker-run-distros-with-different-kernels">How can Docker run distros with different kernels?</a>和[Why docker has ability to run different linux distribution?(<a href="https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution">https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution</a>)这几篇文章看来，Docker实例和Host OS之间通讯的唯一桥梁就是Host OS的内核。挡在Fedora上跑一个Ubuntu 16.04的Docker实例时，Docker实例用的内核仍然是Fedora的内核，而不是Ubuntu 16.04所对应的的内核，因此有可能和原生的Ubuntu 16.04有一些内核上的区别。</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/tieba-6155676763/">https://xnerv.wang/tieba-6155676763/</a></p>
-<p class="source-note">转载自：<a href="https://tieba.baidu.com/p/6155676763">我发图 同时希望你们不要对着画和人物想一些奇怪的事情</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/">https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/</a></p>
 ]]></content>
       <categories>
-        <category>同人手绘</category>
+        <category>Linux</category>
       </categories>
       <tags>
-        <tag>转载</tag>
-        <tag>同人手绘</tag>
-        <tag>壳之少女</tag>
-        <tag>杉菜水姬</tag>
+        <tag>原创</tag>
+        <tag>Docker</tag>
+        <tag>Linux</tag>
       </tags>
   </entry>
   <entry>
@@ -5514,22 +5530,6 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
         <tag>VSCode</tag>
         <tag>Atom</tag>
         <tag>Markdown</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>为什么Docker能运行不同的Linux发行版？</title>
-    <url>/why-docker-has-ability-to-run-different-linux-distribution/</url>
-    <content><![CDATA[<p>结合<a href="https://stackoverflow.com/questions/18786209/what-is-the-relationship-between-the-docker-host-os-and-the-container-base-image">What is the relationship between the docker host OS and the container base image OS?</a>、<a href="https://stackoverflow.com/questions/32841982/how-can-docker-run-distros-with-different-kernels">How can Docker run distros with different kernels?</a>和[Why docker has ability to run different linux distribution?(<a href="https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution">https://stackoverflow.com/questions/25444099/why-docker-has-ability-to-run-different-linux-distribution</a>)这几篇文章看来，Docker实例和Host OS之间通讯的唯一桥梁就是Host OS的内核。挡在Fedora上跑一个Ubuntu 16.04的Docker实例时，Docker实例用的内核仍然是Fedora的内核，而不是Ubuntu 16.04所对应的的内核，因此有可能和原生的Ubuntu 16.04有一些内核上的区别。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/">https://xnerv.wang/why-docker-has-ability-to-run-different-linux-distribution/</a></p>
-]]></content>
-      <categories>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>Docker</tag>
-        <tag>Linux</tag>
       </tags>
   </entry>
   <entry>

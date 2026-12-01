@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>为什么PostgreSQL要使用OS缓存？ | XNERV JOURNAL</title>
-<meta name="description" content="与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的…">
+<title>Why Does PostgreSQL Use the OS Cache? | XNERV JOURNAL</title>
+<meta name="description" content="Unlike MySQL and some other open source databases, PostgreSQL (PG) doesn&#39;t use O_DIRECT to write data files. It relies on the OS cache and warns again…">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -28,8 +28,11 @@
   if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
 })({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/why-pg-uses-os-cache/","zh-TW":"/zh-tw/why-pg-uses-os-cache/","en":"/en/why-pg-uses-os-cache/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
 <meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="https://xnerv.wang/why-pg-uses-os-cache/">
+<link rel="canonical" href="https://xnerv.wang/en/why-pg-uses-os-cache/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/why-pg-uses-os-cache/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/why-pg-uses-os-cache/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/why-pg-uses-os-cache/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/why-pg-uses-os-cache/">
 <meta name="theme-color" content="#f5f0e6">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -37,9 +40,9 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="为什么PostgreSQL要使用OS缓存？">
-<meta property="og:description" content="与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的…">
-<meta property="og:url" content="https://xnerv.wang/why-pg-uses-os-cache/">
+<meta property="og:title" content="Why Does PostgreSQL Use the OS Cache?">
+<meta property="og:description" content="Unlike MySQL and some other open source databases, PostgreSQL (PG) doesn&#39;t use O_DIRECT to write data files. It relies on the OS cache and warns again…">
+<meta property="og:url" content="https://xnerv.wang/en/why-pg-uses-os-cache/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
 <meta property="og:image" content="https://xnerv.wang/assets/why-pg-uses-os-cache/1.png">
@@ -91,10 +94,10 @@
 <main id="main" class="main">
 
 <article class="post meta-inline">
-  <p class="post-kicker"><a href="/en/categories/DBMS/">DBMS</a><span class="sep" aria-hidden="true">·</span>No. 65<span class="sep" aria-hidden="true">·</span><span class="lang-only">Chinese only</span></p>
-  <h1 class="post-title" lang="zh-Hans">为什么PostgreSQL要使用OS缓存？</h1>
+  <p class="post-kicker"><a href="/en/categories/DBMS/">DBMS</a><span class="sep" aria-hidden="true">·</span>No. 65</p>
+  <h1 class="post-title">Why Does PostgreSQL Use the OS Cache?</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2020-01-01T18:47:00-08:00">Jan 1, 2020 18:47:00</time><span>3 min read</span><span>729 CJK characters</span><span>144 words</span></p>
+    <p class="post-info-line"><time datetime="2020-01-01T18:47:00-08:00">Jan 1, 2020 18:47:00</time><span>3 min read</span><span>555 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/%E5%8E%9F%E5%88%9B/">原创</a></li>
       <li><a href="/en/tags/DBMS/">DBMS</a></li>
@@ -102,18 +105,18 @@
       <li><a href="/en/tags/PG/">PG</a></li>
     </ul>
   </div>
-  <div class="post-body prose drop-cap" lang="zh-Hans"><p>与MySQL等开源数据库不同的是，PostgreSQL（PG）并不使用O_DIRECT来写data文件，而是依赖于OS缓存，并且强调在设置shared buffer在大小时不能过大，否则会造成过于频繁的swap而导致IO性能下降。这与MySQL等数据库的buffer pool size越大性能越好的指导原则是相反的。并且PG依赖于OS缓存的这一特性也给提供PostgreSQL云服务造成了很多问题。例如云服务要求multiple tenants资源隔离，也就是说跑在同一个VM上的多个PG servers相互之间不能互相影响，但共用OS缓存显然会造成资源竞争。不知道Docker是否可以进行OS缓存的资源隔离，但现阶段还还依赖于Service Fabric架构的Azure PG显然得自己解决这个问题，也因此造成了架构设计上不得不考虑OS缓存的隔离。</p>
-<p>从<a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>这篇文章看来，与MySQL使用多线程或线程池和架构不同的是，PG使用的是多进程架构。多进程模型在Windows平台上会造成很大的性能问题，这暂且不提。但多进程之间是共用的shared buffer。既然如此，那就应该不是寄希望于OS缓存来便于多进程之间共享shared buffer吧。</p>
+  <div class="post-body prose drop-cap"><p>Unlike MySQL and some other open source databases, PostgreSQL (PG) doesn't use O_DIRECT to write data files. It relies on the OS cache and warns against setting the shared buffer size too high. Too large a shared buffer causes frequent swap activity and hurts IO performance. That runs counter to the rule of thumb for databases like MySQL: the larger the buffer pool, the better the performance. PG's reliance on the OS cache also causes problems for anyone running a PostgreSQL cloud service. A cloud service needs to isolate resources for multiple tenants. PG servers running on the same VM shouldn't interfere with each other, but they compete for resources when they share the OS cache. I don't know whether Docker can isolate the OS cache. For now, Azure PG still runs on Service Fabric, so it has to solve this problem itself. Its architecture has to account for OS cache isolation.</p>
+<p>From <a href="http://www.interdb.jp/pg/pgsql02.html">The Internals of PostgreSQL: Chapter 2 Process and Memory Architecture</a>, it looks like PG uses multiple processes where MySQL uses threads or a thread pool. The multiprocess model causes serious performance problems on Windows, but I'll leave that aside for now. The processes already share the same shared buffer, so I doubt PG relies on the OS cache to help them share it.</p>
 <span id="more"></span>
 <p><img src="/assets/why-pg-uses-os-cache/1.png" alt=""></p>
 <p><img src="/assets/why-pg-uses-os-cache/2.png" alt=""></p>
-<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章提出了一种猜想，认为由于PostgreSQL是诞生在实验室中，主要为了研究数据库内核原理，那么使用buffer io能够减少IO栈的代码开发，进而能够减少额外的debug。这种说法是有可能的、虽然PG的代码比MySQL的干净太多，MySQL的代码中经常有类似xxx_function，xxx_function2，another_xxx_function2这种奇怪的函数名字，而且毫无注释完全不明所以。但是PG很明显在工程化和成熟度上不如MySQL。文章中提到PG中有这么一段代码：</p>
+<p><a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">A look at the buffer pools in PgSQL and MySQL</a> offers a guess. PostgreSQL started in a lab, mainly as a way to study how database kernels work. Using buffered IO would have meant less IO stack code to write and less debugging. That seems plausible, though PG's code is much cleaner than MySQL's. I often come across odd function names like xxx_function, xxx_function2, and another_xxx_function2 in MySQL, with no comments and no way to tell what they're for. Still, PG isn't as well engineered or as mature as MySQL. The article points to this bit of PG code:</p>
 <p><img src="/assets/why-pg-uses-os-cache/3.png" alt=""></p>
-<p>也就是说PG依赖于OS缓存来减少日志归档和流复制中的文件IO读取次数。但这应该仅限于WAL xlog文件。对于shared buffer pool，是什么原因使得还需要保留这种double buffering的设计呢？</p>
-<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a>提到可以参考<a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a>这篇讨论和<a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>这篇文章。目前看来，应该还是PG的storage layer实现上过于简陋，效率上存在很大的问题，不足以脱离OS缓存而独自运行。这也印证了<a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">PgSQL和MySQL的bufferpool探讨</a>这篇文章的说法。<a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a>这里也提到，PG依赖于OS缓存来调度写请求，这恐怕也是PG storage layer本身缺乏相应调度机制的一种表现。</p>
-<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a>中也有提到flow fsync和double buffering等问题，看起来PG的developers依赖于Linux kernel提供相应的解决方案。我不知道这是否是一种正确的方向，毕竟这种与特定OS紧耦合的方案也就限制了PG在其它OS平台上运行的能力。但是考虑到现在PG本来就在Windows上跑得很差像个demo，如果PG本身的开发力量不够的话，也许这也算是一种解决方案吧。</p>
+<p>So PG relies on the OS cache to cut down on file IO reads during log archiving and streaming replication. But that should only apply to WAL xlog files. Why does the shared buffer pool still need double buffering?</p>
+<p><a href="http://www.interdb.jp/pg/pgsql08.html">The Internals of PostgreSQL: Chapter 8 Buffer Manager</a> points to the discussion <a href="https://www.postgresql.org/message-id/529E267F.4050700@agliodbs.com">Why we are going to have to go DirectIO</a> and the article <a href="https://lwn.net/Articles/580542/">Thread summary: the Linux kernel and PostgreSQL</a>. For now, my guess is that PG's storage layer is still too basic and too inefficient to run on its own without the OS cache. That fits the explanation in <a href="http://liuyangming.tech/10-2019/INNODB-vs-PgSQL-buffer.html">A look at the buffer pools in PgSQL and MySQL</a>. <a href="https://madusudanan.com/blog/understanding-postgres-caching-in-depth/#OSCaching">Understanding caching in Postgres - An in-depth guide</a> also mentions that PG relies on the OS cache to schedule write requests. I suspect that's another sign that PG's storage layer lacks a scheduler of its own for those writes.</p>
+<p><a href="https://lwn.net/Articles/591723/">PostgreSQL pain points</a> also mentions problems with flow fsync and double buffering. It looks like PG developers are counting on the Linux kernel to solve them. I don't know whether that's the right direction. Coupling PG that tightly to one OS limits its ability to run on others. But PG already runs so poorly on Windows that it feels like a demo. If PG doesn't have enough developers to do the work itself, maybe that's one way to solve the problem.</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/en/why-pg-uses-os-cache/">https://xnerv.wang/en/why-pg-uses-os-cache/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/why-pg-uses-os-cache/">https://xnerv.wang/en/why-pg-uses-os-cache/</a></p>
 </div>
   <nav class="post-nav">
     <a class="post-nav-older" href="/en/americanlife-bank-bean-knowledge/" rel="prev">
