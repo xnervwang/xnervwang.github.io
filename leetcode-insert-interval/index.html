@@ -94,7 +94,7 @@
   <p class="post-kicker"><a href="/categories/LeetCode/">LeetCode</a><span class="sep" aria-hidden="true">·</span>No. 121</p>
   <h1 class="post-title">【LeetCode with Python】 57. Insert Interval</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2014-09-21T17:41:00-07:00">2014 年 9 月 21 日 17:41:00</time><span>约 2 分钟</span><span>272 字</span><span>288 词</span></p>
+    <p class="post-info-line"><time datetime="2014-09-21T17:41:00-07:00">2014 年 9 月 21 日 17:41:00</time><span>约 3 分钟</span><span>321 字</span><span>300 词</span></p>
     <ul class="post-info-tags" aria-label="标签">
       <li><a href="/tags/Array/">Array</a></li>
       <li><a href="/tags/Hard-Problems/">Hard Problems</a></li>
@@ -122,11 +122,12 @@ Given <code>[1,2],[3,5],[6,7],[8,10],[12,16]</code>, insert and merge <code>[4,9
 <span id="more"></span>
 <hr>
 <h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>首先要找到newInterval在已有数组中的位置。有三种可能：</p>
+<p>首先要找到newInterval在已有数组中的位置。有四种可能：</p>
 <ol>
 <li>newInterval与已有数组没有交集，位于数组最左端，即left_index=0，right_index=-1。此时直接将newInterval插入到数组头部即可。</li>
 <li>newInterval与已有数组没有交集，位于数组最右端，即left_index=-1。此时直接将newInterval插入到数组尾部即可。</li>
-<li>newInterval与已有数组有交集，这是最普遍的一种情况。newInterval可能是和数组中已有的一个interval有交集，也有可能是跨了几个interval。此时left_index表示数组中右值&gt;=newInterval的左值的最大的interval（约定在数轴上越靠右的interval最大），而right_index表示数组中左值&lt;=newInterval的右值的最小的interval，这样就能界定出newInterval影响的数组范围。凡是在影响范围之外的数组部分，直接原样加入到结果数组中即可。而在影响范围之内的数组部分，需要和newInterval合成一个单独的interval（即代码中的add_interval），然后加入到结果数组中。</li>
+<li>newInterval与已有数组没有交集，落在数组中两个相邻interval之间的空隙里，即left_index指向空隙右边的那个interval，right_index=-1。此时直接将newInterval插入到left_index所指的interval前面即可。</li>
+<li>newInterval与已有数组有交集，这是最普遍的一种情况。newInterval可能是和数组中已有的一个interval有交集，也有可能是跨了几个interval。此时left_index表示数组中右值&gt;=newInterval的左值的最小的interval（约定在数轴上越靠右的interval最大），而right_index表示数组中左值&lt;=newInterval的右值的最大的interval，这样就能界定出newInterval影响的数组范围。凡是在影响范围之外的数组部分，直接原样加入到结果数组中即可。而在影响范围之内的数组部分，需要和newInterval合成一个单独的interval（即代码中的add_interval），然后加入到结果数组中。</li>
 </ol>
 <hr>
 <h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>

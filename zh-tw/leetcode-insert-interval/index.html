@@ -94,7 +94,7 @@
   <p class="post-kicker"><a href="/zh-tw/categories/LeetCode/">LeetCode</a><span class="sep" aria-hidden="true">·</span>No. 121</p>
   <h1 class="post-title">【LeetCode with Python】 57. Insert Interval</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2014-09-21T17:41:00-07:00">2014 年 9 月 21 日 17:41:00</time><span>約 2 分鐘</span><span>272 字</span><span>288 個單字</span></p>
+    <p class="post-info-line"><time datetime="2014-09-21T17:41:00-07:00">2014 年 9 月 21 日 17:41:00</time><span>約 3 分鐘</span><span>321 字</span><span>300 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Array/">Array</a></li>
       <li><a href="/zh-tw/tags/Hard-Problems/">Hard Problems</a></li>
@@ -122,11 +122,12 @@ Given <code>[1,2],[3,5],[6,7],[8,10],[12,16]</code>, insert and merge <code>[4,9
 <span id="more"></span>
 <hr>
 <h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>首先要找到newInterval在已有陣列中的位置。有三種可能：</p>
+<p>首先要找到newInterval在已有陣列中的位置。有四種可能：</p>
 <ol>
 <li>newInterval與已有陣列沒有交集，位於陣列最左端，即left_index=0，right_index=-1。此時直接將newInterval插入到陣列頭部即可。</li>
 <li>newInterval與已有陣列沒有交集，位於陣列最右端，即left_index=-1。此時直接將newInterval插入到陣列尾部即可。</li>
-<li>newInterval與已有陣列有交集，這是最普遍的一種情況。newInterval可能是和陣列中已有的一個interval有交集，也有可能是跨了幾個interval。此時left_index表示陣列中右值&gt;=newInterval的左值的最大的interval（約定在數軸上越靠右的interval最大），而right_index表示陣列中左值&lt;=newInterval的右值的最小的interval，這樣就能界定出newInterval影響的陣列範圍。凡是在影響範圍之外的陣列部分，直接原樣加入到結果陣列中即可。而在影響範圍之內的陣列部分，需要和newInterval合成一個單獨的interval（即程式碼中的add_interval），然後加入到結果陣列中。</li>
+<li>newInterval與已有陣列沒有交集，落在陣列中兩個相鄰interval之間的空隙裡，即left_index指向空隙右邊的那個interval，right_index=-1。此時直接將newInterval插入到left_index所指的interval前面即可。</li>
+<li>newInterval與已有陣列有交集，這是最普遍的一種情況。newInterval可能是和陣列中已有的一個interval有交集，也有可能是跨了幾個interval。此時left_index表示陣列中右值&gt;=newInterval的左值的最小的interval（約定在數軸上越靠右的interval最大），而right_index表示陣列中左值&lt;=newInterval的右值的最大的interval，這樣就能界定出newInterval影響的陣列範圍。凡是在影響範圍之外的陣列部分，直接原樣加入到結果陣列中即可。而在影響範圍之內的陣列部分，需要和newInterval合成一個單獨的interval（即程式碼中的add_interval），然後加入到結果陣列中。</li>
 </ol>
 <hr>
 <h2 id="代码"><a class="header-anchor" href="#代码"></a>程式碼</h2>
