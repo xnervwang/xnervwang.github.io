@@ -5678,6 +5678,38 @@ You may assume that <em>nums1</em> has enough space (size that is &gt; greater o
       </tags>
   </entry>
   <entry>
+    <title>【LeetCode with Python】 52. N-Queens II</title>
+    <url>/leetcode-n-queens-ii/</url>
+    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/n-queens-ii/">https://leetcode.com/problems/n-queens-ii/</a><br>
+题目类型：Backtracking<br>
+难度评价：Hard<br>
+类似题目：<a href="/leetcode-n-queens/">(H) N-Queens</a></p>
+<blockquote>
+<p>Follow up for N-Queens problem.</p>
+<p>Now, instead outputting board configurations, return the total number of distinct solutions.</p>
+<p><img src="/assets/leetcode-n-queens-ii/8-queens.png" alt="8-queens"></p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<p>做法和上一题N-Queens一样，是回溯：我一行一行地放皇后，每行把所有列都试一遍。我用列表prefix记每行的皇后放在第几列，第m行的就是prefix[m]。在第level行试第i列时，跟前面每行的皇后比：i == prefix[m]，就是同一列；level - m等于i - prefix[m]或prefix[m] - i，就是同一条对角线。</p>
+<p>两种冲突都没有才能放，一路走到最后一行都不冲突，就得到一个完整的解。这题只给paths_count加1，不用像上一题那样把每个解存下来再拼成棋盘字符串。paths_count挂在Solution对象上，所以totalNQueens一开头先把它清零，不然同一个对象调用第二次，会把上次的计数也加进结果里。</p>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.paths_count = <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">dpTotalNQueens</span>(<span class="params">self, n, prefix, level</span>):</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, n):</span><br><span class="line">            point = (i, level)</span><br><span class="line">            is_valid = <span class="literal">True</span></span><br><span class="line">            <span class="keyword">for</span> m <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, <span class="built_in">len</span>(prefix)):</span><br><span class="line">                <span class="keyword">if</span> i == prefix[m]:</span><br><span class="line">                    is_valid = <span class="literal">False</span></span><br><span class="line">                    <span class="keyword">break</span></span><br><span class="line">                <span class="keyword">if</span> level - m == i - prefix[m] <span class="keyword">or</span> level - m == prefix[m] - i:</span><br><span class="line">                    is_valid = <span class="literal">False</span></span><br><span class="line">                    <span class="keyword">break</span></span><br><span class="line">            <span class="keyword">if</span> is_valid:</span><br><span class="line">                new_prefix = prefix[:]</span><br><span class="line">                new_prefix.append(i)</span><br><span class="line">                <span class="keyword">if</span> n - <span class="number">1</span> != level:</span><br><span class="line">                    <span class="variable language_">self</span>.dpTotalNQueens(n, new_prefix, level + <span class="number">1</span>)</span><br><span class="line">                <span class="keyword">else</span>:</span><br><span class="line">                    <span class="variable language_">self</span>.paths_count += <span class="number">1</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">totalNQueens</span>(<span class="params">self, n</span>):</span><br><span class="line">        <span class="comment"># Clear the count left over from an earlier call on this object.</span></span><br><span class="line">        <span class="variable language_">self</span>.paths_count = <span class="number">0</span></span><br><span class="line">        <span class="variable language_">self</span>.dpTotalNQueens(n, [ ], <span class="number">0</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.paths_count</span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-n-queens-ii/">https://xnerv.wang/leetcode-n-queens-ii/</a></p>
+]]></content>
+      <categories>
+        <category>LeetCode</category>
+      </categories>
+      <tags>
+        <tag>Hard Problems</tag>
+        <tag>Backtracking</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>【LeetCode with Python】 111. Minimum Depth of Binary Tree</title>
     <url>/leetcode-minimum-depth-of-binary-tree/</url>
     <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
@@ -5708,38 +5740,6 @@ You may assume that <em>nums1</em> has enough space (size that is &gt; greater o
         <tag>Tree</tag>
         <tag>Depth-first Search</tag>
         <tag>Breadth-first Search</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>【LeetCode with Python】 52. N-Queens II</title>
-    <url>/leetcode-n-queens-ii/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/n-queens-ii/">https://leetcode.com/problems/n-queens-ii/</a><br>
-题目类型：Backtracking<br>
-难度评价：Hard<br>
-类似题目：<a href="/leetcode-n-queens/">(H) N-Queens</a></p>
-<blockquote>
-<p>Follow up for N-Queens problem.</p>
-<p>Now, instead outputting board configurations, return the total number of distinct solutions.</p>
-<p><img src="/assets/leetcode-n-queens-ii/8-queens.png" alt="8-queens"></p>
-</blockquote>
-<span id="more"></span>
-<hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>做法和上一题N-Queens一样，是回溯：我一行一行地放皇后，每行把所有列都试一遍。我用列表prefix记每行的皇后放在第几列，第m行的就是prefix[m]。在第level行试第i列时，跟前面每行的皇后比：i == prefix[m]，就是同一列；level - m等于i - prefix[m]或prefix[m] - i，就是同一条对角线。</p>
-<p>两种冲突都没有才能放，一路走到最后一行都不冲突，就得到一个完整的解。这题只给paths_count加1，不用像上一题那样把每个解存下来再拼成棋盘字符串。paths_count挂在Solution对象上，所以totalNQueens一开头先把它清零，不然同一个对象调用第二次，会把上次的计数也加进结果里。</p>
-<hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.paths_count = <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">dpTotalNQueens</span>(<span class="params">self, n, prefix, level</span>):</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, n):</span><br><span class="line">            point = (i, level)</span><br><span class="line">            is_valid = <span class="literal">True</span></span><br><span class="line">            <span class="keyword">for</span> m <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, <span class="built_in">len</span>(prefix)):</span><br><span class="line">                <span class="keyword">if</span> i == prefix[m]:</span><br><span class="line">                    is_valid = <span class="literal">False</span></span><br><span class="line">                    <span class="keyword">break</span></span><br><span class="line">                <span class="keyword">if</span> level - m == i - prefix[m] <span class="keyword">or</span> level - m == prefix[m] - i:</span><br><span class="line">                    is_valid = <span class="literal">False</span></span><br><span class="line">                    <span class="keyword">break</span></span><br><span class="line">            <span class="keyword">if</span> is_valid:</span><br><span class="line">                new_prefix = prefix[:]</span><br><span class="line">                new_prefix.append(i)</span><br><span class="line">                <span class="keyword">if</span> n - <span class="number">1</span> != level:</span><br><span class="line">                    <span class="variable language_">self</span>.dpTotalNQueens(n, new_prefix, level + <span class="number">1</span>)</span><br><span class="line">                <span class="keyword">else</span>:</span><br><span class="line">                    <span class="variable language_">self</span>.paths_count += <span class="number">1</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">totalNQueens</span>(<span class="params">self, n</span>):</span><br><span class="line">        <span class="comment"># Clear the count left over from an earlier call on this object.</span></span><br><span class="line">        <span class="variable language_">self</span>.paths_count = <span class="number">0</span></span><br><span class="line">        <span class="variable language_">self</span>.dpTotalNQueens(n, [ ], <span class="number">0</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.paths_count</span><br></pre></td></tr></table></figure>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-n-queens-ii/">https://xnerv.wang/leetcode-n-queens-ii/</a></p>
-]]></content>
-      <categories>
-        <category>LeetCode</category>
-      </categories>
-      <tags>
-        <tag>Hard Problems</tag>
-        <tag>Backtracking</tag>
       </tags>
   </entry>
   <entry>
