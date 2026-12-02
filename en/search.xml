@@ -4159,30 +4159,30 @@ If you notice carefully in the flattened tree, each node's right child points to
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 138. Copy List with Random Pointer</title>
+    <title>[LeetCode with Python] 138. Copy List with Random Pointer</title>
     <url>/en/leetcode-copy-list-with-random-pointer/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/copy-list-with-random-pointer/">https://leetcode.com/problems/copy-list-with-random-pointer/</a><br>
-题目类型：Hash Table, Linked List<br>
-难度评价：Hard<br>
-类似题目：(M) Clone Graph</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/copy-list-with-random-pointer/">https://leetcode.com/problems/copy-list-with-random-pointer/</a><br>
+Topics: Hash Table, Linked List<br>
+Difficulty: Hard<br>
+Similar problems: (M) Clone Graph</p>
 <blockquote>
 <p>A linked list is given such that each node contains an additional random pointer which could point to any node in the list or null.</p>
 <p>Return a deep copy of the list.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>难点在random。按next复制一条新链表很简单，但要让新链表里每个节点的random指向原节点的random目标对应的拷贝，就得能从原节点找到它的拷贝。我是暂时借原节点的next和拷贝的random把这个对应存起来的。<br>
-具体是先把原链表的节点按顺序存进save_list，再按next复制出一条新链表，label（节点的值）一样，random先不管。然后两条链表一起走，把每个原节点的next改成指向它的拷贝，再把拷贝的random暂时指回对应的原节点。<br>
-接着走一遍新链表。把拷贝的random设成拷贝.random.random.next，三步分别拿到原节点、原来的目标、目标的拷贝。原节点的random为空时，拷贝的random设为空。<br>
-save_list要事先存好，等random全部设完再用它把原链表每个节点的next恢复成原来的后继。如果在设置random的循环里顺手恢复原节点的next，random指向前面的节点时就会出错，因为那个节点的next已经改回去了，沿next拿到的不再是拷贝。<br>
-时间O(n)，额外空间也是O(n)，就是save_list占的。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>The tricky part is random. It's easy to copy a linked list by following next, but to make each new node's random point to the copy of the original node's random target, I need a way to find the copy of a given original node. I temporarily use the original node's next and the copy's random to keep track of the pair.<br>
+I save the original nodes in order in save_list, then follow next to make a new linked list, copying each node's label (its value) and leaving random alone. I walk both lists together, setting each original node's next to point to its copy and the copy's random to point back to the original node.<br>
+Next I walk the new list once, setting each copy's random to copy.random.random.next. The three steps take me to the original node, its original target, and the copy of that target. If the original node's random is null, I set the copy's random to null.<br>
+I need to fill save_list ahead of time and wait until I've set all the random pointers before using it to restore each original node's next to its original successor. If I restore each original node's next as I go through the loop that sets random, I'll get the wrong node when random points to an earlier node. I've already restored that node's next, so following next no longer gives me its copy.<br>
+The time complexity is O(n), and the extra space is O(n) too, all of it for save_list.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="comment"># Definition for singly-linked list with a random pointer.</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">RandomListNode</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, x</span>):</span><br><span class="line">        <span class="variable language_">self</span>.label = x</span><br><span class="line">        <span class="variable language_">self</span>.<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.random = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param head, a RandomListNode</span></span><br><span class="line">    <span class="comment"># @return a RandomListNode</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">copyRandomList</span>(<span class="params">self, head</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == head:</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">None</span></span><br><span class="line">        save_list = [ ]</span><br><span class="line">        p1 = head</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != p1:</span><br><span class="line">            save_list.append(p1)</span><br><span class="line">            p1 = p1.<span class="built_in">next</span></span><br><span class="line">        new_head = RandomListNode(-<span class="number">1</span>)</span><br><span class="line">        new_head.<span class="built_in">next</span> = head</span><br><span class="line">        first = new_head</span><br><span class="line">        second = head</span><br><span class="line">        copy_head = RandomListNode(-<span class="number">1</span>)</span><br><span class="line">        copy_first = copy_head</span><br><span class="line">        copy_second = <span class="literal">None</span></span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != first:</span><br><span class="line">            copy_second = RandomListNode(second.label) <span class="keyword">if</span> <span class="literal">None</span> != second <span class="keyword">else</span> <span class="literal">None</span></span><br><span class="line">            copy_first.<span class="built_in">next</span> = copy_second</span><br><span class="line">            copy_first = copy_first.<span class="built_in">next</span></span><br><span class="line">            first = first.<span class="built_in">next</span></span><br><span class="line">            <span class="keyword">if</span> <span class="literal">None</span> != second:</span><br><span class="line">                second = second.<span class="built_in">next</span></span><br><span class="line"></span><br><span class="line">        p1 = head</span><br><span class="line">        p1_tail = head.<span class="built_in">next</span></span><br><span class="line">        p2 = copy_head.<span class="built_in">next</span></span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != p1:</span><br><span class="line">            p1_tail = p1.<span class="built_in">next</span></span><br><span class="line">            p1.<span class="built_in">next</span> = p2</span><br><span class="line">            p2.random = p1</span><br><span class="line">            p1 = p1_tail</span><br><span class="line">            p2 = p2.<span class="built_in">next</span></span><br><span class="line">        p2 = copy_head.<span class="built_in">next</span></span><br><span class="line">        <span class="comment">#p1 = head</span></span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != p2:</span><br><span class="line">            p2.random = p2.random.random.<span class="built_in">next</span> <span class="keyword">if</span> <span class="literal">None</span> != p2.random.random <span class="keyword">else</span> <span class="literal">None</span></span><br><span class="line">            <span class="comment">#p1.next = p1.next.next.random if None != p1.next.next else None   # may broken the previous p1.next, so have to save ori list</span></span><br><span class="line">            p2 = p2.<span class="built_in">next</span></span><br><span class="line">            <span class="comment">#p1 = p1.next</span></span><br><span class="line">        len_save_list = <span class="built_in">len</span>(save_list)</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_save_list - <span class="number">1</span>):</span><br><span class="line">            save_list[i].<span class="built_in">next</span> = save_list[i + <span class="number">1</span>]</span><br><span class="line">        save_list[len_save_list - <span class="number">1</span>].<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line">        <span class="keyword">return</span> copy_head.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-copy-list-with-random-pointer/">https://xnerv.wang/leetcode-copy-list-with-random-pointer/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-copy-list-with-random-pointer/">https://xnerv.wang/en/leetcode-copy-list-with-random-pointer/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -5449,13 +5449,13 @@ The node to delete might be head itself. It's easier to add a &quot;dummy head&q
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 117. Populating Next Right Pointers in Each Node II</title>
+    <title>[LeetCode with Python] 117. Populating Next Right Pointers in Each Node II</title>
     <url>/en/leetcode-populating-next-right-pointers-in-each-node-ii/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/">https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/</a><br>
-题目类型：Tree, Depth-first SearchTwo Pointers<br>
-难度评价：Hard<br>
-类似题目：<a href="/leetcode-populating-next-right-pointers-in-each-node/">(M) Populating Next Right Pointers in Each Node</a></p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/">https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/</a><br>
+Topics: Tree, Depth-first SearchTwo Pointers<br>
+Difficulty: Hard<br>
+Similar problems: <a href="/leetcode-populating-next-right-pointers-in-each-node/">(M) Populating Next Right Pointers in Each Node</a></p>
 <blockquote>
 <p>Follow up for problem &quot;<em>Populating Next Right Pointers in Each Node</em>&quot;.</p>
 <p>What if the given tree could be any binary tree? Would your previous solution still work?</p>
@@ -5481,28 +5481,28 @@ Given the following binary tree,</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>和<a href="/leetcode-populating-next-right-pointers-in-each-node/">Populating Next Right Pointers in Each Node</a>的区别是，这道题的树不保证是满二叉树，结点可能缺孩子。题目同样要求只能用常量额外空间。<br>
-那道题的写法用cur.right.next = cur.next.left（cur是上一层当前的结点）去连相邻的两个孩子。这道题里下一层挨着的两个结点，它们的父结点在上一层可能隔着几个没有孩子的结点。题目样例里结点3就没有左孩子，那段代码还要用cur.left.next = cur.right去连它的两个孩子，到这里就出错了。<br>
-思路还是一层一层地连，从只有根结点、不用连的第一层开始。上一层的next已经连好了，沿着它从左往右走，每走到一个结点，就把它的左孩子、右孩子（有的话）依次接到下一层链表的末尾。<br>
-我用一个哑结点dummy当下一层链表的头，tail指向当前的末尾，这样第一个孩子也只是接到tail后面。<br>
-走完上一层以后，把cur设成dummy.next。每一层开始前要先把dummy.next清成None，不然到了最底下一层，dummy.next还留着上一轮的值，cur变不成None，一层接一层的循环就停不下来。链表末尾那个结点的next不用管，初始就是NULL。<br>
-时间O(n)，每个结点走到一次，根以外的结点还会被接进链表一次。额外空间只有dummy、tail、cur这三个变量，是O(1)。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Unlike in <a href="/leetcode-populating-next-right-pointers-in-each-node/">Populating Next Right Pointers in Each Node</a>, the tree here isn't guaranteed to be a perfect binary tree. Nodes can be missing children. This problem also allows only constant extra space.<br>
+My code for that problem uses cur.right.next = cur.next.left to link two adjacent children (cur is the current node on the level above). In this problem, two nodes next to each other on the next level can have parents with several childless nodes between them on the level above. In the example, node 3 has no left child, but that code still tries to link its two children with cur.left.next = cur.right. That's where it fails.<br>
+The idea is still to link the nodes one level at a time, starting with the first level, where there's just the root and nothing to link. The next pointers on the level above are already set. I follow them from left to right. At each node, I append its children, if it has any, to the end of the linked list for the next level, left child first, then right.<br>
+I use dummy as the dummy node at the head of the linked list for the next level. tail points to the current end, so even the first child just goes after tail.<br>
+After walking the level above, I set cur to dummy.next. I need to reset dummy.next to None before I start each level. Otherwise, when I reach the bottom level, dummy.next still has its value from the previous pass, so cur never becomes None and the loop over the levels never stops. I don't need to set next on the last node in the linked list. It's NULL to begin with.<br>
+The time complexity is O(n). I visit each node once, and each node except the root also gets appended to a linked list once. The only extra space is for the three variables dummy, tail, and cur, so it's O(1).</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="comment"># Definition for a  binary tree node</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TreeNode</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, x</span>):</span><br><span class="line">        <span class="variable language_">self</span>.val = x</span><br><span class="line">        <span class="variable language_">self</span>.left = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.right = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @return nothing</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">connect</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span> [ ]</span><br><span class="line">        dummy = TreeNode(-<span class="number">1</span>)</span><br><span class="line">        cur = root</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">            dummy.<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line">            tail = dummy</span><br><span class="line">            <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">                <span class="keyword">if</span> <span class="literal">None</span> != cur.left:</span><br><span class="line">                    tail.<span class="built_in">next</span> = cur.left</span><br><span class="line">                    tail = tail.<span class="built_in">next</span></span><br><span class="line">                <span class="keyword">if</span> <span class="literal">None</span> != cur.right:</span><br><span class="line">                    tail.<span class="built_in">next</span> = cur.right</span><br><span class="line">                    tail = tail.<span class="built_in">next</span></span><br><span class="line">                cur = cur.<span class="built_in">next</span></span><br><span class="line">            cur = dummy.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-populating-next-right-pointers-in-each-node-ii/">https://xnerv.wang/leetcode-populating-next-right-pointers-in-each-node-ii/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-populating-next-right-pointers-in-each-node-ii/">https://xnerv.wang/en/leetcode-populating-next-right-pointers-in-each-node-ii/</a></p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 116. Populating Next Right Pointers in Each Node</title>
+    <title>[LeetCode with Python] 116. Populating Next Right Pointers in Each Node</title>
     <url>/en/leetcode-populating-next-right-pointers-in-each-node/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/populating-next-right-pointers-in-each-node/">https://leetcode.com/problems/populating-next-right-pointers-in-each-node/</a><br>
-题目类型：Tree, Depth-first SearchTwo Pointers<br>
-难度评价：Medium<br>
-类似题目：<a href="/leetcode-populating-next-right-pointers-in-each-node-ii/">(H) Populating Next Right Pointers in Each II Node</a>, (M) Binary Tree Right Side View</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/populating-next-right-pointers-in-each-node/">https://leetcode.com/problems/populating-next-right-pointers-in-each-node/</a><br>
+Topics: Tree, Depth-first SearchTwo Pointers<br>
+Difficulty: Medium<br>
+Similar problems: <a href="/leetcode-populating-next-right-pointers-in-each-node-ii/">(H) Populating Next Right Pointers in Each II Node</a>, (M) Binary Tree Right Side View</p>
 <blockquote>
 <p>Given a binary tree</p>
 <pre><code>    struct TreeLinkNode {
@@ -5536,18 +5536,18 @@ Given the following perfect binary tree,</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>题目保证是满二叉树（所有叶子在同一层，每个父结点都有左右两个孩子），而且要求只能用常量额外空间。用层次遍历（参考<a href="/leetcode-binary-tree-level-order-traversal/">Binary Tree Level Order Traversal</a>这道题的代码）把每一层的结点存进列表，再串上next指针，结果是对的，但列表里要放一整层的结点，最底层的结点差不多占了一半，额外空间是O(n)。<br>
-连第k+1层的时候，第k层的next已经在上一轮连好了。从最左边的结点（代码里的level_head）开始顺着next往右，就能访问到第k层的所有结点。<br>
-对第k层的每个结点cur，cur.left.next = cur.right，把同一个父结点的两个孩子连起来；cur.next不为空时，cur.right.next = cur.next.left，这样相邻两个父结点之间的那一对孩子也连上了。<br>
-一层走完，level_head下移到level_head.left，也就是下一层最左边的结点，直到level_head没有左孩子（叶子层）为止。根结点和每一层最右边结点的next不用管，它们本来就是NULL。<br>
-时间复杂度是O(n)，额外空间只有level_head和cur两个指针，是O(1)。<br>
-这道题的衍生版本<a href="/leetcode-populating-next-right-pointers-in-each-node-ii/">Populating Next Right Pointers in Each Node II</a>里的树可以是任意结构，结点可能缺孩子，代码不能直接拿过去用，那道题的做法看那篇。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>The problem guarantees a perfect binary tree (all leaves are on the same level, and every parent has both a left and a right child) and allows only constant extra space. A level-order traversal (see the code for <a href="/leetcode-binary-tree-level-order-traversal/">Binary Tree Level Order Traversal</a>) gives the right result if you store the nodes at each level in a list and then link them with next pointers. But the list has to hold a whole level, and the bottom level has about half the nodes, so the extra space is O(n).<br>
+When it's time to link the nodes at level k+1, the next pointers at level k are already set from the previous pass. Start at the leftmost node (level_head in the code) and follow next to the right to visit every node at level k.<br>
+For each node cur at level k, use cur.left.next = cur.right to link its two children; if cur.next isn't null, cur.right.next = cur.next.left makes the right child point to the next parent's left child.<br>
+After each level, move level_head down to level_head.left, the leftmost node at the next level. Stop when level_head has no left child (the leaf level). There's no need to touch the next pointers on the root or the rightmost node at each level. They're already NULL.<br>
+The time complexity is O(n), and the only extra space is for the two pointers level_head and cur, which is O(1).<br>
+In the follow-up problem <a href="/leetcode-populating-next-right-pointers-in-each-node-ii/">Populating Next Right Pointers in Each Node II</a>, the tree can have any shape and nodes can be missing children, so you can't use this code as is. See that post for how to solve it.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="comment"># Definition for a  binary tree node</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TreeNode</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, x</span>):</span><br><span class="line">        <span class="variable language_">self</span>.val = x</span><br><span class="line">        <span class="variable language_">self</span>.left = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.right = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @return nothing</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">connect</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span> [ ]</span><br><span class="line">        level_head = root</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != level_head.left:</span><br><span class="line">            cur = level_head</span><br><span class="line">            <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">                cur.left.<span class="built_in">next</span> = cur.right</span><br><span class="line">                <span class="keyword">if</span> <span class="literal">None</span> != cur.<span class="built_in">next</span>:</span><br><span class="line">                    cur.right.<span class="built_in">next</span> = cur.<span class="built_in">next</span>.left</span><br><span class="line">                cur = cur.<span class="built_in">next</span></span><br><span class="line">            level_head = level_head.left</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-populating-next-right-pointers-in-each-node/">https://xnerv.wang/leetcode-populating-next-right-pointers-in-each-node/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-populating-next-right-pointers-in-each-node/">https://xnerv.wang/en/leetcode-populating-next-right-pointers-in-each-node/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -5748,13 +5748,13 @@ But there may be negative numbers, so we can't prune a branch just because the p
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 124. Binary Tree Maximum Path Sum</title>
+    <title>[LeetCode with Python] 124. Binary Tree Maximum Path Sum</title>
     <url>/en/leetcode-binary-tree-maximum-path-sum/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/binary-tree-maximum-path-sum/">https://leetcode.com/problems/binary-tree-maximum-path-sum/</a><br>
-题目类型：Tree, Depth-first Search<br>
-难度评价：Hard<br>
-类似题目：<a href="/leetcode-path-sum/">(M) Path Sum</a>, <a href="/leetcode-sum-root-to-leaf-numbers/">(M) Sum Root to Leaf Numbers</a></p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/binary-tree-maximum-path-sum/">https://leetcode.com/problems/binary-tree-maximum-path-sum/</a><br>
+Topics: Tree, Depth-first Search<br>
+Difficulty: Hard<br>
+Similar problems: <a href="/leetcode-path-sum/">(M) Path Sum</a>, <a href="/leetcode-sum-root-to-leaf-numbers/">(M) Sum Root to Leaf Numbers</a></p>
 <blockquote>
 <p>Given a binary tree, find the maximum path sum.</p>
 <p>For this problem, a path is defined as any sequence of nodes from some starting node to any node in the tree along the parent-child connections. The path does not need to go through the root.</p>
@@ -5768,16 +5768,16 @@ Given the below binary tree,</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>本是比较简单的一道二叉树递归算法题目，也花了一些时间。主要还是在题意的理解中，本题要求的“最大路径和”，不一定经过了root，起点和终点可以是同一个点（即整个路径只有一个点）。<br>
-注意用一个类成员变量max来记录搜索过程中出现过的最大路径和，最后需要返回的就是这个max值。<br>
-此外还有一点容易搞错，当一棵子树计算完退栈时，向上一层返回的应该是该子树左路径、右路径中的最大值，而不是该子树中的“最大路径和”，因为从父节点搜索进入该子树时，只能选择其左分支或者右分治进入。<br>
-最后需要注意的一点是，这道题目并没有说节点的值是正数或者自然数，考虑到leetcode一贯的尿性，最好认为负数也是会出现的。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>This is a pretty simple binary tree recursion problem, but it still took me a while. Most of that time went into figuring out what the problem meant. The path that gives the &quot;maximum path sum&quot; doesn't have to go through root, and it can start and end at the same node (so the whole path is just one node).<br>
+Remember to use a class member variable max to track the largest path sum seen during the search and return it at the end.<br>
+When I finish processing a subtree and go back up one level, it's easy to return the subtree's &quot;maximum path sum&quot; by mistake when I should return the larger of its left and right path sums. That's because a path entering the subtree from its parent can follow only one branch, left or right.<br>
+Finally, keep in mind that the problem doesn't say the node values are positive or natural numbers. Knowing what leetcode is usually like, I'd assume negative numbers can show up too.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.<span class="built_in">max</span> = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">doMaxPathSum</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line">        left_sum = <span class="variable language_">self</span>.doMaxPathSum(root.left)</span><br><span class="line">        right_sum = <span class="variable language_">self</span>.doMaxPathSum(root.right)</span><br><span class="line">        max_left_sum = <span class="built_in">max</span>(left_sum, <span class="number">0</span>)</span><br><span class="line">        max_right_sum = <span class="built_in">max</span>(right_sum, <span class="number">0</span>)</span><br><span class="line">        cur_max = max_left_sum + max_right_sum + root.val</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == <span class="variable language_">self</span>.<span class="built_in">max</span> <span class="keyword">or</span> cur_max &gt; <span class="variable language_">self</span>.<span class="built_in">max</span>:</span><br><span class="line">            <span class="variable language_">self</span>.<span class="built_in">max</span> = cur_max</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">max</span>(max_left_sum + root.val, max_right_sum + root.val)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">maxPathSum</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="variable language_">self</span>.<span class="built_in">max</span> = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.doMaxPathSum(root)</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.<span class="built_in">max</span></span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-binary-tree-maximum-path-sum/">https://xnerv.wang/leetcode-binary-tree-maximum-path-sum/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-binary-tree-maximum-path-sum/">https://xnerv.wang/en/leetcode-binary-tree-maximum-path-sum/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -7445,13 +7445,13 @@ Difficulty: Easy</p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 136. Single Number</title>
+    <title>[LeetCode with Python] 136. Single Number</title>
     <url>/en/leetcode-single-number/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/single-number/">https://leetcode.com/problems/single-number/</a><br>
-题目类型：Hash Table, Bit Manipulation<br>
-难度评价：Medium<br>
-类似题目：<a href="/leetcode-single-number-ii/">(M) Single Number II</a>, (M) Single Number III, (M) Missing Number, (H) Find the Duplicate Number</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/single-number/">https://leetcode.com/problems/single-number/</a><br>
+Topics: Hash Table, Bit Manipulation<br>
+Difficulty: Medium<br>
+Similar problems: <a href="/leetcode-single-number-ii/">(M) Single Number II</a>, (M) Single Number III, (M) Missing Number, (H) Find the Duplicate Number</p>
 <blockquote>
 <p>Given an array of integers, every element appears <em>twice</em> except for one. Find that single one.</p>
 <p><strong>Note:</strong><br>
@@ -7459,14 +7459,14 @@ Your algorithm should have a linear runtime complexity. Could you implement it w
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>编程之美上好像也出现过类似的题目。关键是异或操作（异或支持交换律），知道的人立马能做出来，不知道的人想破脑袋也想不出这个方法。当然用hashmap/map之类的把所有元素插一遍也能找出这个只出现过一次的元素，但是想必面试官不会很开心。位操作还是有很多技巧的，还需要继续深入学习。<br>
-此外还可以参考<a href="/leetcode-single-number-ii/">Single Number II</a>。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>I think there was a similar problem in Beauty of Programming too. The trick is XOR (XOR is commutative). If you know that, you can solve it right away. If you don't, you can rack your brain and still not come up with it. Of course, you could also insert all the elements into a hashmap/map or something similar in one pass and find the one that appears only once, but I imagine the interviewer wouldn't be too happy. There are plenty of tricks to bit manipulation, and I still have a lot to learn.<br>
+See also <a href="/leetcode-single-number-ii/">Single Number II</a>.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param A, a list of integer</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">singleNumber</span>(<span class="params">self, A</span>):</span><br><span class="line">        len_A = <span class="built_in">len</span>(A)</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == len_A:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line">        <span class="keyword">elif</span> <span class="number">1</span> == len_A:</span><br><span class="line">            <span class="keyword">return</span> A[<span class="number">0</span>]</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            result = A[<span class="number">0</span>]</span><br><span class="line">            <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, len_A):</span><br><span class="line">                result ^= A[i]</span><br><span class="line">        <span class="keyword">return</span> result</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-single-number/">https://xnerv.wang/leetcode-single-number/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-single-number/">https://xnerv.wang/en/leetcode-single-number/</a></p>
 ]]></content>
   </entry>
   <entry>
