@@ -4102,32 +4102,32 @@ A solution set is:<br>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 149. Max Points on a Line</title>
+    <title>[LeetCode with Python] 149. Max Points on a Line</title>
     <url>/en/leetcode-max-points-on-a-line/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/max-points-on-a-line/">https://leetcode.com/problems/max-points-on-a-line/</a><br>
-题目类型：Hash Table, Math<br>
-难度评价：Hard</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/max-points-on-a-line/">https://leetcode.com/problems/max-points-on-a-line/</a><br>
+Topics: Hash Table, Math<br>
+Difficulty: Hard</p>
 <p>Given <em>n</em> points on a 2D plane, find the maximum number of points that lie on the same straight line.</p>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
 <blockquote>
-<p>这道题比较容易陷入一种思维定势。也就是，大家中学里都学过A，B，C三点共线的判断方法，即判断AB和BC的斜率相等。那么就每次选出两个点，然后去遍历其他点，看是否与这两个点共线，最后找出共线最多的点数。这个算法的时间复杂度是O(n<sup>3</sup>)。这种每次选三个点的做法，会造成大量的重复比较。从时间复杂度上来看，应该还有其它更好的方法。<br>
-更好的方法也就是，每次只挑出一个点，然后遍历其他点，计算与该点形成的斜率，然后统计到相应的map（字典）中，这样复杂度就降低到了O(n<sup>2</sup>)，因为Python的字典是用Hash表实现，所以理想情况下可以看成插入和查找的时间复杂度为O(1)。<br>
-另外，对于选定点A，另外两个共线点B和C是出现在A在同一侧（左侧或右侧），还是出现在不同侧，BA和BC的斜率都是相等的，结合笛卡尔坐标系可以看出这一点。<br>
-但是需要特别注意两种特殊点：</p>
+<p>It's easy to get stuck on a familiar approach to this problem. In high school, we all learned to test whether A, B, and C are collinear by checking whether AB and BC have the same slope. So we pick two points at a time and loop over the other points to see which ones are collinear with those two. Then we take the largest count. The time complexity is O(n<sup>3</sup>). Picking three points at a time means we repeat a lot of comparisons. Given that cubic running time, there should be a better way.<br>
+Instead, we pick just one point at a time and loop over the other points. For each one, we calculate the slope of the line through it and the chosen point, then update the count for that slope in a map (a dictionary). This brings the time complexity down to O(n<sup>2</sup>) because Python uses a hash table for its dictionaries, so under ideal conditions we can treat insertion and lookup as O(1) operations.<br>
+Also, given a point A and two other points B and C collinear with it, the slopes of BA and BC are equal whether B and C are on the same side of A (left or right) or on opposite sides. You can see this in the Cartesian coordinate system.<br>
+There are two kinds of points to watch out for:</p>
 <ol>
-<li>与当前考察点重合。这类点可以算入到任何其它斜率的直线上。如A点和B点形成30度斜率，C点和A点重合，那么30度斜率直线上至少就有A，B，C三个点。</li>
-<li>与当前考察点垂直。因为这种情况斜率无穷大，dx分母为0，不能进行计算斜率的除法操作，因此要单独计数。</li>
+<li>Points that coincide with the current point. These count toward any line through that point, whatever its slope. For example, if the line through A and B has a 30-degree slope and C coincides with A, then at least three points lie on that line: A, B, and C.</li>
+<li>Points on a vertical line through the current point. The slope is infinite in this case. The denominator dx is 0, so we can't divide to calculate the slope and have to keep a separate count.</li>
 </ol>
-<p>还有一点要小心，字典的键不能直接用浮点斜率float(dy) / dx：坐标很大的时候，有些不同的斜率会被舍入成同一个浮点数，比如(0,0)、(94911151,94911150)、(94911152,94911151)这三个点不共线，可是(0,0)到另外两点的斜率换成浮点数都是0.9999999894638303，按浮点斜率算就会得到3。题目里的坐标都是整数，我就先用最大公约数把dy和dx约分，dx为负时把dy、dx一起取反，再用整数对(dy, dx)当字典的键，这样斜率和键就一一对应了。求最大公约数用的是辗转相除，循环次数是坐标差的对数级，所以总时间是O(n<sup>2</sup> log C)，C是坐标差的最大绝对值。不过坐标范围不大的话，当成O(n<sup>2</sup>)就行。</p>
+<p>We also can't use the floating-point slope float(dy) / dx directly as a dictionary key. When the coordinates are large, different slopes can round to the same floating-point number. For example, the three points (0,0), (94911151,94911150), and (94911152,94911151) aren't collinear, but the slopes from (0,0) to the other two points both round to 0.9999999894638303, so counting by floating-point slope gives 3. The coordinates in this problem are all integers, so I first divide dy and dx by their greatest common divisor. If dx is negative, I negate both dy and dx. Then I use the integer pair (dy, dx) as the dictionary key, so slopes and keys correspond one to one. I use the Euclidean algorithm to find the greatest common divisor. Its loop count grows logarithmically with the coordinate differences, so the total time is O(n<sup>2</sup> log C), where C is the largest absolute coordinate difference. If the coordinate range is small, though, it's fine to treat it as O(n<sup>2</sup>).</p>
 </blockquote>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param a, b, non-negative integers, not both zero</span></span><br><span class="line">    <span class="comment"># @return their greatest common divisor</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">gcd</span>(<span class="params">self, a, b</span>):</span><br><span class="line">        <span class="keyword">while</span> <span class="number">0</span> != b:</span><br><span class="line">            a, b = b, a % b</span><br><span class="line">        <span class="keyword">return</span> a</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param points, a list of Points</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">maxPoints</span>(<span class="params">self, points</span>):</span><br><span class="line">        len_points = <span class="built_in">len</span>(points)</span><br><span class="line">        <span class="keyword">if</span> len_points &lt;= <span class="number">1</span>:</span><br><span class="line">            <span class="keyword">return</span> len_points</span><br><span class="line">        max_count = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> index1 <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_points):</span><br><span class="line">            p1 = points[index1]</span><br><span class="line">            gradients = &#123;&#125;</span><br><span class="line">            infinite_count = <span class="number">0</span></span><br><span class="line">            duplicate_count = <span class="number">0</span></span><br><span class="line">            <span class="keyword">for</span> index2 <span class="keyword">in</span> <span class="built_in">range</span>(index1, len_points):</span><br><span class="line">                p2 = points[index2]</span><br><span class="line">                dx = p2.x - p1.x</span><br><span class="line">                dy = p2.y - p1.y</span><br><span class="line">                <span class="keyword">if</span> <span class="number">0</span> == dx <span class="keyword">and</span> <span class="number">0</span> == dy:</span><br><span class="line">                    duplicate_count += <span class="number">1</span></span><br><span class="line">                <span class="keyword">if</span> <span class="number">0</span> == dx:</span><br><span class="line">                    infinite_count += <span class="number">1</span></span><br><span class="line">                <span class="keyword">else</span>:</span><br><span class="line">                    <span class="comment"># take care: a float slope may round two different slopes to</span></span><br><span class="line">                    <span class="comment"># the same value, so use the reduced pair (dy, dx) with dx &gt; 0</span></span><br><span class="line">                    d = <span class="variable language_">self</span>.gcd(<span class="built_in">abs</span>(dy), <span class="built_in">abs</span>(dx))</span><br><span class="line">                    dy, dx = dy // d, dx // d</span><br><span class="line">                    <span class="keyword">if</span> dx &lt; <span class="number">0</span>:</span><br><span class="line">                        dx, dy = -dx, -dy</span><br><span class="line">                    g = (dy, dx)</span><br><span class="line">                    gradients[g] = (gradients[g] + <span class="number">1</span> <span class="keyword">if</span> gradients.has_key(g) <span class="keyword">else</span> <span class="number">1</span>)</span><br><span class="line">            <span class="keyword">if</span> infinite_count &gt; max_count:</span><br><span class="line">                max_count = infinite_count</span><br><span class="line">            <span class="keyword">for</span> k, v <span class="keyword">in</span> gradients.items():</span><br><span class="line">                v += duplicate_count</span><br><span class="line">                <span class="keyword">if</span> v &gt; max_count:</span><br><span class="line">                    max_count = v</span><br><span class="line">        <span class="keyword">return</span> max_count</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-max-points-on-a-line/">https://xnerv.wang/leetcode-max-points-on-a-line/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-max-points-on-a-line/">https://xnerv.wang/en/leetcode-max-points-on-a-line/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4772,13 +4772,13 @@ text-indent: 2em; /*首行缩进*/
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 47. Permutations II</title>
+    <title>[LeetCode with Python] 47. Permutations II</title>
     <url>/en/leetcode-permutations-ii/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/permutations-ii/">https://leetcode.com/problems/permutations-ii/</a><br>
-题目类型：Backtracking<br>
-难度评价：Medium<br>
-类似题目：(M) Next Permutation, <a href="/leetcode-permutations/">(M) Permutations</a>, (M) Palindrome Permutation II</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/permutations-ii/">https://leetcode.com/problems/permutations-ii/</a><br>
+Topics: Backtracking<br>
+Difficulty: Medium<br>
+Similar problems: (M) Next Permutation, <a href="/leetcode-permutations/">(M) Permutations</a>, (M) Palindrome Permutation II</p>
 <blockquote>
 <p>Given a collection of numbers that might contain duplicates, return all possible unique permutations.</p>
 <p>For example,<br>
@@ -4787,13 +4787,13 @@ text-indent: 2em; /*首行缩进*/
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>与Permutations在处理上的唯一区别是，对于重复元素，不去尝试调换，而是直接skip，避免出现重复的排列。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>The only difference from Permutations is that I skip duplicate elements without trying to swap them, to avoid duplicate permutations.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">doPermuteUnique</span>(<span class="params">self, num_list</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="number">1</span> == <span class="built_in">len</span>(num_list):</span><br><span class="line">            <span class="keyword">return</span> [ num_list ]</span><br><span class="line">        res_list = [ ]</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, <span class="built_in">len</span>(num_list)):</span><br><span class="line">            <span class="keyword">if</span> i &gt; <span class="number">0</span> <span class="keyword">and</span> num_list[<span class="number">0</span>] == num_list[i]:</span><br><span class="line">                <span class="keyword">continue</span></span><br><span class="line">            num_list[<span class="number">0</span>], num_list[i] = num_list[i], num_list[<span class="number">0</span>]</span><br><span class="line">            sub_res_list = <span class="variable language_">self</span>.doPermuteUnique(num_list[<span class="number">1</span>:])</span><br><span class="line">            list_head = [ num_list[<span class="number">0</span>] ]</span><br><span class="line">            new_list = [ list_head + <span class="built_in">list</span> <span class="keyword">for</span> <span class="built_in">list</span> <span class="keyword">in</span> sub_res_list]</span><br><span class="line">            res_list.extend(new_list)</span><br><span class="line">        <span class="keyword">return</span> res_list</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param num, a list of integer</span></span><br><span class="line">    <span class="comment"># @return a list of lists of integers</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">permuteUnique</span>(<span class="params">self, num</span>):</span><br><span class="line">        num.sort()</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.doPermuteUnique(num)</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-permutations-ii/">https://xnerv.wang/leetcode-permutations-ii/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-permutations-ii/">https://xnerv.wang/en/leetcode-permutations-ii/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -4856,13 +4856,13 @@ I work my way from counts[1] to counts[n]. Each entry uses only entries with sma
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 1. Two Sum</title>
+    <title>[LeetCode with Python] 1. Two Sum</title>
     <url>/en/leetcode-two-sum/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/two-sum/">https://leetcode.com/problems/two-sum/</a><br>
-题目类型：Array, Hash Table<br>
-难度评价：Medium<br>
-类似题目：(M) 3Sum, (M) 4Sum, (M) Two Sum II - Input array is sorted, (E) Two Sum III - Data structure design</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/two-sum/">https://leetcode.com/problems/two-sum/</a><br>
+Topics: Array, Hash Table<br>
+Difficulty: Medium<br>
+Similar problems: (M) 3Sum, (M) 4Sum, (M) Two Sum II - Input array is sorted, (E) Two Sum III - Data structure design</p>
 <blockquote>
 <p>Given an array of integers, find two numbers such that they add up to a specific target number.</p>
 <p>The function twoSum should return indices of the two numbers such that they add up to the target, where index1 must be less than index2. Please note that your returned answers (both index1 and index2) are not zero-based.</p>
@@ -4872,31 +4872,31 @@ I work my way from counts[1] to counts[n]. Each entry uses only entries with sma
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>给定一个数列（注意不一定有序），和一个指定的数值target。从这个数列中找出两个数相加刚好等于target，要求给出这两个数的下标（注意数列下标是从1而不是从0开始）。<br>
-首先将数列排序。由于最后要得求的是两个数的原有下标，而不是两个数本身，因此要用一个新的对象Item来封装原有数列元素，并记录该元素的原有下标。排序是针对数列元素本身数值的，分别用一个index1指针和一个index2指针指向排序后的数列的首位，如果指向的两个数相加的和等于target，则搜索结束；如果和小于target，则由于index2此时指向的已经是数组中的最大数了，因此只能令index1向右移动一次；如果和大于target，则由于此时index1已经指向数组中的最小数了，因此只能令index2向左移动一次。用一个循环重复上述过程，直到和等于target宣告搜索成功，或者index1&gt;=index2宣告搜索失败。<br>
-空间复杂度O(n)，因为构造了一个新的Item序列。时间复杂度方面，如果假设Python的sort算法是用的快速排序的话，那排序的时间复杂度为O(n*logn)，搜索过程的时间复杂度为O(n)，因此总的时间复杂度为O(n*logn)。<br>
-注意给的数列也许长度为0，这样无论target是多少都是搜索失败。而且题目中给的example明显是是在误导人，不仔细看误以为数列原本就有序。此外，数列下标是从1而不是从0开始的。<br>
-但是这种算法的前提要先进行一次排序，看起来总是有点不舒服，是不是有更好的算法呢？</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Given an array (which isn't necessarily sorted) and a value target, find two numbers in the array that add up to exactly target. Return their indices (the array indices start at 1, not 0).<br>
+First, sort the array. Since we need the original indices of the two numbers, not the numbers themselves, wrap each element in a new Item object that also stores its original index. Sort by the elements' values, then use two pointers: set index1 to the first element of the sorted array and index2 to the last. If the two numbers they point to add up to target, the search is over. If the sum is less than target, index2 already points to the largest number in the array, so the only option is to move index1 one step to the right. When the sum exceeds target, the only possible move is to shift index2 one step to the left because index1 already points to the smallest number in the array. Repeat this in a loop until the sum equals target and the search succeeds, or index1&gt;=index2 and the search fails.<br>
+The space complexity is O(n) because we build a new sequence of Item objects. As for time complexity, if we assume Python's sort uses quicksort, sorting takes O(n*logn) time and the search takes O(n), so the total time complexity is O(n*logn).<br>
+The input array might have length 0, in which case the search fails no matter what target is. The example in the problem is misleading: if you're not paying attention, you might think the input array is already sorted. Also, the array indices start at 1, not 0.<br>
+Still, it bothers me a bit that this algorithm has to sort the array first. Is there a better algorithm?</p>
 <!--
-1. 哈希表可以将时间复杂度降低到O(n)，另外好像编程之美中有这道题目？
-2. 更新后的题目下标是从0开始，并且限定有且只有一个答案。
+1. A hash table can bring the time complexity down to O(n). I think this problem is in Beauty of Programming too?
+2. In the updated problem, the indices start at 0, and there must be exactly one answer.
 -->
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">Item</span>:</span><br><span class="line">        <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, value, index</span>):</span><br><span class="line">            <span class="variable language_">self</span>.value = value</span><br><span class="line">            <span class="variable language_">self</span>.index = index</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @return a tuple, (index1, index2)</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">twoSum</span>(<span class="params">self, num, target</span>):</span><br><span class="line">        len_num = <span class="built_in">len</span>(num)</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == len_num:</span><br><span class="line">            <span class="keyword">return</span> (-<span class="number">1</span>, -<span class="number">1</span>)</span><br><span class="line"></span><br><span class="line">        items = [Solution.Item(value, <span class="number">0</span>) <span class="keyword">for</span> value <span class="keyword">in</span> num]</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_num):</span><br><span class="line">            items[i].index = i + <span class="number">1</span></span><br><span class="line">        items.sort(<span class="keyword">lambda</span> x, y: cmp(x.value, y.value))</span><br><span class="line">        index1 = <span class="number">0</span></span><br><span class="line">        index2 = len_num - <span class="number">1</span></span><br><span class="line">        is_find = <span class="literal">False</span></span><br><span class="line">        <span class="keyword">while</span> index1 &lt; index2:</span><br><span class="line">            total = items[index1].value + items[index2].value</span><br><span class="line">            <span class="keyword">if</span> total &lt; target:</span><br><span class="line">                index1 += <span class="number">1</span></span><br><span class="line">            <span class="keyword">elif</span> total &gt; target:</span><br><span class="line">                index2 -= <span class="number">1</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                is_find = <span class="literal">True</span></span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line">        (index1, index2) = (index1, index2) <span class="keyword">if</span> items[index1].index &lt;= items[index2].index <span class="keyword">else</span> (index2, index1)</span><br><span class="line">        <span class="keyword">return</span> (items[index1].index, items[index2].index) <span class="keyword">if</span> is_find <span class="keyword">else</span> (-<span class="number">1</span>, -<span class="number">1</span>)</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-two-sum/">https://xnerv.wang/leetcode-two-sum/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-two-sum/">https://xnerv.wang/en/leetcode-two-sum/</a></p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 42. Trapping Rain Water</title>
+    <title>[LeetCode with Python] 42. Trapping Rain Water</title>
     <url>/en/leetcode-trapping-rain-water/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/trapping-rain-water/">https://leetcode.com/problems/trapping-rain-water/</a><br>
-题目类型：Array, Stack, Two Pointers<br>
-难度评价：Hard<br>
-类似题目：<a href="/leetcode-container-with-most-water/">(M) Container With Most Water</a>, (M) Product of Array Except Self</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/trapping-rain-water/">https://leetcode.com/problems/trapping-rain-water/</a><br>
+Topics: Array, Stack, Two Pointers<br>
+Difficulty: Hard<br>
+Similar problems: <a href="/leetcode-container-with-most-water/">(M) Container With Most Water</a>, (M) Product of Array Except Self</p>
 <blockquote>
 <p>Given <em>n</em> non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it is able to trap after raining.</p>
 <p>For example,<br>
@@ -4906,16 +4906,16 @@ Given <code>[0,1,0,2,1,0,1,3,2,1,2,1]</code>, return <code>6</code>.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>将一个数列看成是一堆高低不一的蓄水墙，数值即这面墙的高度，求总的蓄水最大量。其实题目中的图就已经一目了然了，无需过多文字说明。<br>
-针对某一个x点，决定其蓄水量应该是该点左右两边分别出现过的最高的墙中的最小者决定的。例如，针对A=[0,1,0,2,1,0,1,3,2,1,2,1]这个例子，A[4]=1这一点，其左边出现过的最高墙是A[3]=2，其右边出现过的最高墙是A[7]=3，因此两者中的最小者就就是A[3]=2，因此A[4]的蓄水高度就是A[3]-A[4]=1，乘以底边1，即A[4]蓄水量为1。<br>
-针对每一个点去单独寻找这个最小值显然是不合理的，这样时间复杂度就是O(n*n)了。申请一个与原数组A等长的数组max_heights用来记录每个点的最大蓄水量，首先从左至右遍历一次A，记录当前遇到过的最大值，依次填入到max_heights中。然后再从右至左遍历一次A，也记录当前遇到过的最大值，与max_heights中对应位置的值进行比较，如果比max_heights中对应的值小，则替换掉max_heights中的值。通过这种方法，就能用2次时间复杂度为O(n)的遍历找出每个点的蓄水量，然后遍历max_heights，如果比A中对应的数值大的话，就累加其差值，最后得到的就是蓄水总量。也就是说，如果A中数值对max_heights中对应数值大，说明这个点无法蓄水。<br>
-空间复杂度为O(n)，时间复杂度为O(n)。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Think of the numbers in a sequence as the heights of walls that hold back water, and find the most water those walls can hold in total. The picture in the problem makes this clear at a glance, so there's no need to say much more.<br>
+At any given point x, the amount of water it holds should depend on the lower of two walls: the tallest wall to its left and the tallest wall to its right. Take A=[0,1,0,2,1,0,1,3,2,1,2,1] for example. At A[4]=1, the tallest wall to the left is A[3]=2 and the tallest wall to the right is A[7]=3. The lower of the two is A[3]=2, so the water depth at A[4] is A[3]-A[4]=1, and multiplying that by the base width of 1 gives 1 unit of water.<br>
+It doesn't make sense to look for this minimum separately for each point, since that would give us a time complexity of O(n*n). Allocate an array max_heights of the same length as the original array A to record the most water each point can hold. First go through A from left to right, keeping track of the largest value seen so far and writing it into max_heights at each point. Start at the right end of A and work back to the left with a fresh running maximum. If the running maximum from the right is smaller than the corresponding value in max_heights, write the running maximum into that position. This way, two passes with a time complexity of O(n) each give us the amount of water each point can hold. Then go through max_heights. Add up the differences wherever max_heights exceeds A at the same position to get the total amount of water held. If a value in A is greater than the corresponding value in max_heights, that point can't hold any water.<br>
+The space complexity is O(n) and the time complexity is O(n).</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param A, a list of integers</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">trap</span>(<span class="params">self, A</span>):</span><br><span class="line">        len_A = <span class="built_in">len</span>(A)</span><br><span class="line">        <span class="keyword">if</span> <span class="number">1</span> == len_A:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line">        max_heights = [<span class="number">0</span>] * len_A</span><br><span class="line">        left_max = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_A):</span><br><span class="line">            <span class="keyword">if</span> A[i] &gt; left_max:</span><br><span class="line">                left_max = A[i]</span><br><span class="line">            max_heights[i] = left_max</span><br><span class="line">        right_max = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(len_A - <span class="number">1</span>, -<span class="number">1</span>, -<span class="number">1</span>):</span><br><span class="line">            <span class="keyword">if</span> A[i] &gt; right_max:</span><br><span class="line">                right_max = A[i]</span><br><span class="line">            <span class="keyword">if</span> right_max &lt; max_heights[i]:</span><br><span class="line">                max_heights[i] = right_max</span><br><span class="line">        result = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_A):</span><br><span class="line">            <span class="keyword">if</span> max_heights[i] &gt; A[i]:</span><br><span class="line">                result += (max_heights[i] - A[i])</span><br><span class="line">        <span class="keyword">return</span> result</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-trapping-rain-water/">https://xnerv.wang/leetcode-trapping-rain-water/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-trapping-rain-water/">https://xnerv.wang/en/leetcode-trapping-rain-water/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -5145,12 +5145,12 @@ Don't try to reverse the whole number, since that can cause overflow. (Though if
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 128. Longest Consecutive Sequence</title>
+    <title>[LeetCode with Python] 128. Longest Consecutive Sequence</title>
     <url>/en/leetcode-longest-consecutive-sequence/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/longest-consecutive-sequence/">https://leetcode.com/problems/longest-consecutive-sequence/</a><br>
-题目类型：Array<br>
-难度评价：Hard</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/longest-consecutive-sequence/">https://leetcode.com/problems/longest-consecutive-sequence/</a><br>
+Topics: Array<br>
+Difficulty: Hard</p>
 <blockquote>
 <p>Given an unsorted array of integers, find the length of the longest consecutive elements sequence.</p>
 <p>For example,<br>
@@ -5160,43 +5160,43 @@ The longest consecutive elements sequence is <code>[1, 2, 3, 4]</code>. Return i
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>给定一个不一定有序的int序列，从里面找出一些能够构成一个新序列的数字，要求这些数字是连续的，并且新序列能足够长。<br>
-先对原序列排序，然后再遍历一次找最长连续序列这种做法是最直观的，时间复杂度是O(n<em>logn)+O(n)=O(n</em>log(n))，显然不满足本题要求O(n)复杂度的要求（话说原题要求的这个O(n)复杂度是仅指时间复杂度，还是同时要求时间复杂度和空间复杂度？估计是后者）。所以用一个hashmap，首先遍历原序列，以每个元素值作为key，True作为value插入到hashmap中。然后就可以遍历这个hashmap中的每个元素，试图去搜索这个元素左右连续的元素是否存在于hashmap中，从而去找出最长的连续序列。同时注意将搜索过的元素的Value置为False，避免对已经搜索过的连续序列中的元素再重复搜索。<br>
-空间复杂度O(n)。时间复杂度O(n)。由于Python中的字典就是用hash表实现的，因此这里就暂用字典代替hash表。<br>
-注意避免重复搜索同一连续序列中的其它元素。<br>
-总的来说这种算法比较难想到，排序后再遍历的算法比较直观，可能会在第一时间想到。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Given a sequence of ints that isn't necessarily sorted, find numbers in it that form a new sequence. The numbers have to be consecutive, and the new sequence should be as long as possible.<br>
+The most obvious approach is to sort the original sequence and then go through it once to find the longest consecutive sequence. The time complexity is O(n<em>logn)+O(n)=O(n</em>log(n)), so it doesn't meet the problem's O(n) requirement (by the way, does the original problem mean O(n) time complexity only, or does it require O(n) for both time complexity and space complexity? I'm guessing it's the latter). So I use a hash table. First I go through the original sequence and insert each element into the hash table with the element itself as the key and True as the value. Then I can go through each element in the hash table and search in both directions, checking whether the next consecutive number is in the hash table, to find the longest consecutive sequence. I also set the value of each element I've searched to False so I don't repeat the search for elements in a consecutive sequence I've already searched.<br>
+Space complexity is O(n). Time complexity is O(n). Python implements its dictionaries with hash tables, so for now I just use a dictionary for the hash table here.<br>
+Be careful not to repeat the search for other elements in the same consecutive sequence.<br>
+All in all, this algorithm is pretty hard to think of. Sorting and then going through the sequence is more intuitive and might be the first thing that comes to mind.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param num, a list of integer</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">longestConsecutive</span>(<span class="params">self, num</span>):</span><br><span class="line">        hashmap = &#123; &#125;</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> num:</span><br><span class="line">            hashmap[i] = <span class="literal">True</span></span><br><span class="line">        max_n = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> k, v <span class="keyword">in</span> hashmap.items():</span><br><span class="line">            <span class="keyword">if</span> <span class="keyword">not</span> v:</span><br><span class="line">                <span class="keyword">continue</span></span><br><span class="line">            left = k - <span class="number">1</span></span><br><span class="line">            right = k + <span class="number">1</span></span><br><span class="line">            <span class="keyword">while</span> hashmap.has_key(left) <span class="keyword">and</span> hashmap[left]:</span><br><span class="line">                hashmap[left] = <span class="literal">False</span></span><br><span class="line">                left -= <span class="number">1</span></span><br><span class="line">            <span class="keyword">while</span> hashmap.has_key(right) <span class="keyword">and</span> hashmap[right]:</span><br><span class="line">                hashmap[right] = <span class="literal">False</span></span><br><span class="line">                right += <span class="number">1</span></span><br><span class="line">            n = right - left - <span class="number">1</span></span><br><span class="line">            <span class="keyword">if</span> n &gt; max_n:</span><br><span class="line">                max_n = n</span><br><span class="line">        <span class="keyword">return</span> max_n</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-longest-consecutive-sequence/">https://xnerv.wang/leetcode-longest-consecutive-sequence/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-longest-consecutive-sequence/">https://xnerv.wang/en/leetcode-longest-consecutive-sequence/</a></p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 14. Longest Common Prefix</title>
+    <title>[LeetCode with Python] 14. Longest Common Prefix</title>
     <url>/en/leetcode-longest-common-prefix/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/longest-common-prefix/">https://leetcode.com/problems/longest-common-prefix/</a><br>
-题目类型：String<br>
-难度评价：Easy</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/longest-common-prefix/">https://leetcode.com/problems/longest-common-prefix/</a><br>
+Topics: String<br>
+Difficulty: Easy</p>
 <blockquote>
 <p>Write a function to find the longest common prefix string amongst an array of strings.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>很简单的题目，找一堆字符串的最长公共前缀。先找str1和str2的最长公共前缀例如str1_2，再找str1_2和str3的最长公共前缀str1_2_3……</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Pretty easy problem: find the longest common prefix of a bunch of strings. First find the longest common prefix of str1 and str2, say str1_2, then find the longest common prefix of str1_2 and str3, str1_2_3, and so on...</p>
 <!--
-从实现的角度讲，记录最长prefix的长度就行了，没必要记录prefix本身。
+In the code, it's enough to keep track of the length of the longest prefix. No need to store the prefix itself.
 
-更好的方法是找到最短的字符串长度，然后每一轮都检查所有字符串的第i个字符是否相等。
+A better way is to find the length of the shortest string, then check on each pass whether the i-th character is the same in all the strings.
 -->
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">findPrefix</span>(<span class="params">self, str1, str2</span>):</span><br><span class="line">        min_len = <span class="built_in">min</span>(<span class="built_in">len</span>(str1), <span class="built_in">len</span>(str2))</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, min_len):</span><br><span class="line">            <span class="keyword">if</span> str1[i] != str2[i]:</span><br><span class="line">                <span class="keyword">return</span> str1[<span class="number">0</span>:i]</span><br><span class="line">        <span class="keyword">return</span> str1[<span class="number">0</span>:min_len]</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @return a string</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">longestCommonPrefix</span>(<span class="params">self, strs</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == strs:</span><br><span class="line">            <span class="keyword">return</span> <span class="string">&quot;&quot;</span></span><br><span class="line">        n = <span class="built_in">len</span>(strs)</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == n:</span><br><span class="line">            <span class="keyword">return</span> <span class="string">&quot;&quot;</span></span><br><span class="line">        <span class="keyword">elif</span> <span class="number">1</span> == n:</span><br><span class="line">            <span class="keyword">return</span> strs[<span class="number">0</span>]</span><br><span class="line"></span><br><span class="line">        prefix = strs[<span class="number">0</span>]</span><br><span class="line">        <span class="keyword">for</span> <span class="built_in">str</span> <span class="keyword">in</span> strs[<span class="number">1</span>:]:</span><br><span class="line">            prefix = <span class="variable language_">self</span>.findPrefix(prefix, <span class="built_in">str</span>)</span><br><span class="line">            <span class="keyword">if</span> <span class="string">&quot;&quot;</span> == prefix:</span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line">        <span class="keyword">return</span> prefix</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-longest-common-prefix/">https://xnerv.wang/leetcode-longest-common-prefix/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-longest-common-prefix/">https://xnerv.wang/en/leetcode-longest-common-prefix/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -5259,13 +5259,13 @@ Space complexity is O(n). Time complexity is about O(n)?</p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 72. Edit Distance</title>
+    <title>[LeetCode with Python] 72. Edit Distance</title>
     <url>/en/leetcode-edit-distance/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/edit-distance/">https://leetcode.com/problems/edit-distance/</a><br>
-题目类型：Dynamic Programming, String<br>
-难度评价：Hard<br>
-类似题目：(M) One Edit Distance</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/edit-distance/">https://leetcode.com/problems/edit-distance/</a><br>
+Topics: Dynamic Programming, String<br>
+Difficulty: Hard<br>
+Similar problems: (M) One Edit Distance</p>
 <blockquote>
 <p>Given two words <em>word1</em> and <em>word2</em>, find the minimum number of steps required to convert <em>word1</em> to <em>word2</em>. (each operation is counted as 1 step.)</p>
 <p>You have the following 3 operations permitted on a word:</p>
@@ -5275,11 +5275,11 @@ c) Replace a character</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>一道传统意义上的经典的动态规划题目。注意动态规划十有八九可以优化空间复杂度，不是真的要开辟一个(m+1)<em>(n+1)的大矩阵出来。目前用的解法已经减小到了两行，还可以继续优化到一行（外加一个变量记住左上角的值），但优化不到2</em>2的小矩阵：算每一格都要用到上一行同一列的值，这一行算完之前，上一行后面那些格子都还得留着。<br>
-对于这个DP矩阵，每个方格代表当前子问题的最佳解决方案。如果每个方格记录下自身是基于如何从上一层子问题的最佳解决方案推进而来，则通过这层线索，可以从指定的一个方格，反向推演出当前最佳方案的整个构成路径。如果一个方法的最佳解决方案不只一个，则构成路径变成了一棵树。<br>
-DP矩阵的第0行和第0列一般都要特别处理。<br>
-此外，DP的题目最好能习惯于写出DP递推方程，这样可以用更简洁的公式来解释思路：</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>This is a classic dynamic programming problem. Nine times out of ten, you can improve the space complexity of a DP solution. You don't really need to allocate a whole (m+1)<em>(n+1) matrix. The solution I'm using is down to two rows. You can cut that to one row (plus a variable to hold the value from the upper left), but you can't get it down to a 2</em>2 matrix: each cell needs the value in the same column of the previous row, so until you finish the current row, you still need to keep the remaining cells of the previous row.<br>
+Each cell in this DP matrix represents an optimal solution to the current subproblem. If each cell records which smaller subproblem's optimal solution it was built from, you can start at a given cell and follow those records back to trace the full path that makes up that cell's solution. If there's more than one optimal solution, the paths form a tree.<br>
+Row 0 and column 0 of a DP matrix usually need special handling.<br>
+For DP problems, it's also worth getting into the habit of writing out the recurrence because the formulas explain the idea more concisely:</p>
 <ol>
 <li>d[0, j] = j</li>
 <li>d[i, 0] = i</li>
@@ -5287,13 +5287,13 @@ DP矩阵的第0行和第0列一般都要特别处理。<br>
 <li>d[i, j] = min(d[i-1, j - 1], d[i, j - 1], d[i-1, j]) + 1  if A[i] != B[j]</li>
 </ol>
 <!--
-真的可以继续优化到2*2小矩阵吗？（应该不可能）还是说只能将两行减少到一行？
+Can I really get it down to a 2*2 matrix? (Should be impossible.) Or can I only cut the two rows down to one?
 -->
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">minDistance</span>(<span class="params">self, word1, word2</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="string">&quot;&quot;</span> == word1 <span class="keyword">and</span> <span class="string">&quot;&quot;</span> == word2:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line">        <span class="keyword">elif</span> <span class="string">&quot;&quot;</span> == word1:</span><br><span class="line">            <span class="keyword">return</span> <span class="built_in">len</span>(word2)</span><br><span class="line">        <span class="keyword">elif</span> <span class="string">&quot;&quot;</span> == word2:</span><br><span class="line">            <span class="keyword">return</span> <span class="built_in">len</span>(word1)</span><br><span class="line">        len1 = <span class="built_in">len</span>(word1)</span><br><span class="line">        len2 = <span class="built_in">len</span>(word2)</span><br><span class="line">        arr1 = [<span class="number">0</span> <span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len1 + <span class="number">1</span>)]</span><br><span class="line">        arr2 = [<span class="number">0</span> <span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len1 + <span class="number">1</span>)]</span><br><span class="line">        arr1[<span class="number">0</span>] = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, len1 + <span class="number">1</span>):</span><br><span class="line">            arr1[y] = y</span><br><span class="line">        <span class="keyword">for</span> x <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, len2 + <span class="number">1</span>):</span><br><span class="line">            arr2[<span class="number">0</span>] = x</span><br><span class="line">            <span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, len1 + <span class="number">1</span>):</span><br><span class="line">                arr2[y] = <span class="built_in">min</span>(arr1[y - <span class="number">1</span>] + (<span class="number">0</span> <span class="keyword">if</span> (word1[y - <span class="number">1</span>] == word2[x - <span class="number">1</span>]) <span class="keyword">else</span> <span class="number">1</span>), arr1[y] + <span class="number">1</span>, arr2[y - <span class="number">1</span>] + <span class="number">1</span>)</span><br><span class="line">            tmp = arr1</span><br><span class="line">            arr1 = arr2</span><br><span class="line">            arr2 = tmp</span><br><span class="line">            <span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len1 + <span class="number">1</span>):</span><br><span class="line">                arr2[y] = <span class="number">0</span></span><br><span class="line">        <span class="keyword">return</span> arr1[len1]</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-edit-distance/">https://xnerv.wang/leetcode-edit-distance/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-edit-distance/">https://xnerv.wang/en/leetcode-edit-distance/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -5327,27 +5327,27 @@ How would we solve this if the tick marks on the X-axis weren't evenly spaced?
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 70. Climbing Stairs</title>
+    <title>[LeetCode with Python] 70. Climbing Stairs</title>
     <url>/en/leetcode-climbing-stairs/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/climbing-stairs/">https://leetcode.com/problems/climbing-stairs/</a><br>
-题目类型：Dynamic Programming<br>
-难度评价：Easy</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/climbing-stairs/">https://leetcode.com/problems/climbing-stairs/</a><br>
+Topics: Dynamic Programming<br>
+Difficulty: Easy</p>
 <blockquote>
 <p>You are climbing a stair case. It takes <em>n</em> steps to reach to the top.</p>
 <p>Each time you can either climb 1 or 2 steps. In how many distinct ways can you climb to the top?</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>如果按照从右至左的逆序递归求解，其实就相当于搜索算法了，会造成子搜索过程的重复计算。搜索算法一般都可以用动态规划来替代，因此这里就用1D动态规划。<br>
-f(x)的求解，用归纳法进行推导。如果n=1，则f(1)=1；如果n=2，可以走2个1步，也可以走1个2步，则f(2)=2；如果n=3，如果一开始走1步，则有f(2)种走法，如果一开始走2步，则有f(1)种走法；如果n=4，如果一开始走1步，则右f(3)种走法，如果一开始有2步，则有f(2)种走法。由此可以推导出一个公式：f(x)=f(x-1)+f(x-2)，可以用数学归纳法进行证明。<br>
-然后可以发现，由于f(x)的求解只依赖于f(x-1)和f(x-2)，因此可以将空间复杂度缩小到int[3]。于是你就会进一步发现，这其实就是一个裴波拉契数列问题。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>If I use recursion to work backward from right to left, it's the same as doing a search, and I end up repeating parts of the search. Dynamic programming can usually take the place of search, so I use 1D dynamic programming here.<br>
+I use induction to work out f(x). If n=1, then f(1)=1. If n=2, I can take two steps of 1 stair each or one step of 2 stairs, so f(2)=2. If n=3, starting with 1 stair leaves f(2) ways to go, and starting with 2 stairs leaves f(1) ways. If n=4, starting with 1 stair leaves f(3) ways to go, and starting with 2 stairs leaves f(2) ways. This gives the formula f(x)=f(x-1)+f(x-2), which can be proved by mathematical induction.<br>
+Then you can see that since f(x) only depends on f(x-1) and f(x-2), you can reduce the space complexity to int[3]. And then you realize this is just a Fibonacci sequence problem.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param n, an integer</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">climbStairs</span>(<span class="params">self, n</span>):</span><br><span class="line">        <span class="keyword">if</span> n &lt;= <span class="number">1</span>:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">1</span></span><br><span class="line">        arr = [<span class="number">1</span>, <span class="number">1</span>, <span class="number">0</span>]</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">2</span>, n + <span class="number">1</span>):</span><br><span class="line">            arr[<span class="number">2</span>] = arr[<span class="number">0</span>] + arr[<span class="number">1</span>]</span><br><span class="line">            arr[<span class="number">0</span>], arr[<span class="number">1</span>] = arr[<span class="number">1</span>], arr[<span class="number">2</span>]</span><br><span class="line">        <span class="keyword">return</span> arr[<span class="number">2</span>]</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-climbing-stairs/">https://xnerv.wang/leetcode-climbing-stairs/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-climbing-stairs/">https://xnerv.wang/en/leetcode-climbing-stairs/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -5418,12 +5418,12 @@ Given binary tree <code>{3,9,20,#,#,15,7}</code>,</p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 19. Remove Nth Node From End of List</title>
+    <title>[LeetCode with Python] 19. Remove Nth Node From End of List</title>
     <url>/en/leetcode-remove-nth-node-from-end-of-list/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">https://leetcode.com/problems/remove-nth-node-from-end-of-list/</a><br>
-题目类型：Linked List, Two Pointers<br>
-难度评价：Easy</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">https://leetcode.com/problems/remove-nth-node-from-end-of-list/</a><br>
+Topics: Linked List, Two Pointers<br>
+Difficulty: Easy</p>
 <blockquote>
 <p>Given a linked list, remove the <em>n</em><sup>th</sup> node from the end of list and return its head.</p>
 <p>For example,</p>
@@ -5437,14 +5437,14 @@ Try to do this in one pass.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>常见的快慢指针题目。快指针领先慢指针n步，这样当快指针到达尾部时，慢指针正好指向需要删除的节点的父结点。<br>
-注意由于要删除的结点可能刚好是head节点，这种情况与其特殊处理，不如加一个“伪head”，这也是类似的链表类题目的通用做法。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Problems like this commonly use fast and slow pointers. The fast pointer stays n steps ahead of the slow one, so when it reaches the end, the other points to the node just before the one we need to remove.<br>
+The node to delete might be head itself. It's easier to add a &quot;dummy head&quot; than to handle that case separately. The same trick is common in similar linked list problems.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @return a ListNode</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">removeNthFromEnd</span>(<span class="params">self, head, n</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == head:</span><br><span class="line">            <span class="keyword">return</span> head</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == head.<span class="built_in">next</span>:</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">None</span></span><br><span class="line">        new_head = ListNode(-<span class="number">1</span>)</span><br><span class="line">        new_head.<span class="built_in">next</span> = head</span><br><span class="line">        fast = new_head</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, n):</span><br><span class="line">            <span class="keyword">if</span> <span class="literal">None</span> != fast.<span class="built_in">next</span>:</span><br><span class="line">                fast = fast.<span class="built_in">next</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                <span class="keyword">return</span> head</span><br><span class="line">        slow = new_head</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != fast.<span class="built_in">next</span>:</span><br><span class="line">            fast = fast.<span class="built_in">next</span></span><br><span class="line">            slow = slow.<span class="built_in">next</span></span><br><span class="line">        slow.<span class="built_in">next</span> = slow.<span class="built_in">next</span>.<span class="built_in">next</span></span><br><span class="line">        <span class="keyword">return</span> new_head.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-remove-nth-node-from-end-of-list/">https://xnerv.wang/leetcode-remove-nth-node-from-end-of-list/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-remove-nth-node-from-end-of-list/">https://xnerv.wang/en/leetcode-remove-nth-node-from-end-of-list/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -5675,13 +5675,13 @@ Similar problems: (M) Multiply Strings, <a href="/leetcode-add-binary/">(E) Add 
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 113. Path Sum II</title>
+    <title>[LeetCode with Python] 113. Path Sum II</title>
     <url>/en/leetcode-path-sum-ii/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/path-sum-ii/">https://leetcode.com/problems/path-sum-ii/</a><br>
-题目类型：Tree, Depth-first Search<br>
-难度评价：Medium<br>
-类似题目：<a href="/leetcode-path-sum/">(E) Path Sum</a>, (E) Binary Tree Paths</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/path-sum-ii/">https://leetcode.com/problems/path-sum-ii/</a><br>
+Topics: Tree, Depth-first Search<br>
+Difficulty: Medium<br>
+Similar problems: <a href="/leetcode-path-sum/">(E) Path Sum</a>, (E) Binary Tree Paths</p>
 <blockquote>
 <p>Given a binary tree and a sum, find all root-to-leaf paths where each path's sum equals the given sum.</p>
 <p>For example:<br>
@@ -5703,13 +5703,13 @@ Given the below binary tree and <code>sum = 22</code>,</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>和Path Sum差不多，不过要记录一下所有可行解。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>It's pretty much the same as Path Sum, except we need to keep track of all the valid paths.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.paths = [ ]</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">doPathSum</span>(<span class="params">self, root, total, <span class="built_in">sum</span>, path</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root.left <span class="keyword">and</span> <span class="literal">None</span> == root.right:</span><br><span class="line">            path.append(root.val)</span><br><span class="line">            result = (<span class="built_in">sum</span> == (total + root.val))</span><br><span class="line">            <span class="keyword">if</span> <span class="literal">True</span> == result:</span><br><span class="line">                <span class="variable language_">self</span>.paths.append(path)</span><br><span class="line"></span><br><span class="line">        left= <span class="literal">False</span></span><br><span class="line">        right = <span class="literal">False</span></span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> != root.left:</span><br><span class="line">            new_path = path[:]</span><br><span class="line">            new_path.append(root.val)</span><br><span class="line">            left = <span class="variable language_">self</span>.doPathSum(root.left, total + root.val, <span class="built_in">sum</span>, new_path)</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> != root.right:</span><br><span class="line">            new_path = path[:]</span><br><span class="line">            new_path.append(root.val)</span><br><span class="line">            right = <span class="variable language_">self</span>.doPathSum(root.right, total + root.val, <span class="built_in">sum</span>, new_path)</span><br><span class="line">        <span class="keyword">return</span> left <span class="keyword">or</span> right</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @param sum, an integer</span></span><br><span class="line">    <span class="comment"># @return a list of lists of integers</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">pathSum</span>(<span class="params">self, root, <span class="built_in">sum</span></span>):</span><br><span class="line">        <span class="comment"># The same Solution object may be called more than once.</span></span><br><span class="line">        <span class="variable language_">self</span>.paths = [ ]</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span> [ ] <span class="comment">###</span></span><br><span class="line">        result = <span class="variable language_">self</span>.doPathSum(root, <span class="number">0</span>, <span class="built_in">sum</span>, [ ])</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.paths</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-path-sum-ii/">https://xnerv.wang/leetcode-path-sum-ii/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-path-sum-ii/">https://xnerv.wang/en/leetcode-path-sum-ii/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -6666,12 +6666,12 @@ text-indent: 2em; /*first-line indent*/
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 134. Gas Station</title>
+    <title>[LeetCode with Python] 134. Gas Station</title>
     <url>/en/leetcode-gas-station/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/gas-station/">https://leetcode.com/problems/gas-station/</a><br>
-题目类型：Greedy<br>
-难度评价：Medium</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/gas-station/">https://leetcode.com/problems/gas-station/</a><br>
+Topics: Greedy<br>
+Difficulty: Medium</p>
 <blockquote>
 <p>There are <em>N</em> gas stations along a circular route, where the amount of gas at station <em>i</em> is <code>gas[i]</code>.</p>
 <p>You have a car with an unlimited gas tank and it costs <code>cost[i]</code> of gas to travel from station <em>i</em> to its next station (<em>i</em>+1). You begin the journey with an empty tank at one of the gas stations.</p>
@@ -6681,29 +6681,29 @@ The solution is guaranteed to be unique.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>基本解题思路是：先计算出一个“结余”数组，即当前车辆剩余油量，加上每一站可以补充的油量，减去从该站出发到下一站的消耗量，即每一站的“结余量”。一条合法的路线，当车辆处于中间的每一个点上，“结余量”都不能小于0。<br>
-不过有两种方法可以减小计算量，使得时间复杂度为O(n)，而不是暴力搜索时的O(n*n)。</p>
-<p>一是假设当从A点出发，到D点时如果结余量小于0，则下一次的起点直接设置为D（其实应该可以设置为D的下一点E，这里为了程序逻辑处理简单就设为了D）。理由如下：A到C的累加和都&gt;=0，而D应该是一个绝对值比这个累加和都大的负数，因此导致D点的结余量为负。<br>
-如果这时不把新的起点设置为D，而是设置为B，毫无疑问A&gt;=0（否则在A点时就结余量为负了），既然A+B+C的结余量都不够D点消耗，则B+C更加不够D点消耗了。<br>
-如果此时新的起点设置为C，首先毫无疑问A+B&gt;=0，否则A+B的结余量就不够C点消耗。既然A+B+C的结余量都不够D点消耗，则C点的结余量就更不够D点消耗了。<br>
-……<br>
-这可以看作：一条合法（或局部合法）的线路，其前缀之和总是一个非负数。如果当前点没有足够结余量可以通过，那去除任意长度的一个前缀，将更加不可能通过。</p>
-<p>二是可以保存前缀之和中的最小值。因为题中线路是一个环形，而程序中是一个线性数组。当从数组中的某一点出发，到达数组尾部后，又要绕回数组头部，直到回到出发点。从一中已经可以保证尾部任何一个元素不会被重复在两次累加计算中出现，那么头部应该也可以这样避免被重复计算。用一个变量保存头部前缀的累加计算过程中出现过的最小和，则在某次累加计算过程中，只要尾部元素的总和结余量仍足够头部前缀最小和消耗，就说明这条线路是合法的（没问题？）。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>The basic idea is to first work out an array of &quot;balances&quot;. At each station, take the gas left in the tank, add the gas you can pick up there, and subtract the gas it takes to reach the next station. That's the &quot;balance&quot; at that station. On a valid route, the balance can't drop below 0 at any point along the way.<br>
+There are two ways to cut down on the work and bring the time complexity down to O(n) from O(n*n) for brute-force search.</p>
+<p>First, suppose you start at A and the balance drops below 0 at D. Set the next starting point to D (I think you could set it to E, the point after D, but I used D to keep the code simple). Here's why: the running sums from A through C are all &gt;=0, and D must be a negative number whose absolute value is greater than the sum so far. That's what makes the balance at D negative.<br>
+Suppose you set the new starting point to B instead of D. We know A&gt;=0 (otherwise the balance would already be negative at A). Since the balance A+B+C isn't enough to cover the cost at D, B+C has even less to cover it.<br>
+Suppose you set the new starting point to C. We know A+B&gt;=0, since otherwise the balance A+B wouldn't be enough to cover the cost at C. Since the balance A+B+C isn't enough to cover the cost at D, the balance at C has even less to cover it.<br>
+...<br>
+You can think of it this way: every prefix sum of a valid (or locally valid) route is nonnegative. If there isn't enough gas left to get past the current point, you still can't get past it after dropping a prefix of any length.</p>
+<p>Second, you can keep track of the smallest prefix sum. The route in the problem is a loop, but the code uses a linear array. When you start somewhere in the array and reach the end, you have to wrap around to the beginning and keep going until you're back where you started. The first trick already guarantees that no element at the end of the array gets counted in two separate sums. It should be possible to avoid counting the elements at the beginning twice, too. Use a variable to store the smallest running sum seen while adding up the elements at the beginning. Then, on any pass, if the total balance from the elements at the end is still enough to cover the cost of that smallest prefix sum at the beginning, the route is valid (no problem?).</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param gas, a list of integers</span></span><br><span class="line">    <span class="comment"># @param cost, a list of integers</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">canCompleteCircuit</span>(<span class="params">self, gas, cost</span>):</span><br><span class="line">        len_remain = <span class="built_in">len</span>(gas)</span><br><span class="line">        remain = [x <span class="keyword">for</span> x <span class="keyword">in</span> gas]</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_remain):</span><br><span class="line">            remain[i] -= cost[i]</span><br><span class="line">        total = <span class="number">0</span></span><br><span class="line">        start = <span class="number">0</span></span><br><span class="line">        prefix_min = <span class="number">0</span></span><br><span class="line">        prefix_tot = <span class="number">0</span></span><br><span class="line">        is_find = <span class="literal">False</span></span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_remain):</span><br><span class="line">            prefix_tot += remain[i]</span><br><span class="line">            <span class="keyword">if</span> prefix_tot &lt; prefix_min:</span><br><span class="line">                prefix_min = prefix_tot</span><br><span class="line">            total += remain[i]</span><br><span class="line">            <span class="keyword">if</span> total &lt; <span class="number">0</span>:</span><br><span class="line">                start = i + <span class="number">1</span></span><br><span class="line">                total = <span class="number">0</span></span><br><span class="line">                <span class="keyword">continue</span></span><br><span class="line">            <span class="keyword">elif</span> len_remain - <span class="number">1</span> == i <span class="keyword">and</span> total + prefix_min &gt;= <span class="number">0</span>:</span><br><span class="line">                is_find = <span class="literal">True</span></span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line">        <span class="keyword">return</span> start <span class="keyword">if</span> is_find <span class="keyword">else</span> -<span class="number">1</span></span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-gas-station/">https://xnerv.wang/leetcode-gas-station/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-gas-station/">https://xnerv.wang/en/leetcode-gas-station/</a></p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 97. Interleaving String</title>
+    <title>[LeetCode with Python] 97. Interleaving String</title>
     <url>/en/leetcode-interleaving-string/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/interleaving-string/">https://leetcode.com/problems/interleaving-string/</a><br>
-题目类型：Dynamic Programming, String<br>
-难度评价：Hard</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/interleaving-string/">https://leetcode.com/problems/interleaving-string/</a><br>
+Topics: Dynamic Programming, String<br>
+Difficulty: Hard</p>
 <blockquote>
 <p>Given <em>s1</em>, <em>s2</em>, <em>s3</em>, find whether <em>s3</em> is formed by the interleaving of <em>s1</em> and <em>s2</em>.</p>
 <p>For example,<br>
@@ -6715,13 +6715,13 @@ When <em>s3</em> = <code>&quot;aadbbbaccc&quot;</code>, return false.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>比较常规的一道字符串DP问题。注意检查传入参数，可以加速某些极端case的检测速度。此外还可以用两个row代替一个完整的二维矩阵，节约空间消耗。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>A pretty standard dynamic programming problem on strings. Checking the input parameters can help catch some edge cases faster. I use two rows instead of a full 2D matrix to save space.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @return a boolean</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">isInterleave</span>(<span class="params">self, s1, s2, s3</span>):</span><br><span class="line">        len1 = <span class="built_in">len</span>(s1)</span><br><span class="line">        len2 = <span class="built_in">len</span>(s2)</span><br><span class="line">        len3 = <span class="built_in">len</span>(s3)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> len1 + len2 != len3:</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">False</span></span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == len1:</span><br><span class="line">            <span class="keyword">return</span> s2 == s3</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == len2:</span><br><span class="line">            <span class="keyword">return</span> s1 == s3</span><br><span class="line"></span><br><span class="line">        row1 = [<span class="literal">False</span> <span class="keyword">for</span> col <span class="keyword">in</span> <span class="built_in">range</span>(len2 + <span class="number">1</span>)]</span><br><span class="line">        row1[<span class="number">0</span>] = <span class="literal">True</span></span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, len2 + <span class="number">1</span>):</span><br><span class="line">            row1[i] = ( row1[i - <span class="number">1</span>] <span class="keyword">and</span> (s2[i - <span class="number">1</span>] == s3[i - <span class="number">1</span>]))</span><br><span class="line"></span><br><span class="line">        row2 = [<span class="literal">False</span> <span class="keyword">for</span> col <span class="keyword">in</span> <span class="built_in">range</span>(len2 + <span class="number">1</span>)]</span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> m <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, len1 + <span class="number">1</span>):</span><br><span class="line">            row2[<span class="number">0</span>] = (row1[<span class="number">0</span>] <span class="keyword">and</span> (s1[m - <span class="number">1</span>] == s3[m - <span class="number">1</span>]))</span><br><span class="line">            <span class="keyword">for</span> n <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, len2 + <span class="number">1</span>):</span><br><span class="line">                k = m + n - <span class="number">1</span></span><br><span class="line">                <span class="comment"># why and ? because [m, n] maybe come from up or left, one of the two is the right source.</span></span><br><span class="line">                row2[n] = (s1[m - <span class="number">1</span>] == s3[k] <span class="keyword">and</span> row1[n]) <span class="keyword">or</span> (s2[n - <span class="number">1</span>] == s3[k] <span class="keyword">and</span> row2[n - <span class="number">1</span>])</span><br><span class="line">            row1, row2 = row2, row1</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> row1[len2]</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-interleaving-string/">https://xnerv.wang/leetcode-interleaving-string/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-interleaving-string/">https://xnerv.wang/en/leetcode-interleaving-string/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -6870,12 +6870,12 @@ But judging by the examples in the problem statement, the division it asks for i
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 58. Length of Last Word</title>
+    <title>[LeetCode with Python] 58. Length of Last Word</title>
     <url>/en/leetcode-length-of-last-word/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/length-of-last-word/">https://leetcode.com/problems/length-of-last-word/</a><br>
-题目类型：String<br>
-难度评价：Easy</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/length-of-last-word/">https://leetcode.com/problems/length-of-last-word/</a><br>
+Topics: String<br>
+Difficulty: Easy</p>
 <blockquote>
 <p>Given a string <em>s</em> consists of upper/lower-case alphabets and empty space characters <code>' '</code>, return the length of last word in the string.</p>
 <p>If the last word does not exist, return 0.</p>
@@ -6886,13 +6886,13 @@ return <code>5</code>.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>计算一句话中最后一个单词的长度。这道题很简单，但陷阱就在于要注意处理好一些异常或边界情形，如空串，最后一个单词后面还有空白等等。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Find the length of the last word in a sentence. It's easy to solve once you watch out for edge cases like an empty string or trailing whitespace after the last word.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param s, a string</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">lengthOfLastWord</span>(<span class="params">self, s</span>):</span><br><span class="line"></span><br><span class="line">        len_s = <span class="built_in">len</span>(s)</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == len_s:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line"></span><br><span class="line">        index = len_s - <span class="number">1</span></span><br><span class="line">        <span class="keyword">while</span> index &gt;= <span class="number">0</span> <span class="keyword">and</span> <span class="string">&#x27; &#x27;</span> == s[index]:</span><br><span class="line">            index -= <span class="number">1</span></span><br><span class="line">        len_last_word = <span class="number">0</span></span><br><span class="line">        <span class="keyword">while</span> index &gt;= <span class="number">0</span> <span class="keyword">and</span> <span class="string">&#x27; &#x27;</span> != s[index]:</span><br><span class="line">            len_last_word += <span class="number">1</span></span><br><span class="line">            index -= <span class="number">1</span></span><br><span class="line">        <span class="keyword">return</span> len_last_word</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-length-of-last-word/">https://xnerv.wang/leetcode-length-of-last-word/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-length-of-last-word/">https://xnerv.wang/en/leetcode-length-of-last-word/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -6929,13 +6929,13 @@ return <code>5</code>.</p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 56. Merge Intervals</title>
+    <title>[LeetCode with Python] 56. Merge Intervals</title>
     <url>/en/leetcode-merge-intervals/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/merge-intervals/">https://leetcode.com/problems/merge-intervals/</a><br>
-题目类型：Array, Sort<br>
-难度评价：Hard<br>
-类似题目：<a href="/leetcode-insert-interval/">(H) Insert Interval</a>, (E) Meeting Rooms, (M) Meeting Rooms II</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/merge-intervals/">https://leetcode.com/problems/merge-intervals/</a><br>
+Topics: Array, Sort<br>
+Difficulty: Hard<br>
+Similar problems: <a href="/leetcode-insert-interval/">(H) Insert Interval</a>, (E) Meeting Rooms, (M) Meeting Rooms II</p>
 <blockquote>
 <p>Given a collection of intervals, merge all overlapping intervals.</p>
 <p>For example,<br>
@@ -6944,37 +6944,37 @@ return <code>[1,6],[8,10],[15,18]</code>.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>合并相连的区间。基本思路是，<strong>首先按起点start对所有区间排序</strong>，然后通过一次遍历来合并相连的区间。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Merge overlapping intervals. The basic idea is to <strong>first sort all the intervals by their starting point, start</strong>, then merge overlapping intervals in one pass.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Interval</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, s=<span class="number">0</span>, e=<span class="number">0</span></span>):</span><br><span class="line">        <span class="variable language_">self</span>.start = s</span><br><span class="line">        <span class="variable language_">self</span>.end = e</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param intervals, a list of Interval</span></span><br><span class="line">    <span class="comment"># @return a list of Interval</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">merge</span>(<span class="params">self, intervals</span>):</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">len</span>(intervals) &lt;= <span class="number">1</span>:</span><br><span class="line">            <span class="keyword">return</span> intervals</span><br><span class="line"></span><br><span class="line">        intervals.sort(<span class="keyword">lambda</span> x, y: cmp(x.start, y.start))</span><br><span class="line">        new_intervals = [ ]</span><br><span class="line">        last_interval = intervals[<span class="number">0</span>]</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, <span class="built_in">len</span>(intervals)):</span><br><span class="line">            <span class="keyword">if</span> intervals[i].start &gt;= last_interval.start <span class="keyword">and</span> intervals[i].start &lt;= last_interval.end:</span><br><span class="line">                <span class="keyword">if</span> intervals[i].end &gt;= last_interval.start <span class="keyword">and</span> intervals[i].end &lt;= last_interval.end:</span><br><span class="line">                    <span class="keyword">pass</span></span><br><span class="line">                <span class="keyword">else</span>:</span><br><span class="line">                    last_interval.end = intervals[i].end</span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                new_intervals.append(last_interval)</span><br><span class="line">                last_interval = intervals[i]</span><br><span class="line">        new_intervals.append(last_interval)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> new_intervals</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-merge-intervals/">https://xnerv.wang/leetcode-merge-intervals/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-merge-intervals/">https://xnerv.wang/en/leetcode-merge-intervals/</a></p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 111. Minimum Depth of Binary Tree</title>
+    <title>[LeetCode with Python] 111. Minimum Depth of Binary Tree</title>
     <url>/en/leetcode-minimum-depth-of-binary-tree/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/minimum-depth-of-binary-tree/">https://leetcode.com/problems/minimum-depth-of-binary-tree/</a><br>
-题目类型：Tree, Depth-first Search, Breadth-first Search<br>
-难度评价：Easy<br>
-类似题目：<a href="/leetcode-binary-tree-level-order-traversal/">(E) Binary Tree Level Order Traversal</a>, (E) Meeting Rooms, <a href="/leetcode-maximum-depth-of-binary-tree/">(E) Maximum Depth of Binary Tree</a></p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/minimum-depth-of-binary-tree/">https://leetcode.com/problems/minimum-depth-of-binary-tree/</a><br>
+Topics: Tree, Depth-first Search, Breadth-first Search<br>
+Difficulty: Easy<br>
+Similar problems: <a href="/leetcode-binary-tree-level-order-traversal/">(E) Binary Tree Level Order Traversal</a>, (E) Meeting Rooms, <a href="/leetcode-maximum-depth-of-binary-tree/">(E) Maximum Depth of Binary Tree</a></p>
 <blockquote>
 <p>Given a binary tree, find its minimum depth.</p>
 <p>The minimum depth is the number of nodes along the shortest path from the root node down to the nearest leaf node.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>计算二叉树的最小深度。好像还有另外一道题是计算二叉树的最大深度，其实解法都类似，递归加回溯。<br>
-但是要注意一点的是，如果一个node的左子树高度是2，右子树高度是0，则说明node是没有右节点的，此时node为root的子树的最小高度<strong>应该是2+1=3，而不应该是0+1=1</strong>。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Find the minimum depth of a binary tree. I think there's another problem that asks for the maximum depth of a binary tree. The solutions are pretty similar: recursion with backtracking.<br>
+One thing to watch out for: if a node's left subtree has height 2 and its right subtree has height 0, that means the node has no right child. The minimum height of the subtree rooted at that node <strong>should be 2+1=3, not 0+1=1</strong>.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">recurMinDepth</span>(<span class="params">self, root, depth</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line">        <span class="keyword">elif</span> <span class="literal">None</span> == root.left <span class="keyword">and</span> <span class="literal">None</span> == root.right:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">1</span></span><br><span class="line"></span><br><span class="line">        left_depth = (<span class="variable language_">self</span>.recurMinDepth(root.left, depth) <span class="keyword">if</span> <span class="literal">None</span> != root.left <span class="keyword">else</span> <span class="number">0</span>)</span><br><span class="line">        right_depth = (<span class="variable language_">self</span>.recurMinDepth(root.right, depth) <span class="keyword">if</span> <span class="literal">None</span> != root.right <span class="keyword">else</span> <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        <span class="comment"># warn: a node just have a child, a node have two child, their height calculation method are different.</span></span><br><span class="line">        <span class="keyword">if</span> left_depth &gt; <span class="number">0</span> <span class="keyword">and</span> right_depth &gt; <span class="number">0</span>:</span><br><span class="line">            <span class="keyword">return</span> <span class="built_in">min</span>(left_depth, right_depth) + <span class="number">1</span>;</span><br><span class="line">        <span class="keyword">elif</span> left_depth &gt; <span class="number">0</span>:</span><br><span class="line">            <span class="keyword">return</span> left_depth + <span class="number">1</span></span><br><span class="line">        <span class="keyword">else</span>:       <span class="comment"># right_depth &gt; 0, or (left_depth == 0 and right_depth == 0)</span></span><br><span class="line">            <span class="keyword">return</span> right_depth + <span class="number">1</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">minDepth</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.recurMinDepth(root, <span class="number">0</span>)</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-minimum-depth-of-binary-tree/">https://xnerv.wang/leetcode-minimum-depth-of-binary-tree/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-minimum-depth-of-binary-tree/">https://xnerv.wang/en/leetcode-minimum-depth-of-binary-tree/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -7125,25 +7125,25 @@ Given binary tree <code>{1,#,2,3}</code>,</p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 147. Insertion Sort List</title>
+    <title>[LeetCode with Python] 147. Insertion Sort List</title>
     <url>/en/leetcode-insertion-sort-list/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/insertion-sort-list/">https://leetcode.com/problems/insertion-sort-list/</a><br>
-题目类型：Linked List, Sort<br>
-难度评价：Medium<br>
-类似题目：<a href="/leetcode-sort-list/">(M) Sort List</a></p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/insertion-sort-list/">https://leetcode.com/problems/insertion-sort-list/</a><br>
+Topics: Linked List, Sort<br>
+Difficulty: Medium<br>
+Similar problems: <a href="/leetcode-sort-list/">(M) Sort List</a></p>
 <blockquote>
 <p>Sort a linked list using insertion sort.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>链表的插入排序。先是看到网上有人用C++写的解法，生成一个新的链表，每次都将下一个结点插入到这个新链表中，于是用Python仿写之，然超时。后来改成不再生成新链表，而是直接在原链表上原地排序，并且加入了一个判断条件，避免当需要排序的链表已经有序时再做过多无用功（因为前一次超时的原因就是判题系统给了一个超长的已有序链表-_-）。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Insertion sort on a linked list. I first saw someone's C++ solution online. It creates a new linked list and inserts the next node into it each time. I tried the same thing in Python, but it timed out. Later I changed it to sort the original linked list in place without creating a new one. I also added a check to avoid doing a lot of unnecessary work when the list is already sorted (because the first version timed out when the judge gave it a really long linked list that was already sorted -_-).</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param head, a ListNode</span></span><br><span class="line">    <span class="comment"># @return a ListNode</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">insertionSortList</span>(<span class="params">self, head</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == head <span class="keyword">or</span> <span class="literal">None</span> == head.<span class="built_in">next</span>:</span><br><span class="line">            <span class="keyword">return</span> head</span><br><span class="line"></span><br><span class="line">        new_head = ListNode(<span class="number">0</span>)</span><br><span class="line">        new_head.<span class="built_in">next</span> = head</span><br><span class="line"></span><br><span class="line">        last = new_head.<span class="built_in">next</span></span><br><span class="line">        cur = new_head.<span class="built_in">next</span>.<span class="built_in">next</span></span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">            <span class="keyword">if</span> cur.val &gt;= last.val:</span><br><span class="line">                last = cur</span><br><span class="line">                cur = cur.<span class="built_in">next</span></span><br><span class="line">                <span class="keyword">continue</span></span><br><span class="line">            ins = new_head</span><br><span class="line">            <span class="keyword">while</span> <span class="literal">None</span> != ins.<span class="built_in">next</span> <span class="keyword">and</span> ins.<span class="built_in">next</span>.val &lt;= cur.val: <span class="comment"># stable sort</span></span><br><span class="line">                ins = ins.<span class="built_in">next</span></span><br><span class="line">            last.<span class="built_in">next</span>, cur.<span class="built_in">next</span>, ins.<span class="built_in">next</span>, cur = cur.<span class="built_in">next</span>, ins.<span class="built_in">next</span>, cur, cur.<span class="built_in">next</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> new_head.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-insertion-sort-list/">https://xnerv.wang/leetcode-insertion-sort-list/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-insertion-sort-list/">https://xnerv.wang/en/leetcode-insertion-sort-list/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -7200,13 +7200,13 @@ Picture an irregular waveform. Starting at some point on the x-axis, sum is the 
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 88. Merge Sorted Array</title>
+    <title>[LeetCode with Python] 88. Merge Sorted Array</title>
     <url>/en/leetcode-merge-sorted-array/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/merge-sorted-array/">https://leetcode.com/problems/merge-sorted-array/</a><br>
-题目类型：Array, Two Pointers<br>
-难度评价：Easy<br>
-类似题目：<a href="/leetcode-merge-two-sorted-lists/">(E) Merge Two Sorted Lists</a></p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/merge-sorted-array/">https://leetcode.com/problems/merge-sorted-array/</a><br>
+Topics: Array, Two Pointers<br>
+Difficulty: Easy<br>
+Similar problems: <a href="/leetcode-merge-two-sorted-lists/">(E) Merge Two Sorted Lists</a></p>
 <blockquote>
 <p>Given two sorted integer arrays <em>nums1</em> and <em>nums2</em>, merge <em>nums2</em> into <em>nums1</em> as one sorted array.</p>
 <p><strong>Note:</strong><br>
@@ -7214,13 +7214,13 @@ You may assume that <em>nums1</em> has enough space (size that is &gt; greater o
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>将一个有序数组B合并到另一个有序数组A。这题如果从数组头开始合并，则每一次都要整体移动数组A后面的元素，显然不是理想的方法。一种巧妙的做法是<strong>从两个数组尾部开始合并，这样就避免了大面积的数组元素移动</strong>。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Merge a sorted array B into another sorted array A. If we start the merge at the front, we have to shift all the remaining elements of A each time, so that's not ideal. We can be clever here and <strong>start the merge at the ends of both arrays so we don't have to shift large blocks of elements</strong>.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param A  a list of integers</span></span><br><span class="line">    <span class="comment"># @param m  an integer, length of A</span></span><br><span class="line">    <span class="comment"># @param B  a list of integers</span></span><br><span class="line">    <span class="comment"># @param n  an integer, length of B</span></span><br><span class="line">    <span class="comment"># @return nothing</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">merge</span>(<span class="params">self, A, m, B, n</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == n:</span><br><span class="line">            <span class="keyword">return</span> A</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == m:</span><br><span class="line">            <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, n):</span><br><span class="line">                A[i] = B[i]</span><br><span class="line">            <span class="keyword">return</span> A</span><br><span class="line"></span><br><span class="line">        index = m + n - <span class="number">1</span></span><br><span class="line">        indexA = m - <span class="number">1</span></span><br><span class="line">        indexB = n - <span class="number">1</span></span><br><span class="line">        <span class="keyword">while</span> indexA &gt;= <span class="number">0</span> <span class="keyword">and</span> indexB &gt;= <span class="number">0</span>:</span><br><span class="line">            <span class="keyword">if</span> A[indexA] &gt;= B[indexB]:</span><br><span class="line">                A[index] = A[indexA]</span><br><span class="line">                index -= <span class="number">1</span></span><br><span class="line">                indexA -= <span class="number">1</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                A[index] = B[indexB]</span><br><span class="line">                index -= <span class="number">1</span></span><br><span class="line">                indexB -= <span class="number">1</span></span><br><span class="line">        <span class="keyword">if</span> indexA &gt;= <span class="number">0</span>:</span><br><span class="line">            <span class="keyword">pass</span></span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, indexB + <span class="number">1</span>):</span><br><span class="line">                A[i] = B[i]</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-merge-sorted-array/">https://xnerv.wang/leetcode-merge-sorted-array/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-merge-sorted-array/">https://xnerv.wang/en/leetcode-merge-sorted-array/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -7327,12 +7327,12 @@ Given input array <em>nums</em> = <code>[1,1,2]</code>,</p>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 83. Remove Duplicates from Sorted List</title>
+    <title>[LeetCode with Python] 83. Remove Duplicates from Sorted List</title>
     <url>/en/leetcode-remove-duplicates-from-sorted-list/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/remove-duplicates-from-sorted-list/">https://leetcode.com/problems/remove-duplicates-from-sorted-list/</a><br>
-题目类型：Linked List<br>
-难度评价：Easy</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/remove-duplicates-from-sorted-list/">https://leetcode.com/problems/remove-duplicates-from-sorted-list/</a><br>
+Topics: Linked List<br>
+Difficulty: Easy</p>
 <blockquote>
 <p>Given a sorted linked list, delete all duplicates such that each element appear only <em>once</em>.</p>
 <p>For example,<br>
@@ -7341,13 +7341,13 @@ Given <code>1-&gt;1-&gt;2-&gt;3-&gt;3</code>, return <code>1-&gt;2-&gt;3</code>.
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>有序链表的去重，注意及时检查一些引用是否为None。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Removing duplicates from a sorted linked list. Some references need to be checked for None before use.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param head, a ListNode</span></span><br><span class="line">    <span class="comment"># @return a ListNode</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">deleteDuplicates</span>(<span class="params">self, head</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == head <span class="keyword">or</span> <span class="literal">None</span> == head.<span class="built_in">next</span>:</span><br><span class="line">            <span class="keyword">return</span> head</span><br><span class="line"></span><br><span class="line">        cur = head</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">            <span class="keyword">if</span> <span class="literal">None</span> != cur.<span class="built_in">next</span> <span class="keyword">and</span> cur.val == cur.<span class="built_in">next</span>.val:</span><br><span class="line">                cur.<span class="built_in">next</span> = cur.<span class="built_in">next</span>.<span class="built_in">next</span></span><br><span class="line">                <span class="keyword">continue</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                cur = cur.<span class="built_in">next</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> head</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-remove-duplicates-from-sorted-list/">https://xnerv.wang/leetcode-remove-duplicates-from-sorted-list/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-remove-duplicates-from-sorted-list/">https://xnerv.wang/en/leetcode-remove-duplicates-from-sorted-list/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -7422,25 +7422,25 @@ Reduce them to a single space in the reversed string.</li>
 ]]></content>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 100. Same Tree</title>
+    <title>[LeetCode with Python] 100. Same Tree</title>
     <url>/en/leetcode-same-tree/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/same-tree/">https://leetcode.com/problems/same-tree/</a><br>
-题目类型：Tree, Depth-first Search<br>
-难度评价：Easy</p>
+    <content><![CDATA[<h2 id="Problem"><a class="header-anchor" href="#Problem"></a>Problem</h2>
+<p>Problem page: <a href="https://leetcode.com/problems/same-tree/">https://leetcode.com/problems/same-tree/</a><br>
+Topics: Tree, Depth-first Search<br>
+Difficulty: Easy</p>
 <blockquote>
 <p>Given two binary trees, write a function to check if they are equal or not.</p>
 <p>Two binary trees are considered equal if they are structurally identical and the nodes have the same value.</p>
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>判断两个二叉树是否相等。常见的二叉树递归回溯算法。</p>
+<h2 id="Analysis"><a class="header-anchor" href="#Analysis"></a>Analysis</h2>
+<p>Check whether two binary trees are equal. Recursive backtracking is a common approach here.</p>
 <hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<h2 id="Code"><a class="header-anchor" href="#Code"></a>Code</h2>
 <figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param p, a tree node</span></span><br><span class="line">    <span class="comment"># @param q, a tree node</span></span><br><span class="line">    <span class="comment"># @return a boolean</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">isSameTree</span>(<span class="params">self, p, q</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == p <span class="keyword">and</span> <span class="literal">None</span> == q:</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">True</span></span><br><span class="line">        <span class="keyword">elif</span> (<span class="literal">None</span> == p <span class="keyword">and</span> <span class="literal">None</span> != q) <span class="keyword">or</span> (<span class="literal">None</span> != p <span class="keyword">and</span> <span class="literal">None</span> == q):</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">False</span></span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="keyword">return</span> p.val == q.val <span class="keyword">and</span> <span class="variable language_">self</span>.isSameTree(p.left, q.left) <span class="keyword">and</span> <span class="variable language_">self</span>.isSameTree(p.right, q.right)</span><br></pre></td></tr></table></figure>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-same-tree/">https://xnerv.wang/leetcode-same-tree/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/leetcode-same-tree/">https://xnerv.wang/en/leetcode-same-tree/</a></p>
 ]]></content>
   </entry>
   <entry>
