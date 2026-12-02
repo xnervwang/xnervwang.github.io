@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【LeetCode with Python】 39. Combination Sum | XNERV JOURNAL</title>
+<meta name="description" content="題目 原題頁面：https://leetcode.com/problems/combination-sum/ 題目型別：Array, Backtracking 難度評價：Medium 類似題目：(M) Letter Combinations of a Phone Number, (M) Combin…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-TW","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/leetcode-combination-sum/","zh-TW":"/zh-tw/leetcode-combination-sum/","en":"/en/leetcode-combination-sum/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/zh-tw/leetcode-combination-sum/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/leetcode-combination-sum/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/leetcode-combination-sum/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/leetcode-combination-sum/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【LeetCode with Python】 39. Combination Sum">
+<meta property="og:description" content="題目 原題頁面：https://leetcode.com/problems/combination-sum/ 題目型別：Array, Backtracking 難度評價：Medium 類似題目：(M) Letter Combinations of a Phone Number, (M) Combin…">
+<meta property="og:url" content="https://xnerv.wang/zh-tw/leetcode-combination-sum/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2014-09-21T17:30:00-07:00">
+<meta property="article:tag" content="Medium Problems">
+<meta property="article:tag" content="Array">
+<meta property="article:tag" content="Backtracking">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="語言"><a href="/leetcode-combination-sum/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="zh-Hant" title="繁體中文" aria-current="true">繁</span><span class="sep" aria-hidden="true">/</span><a href="/en/leetcode-combination-sum/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/zh-tw/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/zh-tw/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/zh-tw/">首頁</a>
+    <a href="/zh-tw/tech/" class="active">技術</a>
+    <a href="/zh-tw/life/">生活</a>
+    <a href="/zh-tw/essays/">隨筆</a>
+    <a href="/zh-tw/acg/">ACG</a>
+    <a href="/zh-tw/tags/">標籤</a>
+    <a href="/zh-tw/archives/">彙整</a>
+    <a href="/zh-tw/about/">關於</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜尋" title="搜尋">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><a href="/zh-tw/categories/LeetCode/">LeetCode</a><span class="sep" aria-hidden="true">·</span>No. 115</p>
+  <h1 class="post-title">【LeetCode with Python】 39. Combination Sum</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2014-09-21T17:30:00-07:00">2014 年 9 月 21 日 17:30:00</time><span>約 3 分鐘</span><span>437 字</span><span>279 個單字</span></p>
+    <ul class="post-info-tags" aria-label="標籤">
+      <li><a href="/zh-tw/tags/Medium-Problems/">Medium Problems</a></li>
+      <li><a href="/zh-tw/tags/Array/">Array</a></li>
+      <li><a href="/zh-tw/tags/Backtracking/">Backtracking</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目錄</summary>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%98%E7%9B%AE"><span class="toc-text">題目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90"><span class="toc-text">分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81"><span class="toc-text">程式碼</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="题目"><a class="header-anchor" href="#题目"></a>題目</h2>
+<p>原題頁面：<a href="https://leetcode.com/problems/combination-sum/">https://leetcode.com/problems/combination-sum/</a><br>
+題目型別：Array, Backtracking<br>
+難度評價：Medium<br>
+類似題目：<a href="/zh-tw/leetcode-letter-combinations-of-a-phone-number/">(M) Letter Combinations of a Phone Number</a>, <a href="/zh-tw/leetcode-combination-sum-ii/">(M) Combination Sum II</a>, <a href="/zh-tw/leetcode-combinations/">(M) Combinations</a>, (M) Combination Sum III, (M) Factor Combinations</p>
+<blockquote>
+<p>Given a set of candidate numbers (<em><strong>C</strong></em>) and a target number (<em><strong>T</strong></em>), find all unique combinations in <em><strong>C</strong></em> where the candidate numbers sums to <em><strong>T</strong></em>.</p>
+<p>The <strong>same</strong> repeated number may be chosen from <em><strong>C</strong></em> unlimited number of times.</p>
+<p><strong>Note:</strong></p>
+<ol>
+<li>All numbers (including target) will be positive integers.</li>
+<li>Elements in a combination (<em>a</em><sub>1</sub>, <em>a</em><sub>2</sub>, … , <em>a</em><sub>k</sub>) must be in non-descending order. (ie, <em>a</em><sub>1</sub> ≤ <em>a</em><sub>2</sub> ≤ … ≤ <em>a</em><sub>k</sub>).</li>
+<li>The solution set must not contain duplicate combinations.</li>
+</ol>
+<p>For example, given candidate set <code>2,3,6,7</code> and target <code>7</code>,</p>
+<p>A solution set is:<br>
+<code>[7]</code><br>
+<code>[2, 2, 3]</code></p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<p>比較經典的遞歸回溯和組合問題。每個元素可以被使用多次，注意引數傳入的set可能不是有序的，為確保萬一先sort吧（有可能不需要？因為set中沒有重複元素，不會產生重複解）。這道題有兩個值得思考的地方：<br>
+為什麼不能用動態規劃來解決這個問題？什麼樣的題可以用動態規劃，動態規劃究竟是什麼，這個定義上的問題一直困擾著本人。但是至少可以確定一點，動態規劃是用來解決最最佳化問題的，而不是組合問題。例如如果這道題改為，從集合中挑選出一個子集合，使其最接近於給出的target值，但是又不能超過target值，那這道題就是動態規劃中典型的背包問題了。（好像不太對，像Interleaving String這個DP問題就是一個排列問題，而不是一個最佳化問題。DP問題可能得是一個可迭代分解的問題。）<br>
+無限遞迴問題。注意程式碼中的used變數，因為set中的值可以被使用多次。。。<br>
+另外注意題目說的是“a set of candidate numbers”，既然是set，說明numbers中是沒有重複元素的。<br>
+（本題感覺理解得還不是很清楚）</p>
+<!--
+我在想这道题应该也能用DP做。递归回溯的题应该至少大部分都能用DP来优化吧？DP相对于递归回溯的优点是，子答案都是记录在备忘录中的。
+可以再用DP做一下这道题，加身对DP的理解。
+-->
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>程式碼</h2>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.nums = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.len_nums = <span class="number">0</span></span><br><span class="line">        <span class="variable language_">self</span>.total = <span class="number">0</span></span><br><span class="line">        <span class="variable language_">self</span>.combinations = [ ]</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">doCombinationSum</span>(<span class="params">self, prefix, prefix_total, start, last, used</span>):</span><br><span class="line">        <span class="keyword">if</span> start &gt;= <span class="variable language_">self</span>.len_nums:</span><br><span class="line">            <span class="keyword">return</span></span><br><span class="line">        num = <span class="variable language_">self</span>.nums[start]</span><br><span class="line"></span><br><span class="line">        result = <span class="literal">True</span></span><br><span class="line">        <span class="comment"># 只有当第一次考察该元素，或虽然不是第一次考察该元素，但是该元素上一轮已经被采用，才能继续下去</span></span><br><span class="line">        <span class="keyword">if</span> num != last <span class="keyword">or</span> used:   <span class="comment">###</span></span><br><span class="line">            <span class="keyword">if</span> prefix_total + num == <span class="variable language_">self</span>.total:</span><br><span class="line">                new_prefix = prefix[:]</span><br><span class="line">                new_prefix.append(num)</span><br><span class="line">                <span class="variable language_">self</span>.combinations.append(new_prefix)</span><br><span class="line">                <span class="keyword">return</span></span><br><span class="line">            <span class="keyword">elif</span> prefix_total + num &lt; <span class="variable language_">self</span>.total:</span><br><span class="line">                new_prefix = prefix[:]</span><br><span class="line">                new_prefix.append(num)</span><br><span class="line">                <span class="variable language_">self</span>.doCombinationSum(new_prefix, prefix_total + num, start + <span class="number">1</span>, num, <span class="literal">True</span>)</span><br><span class="line">                <span class="variable language_">self</span>.doCombinationSum(new_prefix, prefix_total + num, start, num, <span class="literal">True</span>)</span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                <span class="keyword">return</span></span><br><span class="line">        <span class="comment"># 决定不采用该元素并且将索引+1，只能发生在第一次考察该元素的时候，否则会有重复组合加入</span></span><br><span class="line">        <span class="keyword">if</span> num != last:       <span class="comment">###</span></span><br><span class="line">            <span class="variable language_">self</span>.doCombinationSum(prefix, prefix_total, start + <span class="number">1</span>, num, <span class="literal">False</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">True</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param candidates, a list of integers</span></span><br><span class="line">    <span class="comment"># @param target, integer</span></span><br><span class="line">    <span class="comment"># @return a list of lists of integers</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">combinationSum</span>(<span class="params">self, candidates, target</span>):</span><br><span class="line">        <span class="variable language_">self</span>.nums = candidates</span><br><span class="line">        <span class="variable language_">self</span>.nums.sort()</span><br><span class="line">        <span class="variable language_">self</span>.len_nums = <span class="built_in">len</span>(<span class="variable language_">self</span>.nums)</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == <span class="variable language_">self</span>.len_nums:</span><br><span class="line">            <span class="keyword">return</span> [ ]</span><br><span class="line">        <span class="variable language_">self</span>.total = target</span><br><span class="line">        <span class="variable language_">self</span>.doCombinationSum([ ], <span class="number">0</span>, <span class="number">0</span>, -<span class="number">1</span>, <span class="literal">True</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.combinations</span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/leetcode-combination-sum/">https://xnerv.wang/zh-tw/leetcode-combination-sum/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/zh-tw/leetcode-remove-duplicates-from-sorted-array-ii/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 114</span>
+      <span class="post-nav-title">【LeetCode with Python】 80. Remove Duplicates from Sorted Array II</span>
+    </a>
+    <a class="post-nav-newer" href="/zh-tw/leetcode-candy/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 116</span>
+      <span class="post-nav-title">【LeetCode with Python】 135. Candy</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驅動<span class="sep" aria-hidden="true">·</span>佈景主題 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜尋文章" aria-label="搜尋文章">
+      <button type="button" class="search-close" data-search-close>關閉</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"複製","copied":"已複製","failed":"複製失敗"},"search":{"path":"/zh-tw/search.xml","hotkey":true,"limit":30,"loading":"載入中…","empty":"找不到相關文章","hits":"找到 %s 篇文章","failed":"無法載入搜尋資料"},"top":{"label":"回到頂端"},"toc":{"label":"文章目錄","close":"關閉"},"zoom":{"close":"關閉"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

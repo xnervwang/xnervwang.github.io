@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【LeetCode with Python】 91. Decode Ways | XNERV JOURNAL</title>
+<meta name="description" content="题目 原题页面：https://leetcode.com/problems/decode-ways/ 题目类型：Dynamic Programming, String 难度评价：Medium A message containing letters from A-Z is being encoded…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-CN","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/leetcode-decode-ways/","zh-TW":"/zh-tw/leetcode-decode-ways/","en":"/en/leetcode-decode-ways/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/leetcode-decode-ways/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/leetcode-decode-ways/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/leetcode-decode-ways/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/leetcode-decode-ways/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【LeetCode with Python】 91. Decode Ways">
+<meta property="og:description" content="题目 原题页面：https://leetcode.com/problems/decode-ways/ 题目类型：Dynamic Programming, String 难度评价：Medium A message containing letters from A-Z is being encoded…">
+<meta property="og:url" content="https://xnerv.wang/leetcode-decode-ways/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2008-09-13T10:13:00-07:00">
+<meta property="article:tag" content="String">
+<meta property="article:tag" content="Medium Problems">
+<meta property="article:tag" content="Dynamic Programming">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="语言"><span class="is-current" lang="zh-Hans" title="简体中文" aria-current="true">简</span><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/leetcode-decode-ways/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><a href="/en/leetcode-decode-ways/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/">首页</a>
+    <a href="/tech/" class="active">技术</a>
+    <a href="/life/">生活</a>
+    <a href="/essays/">随笔</a>
+    <a href="/acg/">ACG</a>
+    <a href="/tags/">标签</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜索" title="搜索">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><a href="/categories/LeetCode/">LeetCode</a><span class="sep" aria-hidden="true">·</span>No. 010</p>
+  <h1 class="post-title">【LeetCode with Python】 91. Decode Ways</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2008-09-13T10:13:00-07:00">2008 年 9 月 13 日 10:13:00</time><span>约 2 分钟</span><span>336 字</span><span>229 词</span></p>
+    <ul class="post-info-tags" aria-label="标签">
+      <li><a href="/tags/String/">String</a></li>
+      <li><a href="/tags/Medium-Problems/">Medium Problems</a></li>
+      <li><a href="/tags/Dynamic-Programming/">Dynamic Programming</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目录</summary>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%98%E7%9B%AE"><span class="toc-text">题目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90"><span class="toc-text">分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81"><span class="toc-text">代码</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/decode-ways/">https://leetcode.com/problems/decode-ways/</a><br>
+题目类型：Dynamic Programming, String<br>
+难度评价：Medium</p>
+<blockquote>
+<p>A message containing letters from <code>A-Z</code> is being encoded to numbers using the following mapping:</p>
+<pre><code>'A' -&gt; 1
+'B' -&gt; 2
+...
+'Z' -&gt; 26
+</code></pre>
+<p>Given an encoded message containing digits, determine the total number of ways to decode it.</p>
+<p>For example,<br>
+Given encoded message <code>&quot;12&quot;</code>,<br>
+it could be decoded as <code>&quot;AB&quot;</code> (1 2) or <code>&quot;L&quot;</code> (12).</p>
+<p>The number of ways decoding <code>&quot;12&quot;</code> is 2.</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<p>（这个应该是一个一维DP问题，本质是裴波拉契数列，为什么我用了两行？？？）<br>
+DP问题，需要注意的除了边界条件的处理，还有关于'0'的注意点。'0'本身可以构成'10'，'20'这样合法的双字节码，但其它情况的'0'就是异常数据了。<strong>这道题目跟atoi一样，都属于题意描述不清晰，题意本身并没有说清楚要“尽量多地解码出字符串”</strong>，因此一开始我一旦发现有多余的'0'就直接认为解码失败范围0，结果提交后发现不对。此外，<strong>输入的参数s也可能是个空串，从验证的结果看来这种情况下应该返回0，题目也没有说清楚</strong>。<br>
+另外对于很大一部分DP题目，内存都是可以优化的，这里也不必采用n * 2大小的二维数组，只需保留两行，即2 * 2的空间消耗即可。<br>
+最后，还要特别说明一下新学到的一招。起先还想像C语言一样写个swap函数，用一个临时变量tmp来交换solu_arr1和solu_arr2两个引用，后来发现竟然可以用solu_arr1, solu_arr2 = solu_arr2, solu_arr1这种简便的写法，大赞Python！（同时也说明了我学Python是半路出家……）</p>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param s, a string</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">numDecodings</span>(<span class="params">self, s</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == s <span class="keyword">or</span> <span class="number">0</span> == <span class="built_in">len</span>(s) <span class="keyword">or</span> <span class="string">&#x27;0&#x27;</span> == s[<span class="number">0</span>]:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line">        solu_arr1 = [<span class="number">0</span>, <span class="number">1</span>]</span><br><span class="line">        solu_arr2 = [<span class="number">0</span>, <span class="number">0</span>]</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, <span class="built_in">len</span>(s) + <span class="number">1</span>):</span><br><span class="line">            cur_ch = s[i - <span class="number">1</span>]</span><br><span class="line">            last_ch = s[i - <span class="number">2</span>] <span class="keyword">if</span> <span class="number">1</span> != i <span class="keyword">else</span> <span class="string">&#x27;&#x27;</span></span><br><span class="line">            <span class="keyword">if</span> cur_ch &gt;= <span class="string">&#x27;1&#x27;</span> <span class="keyword">and</span> cur_ch &lt;= <span class="string">&#x27;9&#x27;</span>:</span><br><span class="line">                solu_arr2[<span class="number">0</span>] = solu_arr1[<span class="number">0</span>] + solu_arr1[<span class="number">1</span>]</span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                solu_arr2[<span class="number">0</span>] = <span class="number">0</span></span><br><span class="line">            double_ch = last_ch + cur_ch</span><br><span class="line">            <span class="keyword">if</span> <span class="string">&#x27;&#x27;</span> == last_ch <span class="keyword">or</span> <span class="string">&#x27;0&#x27;</span> == last_ch <span class="keyword">or</span> <span class="built_in">int</span>(double_ch) &gt; <span class="number">26</span>:</span><br><span class="line">                solu_arr2[<span class="number">1</span>] = <span class="number">0</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                solu_arr2[<span class="number">1</span>] = solu_arr1[<span class="number">0</span>]</span><br><span class="line">            solu_arr1, solu_arr2 = solu_arr2, solu_arr1    <span class="comment"># swap</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> solu_arr1[<span class="number">0</span>] + solu_arr1[<span class="number">1</span>]</span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-decode-ways/">https://xnerv.wang/leetcode-decode-ways/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/leetcode-wildcard-matching/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 009</span>
+      <span class="post-nav-title">【LeetCode with Python】 44. Wildcard Matching</span>
+    </a>
+    <a class="post-nav-newer" href="/leetcode-validate-binary-search-tree/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 011</span>
+      <span class="post-nav-title">【LeetCode with Python】 98. Validate Binary Search Tree</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驱动<span class="sep" aria-hidden="true">·</span>主题 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜索文章" aria-label="搜索文章">
+      <button type="button" class="search-close" data-search-close>关闭</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"加载中…","empty":"没有找到相关文章","hits":"找到 %s 篇文章","failed":"搜索数据加载失败"},"top":{"label":"回到顶部"},"toc":{"label":"文章目录","close":"关闭"},"zoom":{"close":"关闭"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

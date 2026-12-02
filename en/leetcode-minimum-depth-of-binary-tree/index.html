@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【LeetCode with Python】 111. Minimum Depth of Binary Tree | XNERV JOURNAL</title>
+<meta name="description" content="题目 原题页面：https://leetcode.com/problems/minimum-depth-of-binary-tree/ 题目类型：Tree, Depth-first Search, Breadth-first Search 难度评价：Easy 类似题目：(E) Binary Tree…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/leetcode-minimum-depth-of-binary-tree/","zh-TW":"/zh-tw/leetcode-minimum-depth-of-binary-tree/","en":"/en/leetcode-minimum-depth-of-binary-tree/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://xnerv.wang/leetcode-minimum-depth-of-binary-tree/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【LeetCode with Python】 111. Minimum Depth of Binary Tree">
+<meta property="og:description" content="题目 原题页面：https://leetcode.com/problems/minimum-depth-of-binary-tree/ 题目类型：Tree, Depth-first Search, Breadth-first Search 难度评价：Easy 类似题目：(E) Binary Tree…">
+<meta property="og:url" content="https://xnerv.wang/leetcode-minimum-depth-of-binary-tree/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="en">
+<meta property="article:published_time" content="2008-12-07T13:52:00-08:00">
+<meta property="article:tag" content="Easy Problems">
+<meta property="article:tag" content="Tree">
+<meta property="article:tag" content="Depth-first Search">
+<meta property="article:tag" content="Breadth-first Search">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="Language"><a href="/leetcode-minimum-depth-of-binary-tree/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/leetcode-minimum-depth-of-binary-tree/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="en" title="English" aria-current="true">EN</span></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/en/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/en/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/en/">Home</a>
+    <a href="/en/tech/" class="active">Tech</a>
+    <a href="/en/life/">Life</a>
+    <a href="/en/essays/">Essays</a>
+    <a href="/en/acg/">ACG</a>
+    <a href="/en/tags/">Tags</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <button type="button" class="nav-search" data-search-open aria-label="Search" title="Search">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><a href="/en/categories/LeetCode/">LeetCode</a><span class="sep" aria-hidden="true">·</span>No. 031<span class="sep" aria-hidden="true">·</span><span class="lang-only">Chinese only</span></p>
+  <h1 class="post-title" lang="zh-Hans">【LeetCode with Python】 111. Minimum Depth of Binary Tree</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2008-12-07T13:52:00-08:00">Dec 7, 2008 13:52:00</time><span>1 min read</span><span>123 CJK characters</span><span>183 words</span></p>
+    <ul class="post-info-tags" aria-label="Tags">
+      <li><a href="/en/tags/Easy-Problems/">Easy Problems</a></li>
+      <li><a href="/en/tags/Tree/">Tree</a></li>
+      <li><a href="/en/tags/Depth-first-Search/">Depth-first Search</a></li>
+      <li><a href="/en/tags/Breadth-first-Search/">Breadth-first Search</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>Contents</summary>
+    <nav class="toc-nav" aria-label="Contents" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%98%E7%9B%AE"><span class="toc-text">题目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90"><span class="toc-text">分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81"><span class="toc-text">代码</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap" lang="zh-Hans"><h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/minimum-depth-of-binary-tree/">https://leetcode.com/problems/minimum-depth-of-binary-tree/</a><br>
+题目类型：Tree, Depth-first Search, Breadth-first Search<br>
+难度评价：Easy<br>
+类似题目：<a href="/en/leetcode-binary-tree-level-order-traversal/">(E) Binary Tree Level Order Traversal</a>, (E) Meeting Rooms, <a href="/en/leetcode-maximum-depth-of-binary-tree/">(E) Maximum Depth of Binary Tree</a></p>
+<blockquote>
+<p>Given a binary tree, find its minimum depth.</p>
+<p>The minimum depth is the number of nodes along the shortest path from the root node down to the nearest leaf node.</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<p>计算二叉树的最小深度。好像还有另外一道题是计算二叉树的最大深度，其实解法都类似，递归加回溯。<br>
+但是要注意一点的是，如果一个node的左子树高度是2，右子树高度是0，则说明node是没有右节点的，此时node为root的子树的最小高度<strong>应该是2+1=3，而不应该是0+1=2</strong>。</p>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">recurMinDepth</span>(<span class="params">self, root, depth</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line">        <span class="keyword">elif</span> <span class="literal">None</span> == root.left <span class="keyword">and</span> <span class="literal">None</span> == root.right:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">1</span></span><br><span class="line"></span><br><span class="line">        left_depth = (<span class="variable language_">self</span>.recurMinDepth(root.left, depth) <span class="keyword">if</span> <span class="literal">None</span> != root.left <span class="keyword">else</span> <span class="number">0</span>)</span><br><span class="line">        right_depth = (<span class="variable language_">self</span>.recurMinDepth(root.right, depth) <span class="keyword">if</span> <span class="literal">None</span> != root.right <span class="keyword">else</span> <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        <span class="comment"># warn: a node just have a child, a node have two child, their height calculation method are different.</span></span><br><span class="line">        <span class="keyword">if</span> left_depth &gt; <span class="number">0</span> <span class="keyword">and</span> right_depth &gt; <span class="number">0</span>:</span><br><span class="line">            <span class="keyword">return</span> <span class="built_in">min</span>(left_depth, right_depth) + <span class="number">1</span>;</span><br><span class="line">        <span class="keyword">elif</span> left_depth &gt; <span class="number">0</span>:</span><br><span class="line">            <span class="keyword">return</span> left_depth + <span class="number">1</span></span><br><span class="line">        <span class="keyword">else</span>:       <span class="comment"># right_depth &gt; 0, or (left_depth == 0 and right_depth == 0)</span></span><br><span class="line">            <span class="keyword">return</span> right_depth + <span class="number">1</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">minDepth</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.recurMinDepth(root, <span class="number">0</span>)</span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/en/leetcode-minimum-depth-of-binary-tree/">https://xnerv.wang/en/leetcode-minimum-depth-of-binary-tree/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/en/leetcode-maximum-depth-of-binary-tree/" rel="prev">
+      <span class="post-nav-label">Previous<span class="sep" aria-hidden="true">·</span>No. 030</span>
+      <span class="post-nav-title" lang="zh-Hans">【LeetCode with Python】 104. Maximum Depth of Binary Tree</span>
+    </a>
+    <a class="post-nav-newer" href="/en/leetcode-merge-intervals/" rel="next">
+      <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 032</span>
+      <span class="post-nav-title" lang="zh-Hans">【LeetCode with Python】 56. Merge Intervals</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">Powered by <a href="https://hexo.io/">Hexo</a><span class="sep" aria-hidden="true">·</span>Theme <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search posts" aria-label="Search posts">
+      <button type="button" class="search-close" data-search-close>Close</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"Copy","copied":"Copied","failed":"Copy failed"},"search":{"path":"/en/search.xml","hotkey":true,"limit":30,"loading":"Loading…","empty":"No matching posts","hits":"Results: %s","failed":"Could not load the search index"},"top":{"label":"Back to top"},"toc":{"label":"Table of contents","close":"Close"},"zoom":{"close":"Close"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

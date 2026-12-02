@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【LeetCode with Python】 149. Max Points on a Line | XNERV JOURNAL</title>
+<meta name="description" content="题目 原题页面：https://leetcode.com/problems/max-points-on-a-line/ 题目类型：Hash Table, Math 难度评价：Hard Given n points on a 2D plane, find the maximum number of p…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/leetcode-max-points-on-a-line/","zh-TW":"/zh-tw/leetcode-max-points-on-a-line/","en":"/en/leetcode-max-points-on-a-line/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://xnerv.wang/leetcode-max-points-on-a-line/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【LeetCode with Python】 149. Max Points on a Line">
+<meta property="og:description" content="题目 原题页面：https://leetcode.com/problems/max-points-on-a-line/ 题目类型：Hash Table, Math 难度评价：Hard Given n points on a 2D plane, find the maximum number of p…">
+<meta property="og:url" content="https://xnerv.wang/leetcode-max-points-on-a-line/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="en">
+<meta property="article:published_time" content="2014-09-21T18:41:00-07:00">
+<meta property="article:tag" content="Math">
+<meta property="article:tag" content="Hash Table">
+<meta property="article:tag" content="Hard Problems">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="Language"><a href="/leetcode-max-points-on-a-line/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/leetcode-max-points-on-a-line/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="en" title="English" aria-current="true">EN</span></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/en/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/en/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/en/">Home</a>
+    <a href="/en/tech/" class="active">Tech</a>
+    <a href="/en/life/">Life</a>
+    <a href="/en/essays/">Essays</a>
+    <a href="/en/acg/">ACG</a>
+    <a href="/en/tags/">Tags</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <button type="button" class="nav-search" data-search-open aria-label="Search" title="Search">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><a href="/en/categories/LeetCode/">LeetCode</a><span class="sep" aria-hidden="true">·</span>No. 132<span class="sep" aria-hidden="true">·</span><span class="lang-only">Chinese only</span></p>
+  <h1 class="post-title" lang="zh-Hans">【LeetCode with Python】 149. Max Points on a Line</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2014-09-21T18:41:00-07:00">Sep 21, 2014 18:41:00</time><span>2 min read</span><span>433 CJK characters</span><span>185 words</span></p>
+    <ul class="post-info-tags" aria-label="Tags">
+      <li><a href="/en/tags/Math/">Math</a></li>
+      <li><a href="/en/tags/Hash-Table/">Hash Table</a></li>
+      <li><a href="/en/tags/Hard-Problems/">Hard Problems</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>Contents</summary>
+    <nav class="toc-nav" aria-label="Contents" lang="zh-Hans"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%98%E7%9B%AE"><span class="toc-text">题目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90"><span class="toc-text">分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81"><span class="toc-text">代码</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap" lang="zh-Hans"><h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/max-points-on-a-line/">https://leetcode.com/problems/max-points-on-a-line/</a><br>
+题目类型：Hash Table, Math<br>
+难度评价：Hard</p>
+<p>Given <em>n</em> points on a 2D plane, find the maximum number of points that lie on the same straight line.</p>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<blockquote>
+<p>首先要找到newInterval在已有数组中的位置。有三种可能：</p>
+<p>这道题比较容易陷入一种思维定势。也就是，大家中学里都学过A，B，C三点共线的判断方法，即判断AB和BC的斜率相等。那么就每次选出两个点，然后去遍历其他点，看是否与这两个点共线，最后找出共线最多的点数。这个算法的时间复杂度是O(n<sup>3</sup>)。这种每次选三个点的做法，会造成大量的重复比较。从时间复杂度上来看，应该还有其它更好的方法。<br>
+更好的方法也就是，每次只挑出一个点，然后遍历其他点，计算与该点形成的斜率，然后统计到相应的map（字典）中，这样复杂度就降低到了O(n<sup>2</sup>)，因为Python的字典是用Hash表实现，所以理想情况下可以看成插入和查找的时间复杂度为O(1)。<br>
+另外，对于选定点A，另外两个共线点B和C是出现在A在同一侧（左侧或右侧），还是出现在不同侧，BA和BC的斜率都是相等的，结合笛卡尔坐标系可以看出这一点。<br>
+但是需要特别注意两种特殊点：</p>
+<ol>
+<li>与当前考察点重合。这类点可以算入到任何其它斜率的直线上。如A点和B点形成30度斜率，C点和A点重合，那么30度斜率直线上至少就有A，B，C三个点。</li>
+<li>与当前考察点垂直。因为这种情况斜率无穷大，dx分母为0，不能进行计算斜率的除法操作，因此要单独计数。</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param points, a list of Points</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">maxPoints</span>(<span class="params">self, points</span>):</span><br><span class="line">        len_points = <span class="built_in">len</span>(points)</span><br><span class="line">        <span class="keyword">if</span> len_points &lt;= <span class="number">1</span>:</span><br><span class="line">            <span class="keyword">return</span> len_points</span><br><span class="line">        max_count = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> index1 <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_points):</span><br><span class="line">            p1 = points[index1]</span><br><span class="line">            gradients = &#123;&#125;</span><br><span class="line">            infinite_count = <span class="number">0</span></span><br><span class="line">            duplicate_count = <span class="number">0</span></span><br><span class="line">            <span class="keyword">for</span> index2 <span class="keyword">in</span> <span class="built_in">range</span>(index1, len_points):</span><br><span class="line">                p2 = points[index2]</span><br><span class="line">                dx = p2.x - p1.x</span><br><span class="line">                dy = p2.y - p1.y</span><br><span class="line">                <span class="keyword">if</span> <span class="number">0</span> == dx <span class="keyword">and</span> <span class="number">0</span> == dy:</span><br><span class="line">                    duplicate_count += <span class="number">1</span></span><br><span class="line">                <span class="keyword">if</span> <span class="number">0</span> == dx:</span><br><span class="line">                    infinite_count += <span class="number">1</span></span><br><span class="line">                <span class="keyword">else</span>:</span><br><span class="line">                    g = <span class="built_in">float</span>(dy) / dx   <span class="comment"># take care</span></span><br><span class="line">                    gradients[g] = (gradients[g] + <span class="number">1</span> <span class="keyword">if</span> gradients.has_key(g) <span class="keyword">else</span> <span class="number">1</span>)</span><br><span class="line">            <span class="keyword">if</span> infinite_count &gt; max_count:</span><br><span class="line">                max_count = infinite_count</span><br><span class="line">            <span class="keyword">for</span> k, v <span class="keyword">in</span> gradients.items():</span><br><span class="line">                v += duplicate_count</span><br><span class="line">                <span class="keyword">if</span> v &gt; max_count:</span><br><span class="line">                    max_count = v</span><br><span class="line">        <span class="keyword">return</span> max_count</span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/en/leetcode-max-points-on-a-line/">https://xnerv.wang/en/leetcode-max-points-on-a-line/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/en/leetcode-flatten-binary-tree-to-linked-list/" rel="prev">
+      <span class="post-nav-label">Previous<span class="sep" aria-hidden="true">·</span>No. 131</span>
+      <span class="post-nav-title" lang="zh-Hans">【LeetCode with Python】 114. Flatten Binary Tree to Linked List</span>
+    </a>
+    <a class="post-nav-newer" href="/en/leetcode-combination-sum-ii/" rel="next">
+      <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 133</span>
+      <span class="post-nav-title" lang="zh-Hans">【LeetCode with Python】 40. Combination Sum II</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">Powered by <a href="https://hexo.io/">Hexo</a><span class="sep" aria-hidden="true">·</span>Theme <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search posts" aria-label="Search posts">
+      <button type="button" class="search-close" data-search-close>Close</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"Copy","copied":"Copied","failed":"Copy failed"},"search":{"path":"/en/search.xml","hotkey":true,"limit":30,"loading":"Loading…","empty":"No matching posts","hits":"Results: %s","failed":"Could not load the search index"},"top":{"label":"Back to top"},"toc":{"label":"Table of contents","close":"Close"},"zoom":{"close":"Close"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

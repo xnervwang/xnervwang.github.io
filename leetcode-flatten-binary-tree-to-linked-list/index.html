@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【LeetCode with Python】 114. Flatten Binary Tree to Linked List | XNERV JOURNAL</title>
+<meta name="description" content="题目 原题页面：https://leetcode.com/problems/flatten-binary-tree-to-linked-list/ 题目类型：Tree, Depth-first Search 难度评价：Medium Given a binary tree, flatten it to…">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-CN","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/leetcode-flatten-binary-tree-to-linked-list/","zh-TW":"/zh-tw/leetcode-flatten-binary-tree-to-linked-list/","en":"/en/leetcode-flatten-binary-tree-to-linked-list/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/leetcode-flatten-binary-tree-to-linked-list/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/leetcode-flatten-binary-tree-to-linked-list/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/leetcode-flatten-binary-tree-to-linked-list/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/leetcode-flatten-binary-tree-to-linked-list/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【LeetCode with Python】 114. Flatten Binary Tree to Linked List">
+<meta property="og:description" content="题目 原题页面：https://leetcode.com/problems/flatten-binary-tree-to-linked-list/ 题目类型：Tree, Depth-first Search 难度评价：Medium Given a binary tree, flatten it to…">
+<meta property="og:url" content="https://xnerv.wang/leetcode-flatten-binary-tree-to-linked-list/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2014-09-21T18:38:00-07:00">
+<meta property="article:tag" content="Medium Problems">
+<meta property="article:tag" content="Tree">
+<meta property="article:tag" content="Depth-first Search">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="语言"><span class="is-current" lang="zh-Hans" title="简体中文" aria-current="true">简</span><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/leetcode-flatten-binary-tree-to-linked-list/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><a href="/en/leetcode-flatten-binary-tree-to-linked-list/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/">首页</a>
+    <a href="/tech/" class="active">技术</a>
+    <a href="/life/">生活</a>
+    <a href="/essays/">随笔</a>
+    <a href="/acg/">ACG</a>
+    <a href="/tags/">标签</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜索" title="搜索">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><a href="/categories/LeetCode/">LeetCode</a><span class="sep" aria-hidden="true">·</span>No. 131</p>
+  <h1 class="post-title">【LeetCode with Python】 114. Flatten Binary Tree to Linked List</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2014-09-21T18:38:00-07:00">2014 年 9 月 21 日 18:38:00</time><span>约 1 分钟</span><span>147 字</span><span>123 词</span></p>
+    <ul class="post-info-tags" aria-label="标签">
+      <li><a href="/tags/Medium-Problems/">Medium Problems</a></li>
+      <li><a href="/tags/Tree/">Tree</a></li>
+      <li><a href="/tags/Depth-first-Search/">Depth-first Search</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目录</summary>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%98%E7%9B%AE"><span class="toc-text">题目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90"><span class="toc-text">分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81"><span class="toc-text">代码</span></a></li></ol></nav>
+  </details>
+  <div class="post-body prose drop-cap"><h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/flatten-binary-tree-to-linked-list/">https://leetcode.com/problems/flatten-binary-tree-to-linked-list/</a><br>
+题目类型：Tree, Depth-first Search<br>
+难度评价：Medium</p>
+<blockquote>
+<p>Given a binary tree, flatten it to a linked list in-place.</p>
+<p>For example,<br>
+Given</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">    1</span><br><span class="line">   / \</span><br><span class="line">  2   5</span><br><span class="line"> / \   \</span><br><span class="line">3   4   6</span><br></pre></td></tr></table></figure>
+<p>The flattened tree should look like:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">1</span><br><span class="line"> \</span><br><span class="line">  2</span><br><span class="line">   \</span><br><span class="line">    3</span><br><span class="line">     \</span><br><span class="line">      4</span><br><span class="line">       \</span><br><span class="line">        5</span><br><span class="line">         \</span><br><span class="line">          6</span><br></pre></td></tr></table></figure>
+<p><strong>Hints:</strong><br>
+If you notice carefully in the flattened tree, each node's right child points to the next node of a pre-order traversal.</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<p>题目的算法本身并不难理解，按照先序遍历的节点顺序将一棵二叉树拉平为一个“链表”。因此后序遍历二叉树，先将左子树“拉平”，再将右子树“拉平”，然后如果左子树不是None，就将已经拉平为“链表”的左子树，嵌入到当前节点与直接右孩子节点（可能右孩子是None）之间。关键在于一些分支上要判断是否不为None，很容易出错。</p>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @return nothing, do it in place</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">flatten</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span></span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> != root.left:</span><br><span class="line">            <span class="variable language_">self</span>.flatten(root.left)</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> != root.right:</span><br><span class="line">            <span class="variable language_">self</span>.flatten(root.right)</span><br><span class="line">        left = root.left</span><br><span class="line">        right = root.left</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != right <span class="keyword">and</span> <span class="literal">None</span> != right.right:</span><br><span class="line">            right = right.right</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> != right:</span><br><span class="line">            right.right = root.right</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> != left:     <span class="comment">###</span></span><br><span class="line">            root.right = left</span><br><span class="line">        root.left = <span class="literal">None</span></span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-flatten-binary-tree-to-linked-list/">https://xnerv.wang/leetcode-flatten-binary-tree-to-linked-list/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/leetcode-copy-list-with-random-pointer/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 130</span>
+      <span class="post-nav-title">【LeetCode with Python】 138. Copy List with Random Pointer</span>
+    </a>
+    <a class="post-nav-newer" href="/leetcode-max-points-on-a-line/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 132</span>
+      <span class="post-nav-title">【LeetCode with Python】 149. Max Points on a Line</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驱动<span class="sep" aria-hidden="true">·</span>主题 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜索文章" aria-label="搜索文章">
+      <button type="button" class="search-close" data-search-close>关闭</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"加载中…","empty":"没有找到相关文章","hits":"找到 %s 篇文章","failed":"搜索数据加载失败"},"top":{"label":"回到顶部"},"toc":{"label":"文章目录","close":"关闭"},"zoom":{"close":"关闭"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>
