@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Agent Tower series #8] Scheduled tasks: send a conversation a prompt on a schedule | XNERV JOURNAL</title>
+<meta name="description" content="Scheduled tasks in Agent Tower 2.0.0: prompts sent to a conversation at the times you set, also while VS Code is closed, and tasks a model asks for wait for your approval.">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/agent-tower-scheduled-tasks/","zh-TW":"/zh-tw/agent-tower-scheduled-tasks/","en":"/en/agent-tower-scheduled-tasks/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/en/agent-tower-scheduled-tasks/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/agent-tower-scheduled-tasks/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/agent-tower-scheduled-tasks/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/agent-tower-scheduled-tasks/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/agent-tower-scheduled-tasks/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="[Agent Tower series #8] Scheduled tasks: send a conversation a prompt on a schedule">
+<meta property="og:description" content="Scheduled tasks in Agent Tower 2.0.0: prompts sent to a conversation at the times you set, also while VS Code is closed, and tasks a model asks for wait for your approval.">
+<meta property="og:url" content="https://xnerv.wang/en/agent-tower-scheduled-tasks/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-scheduled-tasks/form.png">
+<meta property="article:published_time" content="2026-12-21T10:08:00-08:00">
+<meta property="article:tag" content="Agent Tower">
+<meta property="article:tag" content="Agent Plus">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
+<meta property="article:tag" content="Scheduled tasks">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="Language"><a href="/agent-tower-scheduled-tasks/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/agent-tower-scheduled-tasks/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="en" title="English" aria-current="true">EN</span></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/en/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/en/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/en/">Home</a>
+    <a href="/en/tech/" class="active">Tech</a>
+    <a href="/en/life/">Life</a>
+    <a href="/en/essays/">Essays</a>
+    <a href="/en/acg/">ACG</a>
+    <a href="/en/tags/">Tags</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <button type="button" class="nav-search" data-search-open aria-label="Search" title="Search">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><span class="series-note">Agent Tower series · 8 / 10</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 182</p>
+  <h1 class="post-title">[Agent Tower series #8] Scheduled tasks: send a conversation a prompt on a schedule</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-12-21T10:08:00-08:00">Dec 21, 2026 10:08:00</time><span>20 min read</span><span>8 CJK characters</span><span>3,925 words</span></p>
+    <ul class="post-info-tags" aria-label="Tags">
+      <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
+      <li><a href="/en/tags/Agent-Plus/">Agent Plus</a></li>
+      <li><a href="/en/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/en/tags/Codex/">Codex</a></li>
+      <li><a href="/en/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/en/tags/OpenCode/">OpenCode</a></li>
+      <li><a href="/en/tags/Scheduled-tasks/">Scheduled tasks</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>Contents</summary>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Where-to-find-them"><span class="toc-text">Where to find them</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#If-it-s-missing-or-not-working"><span class="toc-text">If it&#39;s missing or not working</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Make-a-task"><span class="toc-text">Make a task</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Manage-tasks-in-the-view"><span class="toc-text">Manage tasks in the view</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#See-a-conversation-s-tasks-on-its-chat-page"><span class="toc-text">See a conversation&#39;s tasks on its chat page</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#What-happens-at-the-scheduled-time"><span class="toc-text">What happens at the scheduled time</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#A-missed-time"><span class="toc-text">A missed time</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#When-a-task-pauses-itself"><span class="toc-text">When a task pauses itself</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#What-the-conversation-receives"><span class="toc-text">What the conversation receives</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Run-tasks-while-VS-Code-is-closed"><span class="toc-text">Run tasks while VS Code is closed</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#After-you-close-the-last-window"><span class="toc-text">After you close the last window</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Let-the-system-start-the-background-process"><span class="toc-text">Let the system start the background process</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Settings-and-environment-with-no-window"><span class="toc-text">Settings and environment with no window</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#When-you-come-back"><span class="toc-text">When you come back</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Let-a-model-ask-for-a-task"><span class="toc-text">Let a model ask for a task</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Limits-on-tasks-a-model-makes"><span class="toc-text">Limits on tasks a model makes</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Approve-or-reject-a-request"><span class="toc-text">Approve or reject a request</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Tasks-that-start-a-new-conversation-each-time"><span class="toc-text">Tasks that start a new conversation each time</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>In Agent Tower 2.0.0, a scheduled task sends a prompt to a conversation at the times you set. The other posts in this series are listed in the <a href="/en/agent-plus-series/">series overview</a>.</p>
+<p>Even with VS Code closed, Agent Tower can run scheduled tasks in the background process described in <a href="/en/agent-plus-background-and-alerts/">Background conversations and alerts</a>. Tasks for Antigravity conversations run only while VS Code is open.</p>
+<p>If you ask the model in a Claude Code, Codex or OpenCode conversation to check something again tomorrow morning, it can request a scheduled task that runs only after you approve it. For the differences between agents, see the table in &quot;Make a task&quot;.</p>
+<p>To create your first task, open the Scheduled tasks tab in VS Code's bottom panel and choose <code>New Task</code>. Once you've named the task and picked a conversation, write the prompt and choose when to send it. Check when it will run next, then choose <code>Create</code>.</p>
+<h2 id="Where-to-find-them"><a class="header-anchor" href="#Where-to-find-them"></a>Where to find them</h2>
+<p>Scheduled tasks are on by default and have their own tab in VS Code's bottom panel. If your VS Code display language is Simplified Chinese, the tab is named 定时任务. The Command Palette has three commands:</p>
+<ul>
+<li><code>Agent Tower: New Scheduled Task</code></li>
+<li><code>Agent Tower: Show Scheduled Tasks</code></li>
+<li><code>Agent Tower: Pause All Scheduled Tasks</code></li>
+</ul>
+<h3 id="If-it-s-missing-or-not-working"><a class="header-anchor" href="#If-it-s-missing-or-not-working"></a>If it's missing or not working</h3>
+<p>If the Scheduled tasks tab is missing, check the user setting <code>agentTower.chat.scheduledTasks</code>. Setting it to <code>false</code> hides the tab and all three commands. No task runs until you turn it back on.</p>
+<p>If the tab is visible, check the line at the top of the view first. Only the background process runs tasks, so <code>agentTower.chat.runInBackground</code> must also be on (the default). If the line says <code>Scheduled tasks do not run.</code>, choose <code>Open the Setting</code> and turn it on.</p>
+<p>If the setting is on but the background process isn't running, open a conversation to start it, then choose <code>Try Again</code>.</p>
+<p>In an untrusted workspace, you can see the tasks, but you can't create, change or pause them from that window until you trust the workspace.</p>
+<h2 id="Make-a-task"><a class="header-anchor" href="#Make-a-task"></a>Make a task</h2>
+<p>Choose <code>New Task</code> at the top of the Scheduled tasks view, or run <code>Agent Tower: New Scheduled Task</code>. The form opens in the New Scheduled Task editor tab.</p>
+<p>Enter a <code>Name</code> (required, up to 100 characters). It appears in the task list and in the first line of each message the task sends.</p>
+<p><code>Conversation</code> is where the prompt goes. The form starts with the conversation in front of you, but you can choose another on this machine, including one in another VS Code window. The list groups conversations by folder, with this window's folders first. It leaves out archived and temporary conversations, subagents and background runs. For a new conversation on each run, see &quot;Tasks that start a new conversation each time&quot;.</p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Can its conversations receive tasks?</th>
+<th>Can its tasks run with VS Code closed?</th>
+<th>Can its model ask for a task?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Antigravity</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Each run sends exactly what you enter in <code>Prompt</code>, a required field with a 20k-character limit. Describe the work and where to find it in enough detail for the agent to proceed on its own, and say what you want it to report.</p>
+<p><code>When</code> defaults to <code>Weekdays</code> at <code>09:00</code>.</p>
+<table>
+<thead>
+<tr>
+<th><code>When</code> option</th>
+<th>What you set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Every hour</code></td>
+<td>The minute of the hour.</td>
+</tr>
+<tr>
+<td><code>Every day</code></td>
+<td>The time of day.</td>
+</tr>
+<tr>
+<td><code>Weekdays</code></td>
+<td>The time of day, Monday to Friday.</td>
+</tr>
+<tr>
+<td><code>Every week</code></td>
+<td>The day of the week and the time.</td>
+</tr>
+<tr>
+<td><code>Once</code></td>
+<td>The date and time. The task finishes after one run.</td>
+</tr>
+<tr>
+<td><code>Custom (cron)</code></td>
+<td>A five-field cron expression (minute, hour, day of month, month, day of week) such as <code>0 8,13 * * *</code> (every day at 08:00 and 13:00), or one of <code>@hourly</code>, <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code> and <code>@yearly</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>Time zone</code> takes an IANA time zone name such as <code>America/Los_Angeles</code>. Agent Tower fills in your time zone if it knows it, or <code>UTC</code> otherwise. The schedule follows the selected zone even if the machine uses a different one. A task scheduled for a skipped time runs the moment the clocks move forward. If a time occurs twice when the clocks go back, the task runs only at its first occurrence.</p>
+<p>Whenever you change a field, <code>Next runs</code> updates its preview of the next three scheduled times. If those times differ in your own time zone, it shows them in that zone too.</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/form.png" alt="The filled-in New Scheduled Task form: the name Morning triage, sent to the conversation &quot;Expenses  command plan&quot;, a two-line prompt, weekdays at 09:00 in America/Los_Angeles, both run options ticked, and Next runs listing the next three times"></p>
+<p>Both run options are on by default when the agent supports them. With <code>Catch up on a missed time</code> enabled, an overdue task can still run (see &quot;A missed time&quot;). <code>Run while VS Code is closed</code> lets the task keep the background process running after you close the last window (see &quot;Run tasks while VS Code is closed&quot;).</p>
+<p>For an agent that needs an open window, the second option is off and greyed out. The form says <code>&lt;agent&gt; cannot continue a conversation while no VS Code window is open, so this task runs only while VS Code is open.</code></p>
+<p>Tasks you create in the form have no end date, but each run times out after two hours, when Agent Tower stops waiting for the result.</p>
+<p>Choose <code>Create</code> to save the task. The form flags missing or invalid values: <code>Give the task a name.</code> for a blank name, or <code>That time has passed.</code> for a one-time task set in the past. Once the task is created, the form closes and the task appears in the Scheduled tasks view.</p>
+<h2 id="Manage-tasks-in-the-view"><a class="header-anchor" href="#Manage-tasks-in-the-view"></a>Manage tasks in the view</h2>
+<p>The Scheduled tasks view lists tasks from every project on this machine. It groups them by the folder of each task's conversation, with this window's folders first.</p>
+<p>Each row shows the task's name, the conversation title, the next run in the task's time zone (for example, <code>Mon, Dec 21, 09:03 PST</code>), and the task's state or last run result. Click the title to open the conversation.</p>
+<table>
+<thead>
+<tr>
+<th>A row says</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No state text</td>
+<td>The task is active and runs on schedule.</td>
+</tr>
+<tr>
+<td><code>Not run yet</code></td>
+<td>The task hasn't run yet.</td>
+</tr>
+<tr>
+<td><code>Paused</code></td>
+<td>You paused the task.</td>
+</tr>
+<tr>
+<td><code>Paused:</code> followed by a reason in red</td>
+<td>The scheduler paused the task. See &quot;When a task pauses itself&quot;.</td>
+</tr>
+<tr>
+<td><code>Waiting for your approval</code></td>
+<td>A model made or changed the task. See &quot;Let a model ask for a task&quot;.</td>
+</tr>
+<tr>
+<td><code>Ran once; finished</code></td>
+<td>The one-time task has run.</td>
+</tr>
+<tr>
+<td><code>Expired</code></td>
+<td>The task's end date has passed. Only tasks a model asks for have one.</td>
+</tr>
+<tr>
+<td><code>Missed: too late to catch up</code></td>
+<td>The one-time task missed its scheduled run. See &quot;A missed time&quot;.</td>
+</tr>
+<tr>
+<td><code>Cancelled</code></td>
+<td>You rejected the task.</td>
+</tr>
+</tbody>
+</table>
+<p>The count on each row is the number of run results you haven't seen for that task; the view's badge gives the total across all tasks. A bar in the warning colour appears at the left of a row if the task paused itself or has an unsuccessful result you haven't seen.</p>
+<p>Hover over a row to see <code>Run now</code>, <code>Pause</code> or <code>Resume</code>, <code>Edit</code>, and <code>Delete</code>. <code>Edit</code> opens the form with the task's current values; choose <code>Save</code> when you finish. Hover over a greyed-out button to see why it's unavailable. Choose <code>Pause All</code> at the top of the view to pause every active task without confirmation; the view then reports the count.</p>
+<p>When you choose <code>Delete</code>, the confirmation prompt names the task and explains that deleting it stops future runs and leaves its conversation unchanged.</p>
+<p>Click the arrow at the left of a row to see the task's latest five runs. Opening the list marks those results as seen. Each record shows the time, result and reason. If there's an agent reply, you'll also see its first paragraph, up to 300 characters. Agent Tower replaces anything in that excerpt that looks like a key, token or password with <code>[redacted]</code>. It keeps the latest 200 run records for each task.</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/view.png" alt="The Scheduled tasks view: Nightly tests has just run once with Run now and ended Done, its opened run record showing the first paragraph of the reply; Morning triage has not run yet; Recheck the import tests waits for your approval, with Approve… and Reject under it"></p>
+<table>
+<thead>
+<tr>
+<th>Run mark</th>
+<th>Colour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Running</code></td>
+<td>Blue</td>
+</tr>
+<tr>
+<td><code>Done</code></td>
+<td>Green</td>
+</tr>
+<tr>
+<td><code>Skipped</code>, <code>Not run</code></td>
+<td>Yellow</td>
+</tr>
+<tr>
+<td><code>Failed</code>, <code>Timed out</code>, <code>Result unknown</code></td>
+<td>Red</td>
+</tr>
+</tbody>
+</table>
+<p>For skipped runs and missed times marked <code>Not run</code>, see &quot;What happens at the scheduled time&quot;.</p>
+<h2 id="See-a-conversation-s-tasks-on-its-chat-page"><a class="header-anchor" href="#See-a-conversation-s-tasks-on-its-chat-page"></a>See a conversation's tasks on its chat page</h2>
+<p>On any agent's chat page, the Agent map (see <a href="/en/agent-plus-background-and-alerts/">Background conversations and alerts</a>) has a Scheduled tasks section listing the tasks that send prompts to that conversation. Completed one-time tasks appear in the Scheduled tasks view instead, along with expired or rejected tasks and one-time tasks that missed their run.</p>
+<p>Each card shows the task's name, state and last result. It gives the next run in the task's time zone and adds a <code>your time</code> line when your local time differs. The dot is orange when the task will run, red when the scheduler paused it, and grey otherwise.</p>
+<p>Each card has <code>Run now</code>, <code>Pause</code>, <code>Edit</code> and <code>Delete</code>, the same buttons as a row in the Scheduled tasks view (see &quot;Manage tasks in the view&quot;). Below the cards, <code>Schedule a task for this conversation</code> opens the form with the destination already selected.</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/agent-map.png" alt="The Scheduled tasks section of an Agent map: two cards with orange dots give the next run and your time, a card with a grey dot waits for approval with Run now and Pause greyed out, and Schedule a task for this conversation is at the bottom"></p>
+<p>The pill under the message box counts these tasks along with the conversation's other timers. An orange dot on the pill means at least one task or timer has a run coming up.</p>
+<h2 id="What-happens-at-the-scheduled-time"><a class="header-anchor" href="#What-happens-at-the-scheduled-time"></a>What happens at the scheduled time</h2>
+<p><code>Skipped</code> means the prompt wasn't sent for that run; a paused task won't run again until you resume it.</p>
+<p>Each task starts a few seconds after its scheduled time so tasks set for the same minute don't all start together. The delay is the same on each run of that task and is always under 45 seconds.</p>
+<p>Up to three runs can be under way across all tasks, with at most one per conversation. Of the runs waiting, the one with the earliest scheduled time goes first. <code>Run now</code> follows the same rules.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What happens</th>
+<th>Recorded result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Before the prompt is sent</em></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>The conversation is in the middle of a turn.</td>
+<td>The run waits for the turn to end, waits 10 more seconds, then sends the prompt.</td>
+<td>Depends on how the run ends</td>
+</tr>
+<tr>
+<td>The conversation is waiting for you to approve something or answer a question.</td>
+<td>The prompt isn't sent.</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>The run has waited more than 30 minutes for its turn.</td>
+<td>It stops waiting without sending the prompt.</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>The task's previous run is still waiting or running.</td>
+<td>The new run doesn't start.</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>Another program has the conversation open, such as <code>claude</code> in a terminal or the Claude Code extension's own panel.</td>
+<td>The prompt isn't sent.</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>No VS Code window is open, and the agent needs one to continue the conversation.</td>
+<td>The prompt isn't sent.</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>A task that starts a new conversation each time, and the conversation its previous run started is still running.</td>
+<td>No conversation is started.</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td><em>After the prompt is sent</em></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>The turn ends in an error.</td>
+<td>The run fails.</td>
+<td><code>Failed</code></td>
+</tr>
+<tr>
+<td>The run exceeds the task's time limit (two hours for a task made in the form).</td>
+<td>The turn continues after the run times out.</td>
+<td><code>Timed out</code></td>
+</tr>
+<tr>
+<td>The background process stops.</td>
+<td>It doesn't send the prompt again.</td>
+<td><code>Result unknown</code></td>
+</tr>
+</tbody>
+</table>
+<p>The scheduler doesn't retry skipped runs.</p>
+<h3 id="A-missed-time"><a class="header-anchor" href="#A-missed-time"></a>A missed time</h3>
+<p>When the background process runs again, it checks the most recent scheduled time the task missed because the machine was off or asleep or the process had stopped. If <code>Catch up on a missed time</code> is on and that time was more than 2 minutes but no more than 7 days ago, the task runs once. That run is marked <code>caught up</code> and covers any earlier misses.</p>
+<p>Otherwise, the scheduler records the missed time as <code>Not run</code>. If it was a one-time task, the task ends and its row says <code>Missed: too late to catch up</code>. Turn off <code>Catch up on a missed time</code> for a prompt that makes sense only at its scheduled time, such as a morning summary.</p>
+<p>The scheduler doesn't make up runs missed while the task was paused or while either <code>agentTower.chat.scheduledTasks</code> or <code>agentTower.chat.runInBackground</code> was off.</p>
+<h3 id="When-a-task-pauses-itself"><a class="header-anchor" href="#When-a-task-pauses-itself"></a>When a task pauses itself</h3>
+<p>Before sending the prompt, the scheduler checks the conversation, its folder and its permissions; if any check fails, it pauses the task.</p>
+<table>
+<thead>
+<tr>
+<th>Pause reason</th>
+<th>What to check</th>
+<th>What <code>Resume</code> does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The conversation is gone.</td>
+<td>Check whether it was archived or deleted, or whether it's a temporary conversation counting down to deletion.</td>
+<td>Runs the task again. It pauses again if the conversation is still gone.</td>
+</tr>
+<tr>
+<td>The conversation's folder moved or changed.</td>
+<td>Check that the same folder is still at its original path and that the path isn't a link to another folder.</td>
+<td>Records the folder as it is now.</td>
+</tr>
+<tr>
+<td>VS Code doesn't trust the folder.</td>
+<td>Open the folder in a VS Code window and trust it there.</td>
+<td>Runs the task once a window has recorded that trust.</td>
+</tr>
+<tr>
+<td>The conversation has wider permissions than when the task was made.</td>
+<td>Check the conversation's current mode. It may have been switched to bypass permissions.</td>
+<td>Uses the conversation's current mode as the task's mode from then on.</td>
+</tr>
+<tr>
+<td>Repeated failures.</td>
+<td>Expand the task's row using the arrow to see why the latest runs failed.</td>
+<td>Runs the task again with the failure count reset to zero.</td>
+</tr>
+</tbody>
+</table>
+<p>Three failures of the same kind in a row also pause the task; a run that ends <code>Done</code> resets the count.</p>
+<h2 id="What-the-conversation-receives"><a class="header-anchor" href="#What-the-conversation-receives"></a>What the conversation receives</h2>
+<p>The message starts with <code>[Scheduled task &quot;&lt;name&gt;&quot;: sent by its schedule, not by the user, and not an answer to anything waiting for one.]</code>. Your prompt follows on the next line.</p>
+<p>On Codex, Antigravity and OpenCode chat pages, the message folds to one line showing <code>Scheduled task</code> (<code>定时任务</code> when the display language is Chinese) and the first words of your prompt. Hover over the line to see <code>Sent by the scheduled task &quot;&lt;name&gt;&quot;, not by you</code>. Click the line to expand it. Claude Code shows the full message in its own box headed <code>Scheduled task &quot;&lt;name&gt;&quot;</code>.</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/scheduled-message.png" alt="A scheduled message folded to one line on an OpenCode chat page: a clock icon, the time, and Scheduled task &quot;Nightly tests&quot; with the start of the prompt"></p>
+<p>A turn started by a scheduled message doesn't count as yours. You won't hear a chime or get a notification when that turn ends. The Conversations list still sorts the conversation by the time you last wrote.</p>
+<p>If the conversation stops with plan rows still in progress, its lead supervisor gets no notice as long as one of your active tasks is set to send that conversation a prompt. See <a href="/en/agent-plus-supervisor/">Supervisor</a>.</p>
+<h2 id="Run-tasks-while-VS-Code-is-closed"><a class="header-anchor" href="#Run-tasks-while-VS-Code-is-closed"></a>Run tasks while VS Code is closed</h2>
+<h3 id="After-you-close-the-last-window"><a class="header-anchor" href="#After-you-close-the-last-window"></a>After you close the last window</h3>
+<p>If at least one active task that isn't waiting for your approval has <code>Run while VS Code is closed</code> on, the background process keeps running after you close the last window. Otherwise, it stops after 10 minutes idle.</p>
+<p>As described in &quot;Make a task&quot;, the option is on by default for agents that can run without a window. A task with the option off can run only when the background process is up for another reason, such as an open VS Code window.</p>
+<h3 id="Let-the-system-start-the-background-process"><a class="header-anchor" href="#Let-the-system-start-the-background-process"></a>Let the system start the background process</h3>
+<p>The first time you have an active task with <code>Run while VS Code is closed</code> on, Agent Tower asks permission to add an entry that lets your system start the background process. Agent Tower creates the task in all three cases:</p>
+<ul>
+<li><code>Allow</code> adds the entry and remembers your answer.</li>
+<li><code>Only While VS Code Is Open</code> leaves the entry out and remembers your answer.</li>
+<li>Dismissing the question leaves the entry out without recording an answer. You can still choose <code>Allow</code> at the top of the Scheduled tasks view.</li>
+</ul>
+<p>Each entry runs a small script, the launcher. With the entry in place, tasks on Linux can run as soon as the machine starts, before anyone logs in. On macOS and Windows, tasks can run once you log in.</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Entry</th>
+<th>When it runs the launcher</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td>Two lines in your crontab, each ending in <code># agent-tower autostart &lt;id&gt;</code></td>
+<td>When the machine starts and every minute</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>The LaunchAgent <code>~/Library/LaunchAgents/io.github.xnervwang.agent-tower.autostart.&lt;id&gt;.plist</code></td>
+<td>When you log in and every minute</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Your account's scheduled task <code>AgentTower-autostart-&lt;id&gt;</code> in the root folder of Task Scheduler</td>
+<td>When you sign in and every 5 minutes</td>
+</tr>
+</tbody>
+</table>
+<p>The launcher is <code>~/.agent-tower/bin/start-host</code> (<code>start-host.ps1</code> on Windows). It does nothing while the background process is running. If the process stops, the launcher restarts it within a minute on Linux and macOS, or within 5 minutes on Windows. If you run <code>Agent Tower: Stop Background Conversations</code>, the launcher won't restart the process until a VS Code window uses it again. The launcher logs to <code>~/.agent-tower/run/&lt;machine name&gt;/launcher.log</code>.</p>
+<p>To turn off the entry later, choose <code>Only While Open</code> at the top of the Scheduled tasks view. You can also turn off <code>Run while VS Code is closed</code> task by task. Agent Tower removes the entry when the last task that needs it is paused, deleted or has the option turned off. Turning off <code>agentTower.chat.scheduledTasks</code> or uninstalling the last copy of Agent Tower also removes the entry. On Linux, Agent Tower changes only its own two crontab lines.</p>
+<h3 id="Settings-and-environment-with-no-window"><a class="header-anchor" href="#Settings-and-environment-with-no-window"></a>Settings and environment with no window</h3>
+<p>With no window open, the background process uses the settings the most recent VS Code window left. On Linux and macOS, it starts your account's shell once as an interactive login shell, so your startup files run as they would in a terminal. The process waits up to 15 seconds to read the shell's environment.</p>
+<p>The background process saves only environment variables that select a provider, region, endpoint, model, proxy, certificate bundle or configuration folder. Examples include <code>AWS_PROFILE</code>, <code>HTTPS_PROXY</code> and <code>CLAUDE_CONFIG_DIR</code>. It excludes any variable whose name contains <code>KEY</code>, <code>TOKEN</code>, <code>SECRET</code>, <code>PASSWORD</code>, <code>CREDENTIAL</code> or <code>AUTH</code>.</p>
+<p>If the agent needs a value that Agent Tower didn't save from the login shell and the background process's own environment doesn't supply it, the run fails. The error says <code>with no VS Code window, the agent lacks part of its settings</code> and names the missing setting. On Linux and macOS, put the value in your login shell's startup files so tasks get it the next time the background process starts, or keep a VS Code window open.</p>
+<h3 id="When-you-come-back"><a class="header-anchor" href="#When-you-come-back"></a>When you come back</h3>
+<p>The next VS Code window you open shows one notification for unsuccessful runs you haven't seen and tasks that paused themselves while you were away. For example: <code>While you were away, scheduled tasks ran 4 times and 1 did not succeed. &quot;Morning triage&quot; paused itself.</code> Choose <code>Show Scheduled Tasks</code> to open the Scheduled tasks view.</p>
+<h2 id="Let-a-model-ask-for-a-task"><a class="header-anchor" href="#Let-a-model-ask-for-a-task"></a>Let a model ask for a task</h2>
+<p>Token mode controls which features Agent Tower adds to conversations. The default mode, <code>All features</code>, enables the scheduling tools for the agents that can ask for tasks (see the agent comparison in &quot;Make a task&quot;). In <code>Custom</code> mode, <code>agentTower.chat.scheduleTools</code> must also be on.</p>
+<p>Only a conversation run by Agent Tower's background process can ask for a task. Agent Tower checks that the request came from that conversation's own tool call. It refuses requests from elsewhere, including <code>claude</code> in a terminal.</p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Scheduling tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>The <code>schedules</code> skill</td>
+</tr>
+<tr>
+<td>Codex and OpenCode</td>
+<td><code>schedule_create</code>, <code>schedule_list</code>, <code>schedule_update</code> and <code>schedule_delete</code></td>
+</tr>
+<tr>
+<td>Antigravity</td>
+<td>No scheduling tools; its model can't ask for a task.</td>
+</tr>
+</tbody>
+</table>
+<p>If a Claude Code or Codex conversation started before the tools were on, start a new conversation to use them.</p>
+<h3 id="Limits-on-tasks-a-model-makes"><a class="header-anchor" href="#Limits-on-tasks-a-model-makes"></a>Limits on tasks a model makes</h3>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Default</th>
+<th>Maximum or range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where the prompt goes</td>
+<td>n/a</td>
+<td>Only the conversation that asked for the task</td>
+</tr>
+<tr>
+<td>How often the task can run</td>
+<td>n/a</td>
+<td>Once every 5 minutes at most</td>
+</tr>
+<tr>
+<td>Tasks the conversation made that can still run</td>
+<td>n/a</td>
+<td>5 per conversation</td>
+</tr>
+<tr>
+<td>When the task expires</td>
+<td>After 7 days</td>
+<td>The model can set up to 30 days.</td>
+</tr>
+<tr>
+<td>Time limit per run</td>
+<td>Same as for a task made in the form (see &quot;Make a task&quot;)</td>
+<td>The model can set a limit from 1 minute to 24 hours.</td>
+</tr>
+</tbody>
+</table>
+<p>A model can list, change or stop only tasks its conversation made or tasks that send prompts to that conversation. It can't start a run itself. If the model asks to delete a task, Agent Tower pauses it and shows <code>Paused: its conversation asked to stop it</code>. You can resume or delete the paused task. You also set the permission mode, the folder's trust and the <code>Run while VS Code is closed</code> option.</p>
+<h3 id="Approve-or-reject-a-request"><a class="header-anchor" href="#Approve-or-reject-a-request"></a>Approve or reject a request</h3>
+<p>A task marked <code>Waiting for your approval</code> in the Scheduled tasks view can't run.</p>
+<p>Choose <code>Approve…</code> in the view to open a dialog with <code>Sends to</code>, <code>When</code>, <code>Ends</code>, <code>Asked for by</code>, <code>Revision</code> and the full <code>Prompt</code>. Choose <code>Approve</code> to let that revision run. If the model later changes the prompt or run times, you approve the change again. If you choose <code>Reject</code>, Agent Tower asks you to confirm and says <code>It will not run. The conversation that asked for it is not told.</code> Once you confirm, the task ends as <code>Cancelled</code>.</p>
+<p>On the chat page, a card like a permission request appears over the message box and asks <code>Approve the scheduled task &quot;&lt;name&gt;&quot;?</code> It says who asked, for example <code>This conversation's agent made it. It runs only once you approve it.</code> The card shows the full prompt and fields including <code>When</code>, <code>Next runs</code>, <code>Sends to</code>, <code>Catch up</code>, <code>VS Code closed</code> and <code>Expires</code>. If your time zone differs from the task's, <code>Next runs</code> shows the times in both zones. As in the view, <code>Approve</code> and <code>Reject</code> apply only to the version shown.</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/approve-card.png" alt="The approval card over the message box: it asks whether to approve Recheck the import tests, a task the model made, and shows its prompt, every day at 08:00, the next runs in two time zones, the conversation it sends to, catching up, running only while VS Code is open, and when it expires, with Approve and Reject below"></p>
+<p>The card stays hidden while another request in the conversation needs your answer.</p>
+<h2 id="Tasks-that-start-a-new-conversation-each-time"><a class="header-anchor" href="#Tasks-that-start-a-new-conversation-each-time"></a>Tasks that start a new conversation each time</h2>
+<p>If the work doesn't need the history of earlier runs, a task can start a new conversation in a folder you choose and send it the prompt each time. A model can't ask for this kind of task.</p>
+<p>Turn on the user setting <code>agentTower.chat.scheduledNewConversations</code>. It's off by default and works only while <code>agentTower.chat.scheduledTasks</code> is on.</p>
+<p>At the end of the task form's <code>Conversation</code> list, choose <code>Start a new conversation</code> under <code>Each time</code>. Set <code>Folder</code> and <code>Agent</code> for the conversations the task will start. An empty <code>Model</code>, <code>Effort</code> or <code>Mode</code> box uses the agent's default. For <code>Mode</code>, choose one of the suggestions. You can save the task only if VS Code trusts the folder.</p>
+<p>Modes that skip approval for every tool are marked <code>(runs every tool without asking)</code>. Examples include Claude Code's <code>bypassPermissions</code> and Codex's <code>full-access</code>. Saving a task with one of these modes opens a dialog. Choose <code>Create Anyway</code> to confirm. On each run, Agent Tower checks the new conversation's starting mode before sending the prompt. It withholds the prompt and pauses the task if that mode allows more than you confirmed.</p>
+<p>A new conversation doesn't open a tab. You can find it in the Conversations list of a window with the chosen folder open. When the turn ends, Agent Tower names the conversation after the task and the date, for example <code>Morning triage 2026-12-21</code>. It keeps the conversations from the task's latest 20 runs and archives older ones.</p>
+<p><strong>In this series</strong></p>
+<ol>
+<li><a href="/en/agent-plus-series/">Agent Tower series overview: one extension for four coding agents</a></li>
+<li><a href="/en/claude-code-plus/">Claude Code conversations in Agent Tower (formerly Claude Code Plus)</a></li>
+<li><a href="/en/agent-tower-antigravity/">Antigravity conversations in Agent Tower</a></li>
+<li><a href="/en/codex-plus/">Codex conversations in Agent Tower (formerly Codex Plus)</a></li>
+<li><a href="/en/opencode-agent-plus/">OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</a></li>
+<li><a href="/en/agent-plus-supervisor/">Supervisor: one conversation that looks after the others</a></li>
+<li><a href="/en/agent-plus-background-and-alerts/">Background conversations and alerts: close the tab, the turn keeps running</a></li>
+<li>Scheduled tasks: send a conversation a prompt on a schedule</li>
+<li><a href="/en/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
+<li><a href="/en/agent-plus-work-plan/">Work plan: a row for every task, and one place to answer the questions</a></li>
+</ol>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-scheduled-tasks/">https://xnerv.wang/en/agent-tower-scheduled-tasks/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/en/agent-tower-antigravity/" rel="prev">
+      <span class="post-nav-label">Previous<span class="sep" aria-hidden="true">·</span>No. 181</span>
+      <span class="post-nav-title">[Agent Tower series #3] Antigravity conversations in Agent Tower</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">Powered by <a href="https://hexo.io/">Hexo</a><span class="sep" aria-hidden="true">·</span>Theme <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search posts" aria-label="Search posts">
+      <button type="button" class="search-close" data-search-close>Close</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"Copy","copied":"Copied","failed":"Copy failed"},"search":{"path":"/en/search.xml","hotkey":true,"limit":30,"loading":"Loading…","empty":"No matching posts","hits":"Results: %s","failed":"Could not load the search index"},"top":{"label":"Back to top"},"toc":{"label":"Table of contents","close":"Close"},"zoom":{"close":"Close"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>
