@@ -1,1528 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
-    <title>【Agent Tower 系列 ⑧】定時任務：按時給對話發提示</title>
-    <url>/zh-tw/agent-tower-scheduled-tasks/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Scheduled tasks（定時任務）按定好的時間，把寫好的一段提示發給一個對話。這篇以 Agent Tower 2.0.0 為準，系列入口在 <a href="/agent-plus-series/">系列總覽</a>。</p>
-<p>定時任務由 Agent Tower 的後臺程序來跑。它在 VS Code 視窗之外執行，VS Code 退出了任務照樣執行（條件見「關著 VS Code 也能跑」）；只有 Antigravity 對話的任務例外，得等 VS Code 開著才會執行。後臺程序是什麼，見 <a href="/agent-plus-background-and-alerts/">後臺對話與提醒</a>。任務不一定是你建的。Claude Code、Codex、OpenCode 的對話裡，模型也能自己申請一個任務，比如你讓它明天早上再看一眼昨晚掛掉的那次 CI。模型申請的任務要你批准才會跑。</p>
-<p>要自己建第一個任務，就在底部面板的 Scheduled tasks 標籤頁裡點 <code>New Task</code>，給任務起個名字，選對話、寫提示、定時間，核對一下它接下來幾次會在什麼時候跑，再點 <code>Create</code>。</p>
-<h2 id="在哪里找"><a class="header-anchor" href="#在哪里找"></a>在哪裡找</h2>
-<p>定時任務預設開著。它在 VS Code 底部面板裡有自己的 Scheduled tasks 標籤頁。VS Code 顯示語言是簡體中文時，標籤頁叫「定時任務」。</p>
-<p>命令面板裡有三條命令：</p>
-<ul>
-<li><code>Agent Tower: New Scheduled Task</code>，新建任務</li>
-<li><code>Agent Tower: Show Scheduled Tasks</code>，顯示 Scheduled tasks 檢視</li>
-<li><code>Agent Tower: Pause All Scheduled Tasks</code>，暫停所有定時任務</li>
-</ul>
-<h3 id="找不到或用不了时"><a class="header-anchor" href="#找不到或用不了时"></a>找不到或用不了時</h3>
-<p>標籤頁找不到，命令面板裡也搜不到上面那三條命令，先查使用者設定 <code>agentTower.chat.scheduledTasks</code>。設成 <code>false</code> 就把定時任務關了，標籤頁和這些命令都會隱藏；改回 <code>true</code> 之前，沒有任務會跑。</p>
-<p>標籤頁在、任務卻不跑或改不了時，先看檢視頂部那一行。只有後臺程序跑任務，所以預設開著的 <code>agentTower.chat.runInBackground</code> 也不能關。</p>
-<ul>
-<li>後臺執行關了：那一行寫 <code>Scheduled tasks do not run.</code>，並帶一個 <code>Open the Setting</code> 按鈕，點它開啟這條設定。</li>
-<li>後臺程序沒在跑：開一個對話讓後臺程序起來，再點 <code>Try Again</code>。</li>
-<li>工作區不受信任：任務照樣列出，但這個窗口裡不能新建、修改或暫停；信任這個工作區之後就能改。</li>
-</ul>
-<h2 id="建一个任务"><a class="header-anchor" href="#建一个任务"></a>建一個任務</h2>
-<p>在 Scheduled tasks 檢視頂上點 <code>New Task</code>，或者在命令面板裡跑 <code>Agent Tower: New Scheduled Task</code>。表單會在一個編輯器標籤頁裡開啟，標題是 <code>New Scheduled Task</code>。</p>
-<h3 id="名字、对话和提示"><a class="header-anchor" href="#名字、对话和提示"></a>名字、對話和提示</h3>
-<p><code>Name</code> 必填，最多 100 個字元。它顯示在任務列表裡，也寫在每次發出的訊息第一行，所以起個一眼能認出來的名字。</p>
-<p><code>Conversation</code> 選把提示發給哪個對話，預設是你眼前這個。這臺機器上 Claude Code、Codex、Antigravity、OpenCode 的對話都能選，別的 VS Code 窗口裡的也行。列表按資料夾分組，當前視窗的資料夾排在前面。歸檔的對話、臨時對話、subagent 和後臺執行不在裡面。</p>
-<p>四家 agent 的對話都能收任務，差別在關著 VS Code 能不能跑，以及模型能不能自己申請：</p>
-<table>
-<thead>
-<tr>
-<th>agent</th>
-<th>能不能收任務</th>
-<th>關著 VS Code 能不能跑</th>
-<th>模型能不能申請</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td>能</td>
-<td>能</td>
-<td>能</td>
-</tr>
-<tr>
-<td>Codex</td>
-<td>能</td>
-<td>能</td>
-<td>能</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td>能</td>
-<td>能</td>
-<td>能</td>
-</tr>
-<tr>
-<td>Antigravity</td>
-<td>能</td>
-<td>不能，只在 VS Code 開著時跑</td>
-<td>不能</td>
-</tr>
-</tbody>
-</table>
-<p>想讓任務每次新開一個對話，而不是發給已有的這個，見最後一節。</p>
-<p><code>Prompt</code> 就是每次執行原樣發出的那段話，必填，上限 20,000 個字元。要寫清做什麼、在哪裡做，讓 agent 自己照著就能做下去，也寫上你要它報告什麼。</p>
-<h3 id="什么时候跑"><a class="header-anchor" href="#什么时候跑"></a>什麼時候跑</h3>
-<p><code>When</code> 有六種：</p>
-<table>
-<thead>
-<tr>
-<th>When</th>
-<th>要填什麼</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Every hour</code></td>
-<td>每小時的第幾分鐘</td>
-</tr>
-<tr>
-<td><code>Every day</code></td>
-<td>時間</td>
-</tr>
-<tr>
-<td><code>Weekdays</code></td>
-<td>週一到週五的某個時間</td>
-</tr>
-<tr>
-<td><code>Every week</code></td>
-<td>星期幾和時間</td>
-</tr>
-<tr>
-<td><code>Once</code></td>
-<td>日期和時間，跑一次就結束</td>
-</tr>
-<tr>
-<td><code>Custom (cron)</code></td>
-<td>一行五段的 cron（依次是分、時、日、月、星期），比如 <code>0 8,13 * * *</code>（每天 08:00 和 13:00）；也認 <code>@hourly</code>、<code>@daily</code>、<code>@weekly</code>、<code>@monthly</code>、<code>@yearly</code></td>
-</tr>
-</tbody>
-</table>
-<p>新任務預設是 <code>Weekdays</code> 09:00。</p>
-<p><code>Time zone</code> 填 IANA 時區名，比如 <code>America/Los_Angeles</code>。預設是你自己的時區，Agent Tower 不知道時用 <code>UTC</code>。任務按你在這裡選的算，不管機器本身怎麼設。夏令時撥快時，落在被跳過那段時間裡的任務在撥鍾那一刻跑；撥回時重複出現的那段時間只跑第一次。</p>
-<p><code>Next runs</code> 列出接下來三次執行的時間，改哪個欄位它都跟著變。換成你本地時區後時間不同的話，下面會另外列一遍本地時間。</p>
-<p>下圖是填好的一個：發給 Expenses <code>top</code> command plan 那個對話，工作日 09:00，時區 America/Los_Angeles，兩個執行選項（見下一小節）都勾著。</p>
-<p><img src="/assets/agent-tower-scheduled-tasks/form.png" alt="填好的 New Scheduled Task 表單：任務名 Morning triage，發給對話「Expenses  command plan」，兩行提示，工作日 09:00，時區 America/Los_Angeles，兩個執行選項都勾著，下面 Next runs 列出接下來三次的時間"></p>
-<h3 id="两个运行选项"><a class="header-anchor" href="#两个运行选项"></a>兩個執行選項</h3>
-<p>兩個選項預設都開。Antigravity 離了視窗接不上對話，它的任務裡 <code>Run while VS Code is closed</code> 是灰的、關著的，表單上寫 <code>&lt;agent&gt; cannot continue a conversation while no VS Code window is open, so this task runs only while VS Code is open.</code></p>
-<ul>
-<li><code>Catch up on a missed time</code> 管錯過預定時間之後補不補跑一次，規則在後面「到點之後」一節。</li>
-<li><code>Run while VS Code is closed</code> 管關掉最後一個 VS Code 視窗之後，後臺程序要不要為這個任務留著，要滿足的條件在「關著 VS Code 也能跑」一節。</li>
-</ul>
-<h3 id="点-Create"><a class="header-anchor" href="#点-Create"></a>點 Create</h3>
-<p>表單建的任務沒有結束日期，每次執行的時限是兩小時，到時 Agent Tower 不再等結果。點 <code>Create</code> 時，缺的、填錯的欄位會標出來，比如名字空著是 <code>Give the task a name.</code>，一次性任務的時間已經過了是 <code>That time has passed.</code>。沒問題的話表單關掉，任務出現在視圖裡。</p>
-<h2 id="在视图里管任务"><a class="header-anchor" href="#在视图里管任务"></a>在視圖裡管任務</h2>
-<p>Scheduled tasks 檢視列出這臺機器上所有專案的任務，不只是當前視窗的。任務按所在對話的資料夾分組，當前視窗的資料夾排在最前面。檢視頂上的 <code>Pause All</code> 一次暫停所有啟用的任務，不會先問，暫停完告訴你暫停了幾個。</p>
-<h3 id="一行里有什么"><a class="header-anchor" href="#一行里有什么"></a>一行裡有什麼</h3>
-<p>每行有任務名、下次執行時間，以及任務的狀態或者上一次執行的結果。點行上的對話標題可以開啟對話。行上還有你沒看過的結果數（展開執行記錄就算看過）；檢視標籤上的數字，數的是所有沒看過的執行結果。下次執行時間按任務自己的時區寫，比如 <code>Mon, Dec 21, 09:03 PST</code>。一個任務有沒看過的失敗結果，或者自己暫停了，它那一行左邊會有一條警示色的豎條。</p>
-<p>狀態什麼都不寫，表示任務正常、到點會跑。</p>
-<table>
-<thead>
-<tr>
-<th>行上寫著</th>
-<th>意思</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Not run yet</code></td>
-<td>還沒跑過</td>
-</tr>
-<tr>
-<td><code>Paused</code></td>
-<td>你暫停的</td>
-</tr>
-<tr>
-<td>紅色的 <code>Paused:</code> 加原因</td>
-<td>排程器自己暫停的。哪些情況會觸發、怎麼恢復，見「到點之後：跑、跳過、補跑、暫停」一節</td>
-</tr>
-<tr>
-<td><code>Waiting for your approval</code></td>
-<td>模型建的或改過的，等你批准。處理辦法見「讓模型自己申請任務」一節</td>
-</tr>
-<tr>
-<td><code>Ran once; finished</code></td>
-<td>一次性任務，已經跑過一次</td>
-</tr>
-<tr>
-<td><code>Expired</code></td>
-<td>過了結束日期（只有模型申請的任務有結束日期）</td>
-</tr>
-<tr>
-<td><code>Missed: too late to catch up</code></td>
-<td>一次性任務，錯過了時間又補不上。補跑的規則見「到點之後：跑、跳過、補跑、暫停」一節</td>
-</tr>
-<tr>
-<td><code>Cancelled</code></td>
-<td>你拒絕了的</td>
-</tr>
-</tbody>
-</table>
-<h3 id="行上的按钮"><a class="header-anchor" href="#行上的按钮"></a>行上的按鈕</h3>
-<p>滑鼠停在一行上，會出現 <code>Run now</code>、<code>Pause</code> 或 <code>Resume</code>（看任務當前是不是暫停著）、<code>Edit</code>、<code>Delete</code>。<code>Edit</code> 開啟填著當前值的表單，改完點 <code>Save</code>。按鈕是灰的時候，懸停能看到為什麼點不了。</p>
-<p><code>Delete</code> 會先彈確認：<code>Delete the scheduled task &quot;&lt;名字&gt;&quot;?</code>，說明寫的是 <code>It stops running. Its conversation stays as it is.</code>，也就是隻刪任務，對話不動。</p>
-<h3 id="展开看运行记录"><a class="header-anchor" href="#展开看运行记录"></a>展開看執行記錄</h3>
-<p>點行左邊的箭頭，展開這個任務最近五次執行，展開就算看過了。每次執行一行：時間、結果和原因。有回覆的，顯示回覆的第一段，最多 300 個字元；內容看著像金鑰、token、密碼的，換成 <code>[redacted]</code>。每個任務一共保留最近 200 條執行記錄。</p>
-<p><img src="/assets/agent-tower-scheduled-tasks/view.png" alt="Scheduled tasks 檢視：Nightly tests 剛用 Run now 跑完一次，結果是 Done，展開的執行記錄裡是回覆的第一段；Morning triage 還沒跑；Recheck the import tests 在等你批准，下面是 Approve… 和 Reject"></p>
-<p>執行記錄前面的標記用顏色區分：</p>
-<table>
-<thead>
-<tr>
-<th>標記</th>
-<th>顏色</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Running</td>
-<td>藍色</td>
-</tr>
-<tr>
-<td>Done</td>
-<td>綠色</td>
-</tr>
-<tr>
-<td>Skipped、Not run</td>
-<td>黃色</td>
-</tr>
-<tr>
-<td>Failed、Timed out、Result unknown</td>
-<td>紅色</td>
-</tr>
-</tbody>
-</table>
-<p>什麼算跳過、什麼算錯過，見「到點之後：跑、跳過、補跑、暫停」一節。</p>
-<h2 id="在对话页上看它的任务"><a class="header-anchor" href="#在对话页上看它的任务"></a>在對話頁上看它的任務</h2>
-<p>發給當前對話的任務，不用離開聊天頁就能看到。在任何 agent 的聊天頁上開啟 Agent map，Scheduled tasks 一節裡列的就是它們。Agent map 本身是什麼，見 <a href="/agent-plus-background-and-alerts/">後臺對話與提醒</a>。這裡列的不是全部任務：一次性任務，已過期的，錯過時間又沒補上的，被你拒絕的，都不顯示，要看它們得去底部面板的 Scheduled tasks 檢視。</p>
-<p>每個任務一張卡片，寫著任務名、狀態、下次執行的時間和上一次的結果。下次執行按任務自己的時區寫；你本地的時間和它不一樣時，卡片上多一行 <code>your time</code>。卡片上的點有三種顏色：會跑的是橙色，被排程器暫停的是紅色，其餘情況是灰色。</p>
-<p>卡片上有 <code>Run now</code>、<code>Pause</code>、<code>Edit</code>、<code>Delete</code>，和視圖裡每行上的這幾個按鈕一樣，用法見上一節。卡片下面是 <code>Schedule a task for this conversation</code>，點它開啟新建任務的表單，要發給的對話已經選好。圖裡灰點的那張在等你批准，它的 <code>Run now</code> 和 <code>Pause</code> 是灰的，其餘兩張橙點的都帶著 <code>your time</code>。</p>
-<p><img src="/assets/agent-tower-scheduled-tasks/agent-map.png" alt="Agent map 裡的 Scheduled tasks 一節：兩張橙點卡片寫著下次執行和 your time，一張灰點卡片在等你批准、Run now 和 Pause 是灰的，最下面是 Schedule a task for this conversation"></p>
-<p>輸入框下面那個膠囊把這些任務和這個對話的其他定時器一起數，只要有一個會跑，膠囊上的點就是橙色。</p>
-<h2 id="到点之后：跑、跳过、补跑、暂停"><a class="header-anchor" href="#到点之后：跑、跳过、补跑、暂停"></a>到點之後：跑、跳過、補跑、暫停</h2>
-<p>沒跑成的情況分兩類。一類隻影響這一次：跳過、失敗、超時、錯過了時間，記一個結果，後面的時間點照常算（同一種失敗連著三次除外，見下面任務自己暫停那一小節）。另一類是以後不再跑：排程器自動把任務暫停，行上變成紅色的 <code>Paused:</code>，你點 <code>Resume</code> 才會再跑。</p>
-<h3 id="到点时"><a class="header-anchor" href="#到点时"></a>到點時</h3>
-<p>到點不是立刻發。每個任務在預定時間之後幾秒才開始，免得定在同一分鐘的任務一起啟動。每個任務的延遲是固定的，不超過 45 秒。</p>
-<p>所有任務加起來最多同時跑三次，同一個對話一次只跑一個，等著的按預定時間先後排。視圖裡的 <code>Run now</code> 也照這個規矩排隊。</p>
-<p>提示發出之前，Agent Tower 先看對話當時的狀態：</p>
-<table>
-<thead>
-<tr>
-<th>到點時的情形</th>
-<th>怎麼處理</th>
-<th>記成什麼結果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>對話正在跑一輪</td>
-<td>等這輪結束，再等 10 秒，然後照跑</td>
-<td>按跑的結果記</td>
-</tr>
-<tr>
-<td>對話在等你批准或回答</td>
-<td>不發</td>
-<td><code>Skipped</code></td>
-</tr>
-<tr>
-<td>排隊超過 30 分鐘</td>
-<td>不發</td>
-<td><code>Skipped</code></td>
-</tr>
-<tr>
-<td>這個任務的上一次還在等或在跑</td>
-<td>這次不跑</td>
-<td><code>Skipped</code></td>
-</tr>
-<tr>
-<td>對話被別的程式開著，比如終端裡的 <code>claude</code>，或 Claude Code 擴充套件自己的面板</td>
-<td>不發</td>
-<td><code>Skipped</code></td>
-</tr>
-<tr>
-<td>沒有 VS Code 視窗，而這個 agent 離了視窗接不上對話</td>
-<td>不發</td>
-<td><code>Skipped</code></td>
-</tr>
-<tr>
-<td>每次新開對話的任務，上一次開的對話還在跑</td>
-<td>不開新對話</td>
-<td><code>Skipped</code></td>
-</tr>
-</tbody>
-</table>
-<p>提示發出之後：</p>
-<table>
-<thead>
-<tr>
-<th>到點時的情形</th>
-<th>怎麼處理</th>
-<th>記成什麼結果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>這輪出錯</td>
-<td>無</td>
-<td><code>Failed</code></td>
-</tr>
-<tr>
-<td>超過任務的時限（表單建的任務是兩小時）</td>
-<td>Agent Tower 不再等它，對話裡那一輪自己接著跑</td>
-<td><code>Timed out</code></td>
-</tr>
-<tr>
-<td>後臺程序發出提示後停了</td>
-<td>不會再發一次</td>
-<td><code>Result unknown</code></td>
-</tr>
-</tbody>
-</table>
-<p>跳過的執行不重試，等下一個時間點。</p>
-<h3 id="错过了时间"><a class="header-anchor" href="#错过了时间"></a>錯過了時間</h3>
-<p>機器關著或睡眠、後臺程序停著的時候，任務會錯過時間。後臺程序再跑起來時，看最近一次錯過的時間：</p>
-<p>Catch up on a missed time 開著，而且那次時間在 2 分鐘前到 7 天以內，就補跑一次，標上 <code>caught up</code>。沒補的記為 <code>Not run</code>。沒補跑的一次性任務就此結束，狀態是 <code>Missed: too late to catch up</code>。</p>
-<p>只在預定時間才有意義的提示，比如早上的彙總，晚了幾個小時再發就沒用了，把這個選項關掉。任務暫停期間過去的時間，以及 <code>agentTower.chat.scheduledTasks</code> 或 <code>agentTower.chat.runInBackground</code> 關著時過去的時間，開著這個選項也不補。</p>
-<h3 id="任务自己暂停"><a class="header-anchor" href="#任务自己暂停"></a>任務自己暫停</h3>
-<p>排程器在發提示之前會先檢查，發現表裡前四種變化就把任務暫停。各種原因先查什麼、點 <code>Resume</code> 會怎樣：</p>
-<table>
-<thead>
-<tr>
-<th>暫停原因</th>
-<th>先查什麼</th>
-<th>點 <code>Resume</code> 會怎樣</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>對話沒了：歸檔了、刪掉了，或者是正在倒數刪除的臨時對話</td>
-<td>對話回來了沒有</td>
-<td>再跑一次；對話還沒回來就又暫停</td>
-</tr>
-<tr>
-<td>資料夾挪了或者變了</td>
-<td>它還在原來的路徑，是同一個資料夾，不是指向別處的連結</td>
-<td>按現在的樣子記下這個資料夾</td>
-</tr>
-<tr>
-<td>資料夾不受信任</td>
-<td>先在開啟它的窗口裡信任這個資料夾</td>
-<td>視窗記下之後再跑</td>
-</tr>
-<tr>
-<td>對話的許可權比建任務時更寬，比如對話被切到了不問就跑工具的 bypass permissions 模式</td>
-<td>對話現在的許可權模式</td>
-<td>從此按對話現在的模式算</td>
-</tr>
-<tr>
-<td>同一種失敗連著三次</td>
-<td>箭頭下最近幾次的原因</td>
-<td>再跑一次，失敗從零重新數</td>
-</tr>
-</tbody>
-</table>
-<p>同一種失敗連著三次也會暫停（最後一行），中間有一次 <code>Done</code> 就把計數清零。</p>
-<h2 id="对话收到什么"><a class="header-anchor" href="#对话收到什么"></a>對話收到什麼</h2>
-<p>到點時對話收到一條訊息，第一行是 Agent Tower 加的一句標註，你寫的提示從下一行開始：</p>
-<p><code>[Scheduled task &quot;&lt;名字&gt;&quot;: sent by its schedule, not by the user, and not an answer to anything waiting for one.]</code></p>
-<p>Codex、Antigravity、OpenCode 的聊天頁把這條訊息收成一行，寫著 <code>Scheduled task</code>（中文介面裡是「定時任務」）和提示的頭幾個詞；滑鼠懸停顯示 <code>Sent by the scheduled task &quot;&lt;名字&gt;&quot;, not by you</code>，點開看全文。Claude Code 的聊天頁換成單獨一個框，標題是 <code>Scheduled task &quot;&lt;名字&gt;&quot;</code>。下圖是 OpenCode 的：時鐘圖示和時間後面寫著 <code>Scheduled task &quot;Nightly tests&quot;</code>，再往後是提示的開頭。</p>
-<p><img src="/assets/agent-tower-scheduled-tasks/scheduled-message.png" alt="OpenCode 聊天頁上收成一行的定時訊息：時鐘圖示、時間，寫著 Scheduled task &quot;Nightly tests&quot; 和提示的開頭"></p>
-<p>定時訊息開啟的那一輪不算你的：結束時不響提示音，也不彈通知；會話列表照樣按你最後一次寫的時間排，定時訊息不算在內。</p>
-<p>還有一處跟主管有關：有啟用的任務會喚醒這個對話時，它的領頭主管不會收到「停下了、計劃裡還有進行中的行」那條通知，見 <a href="/agent-plus-supervisor/">主管</a>。</p>
-<h2 id="关着-VS-Code-也能跑"><a class="header-anchor" href="#关着-VS-Code-也能跑"></a>關著 VS Code 也能跑</h2>
-<h3 id="关掉最后一个窗口之后"><a class="header-anchor" href="#关掉最后一个窗口之后"></a>關掉最後一個視窗之後</h3>
-<p>只要有一個任務開著 <code>Run while VS Code is closed</code>，已啟用，也不在等你批准，關掉最後一個視窗後後臺程序也不會退出。沒有這樣的任務，後臺程序空閒 10 分鐘就退出。關掉這個選項的任務，只有後臺程序本來就在執行時才會執行，比如還有視窗開著。</p>
-<h3 id="让系统去启动后台进程"><a class="header-anchor" href="#让系统去启动后台进程"></a>讓系統去啟動後臺程序</h3>
-<p>後臺程序不退出，不等於它一定在跑：機器重啟、程序被殺之後，需要有東西把它再拉起來。你第一次讓一個任務開著 <code>Run while VS Code is closed</code>，Agent Tower 就會問能不能加一個啟動項，讓系統去啟動後臺程序。三種回應都會把任務建好：</p>
-<ul>
-<li>選 <code>Allow</code>：加啟動項，並記住這個回答。</li>
-<li>選 <code>Only While VS Code Is Open</code>：不加，並記住這個回答。</li>
-<li>直接關掉這個提問：不加，也不記回答，之後還能在檢視頂上點 <code>Allow</code>。</li>
-</ul>
-<p>允許之後，系統會在沒有 VS Code 的時候把後臺程序拉起來。所以 Linux 上機器一開機、還沒人登入，任務就能跑；macOS 和 Windows 要你登入之後才能跑。啟動項每次呼叫的那個小指令碼叫啟動器，三個系統加的啟動項如下：</p>
-<table>
-<thead>
-<tr>
-<th>系統</th>
-<th>啟動項</th>
-<th>什麼時候跑啟動器</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Linux</td>
-<td>你的 crontab 裡兩行，以 <code># agent-tower autostart &lt;id&gt;</code> 結尾</td>
-<td>開機時，之後每分鐘一次</td>
-</tr>
-<tr>
-<td>macOS</td>
-<td>LaunchAgent <code>~/Library/LaunchAgents/io.github.xnervwang.agent-tower.autostart.&lt;id&gt;.plist</code></td>
-<td>登入時，之後每分鐘一次</td>
-</tr>
-<tr>
-<td>Windows</td>
-<td>任務計劃程式根目錄裡你名下的 <code>AgentTower-autostart-&lt;id&gt;</code></td>
-<td>登入時，之後每 5 分鐘一次</td>
-</tr>
-</tbody>
-</table>
-<p>啟動器是 <code>~/.agent-tower/bin/start-host</code>，Windows 上是 <code>start-host.ps1</code>。程序在跑時啟動器什麼都不做，停了就在一分鐘內（Windows 上五分鐘內）把它重新啟動。你跑過 <code>Agent Tower: Stop Background Conversations</code> 之後，啟動器不會馬上把後臺程序拉起來，要等有視窗再用到後臺程序才會重啟。啟動器的記錄在 <code>~/.agent-tower/run/&lt;机器名&gt;/launcher.log</code>。</p>
-<p>想關掉啟動項，可以在被問到時選 <code>Only While VS Code Is Open</code>，或者在檢視頂上選 <code>Only While Open</code>，也可以逐個任務關掉 <code>Run while VS Code is closed</code>。最後一個需要啟動項的任務暫停或被刪掉，或者你關掉了它的 <code>Run while VS Code is closed</code>，或者關掉了整個 <code>agentTower.chat.scheduledTasks</code> 設定，Agent Tower 都會自己刪掉啟動項，在 Linux 上只動它自己那兩行 crontab。解除安裝最後一份 Agent Tower 也會刪掉它。</p>
-<h3 id="没有窗口时用的设置和环境"><a class="header-anchor" href="#没有窗口时用的设置和环境"></a>沒有視窗時用的設定和環境</h3>
-<p>沒有視窗時，後臺程序用最近一個視窗留下的設定副本。環境變數的來源在 Linux 和 macOS 上是你賬戶的登入 shell：Agent Tower 像開終端一樣，以互動式登入 shell 把你的啟動檔案跑一遍，最多等 15 秒。</p>
-<p>從登入 shell 讀到的環境變數只存一部分，就是選提供方、區域、端點、模型、代理、證書包和配置目錄用的，比如 <code>AWS_PROFILE</code>、<code>HTTPS_PROXY</code>、<code>CLAUDE_CONFIG_DIR</code>。名字裡帶 <code>KEY</code>、<code>TOKEN</code>、<code>SECRET</code>、<code>PASSWORD</code>、<code>CREDENTIAL</code> 或 <code>AUTH</code> 的一律不存。</p>
-<p>如果 agent 要用的值正好是沒存的那種，環境裡又沒有，這次執行就會失敗，報 <code>with no VS Code window, the agent lacks part of its settings</code>，並寫明缺的是哪個。有兩個辦法：在 Linux 和 macOS 上，把這個值寫進登入 shell 的啟動檔案，後臺程序重啟後任務就能讀到；或者留一個視窗開著。</p>
-<h3 id="回来以后"><a class="header-anchor" href="#回来以后"></a>回來以後</h3>
-<p>下次開啟視窗時，Agent Tower 會彈一條通知，告訴你不在的時候哪些執行沒成功，哪些任務自己暫停了，比如 <code>While you were away, scheduled tasks ran 4 times and 1 did not succeed. &quot;Morning triage&quot; paused itself.</code>；<code>Show Scheduled Tasks</code> 開啟檢視。</p>
-<h2 id="让模型自己申请任务"><a class="header-anchor" href="#让模型自己申请任务"></a>讓模型自己申請任務</h2>
-<p>模型可以給自己所在的對話申請定時任務。哪些 agent 能申請，見建任務那一節的對照表。</p>
-<h3 id="前提和工具"><a class="header-anchor" href="#前提和工具"></a>前提和工具</h3>
-<p>token 模式決定 Agent Tower 往對話里加哪些功能。預設的 <code>All features</code> 下，模型就有申請定時任務的工具；切到 <code>Custom</code> 時，還要把 <code>agentTower.chat.scheduleTools</code> 也開啟。</p>
-<p>對話還得跑在 Agent Tower 的後臺程序裡。Agent Tower 會核對請求是不是來自那個對話自己的工具呼叫，別處來的會被拒，終端裡跑的 <code>claude</code> 也一樣。</p>
-<p>各 agent 用的工具不一樣：</p>
-<ul>
-<li>Claude Code：<code>schedules</code> 技能</li>
-<li>Codex 和 OpenCode：<code>schedule_create</code>、<code>schedule_list</code>、<code>schedule_update</code>、<code>schedule_delete</code></li>
-<li>Antigravity：沒有這些工具，不能申請</li>
-</ul>
-<p>Claude Code 和 Codex 裡，在你開啟這些工具之前就開始的對話拿不到它們，要新開一個。</p>
-<h3 id="限制"><a class="header-anchor" href="#限制"></a>限制</h3>
-<table>
-<thead>
-<tr>
-<th>限制</th>
-<th>預設</th>
-<th>上限或可選範圍</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>發給誰</td>
-<td>它自己的對話</td>
-<td>不能發給別的對話</td>
-</tr>
-<tr>
-<td>多久跑一次</td>
-<td>無</td>
-<td>最多每 5 分鐘一次</td>
-</tr>
-<tr>
-<td>還會再跑的任務個數</td>
-<td>無</td>
-<td>一個對話自己的任務裡最多 5 個</td>
-</tr>
-<tr>
-<td>多久過期</td>
-<td>7 天</td>
-<td>模型可以改成別的天數，最多 30 天</td>
-</tr>
-<tr>
-<td>每次執行的時限</td>
-<td>和表單建的任務一樣，見建任務那一節</td>
-<td>1 分鐘到 24 小時</td>
-</tr>
-</tbody>
-</table>
-<p>模型能管的只有兩類任務：它所在的對話建的，和發給這個對話的。這些任務可以列出、修改、停掉，但模型不能自己觸發一次執行。它要刪一個任務時，Agent Tower 只把任務暫停，行上顯示 <code>Paused: its conversation asked to stop it</code>，由你恢復或刪掉。許可權模式、資料夾信任、關著 VS Code 能不能跑，這幾項都由你決定。</p>
-<h3 id="批准"><a class="header-anchor" href="#批准"></a>批准</h3>
-<p>批准之前，任務行上寫著 <code>Waiting for your approval</code>，不會跑。</p>
-<p>在視圖裡，點 <code>Approve…</code> 會開啟一個對話方塊，列出 Sends to、When、Ends、Asked for by、Revision 和完整的 Prompt。點 <code>Approve</code> 只批准對話方塊裡列出的那一版，模型之後再改提示或時間，要重新批。點 <code>Reject</code> 會先讓你確認，確認框裡寫著 <code>It will not run. The conversation that asked for it is not told.</code>，確認後任務狀態變成 <code>Cancelled</code>。</p>
-<p>在聊天頁上，模型建或改了一個要你批准的任務時，輸入框上方會出現一張像許可權請求的卡片，問 <code>Approve the scheduled task &quot;&lt;名字&gt;&quot;?</code>。</p>
-<p>卡片寫明是誰建的，比如 <code>This conversation's agent made it. It runs only once you approve it.</code>，給出完整的提示，再列出 When、Next runs、Sends to、Catch up、VS Code closed、Expires 等欄位。你的時區和任務的不同時，Next runs 兩邊的時間都會列出來。</p>
-<p>點 <code>Approve</code> 或 <code>Reject</code>，處理的是卡片上顯示的那一版。對話有別的請求在等你回答時，卡片先藏起來，你答完再出現。</p>
-<p><img src="/assets/agent-tower-scheduled-tasks/approve-card.png" alt="輸入框上方的批准卡片：問是否批准模型建的任務 Recheck the import tests，給出提示、每天 08:00 的時間、按兩個時區列的下次執行、發給哪個對話、補跑、關著 VS Code 時只在開著時跑、過期時間，下面是 Approve 和 Reject"></p>
-<h2 id="每次新开一个对话的任务"><a class="header-anchor" href="#每次新开一个对话的任务"></a>每次新開一個對話的任務</h2>
-<p>前面講的任務，都是把提示發給一個已有的對話，接在同一段歷史後面。還有一種任務是在你選的資料夾裡新開一個對話，把提示發給它，跑一次就新開一次；新對話的 agent、模型、effort 和模式都由你定。模型不能申請這種任務，只能你自己在表單裡建。</p>
-<h3 id="先打开设置，再在表单里选"><a class="header-anchor" href="#先打开设置，再在表单里选"></a>先開啟設定，再在表單裡選</h3>
-<p>使用者設定 <code>agentTower.chat.scheduledNewConversations</code> 預設是關的，要先開啟。它只在 <code>agentTower.chat.scheduledTasks</code> 也開著時起作用。</p>
-<p>在 Conversation 列表的最後、Each time 下面選 <code>Start a new conversation</code>，再填 Folder、Agent、Model、Effort、Mode；後三項空著就用那個 agent 的預設值。Mode 要填建議裡列出的值。只有 VS Code 信任你選的資料夾，任務才能儲存。</p>
-<h3 id="不问就跑所有工具的模式"><a class="header-anchor" href="#不问就跑所有工具的模式"></a>不問就跑所有工具的模式</h3>
-<p>Mode 的建議裡有幾個標著 <code>(runs every tool without asking)</code>，比如 Claude Code 的 <code>bypassPermissions</code>、Codex 的 <code>full-access</code>。選了這類模式，儲存時會彈一個對話方塊，要你點 <code>Create Anyway</code> 確認。</p>
-<p>每次執行前，Agent Tower 會再核對新對話實際的模式。如果比你確認過的更寬，它就不發提示，並把任務暫停。</p>
-<h3 id="新对话在哪里"><a class="header-anchor" href="#新对话在哪里"></a>新對話在哪裡</h3>
-<p>新開的對話不開標籤頁，在開著那個資料夾的視窗的會話列表裡能找到。跑完時，它按任務名和日期命名，比如 <code>Morning triage 2026-12-21</code>。</p>
-<p>每個任務保留最近 20 次執行開的對話，更早的自動歸檔。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li>定時任務：按時給對話發提示</li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-scheduled-tasks/">https://xnerv.wang/agent-tower-scheduled-tasks/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>【Agent Tower 系列 ③】Agent Tower 裡的 Antigravity 對話</title>
-    <url>/zh-tw/agent-tower-antigravity/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 2.0.0 在 Claude Code、Codex、OpenCode 之外新加了第四家 agent：Google 的 Antigravity，它的命令列程式是 <code>agy</code>（Antigravity CLI）。Agent Tower 執行 CLI 自帶的服務 <code>agy acp</code>，兩邊用 Agent Client Protocol（ACP）通訊。</p>
-<p>Antigravity 用的對話頁，和 Agent Tower 給 Claude Code、Codex、OpenCode 用的是同一種。下圖是一個 Antigravity 對話，每條訊息下面是一行 <code>run_command</code>（<code>agy</code> 給模型跑命令用的工具）呼叫和命令的輸出。輸入框上方 Agent Tower 的計劃欄顯示 1 to decide，工作計劃裡有一行在等你回答。</p>
-<p><img src="/assets/agent-tower-antigravity/antigravity-chat.png" alt="Antigravity 對話：兩條以 run 開頭的訊息，每條下面是 run_command 呼叫和命令輸出"></p>
-<p>對話頁、Supervisor（主管）、Work plan（工作計劃）和後臺對話在<a href="/agent-plus-series/">系列總覽</a>裡講，這裡不重複。</p>
-<h2 id="装-agy"><a class="header-anchor" href="#装-agy"></a>裝 <code>agy</code></h2>
-<p>Agent Tower 不下載也不安裝 <code>agy</code>。<strong>用 Remote-SSH 時，Agent Tower 跑在遠端機器上，<code>agy</code> 也得裝在遠端</strong>。</p>
-<p>macOS 和 Linux 上執行 Google 的安裝指令碼：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://antigravity.google/cli/install.sh | bash</span><br></pre></td></tr></table></figure>
-<p>指令碼把 <code>agy</code> 放在 <code>~/.local/bin/agy</code>。</p>
-<p>Windows 上在 PowerShell 裡執行 Google 的安裝程式：</p>
-<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line"><span class="built_in">irm</span> https://antigravity.google/<span class="built_in">cli</span>/install.ps1 | <span class="built_in">iex</span></span><br></pre></td></tr></table></figure>
-<p>安裝程式把 <code>agy.exe</code> 裝在 <code>C:\Users\&lt;用户名&gt;\AppData\Local\agy\bin</code>。</p>
-<p>裝了 Google Antigravity 的 VS Code 擴充套件的話，不一定還要跑安裝指令碼：那個擴充套件會自己下載一份 <code>agy</code>，放在 <code>~/.gemini/bin/agy</code>。</p>
-<p>Agent Tower 裡啟動 <code>agy</code> 的一種方式叫 channel（通道），由程式、引數和環境變數組成，完整設定見後面「通道與 <code>agy</code> 的啟停」一節。通道沒寫 <code>program</code> 時，Agent Tower 按下面的順序找，用第一個找到的 <code>agy</code>：</p>
-<ol>
-<li><code>PATH</code> 上的每個資料夾（Windows 上找 <code>agy.exe</code>）</li>
-<li>Windows 上的 <code>%LOCALAPPDATA%\agy\bin</code></li>
-<li><code>~/.local/bin</code></li>
-<li><code>~/.gemini/bin</code></li>
-</ol>
-<p>Agent Tower 每次啟動 <code>agy</code> 都重新找一遍，所以裝好之後不用過載視窗。</p>
-<p>找不到 <code>agy</code> 時，Antigravity 對話裡會顯示這樣一句：</p>
-<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">Antigravity is not installed: no agy program on PATH, in ~/.local/bin or in ~/.gemini/bin.</span><br></pre></td></tr></table></figure>
-<p>後面還跟著一句，讓你裝 <code>agy</code>，或者在通道里設 <code>program</code>。</p>
-<h2 id="登录"><a class="header-anchor" href="#登录"></a>登入</h2>
-<p><code>agy</code> 沒登入時，Antigravity 對話不管是列出、開始還是開啟，都會報 <code>Sign in to Antigravity to continue</code>。一輪因為要登入而結束，同樣是這條報錯。</p>
-<p>怎麼登入看賬號型別：</p>
-<table>
-<thead>
-<tr>
-<th>賬號</th>
-<th>怎麼登入</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>個人 Google 賬號</td>
-<td>命令面板執行 Agent Tower: Sign In to an Agent，選 Antigravity</td>
-</tr>
-<tr>
-<td>Google Workspace、Gemini Enterprise、Google Cloud 賬號</td>
-<td>在終端裡執行一次 <code>agy</code>，在那裡登入；<code>agy acp</code> 用存下來的登入</td>
-</tr>
-<tr>
-<td>Gemini API key</td>
-<td>在通道的 <code>env</code> 裡設 <code>GEMINI_API_KEY</code>，同時在 <code>~/.gemini/antigravity-cli/settings.json</code> 裡設 <code>&quot;modelProvider&quot;: &quot;gemini&quot;</code>。只設 key 不起作用，見 <a href="https://antigravity.google/docs/install/">Google 的 Authenticate 頁面</a></td>
-</tr>
-<tr>
-<td>用 <code>gcloud</code> 設好的 Google Cloud 憑據（Application Default Credentials，ADC）</td>
-<td>執行 <code>gcloud auth application-default login --project &lt;项目 ID&gt;</code>，再在通道的 <code>env</code> 裡把 <code>AGY_ADC_AUTH</code> 設為 <code>true</code></td>
-</tr>
-</tbody>
-</table>
-<h3 id="从命令面板登录"><a class="header-anchor" href="#从命令面板登录"></a>從命令面板登入</h3>
-<p>有多個通道時，Agent Tower: Sign In to an Agent 先問你登入哪一個。選定後它開啟一個名為 <code>Antigravity: Sign In (&lt;通道名&gt;)</code> 的終端，用這個通道的程式、引數和環境變數執行 <code>agy acp --login</code>。之後在終端裡：</p>
-<ol>
-<li>在你自己電腦的瀏覽器裡開啟 <code>agy</code> 打印出的地址，登入。</li>
-<li>把瀏覽器給的碼，或者登入後瀏覽器停在的那個頁面的完整地址，貼回終端，<code>agy</code> 登入後退出。</li>
-</ol>
-<p>用 Remote-SSH 時，這個終端在遠端機器上跑，登入也存在遠端。Agent Tower 看不到登入用的令牌。</p>
-<h3 id="核对登录"><a class="header-anchor" href="#核对登录"></a>核對登入</h3>
-<p>直接開啟或新開一個 Antigravity 對話就能核對。不想開對話，就執行 Agent Tower: Show Status，看 Output 面板裡 Agent Tower 通道的幾行：</p>
-<ul>
-<li><code>Antigravity program: &lt;路径&gt;, version &lt;版本&gt;</code>：用的是哪個 <code>agy</code>。</li>
-<li><code>agy acp</code> 有沒有在這個窗口裡跑。</li>
-<li>要是 <code>agy</code> 拒絕過請求，理由是沒登入，會多出一行，提示你執行登入命令。這行一直留著，直到有請求成功。</li>
-</ul>
-<h2 id="开一个-Antigravity-对话"><a class="header-anchor" href="#开一个-Antigravity-对话"></a>開一個 Antigravity 對話</h2>
-<h3 id="在-New-栏选-Antigravity"><a class="header-anchor" href="#在-New-栏选-Antigravity"></a>在 New 欄選 Antigravity</h3>
-<p>Conversations（會話列表）側欄頂上的 New 欄顯示下一個對話用哪家 agent。點 agent 圖示，選 Antigravity，再點 New in tab 或 New in sidebar。</p>
-<p><img src="/assets/agent-tower-antigravity/new-conversation.png" alt="New 欄的 agent 選單，四項依次是 Claude Code、Codex、Antigravity、OpenCode"></p>
-<p>Antigravity 對話的標籤頁圖示是品紅色方塊上的白色字母 A，Conversations 側欄裡的行用同一個圖示。</p>
-<p><img src="/assets/agent-tower-antigravity/antigravity-list.png" alt="Conversations 側欄，最上面一行是帶 A 圖示的 Antigravity 對話"></p>
-<p>命令 <code>Agent Tower: New Antigravity Conversation</code> 不管 New 欄選的是哪家，都在編輯器標籤頁裡開一個 Antigravity 對話。</p>
-<p>沒在 New 欄選過時看 <code>agentTower.chat.engine</code>，預設 <code>auto</code>，也就是按 Claude Code、Codex、Antigravity、OpenCode 的順序找，哪家的程式先找到就用哪家。</p>
-<p>窗口裡開了多個工作區資料夾時，Antigravity 對話在每一個裡面都能幹活。</p>
-<h3 id="模型和模式"><a class="header-anchor" href="#模型和模式"></a>模型和模式</h3>
-<p>能選哪些模型，取決於你登入 <code>agy</code> 用的 Google 賬號或 API key。輸入框下面的模型按鈕並排顯示模型名和當前的 thinking level（思考檔位），點開是模型列表，檔位也在這裡換。</p>
-<p>Agent Tower 把 Antigravity 的模型寫成 <code>antigravity/&lt;模型&gt;</code>，<code>&lt;模型&gt;</code> 是 <code>agy</code> 給的 ID。命令 <code>Agent Tower: Choose Model for New Conversations</code> 列出各家的模型，選中的存進 <code>agentTower.chat.model</code>。你也可以照這個格式自己寫。</p>
-<p><code>agy</code> 提供四個模式：Default、Accept edits、Auto、Plan，在傳送按鈕旁的模式選擇器裡選，每個模式名下面帶一行說明。在輸入框裡按 Shift+Tab 切到下一個模式。</p>
-<p><img src="/assets/agent-tower-antigravity/antigravity-mode-menu.png" alt="Mode 選單列出 Default、Accept edits、Auto、Plan 四個模式，每個帶一行說明"></p>
-<p>一輪正在跑時換了模型或模式，要到你發下一條訊息才生效。</p>
-<h3 id="对话正忙时发的消息"><a class="header-anchor" href="#对话正忙时发的消息"></a>對話正忙時發的訊息</h3>
-<p>在 Claude Code 和 OpenCode 對話裡，一輪進行中發的訊息會排隊，等當前一輪結束再處理。<strong>在 Antigravity 對話裡不排隊，訊息直接交給 <code>agy</code>，並進正在跑的那一輪，馬上出現在頁上。</strong> <code>agy</code> 把收進來的每條訊息都答完，才結束這一輪。</p>
-<p>你停止一輪後，<code>agy</code> 有 10 秒收尾，這段時間裡發的訊息會開始下一輪。超時還沒停，Agent Tower 就替它終止，頁上寫 <code>agy did not stop the turn within 10 seconds, so it was ended here.</code>；這時如果沒有別的 Antigravity 對話在跑一輪，還會重啟 <code>agy</code>。</p>
-<h2 id="通道与-agy-的启停"><a class="header-anchor" href="#通道与-agy-的启停"></a>通道與 <code>agy</code> 的啟停</h2>
-<p>通道寫在設定 <code>agentTower.chat.antigravity.channels</code> 裡，是一個列表。Agent Tower 讀的是使用者設定，Remote-SSH 窗口裡換成遠端機器的設定。</p>
-<h3 id="通道里写什么"><a class="header-anchor" href="#通道里写什么"></a>通道里寫什麼</h3>
-<table>
-<thead>
-<tr>
-<th>欄位</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>name</code></td>
-<td>通道名，必填</td>
-</tr>
-<tr>
-<td><code>program</code></td>
-<td>要啟動的 <code>agy</code>，<code>~</code> 代表家目錄；空著時按「裝 <code>agy</code>」一節的順序去找</td>
-</tr>
-<tr>
-<td><code>args</code></td>
-<td>放在 Agent Tower 自己的引數 <code>acp --disable-telemetry</code> 前面，後者啟動服務並關掉 <code>agy</code> 的遙測</td>
-</tr>
-<tr>
-<td><code>env</code></td>
-<td>給 <code>agy</code> 的環境變數，例如 <code>GEMINI_API_KEY</code>；用 <code>GEMINI_API_KEY</code> 時還要按「登入」一節設好 <code>modelProvider</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Antigravity 對話用列表裡的第一個通道</strong>，預設只有一個名為 <code>Antigravity</code> 的通道。下面這個例子裡，<code>Personal</code> 只寫了名字，啟動的是 Agent Tower 找到的那個 <code>agy</code>。把 <code>API key</code> 挪到 <code>Personal</code> 前面，就用你的 Gemini API key 啟動。</p>
-<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="attr">&quot;agentTower.chat.antigravity.channels&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">  <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Personal&quot;</span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;API key&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;GEMINI_API_KEY&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&lt;your API key&gt;&quot;</span> <span class="punctuation">&#125;</span> <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">]</span></span><br></pre></td></tr></table></figure>
-<h3 id="所有窗口共用一个-agy"><a class="header-anchor" href="#所有窗口共用一个-agy"></a>所有視窗共用一個 <code>agy</code></h3>
-<p><code>agentTower.chat.runInBackground</code> 預設開著。這時 Agent Tower 在它的後臺程序裡，為本機所有 VS Code 視窗跑一個 <code>agy acp</code>；關掉標籤頁，正在跑的一輪也照跑，細節見<a href="/agent-plus-background-and-alerts/">後臺對話</a>。關掉這個設定，每個視窗就各自起一個。</p>
-<h3 id="启动和停止"><a class="header-anchor" href="#启动和停止"></a>啟動和停止</h3>
-<table>
-<thead>
-<tr>
-<th>什麼時候</th>
-<th>Agent Tower 做什麼</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>第一次要用 <code>agy</code> 時，比如開啟或開始一個 Antigravity 對話</td>
-<td>用第一個通道的程式、引數和環境變數啟動 <code>agy acp --disable-telemetry</code></td>
-</tr>
-<tr>
-<td>10 分鐘沒有開啟著的 Antigravity 對話（怎麼算見表下）</td>
-<td>停掉 <code>agy</code></td>
-</tr>
-<tr>
-<td>有 Antigravity 對話開著時 <code>agy</code> 退出了</td>
-<td>1 秒後重啟；重啟後的 <code>agy</code> 每次在 1 分鐘內又退出，下次重啟前的等待時間加倍，最多等 5 分鐘</td>
-</tr>
-<tr>
-<td>你改了 <code>agentTower.chat.antigravity.channels</code></td>
-<td>等沒有 Antigravity 的一輪在跑時停掉 <code>agy</code>，下次用時按新設定啟動</td>
-</tr>
-</tbody>
-</table>
-<p>預設設定下，一個對話滿 30 分鐘既沒顯示在標籤頁裡，也沒在跑一輪，後臺程序就放掉它。表裡的 10 分鐘從放掉最後一個對話時開始數，所以關掉最後一個 Antigravity 標籤頁大約 40 分鐘之後，<code>agy</code> 才停。</p>
-<p>Conversations（會話列表）大約每分鐘重新整理一次，這不算開啟對話，不會讓 <code>agy</code> 一直跑著。</p>
-<p><code>agy</code> 停著時，Conversations 照樣顯示上次重新整理時的 Antigravity 對話。在 Agent Tower 裡開啟或新開一個，會重新啟動 <code>agy</code>，之後列表裡也會出現你在終端裡用 <code>agy</code> 開的對話。</p>
-<h2 id="工作计划插件与主管"><a class="header-anchor" href="#工作计划插件与主管"></a>工作計劃外掛與主管</h2>
-<p>Antigravity 對話的 Work plan（工作計劃）和 Supervisor（主管）都要用到 Agent Tower 的工作計劃外掛 <code>agent-work-plan</code>。</p>
-<p>工作計劃是什麼、主管怎麼用，分別在<a href="/agent-plus-work-plan/">工作計劃那篇</a>和<a href="/agent-plus-supervisor/">主管那篇</a>裡講，下面只講 <code>agy</code> 這邊怎麼接。</p>
-<h3 id="插件装在哪、什么时候装"><a class="header-anchor" href="#插件装在哪、什么时候装"></a>外掛裝在哪、什麼時候裝</h3>
-<p>Agent Tower 把外掛複製到 <code>~/.gemini/config/plugins/agent-work-plan</code>，<code>agy</code> 在那裡不用登記就能找到它。</p>
-<p>計劃本身存在 <code>~/.gemini/plugins/data/agent-work-plan-agent-tower/</code>，每個對話一個檔案，用對話 ID 命名。解除安裝 Agent Tower 後這些檔案還留著。</p>
-<p>在受信任的工作區裡開啟 VS Code 視窗時，Agent Tower 會安裝或更新外掛；改了 token 模式或工作計劃的開關 <code>agentTower.chat.workPlan</code> 時也會。token 模式決定 Agent Tower 往上下文里加哪些東西，見<a href="/agent-plus-series/">系列總覽</a>。</p>
-<p>token 模式是 Interface features，或者是 Custom 且 <code>agentTower.chat.workPlan</code> 關著，就不裝。</p>
-<p>外掛要 Python 3.7 以上。Windows 上可以執行 <code>Agent Tower: Download Python for Work Plans</code>，從 <a href="https://www.python.org/">python.org</a> 下載 Python；Linux 和 macOS 要自己裝。<strong>沒有 Python，模型拿不到計劃，也改不了計劃。</strong></p>
-<h3 id="插件带的三个-skill"><a class="header-anchor" href="#插件带的三个-skill"></a>外掛帶的三個 skill</h3>
-<p>skill 是放給模型看的說明，由 <code>agy</code> 自己載入：</p>
-<ul>
-<li><code>maintain</code>：維護工作計劃</li>
-<li><code>messages</code>：對話之間發訊息</li>
-<li><code>supervisor</code>：照看別的對話</li>
-</ul>
-<p><code>agy</code> 只讀每個 skill 的 <code>SKILL.md</code> 的前 24,000 位元組。skill 超過這個長度時，外掛把整節內容挪進 skill 自己的 <code>references/</code> 資料夾裡的檔案，<code>SKILL.md</code> 裡對應的標題帶一個連結，模型需要時去開啟。<code>maintain</code> 和 <code>supervisor</code> 就是這樣排的。</p>
-<h3 id="模型怎么维护计划"><a class="header-anchor" href="#模型怎么维护计划"></a>模型怎麼維護計劃</h3>
-<p>每一輪第一次呼叫模型時，外掛的一個 hook 把當前對話的計劃作為一條系統訊息，加進 <code>agy</code> 發給模型的請求。</p>
-<p>改計劃用的是外掛裡的 MCP server（Model Context Protocol 服務）。在 <code>agy</code> 裡它叫 <code>agent-work-plan_work_plan</code>，模型用它做這幾件事：</p>
-<ul>
-<li><code>set_row</code>：改一行的狀態或備註</li>
-<li><code>add_row</code>：加一行</li>
-<li><code>set_summary</code> 和 <code>set_status</code>：寫整個對話的簡報，也就是摘要和狀態</li>
-</ul>
-<p>MCP 服務用不了時，模型改用 <code>agy</code> 的 <code>run_command</code> 工具，執行外掛裡改計劃行的命令 <code>plan-row.py</code>。</p>
-<h3 id="关掉插件"><a class="header-anchor" href="#关掉插件"></a>關掉外掛</h3>
-<p>執行 <code>agy plugin disable agent-work-plan</code> 關掉外掛，不刪檔案；<code>agy plugin enable agent-work-plan</code> 再開啟。在 <code>agy</code> 的終端介面裡，對應的寫法是 <code>/plugin disable agent-work-plan</code> 和 <code>/plugin enable agent-work-plan</code>。</p>
-<p>Agent Tower 在 Interface features 模式下會把外掛關掉，換到別的 token 模式時再開啟。你自己用 <code>agy plugin disable</code> 關的，換 token 模式也保持關著。</p>
-<h3 id="当主管"><a class="header-anchor" href="#当主管"></a>當主管</h3>
-<p>在受信任、工作計劃開著的工作區裡，只要 <code>agy</code> 載入了外掛，Antigravity 對話就能當主管。</p>
-<p>主管用 <code>run_command</code> 執行外掛的 <code>steward-relay.py</code> 提出請求，用 <code>steward-peek.py</code> 讀被照看對話的狀態、沒做完的計劃行和最新回覆。它和 Claude Code 的主管一樣，能提<a href="/agent-plus-supervisor/">主管那篇</a>列出的全部請求。</p>
-<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
-<p>和另外三家比，Antigravity 對話有下面這些限制：</p>
-<ul>
-<li>經 ACP，<code>agy</code> 不能給 Antigravity 對話改名，也不能刪除它，或者把它回退到之前的某條訊息。</li>
-<li>Antigravity 對話的 <a href="/agent-tower-scheduled-tasks/">Scheduled tasks（定時任務）</a> 只在 VS Code 開著時跑，模型也不能自己申請定時任務。</li>
-<li>通道的 <code>args</code> 裡帶 <code>--sandbox</code>，或者在 Auto 模式下，<code>agy</code> 會在它的<a href="https://antigravity.google/docs/sandbox">終端沙箱</a>裡跑模型的命令，沙箱不讓命令寫 <code>~/.agent-work-plan</code>（Agent Tower 在視窗之間傳訊息用的資料夾）和 <code>~/.gemini</code>。這時發給別的對話的訊息、主管的請求和外掛的改行命令都會失敗，除非 <code>agy</code> 在沙箱外跑這幾樣背後的命令。</li>
-<li>Conversations（會話列表）側欄只列出 Antigravity CLI 存在 <code>~/.gemini/antigravity-cli</code> 裡的對話，Antigravity 應用和 Antigravity IDE 把對話存在別處。</li>
-<li>對 MCP 工具選了 Allow in this project，<code>agy</code> 也記不住，下一輪還會再問，例如計劃的 <code>set_status</code>。</li>
-<li>Antigravity 對話不能是<a href="/agent-plus-session-list/">臨時對話</a>（關掉後自動刪除的對話）。它當主管時只開 Antigravity 對話；你要它開一個臨時對話，它就什麼對話都不開。</li>
-<li>Conversations 側欄的 Account &amp; usage 裡沒有 Antigravity 這一塊。</li>
-</ul>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
-<li>Agent Tower 裡的 Antigravity 對話</li>
-<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-antigravity/">https://xnerv.wang/agent-tower-antigravity/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</title>
-    <url>/zh-tw/opencode-agent-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 2.0.0 可以在 VS Code 的編輯器標籤頁裡和 OpenCode 對話。你在 OpenCode 上接了哪個提供方，就能用那個提供方的模型。Agent Tower 跑的是 <code>opencode acp</code>，也就是 OpenCode 給編輯器用的模式；對話顯示在 Claude Code 和 Codex 也用的聊天頁上，控制元件和每一行的佈局沿用 Claude Code 自己的面板。</p>
-<p>第一次用的話，從 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a>（擴充套件 ID <code>xnervwang.agent-tower</code>）或 <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a> 裝 Agent Tower，裝好 OpenCode，再執行 <strong>New OpenCode Conversation</strong>，發第一條訊息時按提示選一個模型。想用自己的模型服務，再看「連線模型提供方」。</p>
-<p><a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>、下載過的 OpenCode 和大部分設定，都會從 OpenCode Agent Plus 帶過來。</p>
-<p><img src="/assets/opencode-agent-plus/conversation.png" alt="一個 OpenCode 對話開在編輯器標籤頁裡，回覆下面是計劃欄，輸入框下方是模型名和許可權模式 Ask before edits。"></p>
-<h2 id="装-OpenCode"><a class="header-anchor" href="#装-OpenCode"></a>裝 OpenCode</h2>
-<p>Agent Tower 需要 1.19.6 或更新的 <code>opencode</code>，所以更老的版本（比如 <code>PATH</code> 上留著的舊版）會先被跳過，找不到別的才用它。</p>
-<p>OpenCode 2 在 Linux 和 macOS 上用安裝指令碼裝：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://opencode.ai/v2/install | bash</span><br></pre></td></tr></table></figure>
-<p>Windows 上用 npm：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install -g @opencode/cli</span><br></pre></td></tr></table></figure>
-<p>也可以在命令面板裡執行 <strong>Download OpenCode 2.4.1</strong>，從 GitHub 下載一份。</p>
-<p>OpenCode 1 也能用，裝法二選一：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://opencode.ai/install | bash</span><br><span class="line"><span class="comment"># or</span></span><br><span class="line">npm install -g opencode-ai</span><br></pre></td></tr></table></figure>
-<p>不過 Agent Tower 加的大部分功能要 OpenCode 2，具體哪些見「限制」一節。</p>
-<p><code>agentTower.chat.opencode.path</code> 為空時，Agent Tower 依次在這些地方找 <code>opencode</code>：</p>
-<ol>
-<li><code>PATH</code> 上的每個目錄</li>
-<li><code>~/.opencode/bin</code>、<code>~/.local/bin</code>、<code>~/.bun/bin</code>、<code>~/.npm-global/bin</code>、<code>~/.volta/bin</code>、<code>~/.local/share/pnpm</code></li>
-<li>Windows 上是 <code>%APPDATA%\npm</code> 和 <code>%LOCALAPPDATA%\opencode\bin</code>；Linux 和 macOS 上是 <code>/opt/homebrew/bin</code>、<code>/usr/local/bin</code>、<code>/usr/bin</code></li>
-<li><strong>Download OpenCode 2.4.1</strong> 下載的那份，在 <code>~/.agent-tower-chat/opencode/2.4.1/</code></li>
-<li>OpenCode Agent Plus 下載的那份（只認 2.4.1，見「從 OpenCode Agent Plus 換過來」）</li>
-</ol>
-<p><code>opencode</code> 裝在這些位置以外，或者想固定用某一份時，把 <code>agentTower.chat.opencode.path</code> 設成 <code>opencode</code> 程式的路徑。改 User 設定就行，Remote-SSH 窗口裡要改遠端機器上的設定。這樣指定的版本即使比 1.19.6 老也照用。</p>
-<p>第一次因為找不到 OpenCode 而對話失敗時，彈出的通知會問要不要從 GitHub 下載 OpenCode 2.4.1，下載大小直接標在通知裡，點 <strong>Download OpenCode</strong> 即可。同一個視窗不會彈第二次；x64 或 arm64 的 macOS、Linux、Windows 以外的平臺也不彈。</p>
-<p>找到的版本比 1.19.6 老時，Conversations 側欄的列表上方會顯示 <code>OpenCode &lt;版本&gt; is too old: Agent Tower needs 1.19.6 or later.</code>，並提示用下面的命令更新：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install -g opencode-ai@latest</span><br></pre></td></tr></table></figure>
-<h2 id="连接模型提供方"><a class="header-anchor" href="#连接模型提供方"></a>連線模型提供方</h2>
-<h3 id="免费模型"><a class="header-anchor" href="#免费模型"></a>免費模型</h3>
-<p><code>agentTower.chat.openCodeModels</code> 決定模型列表裡要不要出現 OpenCode 自己的免費模型（跑在 <a href="http://opencode.ai">opencode.ai</a> 上）：</p>
-<ul>
-<li><code>auto</code>（預設）：沒接別的提供方時，列表裡有這些模型。</li>
-<li><code>show</code>：一直顯示。</li>
-<li><code>hide</code>：不顯示，同時關掉 OpenCode 自己的提供方。</li>
-</ul>
-<h3 id="接其他提供方"><a class="header-anchor" href="#接其他提供方"></a>接其他提供方</h3>
-<p>在聊天標籤頁的模型列表裡選 <strong>Connect a provider…</strong>，或者執行命令 <strong>Connect a Model Provider</strong>。Agent Tower 會在 VS Code 終端裡跑 <code>opencode auth login</code>，提供方和憑據都在這個終端裡選、填。Remote-SSH 窗口裡，這個終端跑在遠端，憑據也存在遠端。</p>
-<p>關掉終端後 OpenCode 會重啟，各標籤頁重新讀模型列表。如果這時有 OpenCode 的輪次正在跑，會等它們結束。重啟後彈出的通知會寫明這次的結果：新接上了一個提供方、給已有的提供方存了新憑據，或者什麼都沒存。</p>
-<p>沒有 Agent Tower 專用設定的提供方，都走這條路，也可以直接在 OpenCode 執行的那臺機器上跑 <code>opencode auth login</code>。Agent Tower 的 AWS profile、AWS Region 和 Bedrock API key 設定只管 Bedrock。</p>
-<h3 id="Amazon-Bedrock"><a class="header-anchor" href="#Amazon-Bedrock"></a>Amazon Bedrock</h3>
-<p>OpenCode 通過 AWS 憑據鏈（AWS 查詢憑據的預設順序）連 Bedrock，模型在 <code>amazon-bedrock</code> 提供方下。</p>
-<p>可以直接在 Agent Tower 裡配。profile 和 region 在 User 設定（Remote-SSH 窗口裡是 Remote 設定）裡設，API key 用命令存，都會傳給 OpenCode：</p>
-<table>
-<thead>
-<tr>
-<th>來源</th>
-<th>作為環境變數傳給 OpenCode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>agentTower.chat.bedrock.profile</code></td>
-<td><code>AWS_PROFILE</code></td>
-</tr>
-<tr>
-<td><code>agentTower.chat.bedrock.region</code></td>
-<td><code>AWS_REGION</code></td>
-</tr>
-<tr>
-<td>命令 <strong>Set Amazon Bedrock API Key</strong> 存的 key</td>
-<td><code>AWS_BEARER_TOKEN_BEDROCK</code></td>
-</tr>
-</tbody>
-</table>
-<p>這個 key 存在你電腦上 VS Code 的金鑰儲存裡。Remote-SSH 時，Agent Tower 從你電腦讀出來，再交給遠端的 OpenCode。不想留了就執行 <strong>Clear Amazon Bedrock API Key</strong> 刪掉。</p>
-<p>也可以不用這些設定，直接在 <code>~/.config/opencode/opencode.json</code> 裡配。OpenCode 2 寫在 <code>providers</code> → <code>amazon-bedrock</code> → <code>settings</code> 下：</p>
-<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;providers&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;amazon-bedrock&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;settings&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;region&quot;</span><span class="punctuation">:</span> <span class="string">&quot;us-east-1&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;profile&quot;</span><span class="punctuation">:</span> <span class="string">&quot;my-aws-profile&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p>OpenCode 1 的位置是 <code>provider</code> → <code>amazon-bedrock</code> → <code>options</code>。</p>
-<h3 id="给-OpenCode-传环境变量"><a class="header-anchor" href="#给-OpenCode-传环境变量"></a>給 OpenCode 傳環境變數</h3>
-<p>需要別的環境變數時，在 User 或 Remote 設定裡設 <code>agentTower.chat.opencode.environment</code>，例如：</p>
-<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.opencode.environment&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;OPENAI_BASE_URL&quot;</span><span class="punctuation">:</span> <span class="string">&quot;https://…&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p>這個設定不能放在 Workspace 設定裡。</p>
-<h3 id="改设置后：重启与核对连接"><a class="header-anchor" href="#改设置后：重启与核对连接"></a>改設定後：重啟與核對連線</h3>
-<p>改了 <code>agentTower.chat.opencode.path</code>、<code>agentTower.chat.opencode.environment</code>、待辦列表設定 <code>agentTower.chat.todoList</code>、兩個 Bedrock 設定，或者存的 Bedrock key 變了，Agent Tower 都會重啟 OpenCode。它會等 OpenCode 對話的輪次、後臺命令和子 agent 都結束，再重啟。</p>
-<p>配完執行 <strong>Test OpenCode Connection</strong>。它會統計 OpenCode 列出的模型數量，例如：</p>
-<p><code>OpenCode 2.4.1 is connected: 120 models, 40 of them on Amazon Bedrock.</code></p>
-<h2 id="开对话与选模型"><a class="header-anchor" href="#开对话与选模型"></a>開對話與選模型</h2>
-<p>在命令面板執行 <strong>New OpenCode Conversation</strong>，會開一個聊天標籤頁。<a href="/agent-plus-session-list/">Conversations 側欄</a>的 <strong>New</strong> 欄也能開一個。</p>
-<p><code>agentTower.chat.model</code>（新對話預設用的模型）沒有指定 OpenCode 模型時，聊天頁會在你發第一條訊息時讓你選模型，之後的 OpenCode 對話都用它，不再問。</p>
-<p><strong>New Conversation</strong> 開哪一家的對話（Claude Code、Codex 或 OpenCode），不受你在聊天頁上選的模型影響。要改的話，執行 <strong>Choose Model for New Conversations</strong>，它設的是 <code>agentTower.chat.model</code>。</p>
-<h3 id="模型列表"><a class="header-anchor" href="#模型列表"></a>模型列表</h3>
-<p>模型按鈕在輸入框下方，顯示當前選的模型，後面的灰字是 effort（推理強度）。點開按鈕是模型列表，頂上是 <strong>Connect a provider…</strong> 和 <strong>Reload the model list</strong>。</p>
-<p>選過模型後，列表裡多一組 <strong>Recent models</strong>，是你在各個 OpenCode 對話裡最近選的模型和 effort 組合，最多三個。在過濾框裡打字時，<strong>Recent models</strong> 會隱藏。</p>
-<p>每個模型顯示模型名和提供方，effort 和預設值不同時也會帶上；同一個模型出現在兩個提供方下，就列兩次。要設 effort，用列表最下面一行。</p>
-<p><img src="/assets/opencode-agent-plus/model-list.png" alt="OpenCode 對話的模型列表"></p>
-<h2 id="聊天页上的-OpenCode"><a class="header-anchor" href="#聊天页上的-OpenCode"></a>聊天頁上的 OpenCode</h2>
-<h3 id="权限模式与计划"><a class="header-anchor" href="#权限模式与计划"></a>許可權模式與計劃</h3>
-<p>模式決定 OpenCode 改檔案前問不問你。選了 <strong>Plan</strong>，計劃做完後要你點頭，它才開始動手。</p>
-<p>輸入框下方的模式按鈕開啟 <code>Mode</code> 選單，有三項：</p>
-<ul>
-<li><strong>Ask before edits</strong>：每次改檔案都等你答。</li>
-<li><strong>Edit automatically</strong>：這個對話目錄裡的檔案改動不用問，命令照樣問。</li>
-<li><strong>Plan</strong>：讀程式碼、做計劃，什麼都不改。</li>
-</ul>
-<p>在輸入框裡按 Shift+Tab 換到下一個模式。</p>
-<p><img src="/assets/opencode-agent-plus/mode-menu.png" alt="OpenCode 對話的 Mode 選單"></p>
-<p><strong>Edit automatically</strong> 和 <strong>Ask before edits</strong> 一樣用 OpenCode 的 build 模式，區別是這個對話目錄裡的改檔案請求，Agent Tower 會替你答一次「允許」。選 Edit automatically 這件事按對話記在工作區狀態裡，關掉標籤頁再開啟還在。</p>
-<p><code>agentTower.chat.opencode.askPermissions</code> 控制 OpenCode 要不要先問你，預設開：改檔案、跑命令、抓網頁、讀寫專案外的檔案之前它都會先問，這取代了 OpenCode 配置裡對這幾類動作的許可權規則。把它關掉，<strong>Ask before edits</strong> 和 <strong>Edit automatically</strong> 會換成 <strong>Bypass permissions</strong>，按 OpenCode 自己的許可權規則跑。</p>
-<p>請求卡片上有三個選項：</p>
-<ul>
-<li><strong>Allow once</strong>：只放行這一次。</li>
-<li><strong>Allow in this project</strong>：相當於 OpenCode 的 <strong>Always allow</strong>，以後同類請求不再問。存下來的規則可以在下面的 <strong>Permissions</strong> 列表裡刪。</li>
-<li><strong>Deny</strong>：拒絕。</li>
-</ul>
-<p><strong>Plan</strong> 輪次以一條回覆收尾時，輸入框上方會問 <code>Implement this plan?</code>，有 <strong>Yes</strong> 和 <strong>No</strong> 兩個按鈕。你自己停掉的輪次、出錯結束的輪次，之後不會問。</p>
-<p>選 <strong>Yes</strong>，Agent Tower 把對話切回進 <strong>Plan</strong> 之前的那個模式，再替你發一條 <code>Please implement the plan.</code>。選 <strong>No</strong> 只是關掉這個問題。</p>
-<h3 id="看改动"><a class="header-anchor" href="#看改动"></a>看改動</h3>
-<p>想知道這個對話把哪些檔案改成了什麼樣，用 <strong>Review changes</strong>。它拿每個檔案的當前內容，和這個對話第一次改它之前的內容做對比。</p>
-<p>OpenCode 在每一步開始和結束時給對話目錄拍快照，所以 shell 命令改的檔案也在 diff 裡，目錄外的檔案不在。要用它，對話目錄得在 Git 倉庫裡，OpenCode 的 <code>snapshot</code> 設定也不能是 <code>false</code>。</p>
-<p>第一輪之後，標籤頁標題欄右上角的第一個按鈕就是 <strong>Review changes</strong>。點它會開啟一個名為 <code>Changes: &lt;标题&gt;</code> 的多檔案 diff，按鈕隨後顯示 <code>+N −M</code>，即新增 N 行、刪除 M 行。</p>
-<h3 id="权限规则、MCP、skill-和指令"><a class="header-anchor" href="#权限规则、MCP、skill-和指令"></a>許可權規則、MCP、skill 和指令</h3>
-<p>在對話裡看 OpenCode 此刻為這個目錄存了什麼，不用去翻配置檔案。在 <code>/</code> 選單的 <code>Customize</code> 下能找到 <strong>MCP servers</strong>、<strong>Instructions</strong> 和 <strong>Permissions</strong>，另外還有 <code>/skills</code>。它們都在 VS Code 視窗頂部的快速選擇裡開啟。</p>
-<ul>
-<li><strong>Permissions</strong>（<code>/permissions</code>）：列出你用 <strong>Allow in this project</strong> 存下的規則，點規則旁的垃圾桶按鈕並確認就能刪。</li>
-<li><strong>MCP servers</strong>（<code>/mcp</code>）：列出為這個目錄配置的伺服器，以及定義它們的配置檔案。<strong>Add server…</strong> 跑的是 <code>opencode mcp add</code>。</li>
-<li><code>/skills</code>：列出 OpenCode 為這個目錄找到的 skill。</li>
-<li><strong>Instructions</strong>（<code>/instructions</code>）：列出 OpenCode 為這個目錄讀的指令檔案，比如 <code>AGENTS.md</code>。</li>
-</ul>
-<p><strong>Permissions</strong>、<strong>MCP servers</strong> 和 <code>/skills</code> 要 OpenCode 2.0.29 或更新。</p>
-<h3 id="唤醒、后台命令和终端"><a class="header-anchor" href="#唤醒、后台命令和终端"></a>喚醒、後臺命令和終端</h3>
-<h4 id="唤醒（wake-up）"><a class="header-anchor" href="#唤醒（wake-up）"></a>喚醒（wake-up）</h4>
-<p>模型可以用 <a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>的 <code>set_wakeup</code> 工具設一段提示，加一個 1 到 1440 分鐘的重複間隔。到點後，如果對話空閒、而且有 VS Code 視窗顯示著它，Agent Tower 就把這段提示作為標著 <code>Scheduled wake-up</code> 的訊息發出去。沒有視窗顯示它時，喚醒先攢著，視窗再顯示時，把錯過的幾次合成一條發。</p>
-<p>喚醒設下七天後過期。想看下次什麼時候到，或者取消它，去對話的 <a href="/agent-plus-background-and-alerts/">Agent map</a> 裡，點 <strong>Remove</strong> 就取消了。喚醒用到的工具來自工作計劃外掛，要 OpenCode 2。</p>
-<h4 id="Linux-上的后台命令"><a class="header-anchor" href="#Linux-上的后台命令"></a>Linux 上的後臺命令</h4>
-<p>對話用 <code>nohup</code> 或 <code>setsid</code> 留在後臺跑的命令結束後，Agent Tower 會在單獨一輪裡通知對話，訊息裡寫明是哪條命令、什麼時候發現它結束的。Agent Tower 讀不到退出碼，結果得由模型自己去看命令的輸出。</p>
-<h4 id="后台进程"><a class="header-anchor" href="#后台进程"></a>後臺程序</h4>
-<p>OpenCode 預設跑在 Agent Tower 的後臺程序裡，這臺機器上的各個視窗共用它，過載視窗不會重啟它。這由 <code>agentTower.chat.runInBackground</code> 控制。</p>
-<h4 id="终端会话"><a class="header-anchor" href="#终端会话"></a>終端會話</h4>
-<p>命令 <strong>Open a New opencode Session in Terminal</strong> 會在編輯器旁邊一個叫 <code>opencode</code> 的終端裡開一個新的 <code>opencode</code> 會話，用的是 <code>agentTower.chat.opencode.path</code> 指定的程式和你設的環境變數。在對話的 <code>/</code> 選單裡也能找到它，或者直接打 <code>/terminal</code>。</p>
-<h2 id="从-OpenCode-Agent-Plus-换过来"><a class="header-anchor" href="#从-OpenCode-Agent-Plus-换过来"></a>從 OpenCode Agent Plus 換過來</h2>
-<table>
-<thead>
-<tr>
-<th>帶過來的東西</th>
-<th>怎麼帶過來</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>資料目錄與工作計劃</td>
-<td>OpenCode Agent Plus 的檔案在 <code>~/.opencode-agent-plus</code>（或 <code>OPENCODE_AGENT_PLUS_HOME</code> 指的目錄）。Agent Tower 第一次啟動時，把那裡的工作計劃和 OpenCode 對話存下的檔案複製到自己的 <code>~/.agent-tower-chat</code>（或 <code>AGENT_TOWER_CHAT_HOME</code>）。兩邊不共用一個目錄：兩個擴充套件的工作計劃外掛、鎖和視窗記錄同名，共用一個目錄的話，兩個都裝著時會互相覆蓋。</td>
-</tr>
-<tr>
-<td>一般的設定</td>
-<td>改過的 <code>opencodeAgentPlus.*</code> 複製到 <code>agentTower.chat</code> 下的同名設定，例如 <code>opencodeAgentPlus.bedrock.profile</code> 變成 <code>agentTower.chat.bedrock.profile</code>。每個設定只複製一次，而且只在你還沒在 Agent Tower 裡設過它時複製。</td>
-</tr>
-<tr>
-<td><code>opencodeAgentPlus.loadRestoredTabs</code></td>
-<td>不復制，Agent Tower 沒有這個設定。</td>
-</tr>
-<tr>
-<td><code>opencodeAgentPlus.model</code></td>
-<td>複製成新 OpenCode 對話的起始模型，不復制到 <code>agentTower.chat.model</code>。只在它指的是 OpenCode 模型，且你在 Agent Tower 裡還沒選過時複製。</td>
-</tr>
-<tr>
-<td>機器級的五個設定</td>
-<td><code>opencode.path</code>、<code>opencode.askPermissions</code>、<code>opencode.environment</code>、<code>bedrock.profile</code>、<code>bedrock.region</code> 是機器級設定，按「一般的設定」那一行的規則複製。Remote-SSH 窗口裡每臺機器複製一次，兩邊都在遠端機器的 Remote 設定裡。</td>
-</tr>
-<tr>
-<td>下載過的 OpenCode</td>
-<td>Agent Tower 在 OpenCode Agent Plus 的目錄裡只認 2.4.1，找到就直接用，不會讓你再下載。解除安裝舊擴充套件後的下一次啟動，會把舊目錄 <code>opencode/</code> 下各版本目錄複製到 <code>~/.agent-tower-chat/opencode/</code>，之後不再用舊目錄裡那份，改用自己目錄裡的。</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>換提供方或改設定時，OpenCode Agent Plus 會立即重啟 OpenCode，正在跑的輪次以錯誤結束。Agent Tower 不會打斷正在跑的輪次，重啟的時機見「連線模型提供方」。</li>
-<li><code>PATH</code> 上有一份比 1.19.6 老的 OpenCode 時，OpenCode Agent Plus 用找到的第一份並報它太老，<a href="/agent-plus-session-list/">會話列表</a>因此被擋住。Agent Tower 會跳過它繼續找。</li>
-</ul>
-<p>資料複製完後會彈一條通知，可以順手解除安裝還裝著的舊擴充套件（Claude Code Plus、Codex Plus、OpenCode Agent Plus、Agent Plus 這幾個），按鈕是 <strong>Uninstall Them</strong> 和 <strong>Keep Them for Now</strong>。這條通知的說明在<a href="/agent-plus-series/">總覽</a>。</p>
-<h3 id="控件现在在哪"><a class="header-anchor" href="#控件现在在哪"></a>控制元件現在在哪</h3>
-<table>
-<thead>
-<tr>
-<th>控制元件</th>
-<th>在 Agent Tower 裡</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>選區卡片</td>
-<td>顯示 <code>N lines selected</code>，懸停看檔案和行</td>
-</tr>
-<tr>
-<td>effort</td>
-<td>不再是單獨的下拉框，在模型列表最下面一行設</td>
-</tr>
-<tr>
-<td>模式</td>
-<td>模式按鈕開啟一個標題為 <code>Mode</code> 的選單，<code>Shift+Tab</code> 換下一個</td>
-</tr>
-<tr>
-<td>許可權請求</td>
-<td>回答過的請求不再留一行 <code>Allowed once</code></td>
-</tr>
-<tr>
-<td>分叉和回退</td>
-<td>合進一個 <strong>Fork or rewind</strong> 按鈕</td>
-</tr>
-<tr>
-<td>壓縮</td>
-<td>顯示 <code>Compacting conversation</code>，點壓縮那一行看摘要</td>
-</tr>
-</tbody>
-</table>
-<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
-<ul>
-<li>OpenCode 1 的對話沒有<a href="/agent-plus-work-plan/">工作計劃</a>和計劃欄、對話簡報、時區提示、待辦列表、對話之間互發訊息、<a href="/agent-plus-supervisor/">Supervisor</a>（主管）、skill 搜尋和 <code>resources</code> 工具。</li>
-<li>OpenCode 1 的對話不能改名、不能從某條訊息分叉、不能回退（把對話和它改過的檔案退回到某條訊息之前），也沒有 <strong>Permissions</strong>、<strong>MCP servers</strong>、<code>/skills</code> 列表。</li>
-<li>工作計劃還要求 OpenCode 執行的機器上有 Python 3.7 或更新的版本。</li>
-<li><strong>Review changes</strong> 按鈕要 OpenCode 2.0.10 或更新。</li>
-<li>接上 Amazon Bedrock 後，OpenCode 2 會把整個 Bedrock 模型目錄加進模型列表，包括你的賬號或 Region 調不了的模型。</li>
-<li>OpenCode 把回退介面標成了實驗性的（確認框裡寫著 <code>Rewinding is experimental in OpenCode.</code>），OpenCode 更新後回退可能失效。</li>
-<li>用 <strong>Stop Background Conversations</strong> 停掉，或者後臺程序因為 30 分鐘沒有視窗顯示而關掉，之後再開啟時，Agent Tower 是從 OpenCode 把對話讀回來的。顯示的細節會少一些，比如回答過的許可權請求不見了，子 agent 只剩提示和結果。</li>
-</ul>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
-<li>Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/opencode-agent-plus/">https://xnerv.wang/opencode-agent-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話（原 Codex Plus）</title>
-    <url>/zh-tw/codex-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 2.0.0 在同一個聊天頁上跑 Claude Code、Codex、Antigravity、OpenCode 四家的對話。Agent Tower 用 <code>codex app-server</code> 把 <code>codex</code> 起成一個服務，Codex 的對話都在這個服務裡跑，配置讀的是 Codex 自己的 <code>config.toml</code> 和 <code>AGENTS.md</code>。所以機器上只要有 <code>codex</code> 程式就行，裝不裝 OpenAI 的 Codex 擴充套件都可以。</p>
-<p>Agent Tower 和 OpenAI 的 Codex 擴充套件自己的頁面、終端裡的 <code>codex</code> 用同一個 <code>CODEX_HOME</code>（Codex 的主目錄），三處看到的是同一批對話、同一份 <code>config.toml</code>、<code>AGENTS.md</code>、skills 和 plugins。已有的 Codex 對話從 <a href="/agent-plus-session-list/">Conversations</a>（會話列表）側欄開啟。Agent Tower 在 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a>（<code>xnervwang.agent-tower</code>）和 <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a> 上都能裝。</p>
-<p>第一次用的，照這條路走：裝好 Agent Tower 和 <code>codex</code>，用 <strong>New Codex Conversation in a Tab</strong> 開一個對話，頁面要你登入時在頁面上登入。用過 Codex Plus 的，<a href="/agent-plus-work-plan/">Work plan</a>（工作計劃）、大部分設定和會話列表會被帶過來，補丁命令沒有了，細節在「從 Codex Plus 換過來」。</p>
-<p><img src="/assets/codex-plus/conversation.png" alt="一個 Codex 對話開在編輯器標籤頁裡，最後一條回覆是 10 月各類支出的柱狀圖"></p>
-<h2 id="准备-codex-程序"><a class="header-anchor" href="#准备-codex-程序"></a>準備 <code>codex</code> 程式</h2>
-<p>Agent Tower 不會替你裝 Codex，它跑的是機器上已有的 <code>codex</code>。還沒有的話，裝 OpenAI 的 Codex 擴充套件，或者用 npm 裝：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install -g @openai/codex</span><br></pre></td></tr></table></figure>
-<p>Windows 上 npm 裝出來的是 <code>codex.cmd</code>。Agent Tower 會找到這個指令碼啟動的 <code>codex.exe</code>，直接啟動它。</p>
-<p>已經裝了 Codex 擴充套件的話不用卸，它可以和 Agent Tower 一起裝著。兩邊有幾處不同，寫在「OpenAI 的 Codex 擴充套件」一節。</p>
-<p>Agent Tower 按設定 <code>agentTower.chat.codex.channels</code> 裡的頻道（channel，一種啟動 Codex 的方式）啟動 Codex，預設只有一個，叫 <code>Codex</code>。頻道里沒寫 <code>program</code> 時，Agent Tower 按下面的順序找 <code>codex</code>：</p>
-<ol>
-<li>VS Code 報給這個視窗的 Codex 擴充套件裡的 <code>codex</code></li>
-<li>家目錄下為 VS Code、VS Code Server、VS Code Insiders 或 Cursor 裝的 Codex 擴充套件，取最新的那個裡的 <code>codex</code></li>
-<li><code>PATH</code> 上第一個 <code>codex</code></li>
-</ol>
-<p>Agent Tower 不讀 Codex 擴充套件的 <code>chatgpt.cliExecutable</code>，你設了它的話，兩邊跑的就不一定是同一個 <code>codex</code>。</p>
-<p>找不到 <code>codex</code> 時，對話裡會說 Codex 沒裝。</p>
-<h3 id="加一个频道"><a class="header-anchor" href="#加一个频道"></a>加一個頻道</h3>
-<p>只有要換程式，或者要帶上另一個 Codex profile（<code>config.toml</code> 裡一組有名字的配置）時，才需要自己加頻道。每個頻道有 <code>name</code>，其餘是可選的：</p>
-<ul>
-<li><code>program</code>：要跑的程式，不寫就按上面的順序找</li>
-<li><code>args</code>：傳給程式的引數，放在 Agent Tower 自己的引數之前</li>
-<li><code>env</code>：傳給程式的環境變數</li>
-</ul>
-<p>在預設的 <code>Codex</code> 後面加一個叫 <code>Work</code> 的頻道，<code>/path/to/codex</code> 換成你自己的路徑：</p>
-<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.codex.channels&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Codex&quot;</span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Work&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;program&quot;</span><span class="punctuation">:</span> <span class="string">&quot;/path/to/codex&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;args&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;--profile&quot;</span><span class="punctuation">,</span> <span class="string">&quot;work&quot;</span><span class="punctuation">]</span> <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p><code>agentTower.chat.codex.channels</code> 是機器級設定，Remote-SSH 窗口裡要設在遠端機器的設定裡。新對話用列表裡第一個頻道，這裡還是 <code>Codex</code>；有不止一個頻道時，輸入框下方會顯示這個對話用的是哪個頻道，兩輪之間可以切換。</p>
-<h2 id="登录"><a class="header-anchor" href="#登录"></a>登入</h2>
-<p>新開 Codex 對話時，沒有憑據而模型提供方又要求 OpenAI 登入，頁面上會先出現登入頁，問 <code>How do you want to sign in?</code>。</p>
-<p><img src="/assets/codex-plus/signin.png" alt="側欄 Agent Tower Chat 視圖裡的 Codex 登入頁"></p>
-<p>登入頁有三種方式：</p>
-<ul>
-<li><strong>Sign in with ChatGPT</strong>：在瀏覽器裡開啟登入頁。Codex 在它執行的那臺機器上等登入結果；拿到登入頁的地址後，側欄顯示 <code>Continue in browser</code> 和這個地址，可以複製。</li>
-<li><strong>Use API Key</strong>：貼上 OpenAI 的 API key，點 <strong>Continue</strong>。環境裡設了 <code>OPENAI_API_KEY</code> 時，輸入框裡已經填好。</li>
-<li><strong>Use device code</strong>：複製頁面給的程式碼，到頁面上顯示的地址貼上。它是給遠端機器和無介面的機器用的。</li>
-</ul>
-<p>Agent Tower 的登入頁裡沒有 <strong>Sign in with GitHub Copilot</strong>，它只在 Codex 擴充套件自己的面板裡能用。</p>
-<p>想在終端裡登入，執行命令 <strong>Sign In to an Agent</strong>，選 Codex（有多個頻道時再選頻道）。它會在終端裡用該頻道的程式、引數和環境跑 <code>codex login</code>。</p>
-<p>賬號由 Codex 自己存在 <code>CODEX_HOME</code> 下的 <code>auth.json</code> 裡，Agent Tower 看不到登入用的 token。</p>
-<p>登入以後，對話標題欄的 <strong>Settings</strong> 選單裡能看到 Codex 是怎麼登入的：顯示郵箱和 workspace（或 <code>Personal account</code>）的是 ChatGPT 登入，顯示 <code>Logged in with API key</code> 的是 API key 登入（用 Amazon Bedrock 的顯示 <code>Logged in with Amazon Bedrock</code>）。同一個選單裡有 <strong>Log out</strong>。命令 <strong>Log Out of Codex</strong> 也能登出，有多個頻道時會先問登出哪個。</p>
-<p>額度和重置時間在 <code>/status</code> 和 <a href="/agent-plus-session-list/">Conversations 側欄</a>的 <code>Account &amp; usage</code> 裡看，只有 ChatGPT 登入時才有。</p>
-<h2 id="开一个-Codex-对话"><a class="header-anchor" href="#开一个-Codex-对话"></a>開一個 Codex 對話</h2>
-<p>對話可以開在標籤頁或側欄裡，入口有這幾個：</p>
-<ul>
-<li><strong>New Codex Conversation in a Tab</strong>：開在標籤頁裡。</li>
-<li><strong>New Chat in ChatGPT Sidebar</strong>：開在側欄的 Agent Tower Chat 視圖裡。命令名是 Codex 擴充套件起的，所以寫的是 ChatGPT Sidebar。在 Codex 標籤頁的輸入框裡按 Ctrl+N（macOS 上 Cmd+N）也行。</li>
-<li><strong>Open Codex</strong>：預設開在標籤頁裡；<code>agentTower.chat.tabBarButton</code> 設成 <code>sidebar</code> 時開在側欄裡。</li>
-<li><strong>New Conversation</strong>：<a href="/agent-plus-session-list/">Conversations 側欄</a>的 <strong>New</strong> 欄裡選了 Codex 時，開的是 Codex 對話。</li>
-<li><strong>Implement with Codex</strong>：<code>agentTower.chat.commentCodeLens</code> 預設是 <code>codex</code>，這時 TODO 註釋上方會出現它。點它會在側欄開一個 Codex 對話，去實現這條註釋。</li>
-</ul>
-<p>新對話的第一條訊息要先等 Codex 返回對話所在目錄適用的管理員要求和許可權 profile（見「審批與沙箱」）。等的時候傳送按鈕上顯示轉圈，等到了 Agent Tower 自動把訊息發出去。</p>
-<p>Codex 一次只讓一個程式繼續一個對話。如果對話已經在 Codex 自己的頁面裡開著，或者在終端裡的 <code>codex</code>、<code>codex exec</code> 這類程式裡開著，Agent Tower 裡輸入框的位置會顯示 <code>This is open in another app</code> 和 <code>Close it there to continue here.</code>。這時對話歷史照樣能讀；想在這裡接著聊，就到那邊把對話關掉，再回來點 <strong>Retry</strong>。</p>
-<h2 id="对话页上-Codex-自己的部分"><a class="header-anchor" href="#对话页上-Codex-自己的部分"></a>對話頁上 Codex 自己的部分</h2>
-<p>Codex 對話用的是四家 agent 共用的聊天頁，Agent Tower 在上面加了 Codex 自己的控制元件。</p>
-<h3 id="输入框一带"><a class="header-anchor" href="#输入框一带"></a>輸入框一帶</h3>
-<p>輸入框下方有審批模式選單（懸停顯示 <code>Change permissions</code>）和模型按鈕。</p>
-<p>輸入框上方的 <strong>Work locally</strong> 一行顯示 Codex 在哪裡跑。它的選單裡只有 <strong>Local</strong> 一項（對話不在雲端跑），懸停能看到當前檢出的分支。</p>
-<p>在輸入框裡打 <code>/</code>，再打命令裡的幾個字母，就能找命令。匹配方式和 Codex 自己一樣：字母按順序出現在命令標題或 ID 裡就算匹配，第一個字母之後可以跳到後面某個詞的開頭，例如 <code>/pm</code> 能找到 <strong>Plan mode</strong>。打 <code>$</code> 可以從 Codex 啟用的 skill 裡挑；<code>+</code> 選單裡的 <strong>Plugins</strong> 用來插入一個外掛。</p>
-<p>輸入框下方的上下文圓環在 Codex 頁面上預設關著，和新裝的 Codex 擴充套件一樣。要用就到 Codex Settings 標籤頁裡把 <strong>Show context usage</strong>（<code>agentTower.chat.codex.contextMeter</code>）開啟。圓環出來後，點它可以壓縮對話。</p>
-<p>一輪還在跑的時候發的訊息，預設進 Codex 的佇列，在對話末尾標 <code>Queued</code>（設定 <code>agentTower.chat.codex.followUpQueueMode</code>，預設 <code>queue</code>）。用 Ctrl+Enter（macOS 上 Cmd+Enter）傳送的那條反過來：不排隊，直接插進正在跑的這輪。</p>
-<h3 id="计划模式"><a class="header-anchor" href="#计划模式"></a>計劃模式</h3>
-<p>在 <code>/</code> 選單裡選 <strong>Turn plan mode on</strong> 進入計劃模式，Codex 會先提計劃。對話裡是一行 <code>Codex’s plan</code>，點標題在單獨的標籤頁裡讀。計劃出來後，輸入框換成 <code>Implement this plan?</code>，按 1 讓 Codex 照計劃做。</p>
-<p>這個計劃是 Codex 提的，和 Agent Tower 自己給對話記的<a href="/agent-plus-work-plan/">工作計劃</a>不是一回事。</p>
-<h3 id="检查和撤销改动"><a class="header-anchor" href="#检查和撤销改动"></a>檢查和撤銷改動</h3>
-<p><code>/review</code> 讓 Codex 審查改動，有兩種選法：<strong>Review uncommitted changes</strong> 審查還沒提交的改動；在 <strong>Review against a base branch</strong> 下選一個分支，就以它為基準審。<code>agentTower.chat.codex.reviewDelivery</code> 預設是 <code>inline</code>，審查在當前對話裡做；改成 <code>detached</code>，每次另開一個對話。</p>
-<p>預設每輪結束時有一張改動卡片，列出這輪改過的檔案。<strong>View changes</strong> 用 VS Code 的多檔案 diff 開啟這些改動；<strong>Undo</strong> 一次撤回這輪的全部檔案改動，不再確認，撤回後按鈕變成 <strong>Reapply</strong>。</p>
-<p><img src="/assets/codex-plus/undo.png" alt="一輪結束後的改動卡片，寫著 Edited 5 files、+54 −20，帶有 Undo 和 View changes，下面列出改過的檔案"></p>
-<p><strong>Undo</strong> 要求目錄在 git 倉庫裡：目錄不在倉庫裡、改動的檔案在倉庫外，或者改動太大時，按鈕是灰的。</p>
-<p>對話日誌裡每輪顯示多少內容，由 <code>agentTower.chat.codex.conversationDetailMode</code> 決定，預設 <code>STEPS_COMMANDS</code>。設成 <code>STEPS_PROSE</code> 日誌會更短，但命令沒有可以展開的卡片，也沒有改動卡片，所以不能 <strong>Undo</strong>。</p>
-<h2 id="审批与沙箱"><a class="header-anchor" href="#审批与沙箱"></a>審批與沙箱</h2>
-<p>輸入框下方的審批模式選單決定 Codex 做到哪一步之前要問你。在輸入框裡按 Shift+Tab 換到下一個模式；最後選的模式是所有 VS Code 窗口裡新 Codex 對話的起始模式。</p>
-<table>
-<thead>
-<tr>
-<th>模式</th>
-<th>Codex 自己的說明</th>
-<th>誰來批</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Ask for approval</strong></td>
-<td><code>Always ask to edit external files and use the internet</code></td>
-<td>你</td>
-</tr>
-<tr>
-<td><strong>Approve for me</strong></td>
-<td><code>Only ask for actions detected as potentially unsafe</code></td>
-<td>Codex 的自動審查（automatic review）替你回答，它判斷可能不安全的動作才來問你</td>
-</tr>
-<tr>
-<td><strong>Full access</strong></td>
-<td><code>Unrestricted access to the internet and any file on your computer</code></td>
-<td>不用批</td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/codex-plus/approval-modes.png" alt="審批模式選單，Approve for me 一項打著勾"></p>
-<p>切到 <strong>Full access</strong> 要先過一道確認：彈出的 <code>Turn on Full Access?</code> 裡列著 Codex 在這個模式下能做什麼，點 <strong>Confirm</strong> 才切換。</p>
-<p>選單裡的選項也跟 <code>config.toml</code> 有關。它裡面的審批設定和三個模式都對不上時，選單多出一項 <code>Custom (config.toml)</code>；裡面用 <code>[permissions.&lt;id&gt;]</code> 定義的許可權 profile 也能在選單裡選。這個檔案是 Codex 自己的配置，在別處用 Codex 時同樣生效，細節在「Codex Settings 與工作計劃外掛」一節。</p>
-<p>管理員可以用 <code>requirements.toml</code> 或裝置策略限制能選的模式。限制按對話所在目錄適用的要求算，Agent Tower 讀的就是那一份。</p>
-<h3 id="自动审查"><a class="header-anchor" href="#自动审查"></a>自動審查</h3>
-<p><strong>Approve for me</strong> 下，自動審查在一輪裡拒了動作，這輪的 <code>Worked for &lt;时间&gt;</code> 那一行顯示 <code>&lt;N&gt; denied actions</code>。想看細節，打開回復下面 <strong>More</strong> 選單裡的 <strong>Auto-review stats</strong>，裡面列著這輪批了哪些動作、拒了哪些動作，還有原因。</p>
-<p>被拒的動作想再試一次，打 <code>/approve</code>：從這個對話最近十次拒絕裡挑一個，允許它重試一次。重試照樣要過自動審查。</p>
-<h3 id="审批请求"><a class="header-anchor" href="#审批请求"></a>審批請求</h3>
-<p>審批請求來問你的時候，焦點落在第一個答案 <strong>Allow once</strong> 上，直接按回車就允許；按 1 到 9 可以選對應的答案。用 <strong>Ask for approval</strong> 時，在同一個對話裡手動批准第三次之後，輸入框的位置換成一張 <code>Want fewer approval prompts?</code> 卡片，卡片上有兩個按鈕：<strong>Approve for me</strong> 把這個對話切到自動審查，<strong>Keep manual approvals</strong> 讓以後所有對話都不再問這個問題。</p>
-<p><img src="/assets/codex-plus/approve-nudge.png" alt="Want fewer approval prompts? 卡片，帶 Keep manual approvals 和 Approve for me 兩個按鈕"></p>
-<h3 id="Windows-沙箱"><a class="header-anchor" href="#Windows-沙箱"></a>Windows 沙箱</h3>
-<p>Windows 上，Codex 要先裝好沙箱，才能建檔案、改程式碼。沙箱沒裝或者要更新時，輸入框上方出現橫幅 <code>Finish Windows setup to continue</code>，點 <strong>Continue</strong> 執行 Codex 的安裝。裝好之前，這臺電腦上的每個 Codex 對話都按 Codex 的只讀模式跑，不管你選的是哪個模式，<strong>Full access</strong> 也一樣。</p>
-<h2 id="目标与唤醒"><a class="header-anchor" href="#目标与唤醒"></a>目標與喚醒</h2>
-<h3 id="目标"><a class="header-anchor" href="#目标"></a>目標</h3>
-<p>給對話設一個目標（goal），Codex 會自己一直圍繞這個目標做事。命令面板裡的 <strong>Set Goal...</strong> 和對話裡的 <code>/goal &lt;目标&gt;</code> 都能設。</p>
-<p>輸入框上方的目標欄顯示目標、狀態和已經花的時間，有 token 預算的話再加上預算已用了多少。</p>
-<ul>
-<li><code>Pursuing goal</code>：可以暫停</li>
-<li><code>Paused goal</code>、<code>Goal stalled</code>、<code>Goal usage limited</code>：可以繼續</li>
-<li><code>Goal limited</code>：token 預算用完了，不能繼續</li>
-</ul>
-<p>欄上還能改目標，或者把目標清掉。Codex 達成目標後欄會消失，回覆下面顯示 <code>Goal achieved in &lt;时间&gt;</code>。</p>
-<p><img src="/assets/codex-plus/goal.png" alt="Codex 對話上開著 Edit goal 對話方塊"></p>
-<p>命令 <strong>Pause Goal</strong>、<strong>Resume Goal</strong>、<strong>Clear Goal</strong> 作用於當前的聊天標籤頁；在 Conversations 側欄的某一行上也可以執行。對話的 <a href="/agent-plus-background-and-alerts/">Agent map</a> 裡還列著目標。</p>
-<h3 id="唤醒"><a class="header-anchor" href="#唤醒"></a>喚醒</h3>
-<p>喚醒（wake-up）是模型自己用<a href="/agent-plus-work-plan/">工作計劃</a>的 <code>set_wakeup</code> 工具設的，呼叫時傳一段提示和間隔的分鐘數。間隔到了、對話空閒、又在某個 VS Code 視窗的標籤頁或側欄裡開著，Agent Tower 才會把提示作為一條標著 <code>Scheduled wake-up</code> 的訊息發給它。</p>
-<p>所有顯示這個對話的標籤頁和視窗都關掉後，喚醒暫停，有視窗再顯示它時繼續。你停掉一輪的話，要等這個對話開始下一輪，喚醒才繼續。喚醒設下七天後過期；想取消，在對話的 Agent map 裡點 <strong>Remove</strong>。</p>
-<p>按時間表給對話發提示、關著 VS Code 也能跑的，是另一個功能：<a href="/agent-tower-scheduled-tasks/">Scheduled tasks（定時任務）</a>，單獨有一篇。</p>
-<h2 id="模型、effort、速度与上下文窗口"><a class="header-anchor" href="#模型、effort、速度与上下文窗口"></a>模型、effort、速度與上下文視窗</h2>
-<table>
-<thead>
-<tr>
-<th>要改什麼</th>
-<th>在哪改</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>模型</td>
-<td>輸入框下方的模型按鈕，或按 Ctrl+Shift+M，開啟 <code>Model</code> 列表</td>
-</tr>
-<tr>
-<td>effort（推理強度）</td>
-<td>模型列表下方的 <code>Effort (&lt;档位&gt;)</code> 一行</td>
-</tr>
-<tr>
-<td>速度</td>
-<td>ChatGPT 或 Amazon Bedrock 登入時：模型列表的 <strong>Speed</strong> 一行、<code>/fast</code>、<code>/ultrafast</code>，或執行 <strong>Cycle Codex Speed</strong></td>
-</tr>
-<tr>
-<td>上下文視窗</td>
-<td>設定 <code>agentTower.chat.codex.contextWindow</code></td>
-</tr>
-</tbody>
-</table>
-<p>列表裡的模型名用 Codex 的叫法，<code>5.5</code> 指 GPT-5.5。實驗性的模型在 <strong>Experiments</strong> 下面。</p>
-<p><img src="/assets/codex-plus/model-list.png" alt="模型列表"></p>
-<p>選的模型和 effort 跟著當前對話走。換模型時，Agent Tower 還會把模型和它的 effort 存進 <code>config.toml</code>，給以後的對話用，和 Codex 擴充套件的做法一樣。<code>config.toml</code> 裡設了 <code>profile</code> 時，存進那個 profile。</p>
-<p>用的模型不在 Codex 的列表裡時（比如你在 <code>config.toml</code> 裡自己配了提供方），模型按鈕上顯示的是模型自己的名字和 effort，Codex 自己的頁面這時顯示 <code>Custom</code>。</p>
-<p>要選 <code>Persistent</code>（Codex 給長時間任務用的 effort），點各檔位後面的圓按鈕；只有模型提供 <code>Persistent</code> 時才有這個選項。</p>
-<p><code>agentTower.chat.codex.contextWindow</code> 按模型覆蓋 Codex 預設的上下文視窗，不改 <code>config.toml</code>。值可以寫 <code>1.05M</code>、<code>512K</code>，也可以直接寫 token 數。Agent Tower 會先減去最多 128K 留給輸出，再把剩下的交給 Codex。鍵是模型名，寫法照 <code>config.toml</code> 或模型選單裡的：</p>
-<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.codex.contextWindow&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;&lt;model&gt;&quot;</span><span class="punctuation">:</span> <span class="string">&quot;512K&quot;</span> <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<h2 id="Codex-Settings-与工作计划插件"><a class="header-anchor" href="#Codex-Settings-与工作计划插件"></a>Codex Settings 與工作計劃外掛</h2>
-<p>Codex Settings 在編輯器標籤頁裡開啟，有三個入口：執行命令 <strong>Codex Settings</strong>，在對話裡輸入 <code>/settings</code>，或者在標題欄 <strong>Settings</strong> 選單裡選 <strong>Codex settings</strong>。在這裡改的 Codex 配置寫進 <code>config.toml</code> 或 <code>AGENTS.md</code>，所以在 Codex 自己的頁面和終端裡同樣生效。同一時間只能開一個 Codex Settings 標籤頁，它顯示的是一個頻道的設定，有多個頻道時可以在標籤頁裡換。</p>
-<p><img src="/assets/codex-plus/codex-settings.png" alt="Codex Settings 標籤頁，當前開啟的是 General 一節"></p>
-<p>標籤頁分成下面幾節：</p>
-<table>
-<thead>
-<tr>
-<th>節</th>
-<th>能做什麼</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>General</code></td>
-<td>改 <code>Review delivery</code>、<code>Show context usage</code>、<code>Send message</code>、<code>Follow-up behavior</code> 和 <code>Speed</code>；前四項是 Agent Tower 自己的設定，<code>Speed</code> 存進 Codex 的配置</td>
-</tr>
-<tr>
-<td><code>Configuration</code></td>
-<td>讀 <code>config.toml</code> 和 Codex 對它的警告</td>
-</tr>
-<tr>
-<td><code>Personalization</code></td>
-<td>編輯 <code>AGENTS.md</code>；開關、刪除 Codex 的 memories</td>
-</tr>
-<tr>
-<td><code>Usage &amp; billing</code></td>
-<td>ChatGPT 登入時的額度和重置時間</td>
-</tr>
-<tr>
-<td><code>MCP servers</code></td>
-<td>開關或編輯每個 server，給等著登入的 server 登入，新增新的 server</td>
-</tr>
-<tr>
-<td><code>Hooks</code></td>
-<td>列出各來源（<code>config.toml</code>、專案、各外掛）的 hook，逐個開關；新的或改過的 hook 要點 <strong>Trust</strong></td>
-</tr>
-<tr>
-<td><code>Plugins</code></td>
-<td>開關、解除安裝已裝的外掛</td>
-</tr>
-</tbody>
-</table>
-<h3 id="工作计划插件"><a class="header-anchor" href="#工作计划插件"></a>工作計劃外掛</h3>
-<p>Codex 對話裡的 <a href="/agent-plus-work-plan/">Work plan（工作計劃）</a> 靠 <code>agent-work-plan@agent-tower</code> 這個 Codex 外掛，Agent Tower 把它裝進 <code>CODEX_HOME</code>；計劃存在 <code>$CODEX_HOME/plugins/data/agent-work-plan-agent-tower/</code> 下。</p>
-<p>Codex 只跑你信任過的 hook，工作計劃的 hook 也一樣，信任一次就行；外掛檔案一變（比如更新之後），Codex 會再問。</p>
-<p>Agent Tower 在你給 Codex 對話發訊息時才問你是否信任，這條訊息不會被攔下。輸入框上方會出現一張卡片，問 <code>Trust work plan hooks?</code>：<strong>Trust them</strong>、<strong>Show the hooks</strong>、<strong>Not now</strong>。</p>
-<p>工作計劃需要 Python。Windows 上有命令 <strong>Download Python for Work Plans</strong>。</p>
-<h2 id="从-Codex-Plus-换过来"><a class="header-anchor" href="#从-Codex-Plus-换过来"></a>從 Codex Plus 換過來</h2>
-<p>Codex Plus 是給 Codex 擴充套件的頁面加功能；Agent Tower 自己畫聊天頁，不動 Codex 擴充套件的檔案，所以沒有那些打補丁的命令，也沒有 <strong>Check for Codex Updates</strong>。</p>
-<p>第一次啟動時，Agent Tower 先把要改的檔案備份到 <code>~/.agent-tower-migration/&lt;时间&gt;/</code>，再把每個 <code>CODEX_HOME</code> 裡 Codex 對話的工作計劃複製進 Agent Tower 的外掛資料目錄，解除安裝 Codex Plus 時留下的 <code>agent-work-plan-plans-&lt;时间&gt;</code> 目錄也在內。</p>
-<table>
-<thead>
-<tr>
-<th>Codex Plus 裡的東西</th>
-<th>換過來以後</th>
-<th>說明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="/agent-plus-work-plan/">工作計劃</a></td>
-<td>複製過來</td>
-<td><code>$CODEX_HOME/plugins/data/agent-work-plan-agent-tower/</code></td>
-</tr>
-<tr>
-<td><a href="/agent-plus-session-list/">會話列表</a></td>
-<td>四家的對話合在一個列表裡</td>
-<td>Conversations 側欄</td>
-</tr>
-<tr>
-<td>在側欄開 Codex 對話的 <strong>New Codex Conversation in the Sidebar</strong></td>
-<td>改了名</td>
-<td><strong>New Chat in ChatGPT Sidebar</strong></td>
-</tr>
-<tr>
-<td><code>codexPlus.*</code> 設定</td>
-<td>部分複製</td>
-<td><code>agentTower.chat.codex</code> 和 <code>agentTower.chat</code> 下的設定，以及 <code>agentTower.sessions.deleteArchived</code>、<code>agentTower.sessions.deleteAfterDays</code>；例外見表下</td>
-</tr>
-<tr>
-<td>工作計劃外掛在 Codex <code>config.toml</code> 裡的條目</td>
-<td>刪掉</td>
-<td>沒有；Codex Plus 還裝著也刪</td>
-</tr>
-<tr>
-<td>舊對話裡的 <code>Codex Plus notice: …</code></td>
-<td>保留</td>
-<td>日誌中間的一行灰色小字，點開能讀原文</td>
-</tr>
-<tr>
-<td><a href="/agent-plus-supervisor/">主管</a>寫在舊回覆和計劃裡的 <code>vscode://xnervwang.claude-code-plus/open?session=…</code>（Codex 對話還帶 <code>&amp;source=…</code>）</td>
-<td>在 Agent Tower 的聊天頁裡點能開啟</td>
-<td>在瀏覽器或文件裡開啟，要把 <code>xnervwang.claude-code-plus</code> 換成 <code>xnervwang.agent-tower</code></td>
-</tr>
-</tbody>
-</table>
-<p>你改過的 <code>codexPlus.*</code> 會複製成 Agent Tower 的設定。例如 <code>codexPlus.skillsListBudget</code> 變成 <code>agentTower.chat.codex.skillsListBudget</code>，<code>timestamps</code> 這類頁面設定變成 <code>agentTower.chat</code> 下的同名設定。例外有這幾個：</p>
-<ul>
-<li><code>codexPlus.deleteArchivedAfterDays</code>：為 <code>0</code> 時關掉 <code>agentTower.sessions.deleteArchived</code>；大於 <code>90</code> 時把天數設進 <code>agentTower.sessions.deleteAfterDays</code>；<code>1</code> 到 <code>90</code> 不復制，因為這兩個設定管的是所有 agent 的已歸檔對話。</li>
-<li>不復制：<code>codexPlus.enabled</code>、<code>loadRestoredTabs</code>、<code>manageCodexUpdates</code>（Agent Tower 沒有對應設定），以及 <code>contextMeter</code>。</li>
-</ul>
-<p>只複製你還沒在 Agent Tower 裡設過、型別和範圍對得上的值，之後不再同步，Codex Plus 自己的設定不動。</p>
-<p>Codex Plus 最後一版留在 <code>$CODEX_HOME/plugins/cache/codex-plus/</code> 的檔案，Agent Tower 也會刪，條件是所有在跑的 Codex 程式都是 <code>config.toml</code> 裡那個條目刪掉之後才啟動的。</p>
-<p>拷完資料後會彈一個通知，列出還裝著的舊擴充套件（Claude Code Plus、Codex Plus、OpenCode Agent Plus、Agent Plus 這幾個，不包括 OpenAI 的 Codex 擴充套件），可以選 <strong>Uninstall Them</strong> 或 <strong>Keep Them for Now</strong>。</p>
-<h2 id="OpenAI-的-Codex-扩展"><a class="header-anchor" href="#OpenAI-的-Codex-扩展"></a>OpenAI 的 Codex 擴充套件</h2>
-<p>VS Code 啟動時如果在 Codex 自己的頁面裡重新打開了一些對話，Agent Tower 會問 <code>Open these conversations in Agent Tower?</code>。選 <strong>Move to Agent Tower</strong> 會關掉那些標籤頁，並在聊天頁裡開啟同樣的對話。</p>
-<p>Conversations 側欄第一次列出某個專案時，會從 Codex 匯入這個專案的歸檔、分組（Codex 的 sections）和置頂。</p>
-<p>Agent Tower 和 Codex 擴充套件不一樣的地方有這幾處：</p>
-<ul>
-<li><code>/feedback</code> 提交後，VS Code 會再問一次 <code>Send this feedback to OpenAI?</code>。</li>
-<li>拖進頁面或貼上的任何檔案都能當附件，Codex 擴充套件只收圖片。</li>
-<li>沒有語音輸入，沒有介面語言選擇。</li>
-<li>Codex 會話不出現在 VS Code 的 Chat 視圖裡。</li>
-</ul>
-<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
-<ul>
-<li>Agent Tower 裡開著的對話，不能在終端裡用 <code>codex</code> 繼續。</li>
-<li>在 macOS 和 Windows 上，Agent Tower 不會去找用 <code>nohup</code>、<code>setsid</code> 留在後臺繼續跑的命令和 <code>codex exec</code> 這類另起的程式。它們在聊天頁上看不到，也停不了，結束時也不會通知。</li>
-</ul>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li>Agent Tower 裡的 Codex 對話（原 Codex Plus）</li>
-<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>【Agent Tower 系列 ②】Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</title>
-    <url>/zh-tw/claude-code-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 2.0.0 直接啟動 Anthropic 的 <code>claude</code> 程式，對話顯示在 Agent Tower 的對話頁上。<code>claude</code> 用的設定和檔案，和你在 Claude Code 擴充套件的面板裡用的一樣。</p>
-<p>對話頁開在編輯器標籤頁裡，或者側欄的 Agent Tower Chat 裡。開 Claude Code 對話，在命令面板裡執行 <code>New Claude Code Conversation</code>；在 Conversations（會話列表）側欄頂上的 New 欄選 Claude Code 也行。</p>
-<p><img src="/assets/claude-code-plus/claude-chat-page.png" alt="Agent Tower 對話頁：一段帶表格的回覆，輸入框上方是顯示工作計劃的計劃欄，下面是模型和模式"></p>
-<p>Agent Tower 是什麼，以及 Supervisor（主管）、Work plan（工作計劃）和後臺對話，在<a href="/agent-plus-series/">系列總覽</a>裡講。</p>
-<h2 id="claude-从哪来"><a class="header-anchor" href="#claude-从哪来"></a><code>claude</code> 從哪來</h2>
-<p>Agent Tower 不自帶 <code>claude</code>，用的是你機器上已有的。它按這個順序找：</p>
-<ol>
-<li>Claude Code 擴充套件裡，它的面板執行的那個 <code>claude</code></li>
-<li>沒裝這個擴充套件時，<code>PATH</code> 上第一個 <code>claude</code></li>
-<li>還找不到，就看 Claude Code 安裝器放程式的位置</li>
-</ol>
-<p><strong>三處都找不到 <code>claude</code> 時，開 Claude Code 對話會報錯。</strong></p>
-<p>命令 <code>Agent Tower: Show Status</code> 的 Claude Code 一行寫著程式在哪，還會拿版本和 Agent Tower 核過的 Claude Code 2.1.346 比。比 2.1.346 新，提示 Agent Tower 對這個版本的支援還沒核過；比 2.1.346 舊，請你更新 Claude Code，因為對話頁有些部分可能用不了。</p>
-<h3 id="通道"><a class="header-anchor" href="#通道"></a>通道</h3>
-<p>通道（channel）是啟動 <code>claude</code> 的一種方式，寫在設定 <code>agentTower.chat.claude.channels</code> 裡，每項一個通道，有這些欄位：</p>
-<ul>
-<li><code>name</code>：必填，顯示在對話頁上</li>
-<li><code>program</code>：要啟動的程式，不寫就用 Agent Tower 找到的 <code>claude</code></li>
-<li><code>args</code>：加在 Agent Tower 傳給程式的引數前面</li>
-<li><code>env</code>：傳給程式的環境變數</li>
-</ul>
-<p>新對話用列表裡的第一個通道。預設只有一項，<code>name</code> 是 <code>Claude Code</code>。</p>
-<p>配了不止一個通道時，輸入框裡會顯示當前通道，兩輪之間可以換。換的時候 Agent Tower 重啟程式，接著同一個對話。</p>
-<p><img src="/assets/claude-code-plus/claude-channel-picker.png" alt="配了兩個通道時的輸入框，模式按鈕左邊顯示當前通道 Claude Code"></p>
-<p>用 Amazon Bedrock 時，在 <code>agentTower.chat.claude.channels</code> 里加這樣一項：</p>
-<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Bedrock&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;CLAUDE_CODE_USE_BEDROCK&quot;</span><span class="punctuation">:</span> <span class="string">&quot;1&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;AWS_PROFILE&quot;</span><span class="punctuation">:</span> <span class="string">&quot;my-profile&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;AWS_REGION&quot;</span><span class="punctuation">:</span> <span class="string">&quot;us-east-1&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p>Google Vertex AI 在 <code>env</code> 裡設 <code>CLAUDE_CODE_USE_VERTEX</code>，Microsoft Foundry 設 <code>CLAUDE_CODE_USE_FOUNDRY</code>，再加上 <a href="https://code.claude.com/docs/en/vs-code#use-third-party-providers">Claude Code 文件</a>為你用的那家列出的其他變數。</p>
-<p>每個通道還會拿到 Claude Code 擴充套件設定 <code>claudeCode.environmentVariables</code> 裡的變數。通道 <code>env</code> 裡有同名變數時，用通道的值。</p>
-<h3 id="包装程序、Python-环境和空闲进程"><a class="header-anchor" href="#包装程序、Python-环境和空闲进程"></a>包裝程式、Python 環境和空閒程序</h3>
-<p>要在容器裡啟動 Claude Code，或者想用一個程式處理登入，設 <code>agentTower.chat.claude.processWrapper</code>。這個程式的第一個引數是 Agent Tower 本來要啟動的 <code>claude</code> 的路徑。<code>agentTower.chat.claude.processWrapper</code> 留空時，用 Claude Code 擴充套件的 <code>claudeCode.claudeProcessWrapper</code>。</p>
-<p><code>agentTower.chat.claude.usePythonEnvironment</code> 預設是開的。Python 擴充套件給對話所在資料夾選了虛擬環境或 Conda 環境時，<code>claude</code> 就在那個環境裡啟動，和 Claude Code 面板一樣。</p>
-<p>一個對話五分鐘沒有視窗顯示，它的 <code>claude</code> 程序也不在幹活，Agent Tower 就停掉這個程序。你發下一條訊息時，會在同一個會話上重新啟動 <code>claude</code>。</p>
-<h2 id="登录"><a class="header-anchor" href="#登录"></a>登入</h2>
-<p>Agent Tower 按 <code>claude</code> 自己的順序查當前怎麼登入。</p>
-<h3 id="先查什么"><a class="header-anchor" href="#先查什么"></a>先查什麼</h3>
-<p><code>claude</code> 啟動之後，Agent Tower 用它報告的登入方式。啟動之前，按下面的順序查：</p>
-<table>
-<thead>
-<tr>
-<th>順序</th>
-<th>登入方式</th>
-<th>由什麼決定</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Amazon Bedrock、Google Vertex AI 或 Microsoft Foundry</td>
-<td>環境變數 <code>CLAUDE_CODE_USE_BEDROCK</code>、<code>CLAUDE_CODE_USE_VERTEX</code> 或 <code>CLAUDE_CODE_USE_FOUNDRY</code></td>
-</tr>
-<tr>
-<td>2</td>
-<td>API key</td>
-<td><code>ANTHROPIC_API_KEY</code>、Claude Code 設定裡的 <code>apiKeyHelper</code>，或者 Claude Code 在 Anthropic Console 登入後存下的 key</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Auth token</td>
-<td><code>ANTHROPIC_AUTH_TOKEN</code></td>
-</tr>
-<tr>
-<td>4</td>
-<td><a href="http://claude.ai">claude.ai</a> 賬號</td>
-<td><code>CLAUDE_CODE_OAUTH_TOKEN</code>，或者 Claude Code 存下的賬號</td>
-</tr>
-<tr>
-<td>5</td>
-<td>由那個程式決定</td>
-<td>通道用 <code>program</code> 啟動它自己的程式</td>
-</tr>
-<tr>
-<td>6</td>
-<td>沒登入</td>
-<td>以上都沒有</td>
-</tr>
-</tbody>
-</table>
-<p>這些變數從 VS Code 的環境、通道的 <code>env</code> 和 Claude Code 設定檔案裡的 <code>env</code> 讀。Agent Tower 不檢查 key 或賬號還能不能用。</p>
-<h3 id="登录页"><a class="header-anchor" href="#登录页"></a>登入頁</h3>
-<p>判斷不出 Claude Code 怎麼登入時，新對話裡會顯示登入頁，問 <code>How do you want to sign in?</code>，有三個選項：<a href="http://Claude.ai">Claude.ai</a> subscription、Anthropic Console、Bedrock, Foundry, or Vertex。選 Cancel 可以先不登入，直接看對話。</p>
-<p><img src="/assets/claude-code-plus/claude-signin-page.png" alt="新對話裡的登入頁，有三個登入選項和 Cancel"></p>
-<p>選 <a href="http://Claude.ai">Claude.ai</a> subscription 或 Anthropic Console，Agent Tower 會在 VS Code 的終端裡執行 <code>claude auth login</code>，Console 賬號加 <code>--console</code>。終端開著時，頁上寫 <code>Complete the sign-in in the terminal.</code></p>
-<p>關掉終端後 Agent Tower 再查一次：登入了就回到對話，沒登入就回到登入選項。</p>
-<p>選 Bedrock, Foundry, or Vertex 會開啟 Claude Code 對這幾家的設定指南。它們靠環境變數登入，要在通道里配，寫法見「<code>claude</code> 從哪來」一節的通道部分。</p>
-<p>命令面板裡的 Sign In to an Agent 同樣走 <code>claude auth login</code>，有多個通道時會先問你用哪個。退出登入用 Log Out of Claude Code，它調的是 <code>claude auth logout</code>。</p>
-<p>用 <code>claude auth login</code> 登入後，Claude Code 把賬號存在它平常存的地方，令牌不經過 Agent Tower。</p>
-<h3 id="Account-usage"><a class="header-anchor" href="#Account-usage"></a>Account &amp; usage</h3>
-<p>Conversations（會話列表）側欄的 Account &amp; usage（賬戶與用量）裡有一塊 Claude Code，內容是：</p>
-<ul>
-<li>Sign-in 一行，寫著當前是怎麼登入的</li>
-<li>當前對話的估算花費、API 時間、用時和增刪行數</li>
-<li>5 小時額度和每週額度各一條進度條，Claude Code 報了套餐用量之後才有</li>
-</ul>
-<h2 id="对话页和-Claude-Code-面板"><a class="header-anchor" href="#对话页和-Claude-Code-面板"></a>對話頁和 Claude Code 面板</h2>
-<p>預設情況下，對話頁和 Claude Code 面板跑的是同一份 <code>claude</code> 程式。</p>
-<h3 id="一样的地方"><a class="header-anchor" href="#一样的地方"></a>一樣的地方</h3>
-<p>兩邊讀的設定、說明檔案、hooks、skills、外掛和 MCP 服務是同一套，寫出來的對話記錄也一樣。</p>
-<p>Conversations（會話列表）側欄列出這個工作區的 Claude Code 對話，在面板裡或終端裡用 <code>claude</code> 開的也在其中。點一個就在對話頁上接著聊。</p>
-<p>一個對話同一時間只能在一個地方跑。它在面板、終端或別的窗口裡開著時，對話頁會告訴你在哪。</p>
-<p>工具呼叫行、卡片和對話方塊，對話頁上和麵板里長得一樣。<code>/status</code>、<code>/mcp</code>、<code>/plugin</code>、<code>/hooks</code>、<code>/permissions</code>、<code>/memory</code>、<code>/usage</code>、<code>/context</code> 開啟的是 Claude Code 自己的對話方塊。</p>
-<p>點輸入框下面的模式按鈕開啟 Mode 選單，各模式的說明和麵板一致；在輸入框裡按 Shift+Tab 切到下一個模式（Manual、Accept edits、Plan、Auto、Don't ask、Bypass permissions）。</p>
-<p><img src="/assets/claude-code-plus/claude-mode-menu.png" alt="Mode 選單列出 Manual、Accept edits、Plan，每個模式帶一行說明，右上角寫著 Shift Tab to switch"></p>
-<p>Bypass permissions 連危險的命令也不問就跑，只在開啟 <code>agentTower.chat.claude.allowDangerouslySkipPermissions</code> 時才出現，<strong>只該在不聯網的沙箱裡用</strong>。</p>
-<p>面板的快捷鍵照樣能用：</p>
-<ul>
-<li>Ctrl+Esc（macOS 上 Cmd+Esc）：在編輯器和輸入框之間切換</li>
-<li>Ctrl+Shift+Esc：在哪兒都能開新對話</li>
-<li>Alt+K：把編輯器裡選中內容的 <code>@</code> 引用放進輸入框</li>
-</ul>
-<h3 id="多出来的"><a class="header-anchor" href="#多出来的"></a>多出來的</h3>
-<p>原來 Claude Code Plus 加在 Claude Code 面板上的功能，在對話頁上都有對應：</p>
-<table>
-<thead>
-<tr>
-<th>功能</th>
-<th>在對話頁上</th>
-<th>詳細說明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Work plan（工作計劃）</td>
-<td>輸入框上方的計劃欄</td>
-<td><a href="/agent-plus-work-plan/">工作計劃</a></td>
-</tr>
-<tr>
-<td>Supervisor（主管）</td>
-<td>底部面板的 Supervisor</td>
-<td><a href="/agent-plus-supervisor/">主管</a></td>
-</tr>
-<tr>
-<td>後臺執行</td>
-<td>對話跑在後臺程序裡，關掉標籤頁或過載視窗也接著跑，取代面板的 <code>claudeCode.continueAfterReload</code></td>
-<td><a href="/agent-plus-background-and-alerts/">後臺程序和提醒</a></td>
-</tr>
-<tr>
-<td>時間和用時</td>
-<td>每條訊息和回覆的每一塊上方顯示時間（<code>agentTower.chat.timestamps</code>）；一輪最後一條回覆旁顯示這一輪的用時、上下文視窗已用的比例和花費（<code>agentTower.chat.turnFigures</code>）</td>
-<td></td>
-</tr>
-<tr>
-<td>改動統計</td>
-<td>輸入框旁的 <code>+N −M</code>，統計對話用檔案工具增刪的行數，只由 shell 命令改的不算</td>
-<td></td>
-</tr>
-<tr>
-<td>本地圖片</td>
-<td>回覆裡用絕對路徑或 <code>file://</code> 給出的本地 PNG、JPEG、GIF、WebP、SVG 圖片直接顯示，每張不超過 8 MB</td>
-<td></td>
-</tr>
-<tr>
-<td>對話連結</td>
-<td>回覆裡寫到另一個對話的標題或會話 ID，會變成開啟那個對話的連結，哪家 agent 的對話都行</td>
-<td></td>
-</tr>
-<tr>
-<td>Focus view</td>
-<td>只留你的訊息、每條回覆和發進對話的通知，中間的工具呼叫和思考折成一行；用輸入框下的 Focus 按鈕、Ctrl+Alt+F 或 <code>/focus</code> 開關</td>
-<td></td>
-</tr>
-<tr>
-<td>Agent map</td>
-<td>按類列出這個對話的後臺工作：後臺任務、detached command（脫離的命令，只在 Linux 上有）、定時提示、用 <code>claude -p</code> 跑的非互動會話、用 <code>claude --bg</code> 跑的後臺會話</td>
-<td><a href="/agent-plus-background-and-alerts/">後臺程序和提醒</a></td>
-</tr>
-</tbody>
-</table>
-<p>點 <code>+N −M</code> 開啟多檔案 diff，標題是 <code>Changes: &lt;对话标题&gt;</code>，每個檔案和對話第一次改它之前的版本比。</p>
-<p><img src="/assets/claude-code-plus/claude-session-changes.png" alt="左邊是對話頁，右邊是這個對話改過的檔案的多檔案 diff，列出五個新檔案"></p>
-<p>脫離的命令和 <code>claude -p</code> 會話結束時，Agent Tower 會在單獨的一輪裡告訴啟動它們的那個對話。<code>claude --bg</code> 會話結束或在等回答時也一樣。</p>
-<h3 id="没有或不一样的"><a class="header-anchor" href="#没有或不一样的"></a>沒有或不一樣的</h3>
-<p>面板有幾樣 Agent Tower 沒有。它們靠的是 <a href="http://claude.ai">claude.ai</a> 的服務，或者 Claude Code 擴充套件和 <code>claude</code> 之間沒有公開的請求。</p>
-<table>
-<thead>
-<tr>
-<th>面板裡的</th>
-<th>在 Agent Tower 裡改用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>終端模式（<code>claudeCode.useTerminal</code>）</td>
-<td>自己在終端裡跑 <code>claude</code>，這些對話也會出現在 Conversations 側欄裡</td>
-</tr>
-<tr>
-<td>Sessions 檢視的 Local、Cloud 兩個標籤頁，從雲端帶過來的會話</td>
-<td>用 <a href="https://claude.ai/code">claude.ai/code</a>，或者在終端裡執行 <code>claude --teleport</code></td>
-</tr>
-<tr>
-<td>Remote Control</td>
-<td>在終端裡執行 <code>claude remote-control</code></td>
-</tr>
-<tr>
-<td>語音通話</td>
-<td>沒有可替代的</td>
-</tr>
-</tbody>
-</table>
-<p>做法不一樣的還有這些：</p>
-<ul>
-<li>用 <a href="http://claude.ai">claude.ai</a> 訂閱登入時，面板要你貼一個碼，Agent Tower 是在 VS Code 終端裡執行 <code>claude auth login</code>。</li>
-<li>Agent Tower 的 Clear session 在 Claude 正在幹活或在等你回答時，會先問你一聲。</li>
-<li>Agent Tower 裡許可權請求卡片出現時，焦點留在輸入框裡；輸入框空著時按回車，就選中高亮的那個答案。</li>
-</ul>
-<h2 id="从-Claude-Code-Plus-换过来"><a class="header-anchor" href="#从-Claude-Code-Plus-换过来"></a>從 Claude Code Plus 換過來</h2>
-<p>Agent Tower 會把 Claude Code Plus 的設定、對話的置頂和標題顏色複製過來。Claude Code 面板裡還開著的對話，你同意之後才會搬到 Agent Tower 的對話頁。</p>
-<p>備份、遷移通知、搬 Work plan（工作計劃）和舊連結怎麼開，Claude Code Plus、Codex Plus 和 OpenCode Agent Plus 這三個舊外掛都一樣，在<a href="/agent-plus-series/">系列總覽</a>的「從三個舊外掛換過來」一節裡講過了。這裡只講 Claude Code 這邊的。</p>
-<h3 id="从-Claude-Code-Plus-复制的"><a class="header-anchor" href="#从-Claude-Code-Plus-复制的"></a>從 Claude Code Plus 複製的</h3>
-<p>第一次啟動時，Agent Tower 複製你改過的設定：名字以 <code>claudeCodePlus.</code> 開頭的，以及更老的 Claude Code Plus 版本里以 <code>claudeCodeWorkPlan.</code> 和 <code>claudeCodeExtras.</code> 開頭的。你在 Agent Tower 裡已經設過的值不會被覆蓋，Claude Code Plus 自己的設定也原樣留著。</p>
-<p>幾個設定對照如下（舊設定名都省略了 <code>claudeCodePlus.</code> 字首）：</p>
-<table>
-<thead>
-<tr>
-<th>Claude Code Plus 的設定</th>
-<th>Agent Tower 的設定</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>show.timestamps</code></td>
-<td><code>agentTower.chat.timestamps</code></td>
-</tr>
-<tr>
-<td><code>show.toc</code></td>
-<td><code>agentTower.chat.conversationNavigation</code></td>
-</tr>
-<tr>
-<td><code>show.chime</code></td>
-<td><code>agentTower.chat.chime</code></td>
-</tr>
-<tr>
-<td><code>show.planBar</code></td>
-<td><code>agentTower.chat.planBar</code></td>
-</tr>
-<tr>
-<td><code>show.replyImages</code></td>
-<td><code>agentTower.chat.replyImages</code></td>
-</tr>
-<tr>
-<td><code>workPlan</code></td>
-<td><code>agentTower.chat.workPlan</code></td>
-</tr>
-<tr>
-<td><code>sessionPinsMarginDays</code></td>
-<td><code>agentTower.sessions.claudeCleanupMarginDays</code></td>
-</tr>
-</tbody>
-</table>
-<p>這幾個設定不復制：<code>show.contextMeter</code> 和 <code>hideBackgroundSessions</code> 這兩個名字在 Claude Code Plus 和 Agent Tower 裡意思不同；<code>hideOfficialSessionList</code> 和 <code>loadRestoredTabs</code> 在 Agent Tower 裡沒有對應的設定。</p>
-<p>Claude Code Plus 存的置頂和標題顏色，在 Agent Tower 第一次列出某個專案的對話時複製。</p>
-<h3 id="Claude-Code-扩展的设置和面板里的对话"><a class="header-anchor" href="#Claude-Code-扩展的设置和面板里的对话"></a>Claude Code 擴充套件的設定和麵板裡的對話</h3>
-<p>Claude Code 擴充套件自己的設定裡，Agent Tower 會讀其中四個，每個都能用 Agent Tower 的設定蓋過：</p>
-<table>
-<thead>
-<tr>
-<th>Claude Code 擴充套件的設定</th>
-<th>在 Agent Tower 裡</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>claudeCode.environmentVariables</code></td>
-<td>加進每個 Claude Code 通道的環境變數，通道 <code>env</code> 裡的同名變數優先</td>
-</tr>
-<tr>
-<td><code>claudeCode.claudeProcessWrapper</code></td>
-<td><code>agentTower.chat.claude.processWrapper</code> 留空時用它</td>
-</tr>
-<tr>
-<td><code>claudeCode.disableLoginPrompt</code></td>
-<td><code>agentTower.chat.claude.disableLoginPrompt</code> 沒設時用它</td>
-</tr>
-<tr>
-<td><code>claudeCode.archiveInactiveSessions</code></td>
-<td><code>agentTower.sessions.archiveAfterDays</code> 沒設時用它；Claude Code 這邊的 Never 對應這裡的 0</td>
-</tr>
-</tbody>
-</table>
-<p>Claude Code 面板裡的歸檔、分組、摺疊的分組和未讀標記，同樣在第一次列出某個專案的對話時複製。</p>
-<p>視窗啟動時，VS Code 可能在 Claude Code 面板裡把對話重新開啟。Agent Tower 第一次在這樣的窗口裡啟動時會問：Open these conversations in Agent Tower?</p>
-<p>選 Move to Agent Tower，Claude Code 面板裡的那些標籤頁會關掉，對話改在原來的編輯器組裡用 Agent Tower 的對話頁開啟。<strong>正在跑的一輪會停掉</strong>。</p>
-<p>之後想再搬一次，執行命令 <code>Agent Tower: Move Conversations from Claude Code's Panel and Codex's Page</code>。</p>
-<p>裝了 Agent Tower 以後，Claude Code 的活動欄圖示和編輯器右上角的按鈕還在。VS Code 不讓一個擴充套件去藏另一個擴充套件的圖示和按鈕，只能你自己藏：右鍵圖示選 Hide 'Claude Code'，右鍵按鈕選 Hide 'Claude Code: Open'。擴充套件本身還裝著，Agent Tower 照樣用它帶的 <code>claude</code>。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li>Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/claude-code-plus/">https://xnerv.wang/claude-code-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
     <title>【Agent Tower 系列 ⑩】工作計劃：每件事一行帶狀態，各對話的問題在一處回答</title>
     <url>/zh-tw/agent-plus-work-plan/</url>
     <content><![CDATA[<blockquote>
@@ -2526,6 +1004,471 @@
 ]]></content>
   </entry>
   <entry>
+    <title>【Agent Tower 系列 ⑧】定時任務：按時給對話發提示</title>
+    <url>/zh-tw/agent-tower-scheduled-tasks/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Scheduled tasks（定時任務）按定好的時間，把寫好的一段提示發給一個對話。這篇以 Agent Tower 2.0.0 為準，系列入口在 <a href="/agent-plus-series/">系列總覽</a>。</p>
+<p>定時任務由 Agent Tower 的後臺程序來跑。它在 VS Code 視窗之外執行，VS Code 退出了任務照樣執行（條件見「關著 VS Code 也能跑」）；只有 Antigravity 對話的任務例外，得等 VS Code 開著才會執行。後臺程序是什麼，見 <a href="/agent-plus-background-and-alerts/">後臺對話與提醒</a>。任務不一定是你建的。Claude Code、Codex、OpenCode 的對話裡，模型也能自己申請一個任務，比如你讓它明天早上再看一眼昨晚掛掉的那次 CI。模型申請的任務要你批准才會跑。</p>
+<p>要自己建第一個任務，就在底部面板的 Scheduled tasks 標籤頁裡點 <code>New Task</code>，給任務起個名字，選對話、寫提示、定時間，核對一下它接下來幾次會在什麼時候跑，再點 <code>Create</code>。</p>
+<h2 id="在哪里找"><a class="header-anchor" href="#在哪里找"></a>在哪裡找</h2>
+<p>定時任務預設開著。它在 VS Code 底部面板裡有自己的 Scheduled tasks 標籤頁。VS Code 顯示語言是簡體中文時，標籤頁叫「定時任務」。</p>
+<p>命令面板裡有三條命令：</p>
+<ul>
+<li><code>Agent Tower: New Scheduled Task</code>，新建任務</li>
+<li><code>Agent Tower: Show Scheduled Tasks</code>，顯示 Scheduled tasks 檢視</li>
+<li><code>Agent Tower: Pause All Scheduled Tasks</code>，暫停所有定時任務</li>
+</ul>
+<h3 id="找不到或用不了时"><a class="header-anchor" href="#找不到或用不了时"></a>找不到或用不了時</h3>
+<p>標籤頁找不到，命令面板裡也搜不到上面那三條命令，先查使用者設定 <code>agentTower.chat.scheduledTasks</code>。設成 <code>false</code> 就把定時任務關了，標籤頁和這些命令都會隱藏；改回 <code>true</code> 之前，沒有任務會跑。</p>
+<p>標籤頁在、任務卻不跑或改不了時，先看檢視頂部那一行。只有後臺程序跑任務，所以預設開著的 <code>agentTower.chat.runInBackground</code> 也不能關。</p>
+<ul>
+<li>後臺執行關了：那一行寫 <code>Scheduled tasks do not run.</code>，並帶一個 <code>Open the Setting</code> 按鈕，點它開啟這條設定。</li>
+<li>後臺程序沒在跑：開一個對話讓後臺程序起來，再點 <code>Try Again</code>。</li>
+<li>工作區不受信任：任務照樣列出，但這個窗口裡不能新建、修改或暫停；信任這個工作區之後就能改。</li>
+</ul>
+<h2 id="建一个任务"><a class="header-anchor" href="#建一个任务"></a>建一個任務</h2>
+<p>在 Scheduled tasks 檢視頂上點 <code>New Task</code>，或者在命令面板裡跑 <code>Agent Tower: New Scheduled Task</code>。表單會在一個編輯器標籤頁裡開啟，標題是 <code>New Scheduled Task</code>。</p>
+<h3 id="名字、对话和提示"><a class="header-anchor" href="#名字、对话和提示"></a>名字、對話和提示</h3>
+<p><code>Name</code> 必填，最多 100 個字元。它顯示在任務列表裡，也寫在每次發出的訊息第一行，所以起個一眼能認出來的名字。</p>
+<p><code>Conversation</code> 選把提示發給哪個對話，預設是你眼前這個。這臺機器上 Claude Code、Codex、Antigravity、OpenCode 的對話都能選，別的 VS Code 窗口裡的也行。列表按資料夾分組，當前視窗的資料夾排在前面。歸檔的對話、臨時對話、subagent 和後臺執行不在裡面。</p>
+<p>四家 agent 的對話都能收任務，差別在關著 VS Code 能不能跑，以及模型能不能自己申請：</p>
+<table>
+<thead>
+<tr>
+<th>agent</th>
+<th>能不能收任務</th>
+<th>關著 VS Code 能不能跑</th>
+<th>模型能不能申請</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>能</td>
+<td>能</td>
+<td>能</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>能</td>
+<td>能</td>
+<td>能</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>能</td>
+<td>能</td>
+<td>能</td>
+</tr>
+<tr>
+<td>Antigravity</td>
+<td>能</td>
+<td>不能，只在 VS Code 開著時跑</td>
+<td>不能</td>
+</tr>
+</tbody>
+</table>
+<p>想讓任務每次新開一個對話，而不是發給已有的這個，見最後一節。</p>
+<p><code>Prompt</code> 就是每次執行原樣發出的那段話，必填，上限 20,000 個字元。要寫清做什麼、在哪裡做，讓 agent 自己照著就能做下去，也寫上你要它報告什麼。</p>
+<h3 id="什么时候跑"><a class="header-anchor" href="#什么时候跑"></a>什麼時候跑</h3>
+<p><code>When</code> 有六種：</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>要填什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Every hour</code></td>
+<td>每小時的第幾分鐘</td>
+</tr>
+<tr>
+<td><code>Every day</code></td>
+<td>時間</td>
+</tr>
+<tr>
+<td><code>Weekdays</code></td>
+<td>週一到週五的某個時間</td>
+</tr>
+<tr>
+<td><code>Every week</code></td>
+<td>星期幾和時間</td>
+</tr>
+<tr>
+<td><code>Once</code></td>
+<td>日期和時間，跑一次就結束</td>
+</tr>
+<tr>
+<td><code>Custom (cron)</code></td>
+<td>一行五段的 cron（依次是分、時、日、月、星期），比如 <code>0 8,13 * * *</code>（每天 08:00 和 13:00）；也認 <code>@hourly</code>、<code>@daily</code>、<code>@weekly</code>、<code>@monthly</code>、<code>@yearly</code></td>
+</tr>
+</tbody>
+</table>
+<p>新任務預設是 <code>Weekdays</code> 09:00。</p>
+<p><code>Time zone</code> 填 IANA 時區名，比如 <code>America/Los_Angeles</code>。預設是你自己的時區，Agent Tower 不知道時用 <code>UTC</code>。任務按你在這裡選的算，不管機器本身怎麼設。夏令時撥快時，落在被跳過那段時間裡的任務在撥鍾那一刻跑；撥回時重複出現的那段時間只跑第一次。</p>
+<p><code>Next runs</code> 列出接下來三次執行的時間，改哪個欄位它都跟著變。換成你本地時區後時間不同的話，下面會另外列一遍本地時間。</p>
+<p>下圖是填好的一個：發給 Expenses <code>top</code> command plan 那個對話，工作日 09:00，時區 America/Los_Angeles，兩個執行選項（見下一小節）都勾著。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/form.png" alt="填好的 New Scheduled Task 表單：任務名 Morning triage，發給對話「Expenses  command plan」，兩行提示，工作日 09:00，時區 America/Los_Angeles，兩個執行選項都勾著，下面 Next runs 列出接下來三次的時間"></p>
+<h3 id="两个运行选项"><a class="header-anchor" href="#两个运行选项"></a>兩個執行選項</h3>
+<p>兩個選項預設都開。Antigravity 離了視窗接不上對話，它的任務裡 <code>Run while VS Code is closed</code> 是灰的、關著的，表單上寫 <code>&lt;agent&gt; cannot continue a conversation while no VS Code window is open, so this task runs only while VS Code is open.</code></p>
+<ul>
+<li><code>Catch up on a missed time</code> 管錯過預定時間之後補不補跑一次，規則在後面「到點之後」一節。</li>
+<li><code>Run while VS Code is closed</code> 管關掉最後一個 VS Code 視窗之後，後臺程序要不要為這個任務留著，要滿足的條件在「關著 VS Code 也能跑」一節。</li>
+</ul>
+<h3 id="点-Create"><a class="header-anchor" href="#点-Create"></a>點 Create</h3>
+<p>表單建的任務沒有結束日期，每次執行的時限是兩小時，到時 Agent Tower 不再等結果。點 <code>Create</code> 時，缺的、填錯的欄位會標出來，比如名字空著是 <code>Give the task a name.</code>，一次性任務的時間已經過了是 <code>That time has passed.</code>。沒問題的話表單關掉，任務出現在視圖裡。</p>
+<h2 id="在视图里管任务"><a class="header-anchor" href="#在视图里管任务"></a>在視圖裡管任務</h2>
+<p>Scheduled tasks 檢視列出這臺機器上所有專案的任務，不只是當前視窗的。任務按所在對話的資料夾分組，當前視窗的資料夾排在最前面。檢視頂上的 <code>Pause All</code> 一次暫停所有啟用的任務，不會先問，暫停完告訴你暫停了幾個。</p>
+<h3 id="一行里有什么"><a class="header-anchor" href="#一行里有什么"></a>一行裡有什麼</h3>
+<p>每行有任務名、下次執行時間，以及任務的狀態或者上一次執行的結果。點行上的對話標題可以開啟對話。行上還有你沒看過的結果數（展開執行記錄就算看過）；檢視標籤上的數字，數的是所有沒看過的執行結果。下次執行時間按任務自己的時區寫，比如 <code>Mon, Dec 21, 09:03 PST</code>。一個任務有沒看過的失敗結果，或者自己暫停了，它那一行左邊會有一條警示色的豎條。</p>
+<p>狀態什麼都不寫，表示任務正常、到點會跑。</p>
+<table>
+<thead>
+<tr>
+<th>行上寫著</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Not run yet</code></td>
+<td>還沒跑過</td>
+</tr>
+<tr>
+<td><code>Paused</code></td>
+<td>你暫停的</td>
+</tr>
+<tr>
+<td>紅色的 <code>Paused:</code> 加原因</td>
+<td>排程器自己暫停的。哪些情況會觸發、怎麼恢復，見「到點之後：跑、跳過、補跑、暫停」一節</td>
+</tr>
+<tr>
+<td><code>Waiting for your approval</code></td>
+<td>模型建的或改過的，等你批准。處理辦法見「讓模型自己申請任務」一節</td>
+</tr>
+<tr>
+<td><code>Ran once; finished</code></td>
+<td>一次性任務，已經跑過一次</td>
+</tr>
+<tr>
+<td><code>Expired</code></td>
+<td>過了結束日期（只有模型申請的任務有結束日期）</td>
+</tr>
+<tr>
+<td><code>Missed: too late to catch up</code></td>
+<td>一次性任務，錯過了時間又補不上。補跑的規則見「到點之後：跑、跳過、補跑、暫停」一節</td>
+</tr>
+<tr>
+<td><code>Cancelled</code></td>
+<td>你拒絕了的</td>
+</tr>
+</tbody>
+</table>
+<h3 id="行上的按钮"><a class="header-anchor" href="#行上的按钮"></a>行上的按鈕</h3>
+<p>滑鼠停在一行上，會出現 <code>Run now</code>、<code>Pause</code> 或 <code>Resume</code>（看任務當前是不是暫停著）、<code>Edit</code>、<code>Delete</code>。<code>Edit</code> 開啟填著當前值的表單，改完點 <code>Save</code>。按鈕是灰的時候，懸停能看到為什麼點不了。</p>
+<p><code>Delete</code> 會先彈確認：<code>Delete the scheduled task &quot;&lt;名字&gt;&quot;?</code>，說明寫的是 <code>It stops running. Its conversation stays as it is.</code>，也就是隻刪任務，對話不動。</p>
+<h3 id="展开看运行记录"><a class="header-anchor" href="#展开看运行记录"></a>展開看執行記錄</h3>
+<p>點行左邊的箭頭，展開這個任務最近五次執行，展開就算看過了。每次執行一行：時間、結果和原因。有回覆的，顯示回覆的第一段，最多 300 個字元；內容看著像金鑰、token、密碼的，換成 <code>[redacted]</code>。每個任務一共保留最近 200 條執行記錄。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/view.png" alt="Scheduled tasks 檢視：Nightly tests 剛用 Run now 跑完一次，結果是 Done，展開的執行記錄裡是回覆的第一段；Morning triage 還沒跑；Recheck the import tests 在等你批准，下面是 Approve… 和 Reject"></p>
+<p>執行記錄前面的標記用顏色區分：</p>
+<table>
+<thead>
+<tr>
+<th>標記</th>
+<th>顏色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Running</td>
+<td>藍色</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>綠色</td>
+</tr>
+<tr>
+<td>Skipped、Not run</td>
+<td>黃色</td>
+</tr>
+<tr>
+<td>Failed、Timed out、Result unknown</td>
+<td>紅色</td>
+</tr>
+</tbody>
+</table>
+<p>什麼算跳過、什麼算錯過，見「到點之後：跑、跳過、補跑、暫停」一節。</p>
+<h2 id="在对话页上看它的任务"><a class="header-anchor" href="#在对话页上看它的任务"></a>在對話頁上看它的任務</h2>
+<p>發給當前對話的任務，不用離開聊天頁就能看到。在任何 agent 的聊天頁上開啟 Agent map，Scheduled tasks 一節裡列的就是它們。Agent map 本身是什麼，見 <a href="/agent-plus-background-and-alerts/">後臺對話與提醒</a>。這裡列的不是全部任務：一次性任務，已過期的，錯過時間又沒補上的，被你拒絕的，都不顯示，要看它們得去底部面板的 Scheduled tasks 檢視。</p>
+<p>每個任務一張卡片，寫著任務名、狀態、下次執行的時間和上一次的結果。下次執行按任務自己的時區寫；你本地的時間和它不一樣時，卡片上多一行 <code>your time</code>。卡片上的點有三種顏色：會跑的是橙色，被排程器暫停的是紅色，其餘情況是灰色。</p>
+<p>卡片上有 <code>Run now</code>、<code>Pause</code>、<code>Edit</code>、<code>Delete</code>，和視圖裡每行上的這幾個按鈕一樣，用法見上一節。卡片下面是 <code>Schedule a task for this conversation</code>，點它開啟新建任務的表單，要發給的對話已經選好。圖裡灰點的那張在等你批准，它的 <code>Run now</code> 和 <code>Pause</code> 是灰的，其餘兩張橙點的都帶著 <code>your time</code>。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/agent-map.png" alt="Agent map 裡的 Scheduled tasks 一節：兩張橙點卡片寫著下次執行和 your time，一張灰點卡片在等你批准、Run now 和 Pause 是灰的，最下面是 Schedule a task for this conversation"></p>
+<p>輸入框下面那個膠囊把這些任務和這個對話的其他定時器一起數，只要有一個會跑，膠囊上的點就是橙色。</p>
+<h2 id="到点之后：跑、跳过、补跑、暂停"><a class="header-anchor" href="#到点之后：跑、跳过、补跑、暂停"></a>到點之後：跑、跳過、補跑、暫停</h2>
+<p>沒跑成的情況分兩類。一類隻影響這一次：跳過、失敗、超時、錯過了時間，記一個結果，後面的時間點照常算（同一種失敗連著三次除外，見下面任務自己暫停那一小節）。另一類是以後不再跑：排程器自動把任務暫停，行上變成紅色的 <code>Paused:</code>，你點 <code>Resume</code> 才會再跑。</p>
+<h3 id="到点时"><a class="header-anchor" href="#到点时"></a>到點時</h3>
+<p>到點不是立刻發。每個任務在預定時間之後幾秒才開始，免得定在同一分鐘的任務一起啟動。每個任務的延遲是固定的，不超過 45 秒。</p>
+<p>所有任務加起來最多同時跑三次，同一個對話一次只跑一個，等著的按預定時間先後排。視圖裡的 <code>Run now</code> 也照這個規矩排隊。</p>
+<p>提示發出之前，Agent Tower 先看對話當時的狀態：</p>
+<table>
+<thead>
+<tr>
+<th>到點時的情形</th>
+<th>怎麼處理</th>
+<th>記成什麼結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>對話正在跑一輪</td>
+<td>等這輪結束，再等 10 秒，然後照跑</td>
+<td>按跑的結果記</td>
+</tr>
+<tr>
+<td>對話在等你批准或回答</td>
+<td>不發</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>排隊超過 30 分鐘</td>
+<td>不發</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>這個任務的上一次還在等或在跑</td>
+<td>這次不跑</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>對話被別的程式開著，比如終端裡的 <code>claude</code>，或 Claude Code 擴充套件自己的面板</td>
+<td>不發</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>沒有 VS Code 視窗，而這個 agent 離了視窗接不上對話</td>
+<td>不發</td>
+<td><code>Skipped</code></td>
+</tr>
+<tr>
+<td>每次新開對話的任務，上一次開的對話還在跑</td>
+<td>不開新對話</td>
+<td><code>Skipped</code></td>
+</tr>
+</tbody>
+</table>
+<p>提示發出之後：</p>
+<table>
+<thead>
+<tr>
+<th>到點時的情形</th>
+<th>怎麼處理</th>
+<th>記成什麼結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>這輪出錯</td>
+<td>無</td>
+<td><code>Failed</code></td>
+</tr>
+<tr>
+<td>超過任務的時限（表單建的任務是兩小時）</td>
+<td>Agent Tower 不再等它，對話裡那一輪自己接著跑</td>
+<td><code>Timed out</code></td>
+</tr>
+<tr>
+<td>後臺程序發出提示後停了</td>
+<td>不會再發一次</td>
+<td><code>Result unknown</code></td>
+</tr>
+</tbody>
+</table>
+<p>跳過的執行不重試，等下一個時間點。</p>
+<h3 id="错过了时间"><a class="header-anchor" href="#错过了时间"></a>錯過了時間</h3>
+<p>機器關著或睡眠、後臺程序停著的時候，任務會錯過時間。後臺程序再跑起來時，看最近一次錯過的時間：</p>
+<p>Catch up on a missed time 開著，而且那次時間在 2 分鐘前到 7 天以內，就補跑一次，標上 <code>caught up</code>。沒補的記為 <code>Not run</code>。沒補跑的一次性任務就此結束，狀態是 <code>Missed: too late to catch up</code>。</p>
+<p>只在預定時間才有意義的提示，比如早上的彙總，晚了幾個小時再發就沒用了，把這個選項關掉。任務暫停期間過去的時間，以及 <code>agentTower.chat.scheduledTasks</code> 或 <code>agentTower.chat.runInBackground</code> 關著時過去的時間，開著這個選項也不補。</p>
+<h3 id="任务自己暂停"><a class="header-anchor" href="#任务自己暂停"></a>任務自己暫停</h3>
+<p>排程器在發提示之前會先檢查，發現表裡前四種變化就把任務暫停。各種原因先查什麼、點 <code>Resume</code> 會怎樣：</p>
+<table>
+<thead>
+<tr>
+<th>暫停原因</th>
+<th>先查什麼</th>
+<th>點 <code>Resume</code> 會怎樣</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>對話沒了：歸檔了、刪掉了，或者是正在倒數刪除的臨時對話</td>
+<td>對話回來了沒有</td>
+<td>再跑一次；對話還沒回來就又暫停</td>
+</tr>
+<tr>
+<td>資料夾挪了或者變了</td>
+<td>它還在原來的路徑，是同一個資料夾，不是指向別處的連結</td>
+<td>按現在的樣子記下這個資料夾</td>
+</tr>
+<tr>
+<td>資料夾不受信任</td>
+<td>先在開啟它的窗口裡信任這個資料夾</td>
+<td>視窗記下之後再跑</td>
+</tr>
+<tr>
+<td>對話的許可權比建任務時更寬，比如對話被切到了不問就跑工具的 bypass permissions 模式</td>
+<td>對話現在的許可權模式</td>
+<td>從此按對話現在的模式算</td>
+</tr>
+<tr>
+<td>同一種失敗連著三次</td>
+<td>箭頭下最近幾次的原因</td>
+<td>再跑一次，失敗從零重新數</td>
+</tr>
+</tbody>
+</table>
+<p>同一種失敗連著三次也會暫停（最後一行），中間有一次 <code>Done</code> 就把計數清零。</p>
+<h2 id="对话收到什么"><a class="header-anchor" href="#对话收到什么"></a>對話收到什麼</h2>
+<p>到點時對話收到一條訊息，第一行是 Agent Tower 加的一句標註，你寫的提示從下一行開始：</p>
+<p><code>[Scheduled task &quot;&lt;名字&gt;&quot;: sent by its schedule, not by the user, and not an answer to anything waiting for one.]</code></p>
+<p>Codex、Antigravity、OpenCode 的聊天頁把這條訊息收成一行，寫著 <code>Scheduled task</code>（中文介面裡是「定時任務」）和提示的頭幾個詞；滑鼠懸停顯示 <code>Sent by the scheduled task &quot;&lt;名字&gt;&quot;, not by you</code>，點開看全文。Claude Code 的聊天頁換成單獨一個框，標題是 <code>Scheduled task &quot;&lt;名字&gt;&quot;</code>。下圖是 OpenCode 的：時鐘圖示和時間後面寫著 <code>Scheduled task &quot;Nightly tests&quot;</code>，再往後是提示的開頭。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/scheduled-message.png" alt="OpenCode 聊天頁上收成一行的定時訊息：時鐘圖示、時間，寫著 Scheduled task &quot;Nightly tests&quot; 和提示的開頭"></p>
+<p>定時訊息開啟的那一輪不算你的：結束時不響提示音，也不彈通知；會話列表照樣按你最後一次寫的時間排，定時訊息不算在內。</p>
+<p>還有一處跟主管有關：有啟用的任務會喚醒這個對話時，它的領頭主管不會收到「停下了、計劃裡還有進行中的行」那條通知，見 <a href="/agent-plus-supervisor/">主管</a>。</p>
+<h2 id="关着-VS-Code-也能跑"><a class="header-anchor" href="#关着-VS-Code-也能跑"></a>關著 VS Code 也能跑</h2>
+<h3 id="关掉最后一个窗口之后"><a class="header-anchor" href="#关掉最后一个窗口之后"></a>關掉最後一個視窗之後</h3>
+<p>只要有一個任務開著 <code>Run while VS Code is closed</code>，已啟用，也不在等你批准，關掉最後一個視窗後後臺程序也不會退出。沒有這樣的任務，後臺程序空閒 10 分鐘就退出。關掉這個選項的任務，只有後臺程序本來就在執行時才會執行，比如還有視窗開著。</p>
+<h3 id="让系统去启动后台进程"><a class="header-anchor" href="#让系统去启动后台进程"></a>讓系統去啟動後臺程序</h3>
+<p>後臺程序不退出，不等於它一定在跑：機器重啟、程序被殺之後，需要有東西把它再拉起來。你第一次讓一個任務開著 <code>Run while VS Code is closed</code>，Agent Tower 就會問能不能加一個啟動項，讓系統去啟動後臺程序。三種回應都會把任務建好：</p>
+<ul>
+<li>選 <code>Allow</code>：加啟動項，並記住這個回答。</li>
+<li>選 <code>Only While VS Code Is Open</code>：不加，並記住這個回答。</li>
+<li>直接關掉這個提問：不加，也不記回答，之後還能在檢視頂上點 <code>Allow</code>。</li>
+</ul>
+<p>允許之後，系統會在沒有 VS Code 的時候把後臺程序拉起來。所以 Linux 上機器一開機、還沒人登入，任務就能跑；macOS 和 Windows 要你登入之後才能跑。啟動項每次呼叫的那個小指令碼叫啟動器，三個系統加的啟動項如下：</p>
+<table>
+<thead>
+<tr>
+<th>系統</th>
+<th>啟動項</th>
+<th>什麼時候跑啟動器</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td>你的 crontab 裡兩行，以 <code># agent-tower autostart &lt;id&gt;</code> 結尾</td>
+<td>開機時，之後每分鐘一次</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>LaunchAgent <code>~/Library/LaunchAgents/io.github.xnervwang.agent-tower.autostart.&lt;id&gt;.plist</code></td>
+<td>登入時，之後每分鐘一次</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>任務計劃程式根目錄裡你名下的 <code>AgentTower-autostart-&lt;id&gt;</code></td>
+<td>登入時，之後每 5 分鐘一次</td>
+</tr>
+</tbody>
+</table>
+<p>啟動器是 <code>~/.agent-tower/bin/start-host</code>，Windows 上是 <code>start-host.ps1</code>。程序在跑時啟動器什麼都不做，停了就在一分鐘內（Windows 上五分鐘內）把它重新啟動。你跑過 <code>Agent Tower: Stop Background Conversations</code> 之後，啟動器不會馬上把後臺程序拉起來，要等有視窗再用到後臺程序才會重啟。啟動器的記錄在 <code>~/.agent-tower/run/&lt;机器名&gt;/launcher.log</code>。</p>
+<p>想關掉啟動項，可以在被問到時選 <code>Only While VS Code Is Open</code>，或者在檢視頂上選 <code>Only While Open</code>，也可以逐個任務關掉 <code>Run while VS Code is closed</code>。最後一個需要啟動項的任務暫停或被刪掉，或者你關掉了它的 <code>Run while VS Code is closed</code>，或者關掉了整個 <code>agentTower.chat.scheduledTasks</code> 設定，Agent Tower 都會自己刪掉啟動項，在 Linux 上只動它自己那兩行 crontab。解除安裝最後一份 Agent Tower 也會刪掉它。</p>
+<h3 id="没有窗口时用的设置和环境"><a class="header-anchor" href="#没有窗口时用的设置和环境"></a>沒有視窗時用的設定和環境</h3>
+<p>沒有視窗時，後臺程序用最近一個視窗留下的設定副本。環境變數的來源在 Linux 和 macOS 上是你賬戶的登入 shell：Agent Tower 像開終端一樣，以互動式登入 shell 把你的啟動檔案跑一遍，最多等 15 秒。</p>
+<p>從登入 shell 讀到的環境變數只存一部分，就是選提供方、區域、端點、模型、代理、證書包和配置目錄用的，比如 <code>AWS_PROFILE</code>、<code>HTTPS_PROXY</code>、<code>CLAUDE_CONFIG_DIR</code>。名字裡帶 <code>KEY</code>、<code>TOKEN</code>、<code>SECRET</code>、<code>PASSWORD</code>、<code>CREDENTIAL</code> 或 <code>AUTH</code> 的一律不存。</p>
+<p>如果 agent 要用的值正好是沒存的那種，環境裡又沒有，這次執行就會失敗，報 <code>with no VS Code window, the agent lacks part of its settings</code>，並寫明缺的是哪個。有兩個辦法：在 Linux 和 macOS 上，把這個值寫進登入 shell 的啟動檔案，後臺程序重啟後任務就能讀到；或者留一個視窗開著。</p>
+<h3 id="回来以后"><a class="header-anchor" href="#回来以后"></a>回來以後</h3>
+<p>下次開啟視窗時，Agent Tower 會彈一條通知，告訴你不在的時候哪些執行沒成功，哪些任務自己暫停了，比如 <code>While you were away, scheduled tasks ran 4 times and 1 did not succeed. &quot;Morning triage&quot; paused itself.</code>；<code>Show Scheduled Tasks</code> 開啟檢視。</p>
+<h2 id="让模型自己申请任务"><a class="header-anchor" href="#让模型自己申请任务"></a>讓模型自己申請任務</h2>
+<p>模型可以給自己所在的對話申請定時任務。哪些 agent 能申請，見建任務那一節的對照表。</p>
+<h3 id="前提和工具"><a class="header-anchor" href="#前提和工具"></a>前提和工具</h3>
+<p>token 模式決定 Agent Tower 往對話里加哪些功能。預設的 <code>All features</code> 下，模型就有申請定時任務的工具；切到 <code>Custom</code> 時，還要把 <code>agentTower.chat.scheduleTools</code> 也開啟。</p>
+<p>對話還得跑在 Agent Tower 的後臺程序裡。Agent Tower 會核對請求是不是來自那個對話自己的工具呼叫，別處來的會被拒，終端裡跑的 <code>claude</code> 也一樣。</p>
+<p>各 agent 用的工具不一樣：</p>
+<ul>
+<li>Claude Code：<code>schedules</code> 技能</li>
+<li>Codex 和 OpenCode：<code>schedule_create</code>、<code>schedule_list</code>、<code>schedule_update</code>、<code>schedule_delete</code></li>
+<li>Antigravity：沒有這些工具，不能申請</li>
+</ul>
+<p>Claude Code 和 Codex 裡，在你開啟這些工具之前就開始的對話拿不到它們，要新開一個。</p>
+<h3 id="限制"><a class="header-anchor" href="#限制"></a>限制</h3>
+<table>
+<thead>
+<tr>
+<th>限制</th>
+<th>預設</th>
+<th>上限或可選範圍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>發給誰</td>
+<td>它自己的對話</td>
+<td>不能發給別的對話</td>
+</tr>
+<tr>
+<td>多久跑一次</td>
+<td>無</td>
+<td>最多每 5 分鐘一次</td>
+</tr>
+<tr>
+<td>還會再跑的任務個數</td>
+<td>無</td>
+<td>一個對話自己的任務裡最多 5 個</td>
+</tr>
+<tr>
+<td>多久過期</td>
+<td>7 天</td>
+<td>模型可以改成別的天數，最多 30 天</td>
+</tr>
+<tr>
+<td>每次執行的時限</td>
+<td>和表單建的任務一樣，見建任務那一節</td>
+<td>1 分鐘到 24 小時</td>
+</tr>
+</tbody>
+</table>
+<p>模型能管的只有兩類任務：它所在的對話建的，和發給這個對話的。這些任務可以列出、修改、停掉，但模型不能自己觸發一次執行。它要刪一個任務時，Agent Tower 只把任務暫停，行上顯示 <code>Paused: its conversation asked to stop it</code>，由你恢復或刪掉。許可權模式、資料夾信任、關著 VS Code 能不能跑，這幾項都由你決定。</p>
+<h3 id="批准"><a class="header-anchor" href="#批准"></a>批准</h3>
+<p>批准之前，任務行上寫著 <code>Waiting for your approval</code>，不會跑。</p>
+<p>在視圖裡，點 <code>Approve…</code> 會開啟一個對話方塊，列出 Sends to、When、Ends、Asked for by、Revision 和完整的 Prompt。點 <code>Approve</code> 只批准對話方塊裡列出的那一版，模型之後再改提示或時間，要重新批。點 <code>Reject</code> 會先讓你確認，確認框裡寫著 <code>It will not run. The conversation that asked for it is not told.</code>，確認後任務狀態變成 <code>Cancelled</code>。</p>
+<p>在聊天頁上，模型建或改了一個要你批准的任務時，輸入框上方會出現一張像許可權請求的卡片，問 <code>Approve the scheduled task &quot;&lt;名字&gt;&quot;?</code>。</p>
+<p>卡片寫明是誰建的，比如 <code>This conversation's agent made it. It runs only once you approve it.</code>，給出完整的提示，再列出 When、Next runs、Sends to、Catch up、VS Code closed、Expires 等欄位。你的時區和任務的不同時，Next runs 兩邊的時間都會列出來。</p>
+<p>點 <code>Approve</code> 或 <code>Reject</code>，處理的是卡片上顯示的那一版。對話有別的請求在等你回答時，卡片先藏起來，你答完再出現。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/approve-card.png" alt="輸入框上方的批准卡片：問是否批准模型建的任務 Recheck the import tests，給出提示、每天 08:00 的時間、按兩個時區列的下次執行、發給哪個對話、補跑、關著 VS Code 時只在開著時跑、過期時間，下面是 Approve 和 Reject"></p>
+<h2 id="每次新开一个对话的任务"><a class="header-anchor" href="#每次新开一个对话的任务"></a>每次新開一個對話的任務</h2>
+<p>前面講的任務，都是把提示發給一個已有的對話，接在同一段歷史後面。還有一種任務是在你選的資料夾裡新開一個對話，把提示發給它，跑一次就新開一次；新對話的 agent、模型、effort 和模式都由你定。模型不能申請這種任務，只能你自己在表單裡建。</p>
+<h3 id="先打开设置，再在表单里选"><a class="header-anchor" href="#先打开设置，再在表单里选"></a>先開啟設定，再在表單裡選</h3>
+<p>使用者設定 <code>agentTower.chat.scheduledNewConversations</code> 預設是關的，要先開啟。它只在 <code>agentTower.chat.scheduledTasks</code> 也開著時起作用。</p>
+<p>在 Conversation 列表的最後、Each time 下面選 <code>Start a new conversation</code>，再填 Folder、Agent、Model、Effort、Mode；後三項空著就用那個 agent 的預設值。Mode 要填建議裡列出的值。只有 VS Code 信任你選的資料夾，任務才能儲存。</p>
+<h3 id="不问就跑所有工具的模式"><a class="header-anchor" href="#不问就跑所有工具的模式"></a>不問就跑所有工具的模式</h3>
+<p>Mode 的建議裡有幾個標著 <code>(runs every tool without asking)</code>，比如 Claude Code 的 <code>bypassPermissions</code>、Codex 的 <code>full-access</code>。選了這類模式，儲存時會彈一個對話方塊，要你點 <code>Create Anyway</code> 確認。</p>
+<p>每次執行前，Agent Tower 會再核對新對話實際的模式。如果比你確認過的更寬，它就不發提示，並把任務暫停。</p>
+<h3 id="新对话在哪里"><a class="header-anchor" href="#新对话在哪里"></a>新對話在哪裡</h3>
+<p>新開的對話不開標籤頁，在開著那個資料夾的視窗的會話列表裡能找到。跑完時，它按任務名和日期命名，比如 <code>Morning triage 2026-12-21</code>。</p>
+<p>每個任務保留最近 20 次執行開的對話，更早的自動歸檔。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
+<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
+<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
+<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
+<li>定時任務：按時給對話發提示</li>
+<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-scheduled-tasks/">https://xnerv.wang/agent-tower-scheduled-tasks/</a></p>
+]]></content>
+  </entry>
+  <entry>
     <title>【Agent Tower 系列 ⑦】後臺對話與提醒：關掉標籤頁，這一輪照跑</title>
     <url>/zh-tw/agent-plus-background-and-alerts/</url>
     <content><![CDATA[<blockquote>
@@ -3413,6 +2356,1063 @@
 </ol>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-supervisor/">https://xnerv.wang/agent-plus-supervisor/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</title>
+    <url>/zh-tw/opencode-agent-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Agent Tower 2.0.0 可以在 VS Code 的編輯器標籤頁裡和 OpenCode 對話。你在 OpenCode 上接了哪個提供方，就能用那個提供方的模型。Agent Tower 跑的是 <code>opencode acp</code>，也就是 OpenCode 給編輯器用的模式；對話顯示在 Claude Code 和 Codex 也用的聊天頁上，控制元件和每一行的佈局沿用 Claude Code 自己的面板。</p>
+<p>第一次用的話，從 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a>（擴充套件 ID <code>xnervwang.agent-tower</code>）或 <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a> 裝 Agent Tower，裝好 OpenCode，再執行 <strong>New OpenCode Conversation</strong>，發第一條訊息時按提示選一個模型。想用自己的模型服務，再看「連線模型提供方」。</p>
+<p><a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>、下載過的 OpenCode 和大部分設定，都會從 OpenCode Agent Plus 帶過來。</p>
+<p><img src="/assets/opencode-agent-plus/conversation.png" alt="一個 OpenCode 對話開在編輯器標籤頁裡，回覆下面是計劃欄，輸入框下方是模型名和許可權模式 Ask before edits。"></p>
+<h2 id="装-OpenCode"><a class="header-anchor" href="#装-OpenCode"></a>裝 OpenCode</h2>
+<p>Agent Tower 需要 1.19.6 或更新的 <code>opencode</code>，所以更老的版本（比如 <code>PATH</code> 上留著的舊版）會先被跳過，找不到別的才用它。</p>
+<p>OpenCode 2 在 Linux 和 macOS 上用安裝指令碼裝：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://opencode.ai/v2/install | bash</span><br></pre></td></tr></table></figure>
+<p>Windows 上用 npm：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install -g @opencode/cli</span><br></pre></td></tr></table></figure>
+<p>也可以在命令面板裡執行 <strong>Download OpenCode 2.4.1</strong>，從 GitHub 下載一份。</p>
+<p>OpenCode 1 也能用，裝法二選一：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://opencode.ai/install | bash</span><br><span class="line"><span class="comment"># or</span></span><br><span class="line">npm install -g opencode-ai</span><br></pre></td></tr></table></figure>
+<p>不過 Agent Tower 加的大部分功能要 OpenCode 2，具體哪些見「限制」一節。</p>
+<p><code>agentTower.chat.opencode.path</code> 為空時，Agent Tower 依次在這些地方找 <code>opencode</code>：</p>
+<ol>
+<li><code>PATH</code> 上的每個目錄</li>
+<li><code>~/.opencode/bin</code>、<code>~/.local/bin</code>、<code>~/.bun/bin</code>、<code>~/.npm-global/bin</code>、<code>~/.volta/bin</code>、<code>~/.local/share/pnpm</code></li>
+<li>Windows 上是 <code>%APPDATA%\npm</code> 和 <code>%LOCALAPPDATA%\opencode\bin</code>；Linux 和 macOS 上是 <code>/opt/homebrew/bin</code>、<code>/usr/local/bin</code>、<code>/usr/bin</code></li>
+<li><strong>Download OpenCode 2.4.1</strong> 下載的那份，在 <code>~/.agent-tower-chat/opencode/2.4.1/</code></li>
+<li>OpenCode Agent Plus 下載的那份（只認 2.4.1，見「從 OpenCode Agent Plus 換過來」）</li>
+</ol>
+<p><code>opencode</code> 裝在這些位置以外，或者想固定用某一份時，把 <code>agentTower.chat.opencode.path</code> 設成 <code>opencode</code> 程式的路徑。改 User 設定就行，Remote-SSH 窗口裡要改遠端機器上的設定。這樣指定的版本即使比 1.19.6 老也照用。</p>
+<p>第一次因為找不到 OpenCode 而對話失敗時，彈出的通知會問要不要從 GitHub 下載 OpenCode 2.4.1，下載大小直接標在通知裡，點 <strong>Download OpenCode</strong> 即可。同一個視窗不會彈第二次；x64 或 arm64 的 macOS、Linux、Windows 以外的平臺也不彈。</p>
+<p>找到的版本比 1.19.6 老時，Conversations 側欄的列表上方會顯示 <code>OpenCode &lt;版本&gt; is too old: Agent Tower needs 1.19.6 or later.</code>，並提示用下面的命令更新：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install -g opencode-ai@latest</span><br></pre></td></tr></table></figure>
+<h2 id="连接模型提供方"><a class="header-anchor" href="#连接模型提供方"></a>連線模型提供方</h2>
+<h3 id="免费模型"><a class="header-anchor" href="#免费模型"></a>免費模型</h3>
+<p><code>agentTower.chat.openCodeModels</code> 決定模型列表裡要不要出現 OpenCode 自己的免費模型（跑在 <a href="http://opencode.ai">opencode.ai</a> 上）：</p>
+<ul>
+<li><code>auto</code>（預設）：沒接別的提供方時，列表裡有這些模型。</li>
+<li><code>show</code>：一直顯示。</li>
+<li><code>hide</code>：不顯示，同時關掉 OpenCode 自己的提供方。</li>
+</ul>
+<h3 id="接其他提供方"><a class="header-anchor" href="#接其他提供方"></a>接其他提供方</h3>
+<p>在聊天標籤頁的模型列表裡選 <strong>Connect a provider…</strong>，或者執行命令 <strong>Connect a Model Provider</strong>。Agent Tower 會在 VS Code 終端裡跑 <code>opencode auth login</code>，提供方和憑據都在這個終端裡選、填。Remote-SSH 窗口裡，這個終端跑在遠端，憑據也存在遠端。</p>
+<p>關掉終端後 OpenCode 會重啟，各標籤頁重新讀模型列表。如果這時有 OpenCode 的輪次正在跑，會等它們結束。重啟後彈出的通知會寫明這次的結果：新接上了一個提供方、給已有的提供方存了新憑據，或者什麼都沒存。</p>
+<p>沒有 Agent Tower 專用設定的提供方，都走這條路，也可以直接在 OpenCode 執行的那臺機器上跑 <code>opencode auth login</code>。Agent Tower 的 AWS profile、AWS Region 和 Bedrock API key 設定只管 Bedrock。</p>
+<h3 id="Amazon-Bedrock"><a class="header-anchor" href="#Amazon-Bedrock"></a>Amazon Bedrock</h3>
+<p>OpenCode 通過 AWS 憑據鏈（AWS 查詢憑據的預設順序）連 Bedrock，模型在 <code>amazon-bedrock</code> 提供方下。</p>
+<p>可以直接在 Agent Tower 裡配。profile 和 region 在 User 設定（Remote-SSH 窗口裡是 Remote 設定）裡設，API key 用命令存，都會傳給 OpenCode：</p>
+<table>
+<thead>
+<tr>
+<th>來源</th>
+<th>作為環境變數傳給 OpenCode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agentTower.chat.bedrock.profile</code></td>
+<td><code>AWS_PROFILE</code></td>
+</tr>
+<tr>
+<td><code>agentTower.chat.bedrock.region</code></td>
+<td><code>AWS_REGION</code></td>
+</tr>
+<tr>
+<td>命令 <strong>Set Amazon Bedrock API Key</strong> 存的 key</td>
+<td><code>AWS_BEARER_TOKEN_BEDROCK</code></td>
+</tr>
+</tbody>
+</table>
+<p>這個 key 存在你電腦上 VS Code 的金鑰儲存裡。Remote-SSH 時，Agent Tower 從你電腦讀出來，再交給遠端的 OpenCode。不想留了就執行 <strong>Clear Amazon Bedrock API Key</strong> 刪掉。</p>
+<p>也可以不用這些設定，直接在 <code>~/.config/opencode/opencode.json</code> 裡配。OpenCode 2 寫在 <code>providers</code> → <code>amazon-bedrock</code> → <code>settings</code> 下：</p>
+<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;providers&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;amazon-bedrock&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;settings&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;region&quot;</span><span class="punctuation">:</span> <span class="string">&quot;us-east-1&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;profile&quot;</span><span class="punctuation">:</span> <span class="string">&quot;my-aws-profile&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>OpenCode 1 的位置是 <code>provider</code> → <code>amazon-bedrock</code> → <code>options</code>。</p>
+<h3 id="给-OpenCode-传环境变量"><a class="header-anchor" href="#给-OpenCode-传环境变量"></a>給 OpenCode 傳環境變數</h3>
+<p>需要別的環境變數時，在 User 或 Remote 設定裡設 <code>agentTower.chat.opencode.environment</code>，例如：</p>
+<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.opencode.environment&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;OPENAI_BASE_URL&quot;</span><span class="punctuation">:</span> <span class="string">&quot;https://…&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>這個設定不能放在 Workspace 設定裡。</p>
+<h3 id="改设置后：重启与核对连接"><a class="header-anchor" href="#改设置后：重启与核对连接"></a>改設定後：重啟與核對連線</h3>
+<p>改了 <code>agentTower.chat.opencode.path</code>、<code>agentTower.chat.opencode.environment</code>、待辦列表設定 <code>agentTower.chat.todoList</code>、兩個 Bedrock 設定，或者存的 Bedrock key 變了，Agent Tower 都會重啟 OpenCode。它會等 OpenCode 對話的輪次、後臺命令和子 agent 都結束，再重啟。</p>
+<p>配完執行 <strong>Test OpenCode Connection</strong>。它會統計 OpenCode 列出的模型數量，例如：</p>
+<p><code>OpenCode 2.4.1 is connected: 120 models, 40 of them on Amazon Bedrock.</code></p>
+<h2 id="开对话与选模型"><a class="header-anchor" href="#开对话与选模型"></a>開對話與選模型</h2>
+<p>在命令面板執行 <strong>New OpenCode Conversation</strong>，會開一個聊天標籤頁。<a href="/agent-plus-session-list/">Conversations 側欄</a>的 <strong>New</strong> 欄也能開一個。</p>
+<p><code>agentTower.chat.model</code>（新對話預設用的模型）沒有指定 OpenCode 模型時，聊天頁會在你發第一條訊息時讓你選模型，之後的 OpenCode 對話都用它，不再問。</p>
+<p><strong>New Conversation</strong> 開哪一家的對話（Claude Code、Codex 或 OpenCode），不受你在聊天頁上選的模型影響。要改的話，執行 <strong>Choose Model for New Conversations</strong>，它設的是 <code>agentTower.chat.model</code>。</p>
+<h3 id="模型列表"><a class="header-anchor" href="#模型列表"></a>模型列表</h3>
+<p>模型按鈕在輸入框下方，顯示當前選的模型，後面的灰字是 effort（推理強度）。點開按鈕是模型列表，頂上是 <strong>Connect a provider…</strong> 和 <strong>Reload the model list</strong>。</p>
+<p>選過模型後，列表裡多一組 <strong>Recent models</strong>，是你在各個 OpenCode 對話裡最近選的模型和 effort 組合，最多三個。在過濾框裡打字時，<strong>Recent models</strong> 會隱藏。</p>
+<p>每個模型顯示模型名和提供方，effort 和預設值不同時也會帶上；同一個模型出現在兩個提供方下，就列兩次。要設 effort，用列表最下面一行。</p>
+<p><img src="/assets/opencode-agent-plus/model-list.png" alt="OpenCode 對話的模型列表"></p>
+<h2 id="聊天页上的-OpenCode"><a class="header-anchor" href="#聊天页上的-OpenCode"></a>聊天頁上的 OpenCode</h2>
+<h3 id="权限模式与计划"><a class="header-anchor" href="#权限模式与计划"></a>許可權模式與計劃</h3>
+<p>模式決定 OpenCode 改檔案前問不問你。選了 <strong>Plan</strong>，計劃做完後要你點頭，它才開始動手。</p>
+<p>輸入框下方的模式按鈕開啟 <code>Mode</code> 選單，有三項：</p>
+<ul>
+<li><strong>Ask before edits</strong>：每次改檔案都等你答。</li>
+<li><strong>Edit automatically</strong>：這個對話目錄裡的檔案改動不用問，命令照樣問。</li>
+<li><strong>Plan</strong>：讀程式碼、做計劃，什麼都不改。</li>
+</ul>
+<p>在輸入框裡按 Shift+Tab 換到下一個模式。</p>
+<p><img src="/assets/opencode-agent-plus/mode-menu.png" alt="OpenCode 對話的 Mode 選單"></p>
+<p><strong>Edit automatically</strong> 和 <strong>Ask before edits</strong> 一樣用 OpenCode 的 build 模式，區別是這個對話目錄裡的改檔案請求，Agent Tower 會替你答一次「允許」。選 Edit automatically 這件事按對話記在工作區狀態裡，關掉標籤頁再開啟還在。</p>
+<p><code>agentTower.chat.opencode.askPermissions</code> 控制 OpenCode 要不要先問你，預設開：改檔案、跑命令、抓網頁、讀寫專案外的檔案之前它都會先問，這取代了 OpenCode 配置裡對這幾類動作的許可權規則。把它關掉，<strong>Ask before edits</strong> 和 <strong>Edit automatically</strong> 會換成 <strong>Bypass permissions</strong>，按 OpenCode 自己的許可權規則跑。</p>
+<p>請求卡片上有三個選項：</p>
+<ul>
+<li><strong>Allow once</strong>：只放行這一次。</li>
+<li><strong>Allow in this project</strong>：相當於 OpenCode 的 <strong>Always allow</strong>，以後同類請求不再問。存下來的規則可以在下面的 <strong>Permissions</strong> 列表裡刪。</li>
+<li><strong>Deny</strong>：拒絕。</li>
+</ul>
+<p><strong>Plan</strong> 輪次以一條回覆收尾時，輸入框上方會問 <code>Implement this plan?</code>，有 <strong>Yes</strong> 和 <strong>No</strong> 兩個按鈕。你自己停掉的輪次、出錯結束的輪次，之後不會問。</p>
+<p>選 <strong>Yes</strong>，Agent Tower 把對話切回進 <strong>Plan</strong> 之前的那個模式，再替你發一條 <code>Please implement the plan.</code>。選 <strong>No</strong> 只是關掉這個問題。</p>
+<h3 id="看改动"><a class="header-anchor" href="#看改动"></a>看改動</h3>
+<p>想知道這個對話把哪些檔案改成了什麼樣，用 <strong>Review changes</strong>。它拿每個檔案的當前內容，和這個對話第一次改它之前的內容做對比。</p>
+<p>OpenCode 在每一步開始和結束時給對話目錄拍快照，所以 shell 命令改的檔案也在 diff 裡，目錄外的檔案不在。要用它，對話目錄得在 Git 倉庫裡，OpenCode 的 <code>snapshot</code> 設定也不能是 <code>false</code>。</p>
+<p>第一輪之後，標籤頁標題欄右上角的第一個按鈕就是 <strong>Review changes</strong>。點它會開啟一個名為 <code>Changes: &lt;标题&gt;</code> 的多檔案 diff，按鈕隨後顯示 <code>+N −M</code>，即新增 N 行、刪除 M 行。</p>
+<h3 id="权限规则、MCP、skill-和指令"><a class="header-anchor" href="#权限规则、MCP、skill-和指令"></a>許可權規則、MCP、skill 和指令</h3>
+<p>在對話裡看 OpenCode 此刻為這個目錄存了什麼，不用去翻配置檔案。在 <code>/</code> 選單的 <code>Customize</code> 下能找到 <strong>MCP servers</strong>、<strong>Instructions</strong> 和 <strong>Permissions</strong>，另外還有 <code>/skills</code>。它們都在 VS Code 視窗頂部的快速選擇裡開啟。</p>
+<ul>
+<li><strong>Permissions</strong>（<code>/permissions</code>）：列出你用 <strong>Allow in this project</strong> 存下的規則，點規則旁的垃圾桶按鈕並確認就能刪。</li>
+<li><strong>MCP servers</strong>（<code>/mcp</code>）：列出為這個目錄配置的伺服器，以及定義它們的配置檔案。<strong>Add server…</strong> 跑的是 <code>opencode mcp add</code>。</li>
+<li><code>/skills</code>：列出 OpenCode 為這個目錄找到的 skill。</li>
+<li><strong>Instructions</strong>（<code>/instructions</code>）：列出 OpenCode 為這個目錄讀的指令檔案，比如 <code>AGENTS.md</code>。</li>
+</ul>
+<p><strong>Permissions</strong>、<strong>MCP servers</strong> 和 <code>/skills</code> 要 OpenCode 2.0.29 或更新。</p>
+<h3 id="唤醒、后台命令和终端"><a class="header-anchor" href="#唤醒、后台命令和终端"></a>喚醒、後臺命令和終端</h3>
+<h4 id="唤醒（wake-up）"><a class="header-anchor" href="#唤醒（wake-up）"></a>喚醒（wake-up）</h4>
+<p>模型可以用 <a href="/agent-plus-work-plan/">Work plan（工作計劃）</a>的 <code>set_wakeup</code> 工具設一段提示，加一個 1 到 1440 分鐘的重複間隔。到點後，如果對話空閒、而且有 VS Code 視窗顯示著它，Agent Tower 就把這段提示作為標著 <code>Scheduled wake-up</code> 的訊息發出去。沒有視窗顯示它時，喚醒先攢著，視窗再顯示時，把錯過的幾次合成一條發。</p>
+<p>喚醒設下七天後過期。想看下次什麼時候到，或者取消它，去對話的 <a href="/agent-plus-background-and-alerts/">Agent map</a> 裡，點 <strong>Remove</strong> 就取消了。喚醒用到的工具來自工作計劃外掛，要 OpenCode 2。</p>
+<h4 id="Linux-上的后台命令"><a class="header-anchor" href="#Linux-上的后台命令"></a>Linux 上的後臺命令</h4>
+<p>對話用 <code>nohup</code> 或 <code>setsid</code> 留在後臺跑的命令結束後，Agent Tower 會在單獨一輪裡通知對話，訊息裡寫明是哪條命令、什麼時候發現它結束的。Agent Tower 讀不到退出碼，結果得由模型自己去看命令的輸出。</p>
+<h4 id="后台进程"><a class="header-anchor" href="#后台进程"></a>後臺程序</h4>
+<p>OpenCode 預設跑在 Agent Tower 的後臺程序裡，這臺機器上的各個視窗共用它，過載視窗不會重啟它。這由 <code>agentTower.chat.runInBackground</code> 控制。</p>
+<h4 id="终端会话"><a class="header-anchor" href="#终端会话"></a>終端會話</h4>
+<p>命令 <strong>Open a New opencode Session in Terminal</strong> 會在編輯器旁邊一個叫 <code>opencode</code> 的終端裡開一個新的 <code>opencode</code> 會話，用的是 <code>agentTower.chat.opencode.path</code> 指定的程式和你設的環境變數。在對話的 <code>/</code> 選單裡也能找到它，或者直接打 <code>/terminal</code>。</p>
+<h2 id="从-OpenCode-Agent-Plus-换过来"><a class="header-anchor" href="#从-OpenCode-Agent-Plus-换过来"></a>從 OpenCode Agent Plus 換過來</h2>
+<table>
+<thead>
+<tr>
+<th>帶過來的東西</th>
+<th>怎麼帶過來</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>資料目錄與工作計劃</td>
+<td>OpenCode Agent Plus 的檔案在 <code>~/.opencode-agent-plus</code>（或 <code>OPENCODE_AGENT_PLUS_HOME</code> 指的目錄）。Agent Tower 第一次啟動時，把那裡的工作計劃和 OpenCode 對話存下的檔案複製到自己的 <code>~/.agent-tower-chat</code>（或 <code>AGENT_TOWER_CHAT_HOME</code>）。兩邊不共用一個目錄：兩個擴充套件的工作計劃外掛、鎖和視窗記錄同名，共用一個目錄的話，兩個都裝著時會互相覆蓋。</td>
+</tr>
+<tr>
+<td>一般的設定</td>
+<td>改過的 <code>opencodeAgentPlus.*</code> 複製到 <code>agentTower.chat</code> 下的同名設定，例如 <code>opencodeAgentPlus.bedrock.profile</code> 變成 <code>agentTower.chat.bedrock.profile</code>。每個設定只複製一次，而且只在你還沒在 Agent Tower 裡設過它時複製。</td>
+</tr>
+<tr>
+<td><code>opencodeAgentPlus.loadRestoredTabs</code></td>
+<td>不復制，Agent Tower 沒有這個設定。</td>
+</tr>
+<tr>
+<td><code>opencodeAgentPlus.model</code></td>
+<td>複製成新 OpenCode 對話的起始模型，不復制到 <code>agentTower.chat.model</code>。只在它指的是 OpenCode 模型，且你在 Agent Tower 裡還沒選過時複製。</td>
+</tr>
+<tr>
+<td>機器級的五個設定</td>
+<td><code>opencode.path</code>、<code>opencode.askPermissions</code>、<code>opencode.environment</code>、<code>bedrock.profile</code>、<code>bedrock.region</code> 是機器級設定，按「一般的設定」那一行的規則複製。Remote-SSH 窗口裡每臺機器複製一次，兩邊都在遠端機器的 Remote 設定裡。</td>
+</tr>
+<tr>
+<td>下載過的 OpenCode</td>
+<td>Agent Tower 在 OpenCode Agent Plus 的目錄裡只認 2.4.1，找到就直接用，不會讓你再下載。解除安裝舊擴充套件後的下一次啟動，會把舊目錄 <code>opencode/</code> 下各版本目錄複製到 <code>~/.agent-tower-chat/opencode/</code>，之後不再用舊目錄裡那份，改用自己目錄裡的。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>換提供方或改設定時，OpenCode Agent Plus 會立即重啟 OpenCode，正在跑的輪次以錯誤結束。Agent Tower 不會打斷正在跑的輪次，重啟的時機見「連線模型提供方」。</li>
+<li><code>PATH</code> 上有一份比 1.19.6 老的 OpenCode 時，OpenCode Agent Plus 用找到的第一份並報它太老，<a href="/agent-plus-session-list/">會話列表</a>因此被擋住。Agent Tower 會跳過它繼續找。</li>
+</ul>
+<p>資料複製完後會彈一條通知，可以順手解除安裝還裝著的舊擴充套件（Claude Code Plus、Codex Plus、OpenCode Agent Plus、Agent Plus 這幾個），按鈕是 <strong>Uninstall Them</strong> 和 <strong>Keep Them for Now</strong>。這條通知的說明在<a href="/agent-plus-series/">總覽</a>。</p>
+<h3 id="控件现在在哪"><a class="header-anchor" href="#控件现在在哪"></a>控制元件現在在哪</h3>
+<table>
+<thead>
+<tr>
+<th>控制元件</th>
+<th>在 Agent Tower 裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>選區卡片</td>
+<td>顯示 <code>N lines selected</code>，懸停看檔案和行</td>
+</tr>
+<tr>
+<td>effort</td>
+<td>不再是單獨的下拉框，在模型列表最下面一行設</td>
+</tr>
+<tr>
+<td>模式</td>
+<td>模式按鈕開啟一個標題為 <code>Mode</code> 的選單，<code>Shift+Tab</code> 換下一個</td>
+</tr>
+<tr>
+<td>許可權請求</td>
+<td>回答過的請求不再留一行 <code>Allowed once</code></td>
+</tr>
+<tr>
+<td>分叉和回退</td>
+<td>合進一個 <strong>Fork or rewind</strong> 按鈕</td>
+</tr>
+<tr>
+<td>壓縮</td>
+<td>顯示 <code>Compacting conversation</code>，點壓縮那一行看摘要</td>
+</tr>
+</tbody>
+</table>
+<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
+<ul>
+<li>OpenCode 1 的對話沒有<a href="/agent-plus-work-plan/">工作計劃</a>和計劃欄、對話簡報、時區提示、待辦列表、對話之間互發訊息、<a href="/agent-plus-supervisor/">Supervisor</a>（主管）、skill 搜尋和 <code>resources</code> 工具。</li>
+<li>OpenCode 1 的對話不能改名、不能從某條訊息分叉、不能回退（把對話和它改過的檔案退回到某條訊息之前），也沒有 <strong>Permissions</strong>、<strong>MCP servers</strong>、<code>/skills</code> 列表。</li>
+<li>工作計劃還要求 OpenCode 執行的機器上有 Python 3.7 或更新的版本。</li>
+<li><strong>Review changes</strong> 按鈕要 OpenCode 2.0.10 或更新。</li>
+<li>接上 Amazon Bedrock 後，OpenCode 2 會把整個 Bedrock 模型目錄加進模型列表，包括你的賬號或 Region 調不了的模型。</li>
+<li>OpenCode 把回退介面標成了實驗性的（確認框裡寫著 <code>Rewinding is experimental in OpenCode.</code>），OpenCode 更新後回退可能失效。</li>
+<li>用 <strong>Stop Background Conversations</strong> 停掉，或者後臺程序因為 30 分鐘沒有視窗顯示而關掉，之後再開啟時，Agent Tower 是從 OpenCode 把對話讀回來的。顯示的細節會少一些，比如回答過的許可權請求不見了，子 agent 只剩提示和結果。</li>
+</ul>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
+<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
+<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
+<li>Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/opencode-agent-plus/">https://xnerv.wang/opencode-agent-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話（原 Codex Plus）</title>
+    <url>/zh-tw/codex-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Agent Tower 2.0.0 在同一個聊天頁上跑 Claude Code、Codex、Antigravity、OpenCode 四家的對話。Agent Tower 用 <code>codex app-server</code> 把 <code>codex</code> 起成一個服務，Codex 的對話都在這個服務裡跑，配置讀的是 Codex 自己的 <code>config.toml</code> 和 <code>AGENTS.md</code>。所以機器上只要有 <code>codex</code> 程式就行，裝不裝 OpenAI 的 Codex 擴充套件都可以。</p>
+<p>Agent Tower 和 OpenAI 的 Codex 擴充套件自己的頁面、終端裡的 <code>codex</code> 用同一個 <code>CODEX_HOME</code>（Codex 的主目錄），三處看到的是同一批對話、同一份 <code>config.toml</code>、<code>AGENTS.md</code>、skills 和 plugins。已有的 Codex 對話從 <a href="/agent-plus-session-list/">Conversations</a>（會話列表）側欄開啟。Agent Tower 在 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a>（<code>xnervwang.agent-tower</code>）和 <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a> 上都能裝。</p>
+<p>第一次用的，照這條路走：裝好 Agent Tower 和 <code>codex</code>，用 <strong>New Codex Conversation in a Tab</strong> 開一個對話，頁面要你登入時在頁面上登入。用過 Codex Plus 的，<a href="/agent-plus-work-plan/">Work plan</a>（工作計劃）、大部分設定和會話列表會被帶過來，補丁命令沒有了，細節在「從 Codex Plus 換過來」。</p>
+<p><img src="/assets/codex-plus/conversation.png" alt="一個 Codex 對話開在編輯器標籤頁裡，最後一條回覆是 10 月各類支出的柱狀圖"></p>
+<h2 id="准备-codex-程序"><a class="header-anchor" href="#准备-codex-程序"></a>準備 <code>codex</code> 程式</h2>
+<p>Agent Tower 不會替你裝 Codex，它跑的是機器上已有的 <code>codex</code>。還沒有的話，裝 OpenAI 的 Codex 擴充套件，或者用 npm 裝：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">npm install -g @openai/codex</span><br></pre></td></tr></table></figure>
+<p>Windows 上 npm 裝出來的是 <code>codex.cmd</code>。Agent Tower 會找到這個指令碼啟動的 <code>codex.exe</code>，直接啟動它。</p>
+<p>已經裝了 Codex 擴充套件的話不用卸，它可以和 Agent Tower 一起裝著。兩邊有幾處不同，寫在「OpenAI 的 Codex 擴充套件」一節。</p>
+<p>Agent Tower 按設定 <code>agentTower.chat.codex.channels</code> 裡的頻道（channel，一種啟動 Codex 的方式）啟動 Codex，預設只有一個，叫 <code>Codex</code>。頻道里沒寫 <code>program</code> 時，Agent Tower 按下面的順序找 <code>codex</code>：</p>
+<ol>
+<li>VS Code 報給這個視窗的 Codex 擴充套件裡的 <code>codex</code></li>
+<li>家目錄下為 VS Code、VS Code Server、VS Code Insiders 或 Cursor 裝的 Codex 擴充套件，取最新的那個裡的 <code>codex</code></li>
+<li><code>PATH</code> 上第一個 <code>codex</code></li>
+</ol>
+<p>Agent Tower 不讀 Codex 擴充套件的 <code>chatgpt.cliExecutable</code>，你設了它的話，兩邊跑的就不一定是同一個 <code>codex</code>。</p>
+<p>找不到 <code>codex</code> 時，對話裡會說 Codex 沒裝。</p>
+<h3 id="加一个频道"><a class="header-anchor" href="#加一个频道"></a>加一個頻道</h3>
+<p>只有要換程式，或者要帶上另一個 Codex profile（<code>config.toml</code> 裡一組有名字的配置）時，才需要自己加頻道。每個頻道有 <code>name</code>，其餘是可選的：</p>
+<ul>
+<li><code>program</code>：要跑的程式，不寫就按上面的順序找</li>
+<li><code>args</code>：傳給程式的引數，放在 Agent Tower 自己的引數之前</li>
+<li><code>env</code>：傳給程式的環境變數</li>
+</ul>
+<p>在預設的 <code>Codex</code> 後面加一個叫 <code>Work</code> 的頻道，<code>/path/to/codex</code> 換成你自己的路徑：</p>
+<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.codex.channels&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Codex&quot;</span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Work&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;program&quot;</span><span class="punctuation">:</span> <span class="string">&quot;/path/to/codex&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;args&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;--profile&quot;</span><span class="punctuation">,</span> <span class="string">&quot;work&quot;</span><span class="punctuation">]</span> <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p><code>agentTower.chat.codex.channels</code> 是機器級設定，Remote-SSH 窗口裡要設在遠端機器的設定裡。新對話用列表裡第一個頻道，這裡還是 <code>Codex</code>；有不止一個頻道時，輸入框下方會顯示這個對話用的是哪個頻道，兩輪之間可以切換。</p>
+<h2 id="登录"><a class="header-anchor" href="#登录"></a>登入</h2>
+<p>新開 Codex 對話時，沒有憑據而模型提供方又要求 OpenAI 登入，頁面上會先出現登入頁，問 <code>How do you want to sign in?</code>。</p>
+<p><img src="/assets/codex-plus/signin.png" alt="側欄 Agent Tower Chat 視圖裡的 Codex 登入頁"></p>
+<p>登入頁有三種方式：</p>
+<ul>
+<li><strong>Sign in with ChatGPT</strong>：在瀏覽器裡開啟登入頁。Codex 在它執行的那臺機器上等登入結果；拿到登入頁的地址後，側欄顯示 <code>Continue in browser</code> 和這個地址，可以複製。</li>
+<li><strong>Use API Key</strong>：貼上 OpenAI 的 API key，點 <strong>Continue</strong>。環境裡設了 <code>OPENAI_API_KEY</code> 時，輸入框裡已經填好。</li>
+<li><strong>Use device code</strong>：複製頁面給的程式碼，到頁面上顯示的地址貼上。它是給遠端機器和無介面的機器用的。</li>
+</ul>
+<p>Agent Tower 的登入頁裡沒有 <strong>Sign in with GitHub Copilot</strong>，它只在 Codex 擴充套件自己的面板裡能用。</p>
+<p>想在終端裡登入，執行命令 <strong>Sign In to an Agent</strong>，選 Codex（有多個頻道時再選頻道）。它會在終端裡用該頻道的程式、引數和環境跑 <code>codex login</code>。</p>
+<p>賬號由 Codex 自己存在 <code>CODEX_HOME</code> 下的 <code>auth.json</code> 裡，Agent Tower 看不到登入用的 token。</p>
+<p>登入以後，對話標題欄的 <strong>Settings</strong> 選單裡能看到 Codex 是怎麼登入的：顯示郵箱和 workspace（或 <code>Personal account</code>）的是 ChatGPT 登入，顯示 <code>Logged in with API key</code> 的是 API key 登入（用 Amazon Bedrock 的顯示 <code>Logged in with Amazon Bedrock</code>）。同一個選單裡有 <strong>Log out</strong>。命令 <strong>Log Out of Codex</strong> 也能登出，有多個頻道時會先問登出哪個。</p>
+<p>額度和重置時間在 <code>/status</code> 和 <a href="/agent-plus-session-list/">Conversations 側欄</a>的 <code>Account &amp; usage</code> 裡看，只有 ChatGPT 登入時才有。</p>
+<h2 id="开一个-Codex-对话"><a class="header-anchor" href="#开一个-Codex-对话"></a>開一個 Codex 對話</h2>
+<p>對話可以開在標籤頁或側欄裡，入口有這幾個：</p>
+<ul>
+<li><strong>New Codex Conversation in a Tab</strong>：開在標籤頁裡。</li>
+<li><strong>New Chat in ChatGPT Sidebar</strong>：開在側欄的 Agent Tower Chat 視圖裡。命令名是 Codex 擴充套件起的，所以寫的是 ChatGPT Sidebar。在 Codex 標籤頁的輸入框裡按 Ctrl+N（macOS 上 Cmd+N）也行。</li>
+<li><strong>Open Codex</strong>：預設開在標籤頁裡；<code>agentTower.chat.tabBarButton</code> 設成 <code>sidebar</code> 時開在側欄裡。</li>
+<li><strong>New Conversation</strong>：<a href="/agent-plus-session-list/">Conversations 側欄</a>的 <strong>New</strong> 欄裡選了 Codex 時，開的是 Codex 對話。</li>
+<li><strong>Implement with Codex</strong>：<code>agentTower.chat.commentCodeLens</code> 預設是 <code>codex</code>，這時 TODO 註釋上方會出現它。點它會在側欄開一個 Codex 對話，去實現這條註釋。</li>
+</ul>
+<p>新對話的第一條訊息要先等 Codex 返回對話所在目錄適用的管理員要求和許可權 profile（見「審批與沙箱」）。等的時候傳送按鈕上顯示轉圈，等到了 Agent Tower 自動把訊息發出去。</p>
+<p>Codex 一次只讓一個程式繼續一個對話。如果對話已經在 Codex 自己的頁面裡開著，或者在終端裡的 <code>codex</code>、<code>codex exec</code> 這類程式裡開著，Agent Tower 裡輸入框的位置會顯示 <code>This is open in another app</code> 和 <code>Close it there to continue here.</code>。這時對話歷史照樣能讀；想在這裡接著聊，就到那邊把對話關掉，再回來點 <strong>Retry</strong>。</p>
+<h2 id="对话页上-Codex-自己的部分"><a class="header-anchor" href="#对话页上-Codex-自己的部分"></a>對話頁上 Codex 自己的部分</h2>
+<p>Codex 對話用的是四家 agent 共用的聊天頁，Agent Tower 在上面加了 Codex 自己的控制元件。</p>
+<h3 id="输入框一带"><a class="header-anchor" href="#输入框一带"></a>輸入框一帶</h3>
+<p>輸入框下方有審批模式選單（懸停顯示 <code>Change permissions</code>）和模型按鈕。</p>
+<p>輸入框上方的 <strong>Work locally</strong> 一行顯示 Codex 在哪裡跑。它的選單裡只有 <strong>Local</strong> 一項（對話不在雲端跑），懸停能看到當前檢出的分支。</p>
+<p>在輸入框裡打 <code>/</code>，再打命令裡的幾個字母，就能找命令。匹配方式和 Codex 自己一樣：字母按順序出現在命令標題或 ID 裡就算匹配，第一個字母之後可以跳到後面某個詞的開頭，例如 <code>/pm</code> 能找到 <strong>Plan mode</strong>。打 <code>$</code> 可以從 Codex 啟用的 skill 裡挑；<code>+</code> 選單裡的 <strong>Plugins</strong> 用來插入一個外掛。</p>
+<p>輸入框下方的上下文圓環在 Codex 頁面上預設關著，和新裝的 Codex 擴充套件一樣。要用就到 Codex Settings 標籤頁裡把 <strong>Show context usage</strong>（<code>agentTower.chat.codex.contextMeter</code>）開啟。圓環出來後，點它可以壓縮對話。</p>
+<p>一輪還在跑的時候發的訊息，預設進 Codex 的佇列，在對話末尾標 <code>Queued</code>（設定 <code>agentTower.chat.codex.followUpQueueMode</code>，預設 <code>queue</code>）。用 Ctrl+Enter（macOS 上 Cmd+Enter）傳送的那條反過來：不排隊，直接插進正在跑的這輪。</p>
+<h3 id="计划模式"><a class="header-anchor" href="#计划模式"></a>計劃模式</h3>
+<p>在 <code>/</code> 選單裡選 <strong>Turn plan mode on</strong> 進入計劃模式，Codex 會先提計劃。對話裡是一行 <code>Codex’s plan</code>，點標題在單獨的標籤頁裡讀。計劃出來後，輸入框換成 <code>Implement this plan?</code>，按 1 讓 Codex 照計劃做。</p>
+<p>這個計劃是 Codex 提的，和 Agent Tower 自己給對話記的<a href="/agent-plus-work-plan/">工作計劃</a>不是一回事。</p>
+<h3 id="检查和撤销改动"><a class="header-anchor" href="#检查和撤销改动"></a>檢查和撤銷改動</h3>
+<p><code>/review</code> 讓 Codex 審查改動，有兩種選法：<strong>Review uncommitted changes</strong> 審查還沒提交的改動；在 <strong>Review against a base branch</strong> 下選一個分支，就以它為基準審。<code>agentTower.chat.codex.reviewDelivery</code> 預設是 <code>inline</code>，審查在當前對話裡做；改成 <code>detached</code>，每次另開一個對話。</p>
+<p>預設每輪結束時有一張改動卡片，列出這輪改過的檔案。<strong>View changes</strong> 用 VS Code 的多檔案 diff 開啟這些改動；<strong>Undo</strong> 一次撤回這輪的全部檔案改動，不再確認，撤回後按鈕變成 <strong>Reapply</strong>。</p>
+<p><img src="/assets/codex-plus/undo.png" alt="一輪結束後的改動卡片，寫著 Edited 5 files、+54 −20，帶有 Undo 和 View changes，下面列出改過的檔案"></p>
+<p><strong>Undo</strong> 要求目錄在 git 倉庫裡：目錄不在倉庫裡、改動的檔案在倉庫外，或者改動太大時，按鈕是灰的。</p>
+<p>對話日誌裡每輪顯示多少內容，由 <code>agentTower.chat.codex.conversationDetailMode</code> 決定，預設 <code>STEPS_COMMANDS</code>。設成 <code>STEPS_PROSE</code> 日誌會更短，但命令沒有可以展開的卡片，也沒有改動卡片，所以不能 <strong>Undo</strong>。</p>
+<h2 id="审批与沙箱"><a class="header-anchor" href="#审批与沙箱"></a>審批與沙箱</h2>
+<p>輸入框下方的審批模式選單決定 Codex 做到哪一步之前要問你。在輸入框裡按 Shift+Tab 換到下一個模式；最後選的模式是所有 VS Code 窗口裡新 Codex 對話的起始模式。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>Codex 自己的說明</th>
+<th>誰來批</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ask for approval</strong></td>
+<td><code>Always ask to edit external files and use the internet</code></td>
+<td>你</td>
+</tr>
+<tr>
+<td><strong>Approve for me</strong></td>
+<td><code>Only ask for actions detected as potentially unsafe</code></td>
+<td>Codex 的自動審查（automatic review）替你回答，它判斷可能不安全的動作才來問你</td>
+</tr>
+<tr>
+<td><strong>Full access</strong></td>
+<td><code>Unrestricted access to the internet and any file on your computer</code></td>
+<td>不用批</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/assets/codex-plus/approval-modes.png" alt="審批模式選單，Approve for me 一項打著勾"></p>
+<p>切到 <strong>Full access</strong> 要先過一道確認：彈出的 <code>Turn on Full Access?</code> 裡列著 Codex 在這個模式下能做什麼，點 <strong>Confirm</strong> 才切換。</p>
+<p>選單裡的選項也跟 <code>config.toml</code> 有關。它裡面的審批設定和三個模式都對不上時，選單多出一項 <code>Custom (config.toml)</code>；裡面用 <code>[permissions.&lt;id&gt;]</code> 定義的許可權 profile 也能在選單裡選。這個檔案是 Codex 自己的配置，在別處用 Codex 時同樣生效，細節在「Codex Settings 與工作計劃外掛」一節。</p>
+<p>管理員可以用 <code>requirements.toml</code> 或裝置策略限制能選的模式。限制按對話所在目錄適用的要求算，Agent Tower 讀的就是那一份。</p>
+<h3 id="自动审查"><a class="header-anchor" href="#自动审查"></a>自動審查</h3>
+<p><strong>Approve for me</strong> 下，自動審查在一輪裡拒了動作，這輪的 <code>Worked for &lt;时间&gt;</code> 那一行顯示 <code>&lt;N&gt; denied actions</code>。想看細節，打開回復下面 <strong>More</strong> 選單裡的 <strong>Auto-review stats</strong>，裡面列著這輪批了哪些動作、拒了哪些動作，還有原因。</p>
+<p>被拒的動作想再試一次，打 <code>/approve</code>：從這個對話最近十次拒絕裡挑一個，允許它重試一次。重試照樣要過自動審查。</p>
+<h3 id="审批请求"><a class="header-anchor" href="#审批请求"></a>審批請求</h3>
+<p>審批請求來問你的時候，焦點落在第一個答案 <strong>Allow once</strong> 上，直接按回車就允許；按 1 到 9 可以選對應的答案。用 <strong>Ask for approval</strong> 時，在同一個對話裡手動批准第三次之後，輸入框的位置換成一張 <code>Want fewer approval prompts?</code> 卡片，卡片上有兩個按鈕：<strong>Approve for me</strong> 把這個對話切到自動審查，<strong>Keep manual approvals</strong> 讓以後所有對話都不再問這個問題。</p>
+<p><img src="/assets/codex-plus/approve-nudge.png" alt="Want fewer approval prompts? 卡片，帶 Keep manual approvals 和 Approve for me 兩個按鈕"></p>
+<h3 id="Windows-沙箱"><a class="header-anchor" href="#Windows-沙箱"></a>Windows 沙箱</h3>
+<p>Windows 上，Codex 要先裝好沙箱，才能建檔案、改程式碼。沙箱沒裝或者要更新時，輸入框上方出現橫幅 <code>Finish Windows setup to continue</code>，點 <strong>Continue</strong> 執行 Codex 的安裝。裝好之前，這臺電腦上的每個 Codex 對話都按 Codex 的只讀模式跑，不管你選的是哪個模式，<strong>Full access</strong> 也一樣。</p>
+<h2 id="目标与唤醒"><a class="header-anchor" href="#目标与唤醒"></a>目標與喚醒</h2>
+<h3 id="目标"><a class="header-anchor" href="#目标"></a>目標</h3>
+<p>給對話設一個目標（goal），Codex 會自己一直圍繞這個目標做事。命令面板裡的 <strong>Set Goal...</strong> 和對話裡的 <code>/goal &lt;目标&gt;</code> 都能設。</p>
+<p>輸入框上方的目標欄顯示目標、狀態和已經花的時間，有 token 預算的話再加上預算已用了多少。</p>
+<ul>
+<li><code>Pursuing goal</code>：可以暫停</li>
+<li><code>Paused goal</code>、<code>Goal stalled</code>、<code>Goal usage limited</code>：可以繼續</li>
+<li><code>Goal limited</code>：token 預算用完了，不能繼續</li>
+</ul>
+<p>欄上還能改目標，或者把目標清掉。Codex 達成目標後欄會消失，回覆下面顯示 <code>Goal achieved in &lt;时间&gt;</code>。</p>
+<p><img src="/assets/codex-plus/goal.png" alt="Codex 對話上開著 Edit goal 對話方塊"></p>
+<p>命令 <strong>Pause Goal</strong>、<strong>Resume Goal</strong>、<strong>Clear Goal</strong> 作用於當前的聊天標籤頁；在 Conversations 側欄的某一行上也可以執行。對話的 <a href="/agent-plus-background-and-alerts/">Agent map</a> 裡還列著目標。</p>
+<h3 id="唤醒"><a class="header-anchor" href="#唤醒"></a>喚醒</h3>
+<p>喚醒（wake-up）是模型自己用<a href="/agent-plus-work-plan/">工作計劃</a>的 <code>set_wakeup</code> 工具設的，呼叫時傳一段提示和間隔的分鐘數。間隔到了、對話空閒、又在某個 VS Code 視窗的標籤頁或側欄裡開著，Agent Tower 才會把提示作為一條標著 <code>Scheduled wake-up</code> 的訊息發給它。</p>
+<p>所有顯示這個對話的標籤頁和視窗都關掉後，喚醒暫停，有視窗再顯示它時繼續。你停掉一輪的話，要等這個對話開始下一輪，喚醒才繼續。喚醒設下七天後過期；想取消，在對話的 Agent map 裡點 <strong>Remove</strong>。</p>
+<p>按時間表給對話發提示、關著 VS Code 也能跑的，是另一個功能：<a href="/agent-tower-scheduled-tasks/">Scheduled tasks（定時任務）</a>，單獨有一篇。</p>
+<h2 id="模型、effort、速度与上下文窗口"><a class="header-anchor" href="#模型、effort、速度与上下文窗口"></a>模型、effort、速度與上下文視窗</h2>
+<table>
+<thead>
+<tr>
+<th>要改什麼</th>
+<th>在哪改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td>輸入框下方的模型按鈕，或按 Ctrl+Shift+M，開啟 <code>Model</code> 列表</td>
+</tr>
+<tr>
+<td>effort（推理強度）</td>
+<td>模型列表下方的 <code>Effort (&lt;档位&gt;)</code> 一行</td>
+</tr>
+<tr>
+<td>速度</td>
+<td>ChatGPT 或 Amazon Bedrock 登入時：模型列表的 <strong>Speed</strong> 一行、<code>/fast</code>、<code>/ultrafast</code>，或執行 <strong>Cycle Codex Speed</strong></td>
+</tr>
+<tr>
+<td>上下文視窗</td>
+<td>設定 <code>agentTower.chat.codex.contextWindow</code></td>
+</tr>
+</tbody>
+</table>
+<p>列表裡的模型名用 Codex 的叫法，<code>5.5</code> 指 GPT-5.5。實驗性的模型在 <strong>Experiments</strong> 下面。</p>
+<p><img src="/assets/codex-plus/model-list.png" alt="模型列表"></p>
+<p>選的模型和 effort 跟著當前對話走。換模型時，Agent Tower 還會把模型和它的 effort 存進 <code>config.toml</code>，給以後的對話用，和 Codex 擴充套件的做法一樣。<code>config.toml</code> 裡設了 <code>profile</code> 時，存進那個 profile。</p>
+<p>用的模型不在 Codex 的列表裡時（比如你在 <code>config.toml</code> 裡自己配了提供方），模型按鈕上顯示的是模型自己的名字和 effort，Codex 自己的頁面這時顯示 <code>Custom</code>。</p>
+<p>要選 <code>Persistent</code>（Codex 給長時間任務用的 effort），點各檔位後面的圓按鈕；只有模型提供 <code>Persistent</code> 時才有這個選項。</p>
+<p><code>agentTower.chat.codex.contextWindow</code> 按模型覆蓋 Codex 預設的上下文視窗，不改 <code>config.toml</code>。值可以寫 <code>1.05M</code>、<code>512K</code>，也可以直接寫 token 數。Agent Tower 會先減去最多 128K 留給輸出，再把剩下的交給 Codex。鍵是模型名，寫法照 <code>config.toml</code> 或模型選單裡的：</p>
+<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.codex.contextWindow&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;&lt;model&gt;&quot;</span><span class="punctuation">:</span> <span class="string">&quot;512K&quot;</span> <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<h2 id="Codex-Settings-与工作计划插件"><a class="header-anchor" href="#Codex-Settings-与工作计划插件"></a>Codex Settings 與工作計劃外掛</h2>
+<p>Codex Settings 在編輯器標籤頁裡開啟，有三個入口：執行命令 <strong>Codex Settings</strong>，在對話裡輸入 <code>/settings</code>，或者在標題欄 <strong>Settings</strong> 選單裡選 <strong>Codex settings</strong>。在這裡改的 Codex 配置寫進 <code>config.toml</code> 或 <code>AGENTS.md</code>，所以在 Codex 自己的頁面和終端裡同樣生效。同一時間只能開一個 Codex Settings 標籤頁，它顯示的是一個頻道的設定，有多個頻道時可以在標籤頁裡換。</p>
+<p><img src="/assets/codex-plus/codex-settings.png" alt="Codex Settings 標籤頁，當前開啟的是 General 一節"></p>
+<p>標籤頁分成下面幾節：</p>
+<table>
+<thead>
+<tr>
+<th>節</th>
+<th>能做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>General</code></td>
+<td>改 <code>Review delivery</code>、<code>Show context usage</code>、<code>Send message</code>、<code>Follow-up behavior</code> 和 <code>Speed</code>；前四項是 Agent Tower 自己的設定，<code>Speed</code> 存進 Codex 的配置</td>
+</tr>
+<tr>
+<td><code>Configuration</code></td>
+<td>讀 <code>config.toml</code> 和 Codex 對它的警告</td>
+</tr>
+<tr>
+<td><code>Personalization</code></td>
+<td>編輯 <code>AGENTS.md</code>；開關、刪除 Codex 的 memories</td>
+</tr>
+<tr>
+<td><code>Usage &amp; billing</code></td>
+<td>ChatGPT 登入時的額度和重置時間</td>
+</tr>
+<tr>
+<td><code>MCP servers</code></td>
+<td>開關或編輯每個 server，給等著登入的 server 登入，新增新的 server</td>
+</tr>
+<tr>
+<td><code>Hooks</code></td>
+<td>列出各來源（<code>config.toml</code>、專案、各外掛）的 hook，逐個開關；新的或改過的 hook 要點 <strong>Trust</strong></td>
+</tr>
+<tr>
+<td><code>Plugins</code></td>
+<td>開關、解除安裝已裝的外掛</td>
+</tr>
+</tbody>
+</table>
+<h3 id="工作计划插件"><a class="header-anchor" href="#工作计划插件"></a>工作計劃外掛</h3>
+<p>Codex 對話裡的 <a href="/agent-plus-work-plan/">Work plan（工作計劃）</a> 靠 <code>agent-work-plan@agent-tower</code> 這個 Codex 外掛，Agent Tower 把它裝進 <code>CODEX_HOME</code>；計劃存在 <code>$CODEX_HOME/plugins/data/agent-work-plan-agent-tower/</code> 下。</p>
+<p>Codex 只跑你信任過的 hook，工作計劃的 hook 也一樣，信任一次就行；外掛檔案一變（比如更新之後），Codex 會再問。</p>
+<p>Agent Tower 在你給 Codex 對話發訊息時才問你是否信任，這條訊息不會被攔下。輸入框上方會出現一張卡片，問 <code>Trust work plan hooks?</code>：<strong>Trust them</strong>、<strong>Show the hooks</strong>、<strong>Not now</strong>。</p>
+<p>工作計劃需要 Python。Windows 上有命令 <strong>Download Python for Work Plans</strong>。</p>
+<h2 id="从-Codex-Plus-换过来"><a class="header-anchor" href="#从-Codex-Plus-换过来"></a>從 Codex Plus 換過來</h2>
+<p>Codex Plus 是給 Codex 擴充套件的頁面加功能；Agent Tower 自己畫聊天頁，不動 Codex 擴充套件的檔案，所以沒有那些打補丁的命令，也沒有 <strong>Check for Codex Updates</strong>。</p>
+<p>第一次啟動時，Agent Tower 先把要改的檔案備份到 <code>~/.agent-tower-migration/&lt;时间&gt;/</code>，再把每個 <code>CODEX_HOME</code> 裡 Codex 對話的工作計劃複製進 Agent Tower 的外掛資料目錄，解除安裝 Codex Plus 時留下的 <code>agent-work-plan-plans-&lt;时间&gt;</code> 目錄也在內。</p>
+<table>
+<thead>
+<tr>
+<th>Codex Plus 裡的東西</th>
+<th>換過來以後</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/agent-plus-work-plan/">工作計劃</a></td>
+<td>複製過來</td>
+<td><code>$CODEX_HOME/plugins/data/agent-work-plan-agent-tower/</code></td>
+</tr>
+<tr>
+<td><a href="/agent-plus-session-list/">會話列表</a></td>
+<td>四家的對話合在一個列表裡</td>
+<td>Conversations 側欄</td>
+</tr>
+<tr>
+<td>在側欄開 Codex 對話的 <strong>New Codex Conversation in the Sidebar</strong></td>
+<td>改了名</td>
+<td><strong>New Chat in ChatGPT Sidebar</strong></td>
+</tr>
+<tr>
+<td><code>codexPlus.*</code> 設定</td>
+<td>部分複製</td>
+<td><code>agentTower.chat.codex</code> 和 <code>agentTower.chat</code> 下的設定，以及 <code>agentTower.sessions.deleteArchived</code>、<code>agentTower.sessions.deleteAfterDays</code>；例外見表下</td>
+</tr>
+<tr>
+<td>工作計劃外掛在 Codex <code>config.toml</code> 裡的條目</td>
+<td>刪掉</td>
+<td>沒有；Codex Plus 還裝著也刪</td>
+</tr>
+<tr>
+<td>舊對話裡的 <code>Codex Plus notice: …</code></td>
+<td>保留</td>
+<td>日誌中間的一行灰色小字，點開能讀原文</td>
+</tr>
+<tr>
+<td><a href="/agent-plus-supervisor/">主管</a>寫在舊回覆和計劃裡的 <code>vscode://xnervwang.claude-code-plus/open?session=…</code>（Codex 對話還帶 <code>&amp;source=…</code>）</td>
+<td>在 Agent Tower 的聊天頁裡點能開啟</td>
+<td>在瀏覽器或文件裡開啟，要把 <code>xnervwang.claude-code-plus</code> 換成 <code>xnervwang.agent-tower</code></td>
+</tr>
+</tbody>
+</table>
+<p>你改過的 <code>codexPlus.*</code> 會複製成 Agent Tower 的設定。例如 <code>codexPlus.skillsListBudget</code> 變成 <code>agentTower.chat.codex.skillsListBudget</code>，<code>timestamps</code> 這類頁面設定變成 <code>agentTower.chat</code> 下的同名設定。例外有這幾個：</p>
+<ul>
+<li><code>codexPlus.deleteArchivedAfterDays</code>：為 <code>0</code> 時關掉 <code>agentTower.sessions.deleteArchived</code>；大於 <code>90</code> 時把天數設進 <code>agentTower.sessions.deleteAfterDays</code>；<code>1</code> 到 <code>90</code> 不復制，因為這兩個設定管的是所有 agent 的已歸檔對話。</li>
+<li>不復制：<code>codexPlus.enabled</code>、<code>loadRestoredTabs</code>、<code>manageCodexUpdates</code>（Agent Tower 沒有對應設定），以及 <code>contextMeter</code>。</li>
+</ul>
+<p>只複製你還沒在 Agent Tower 裡設過、型別和範圍對得上的值，之後不再同步，Codex Plus 自己的設定不動。</p>
+<p>Codex Plus 最後一版留在 <code>$CODEX_HOME/plugins/cache/codex-plus/</code> 的檔案，Agent Tower 也會刪，條件是所有在跑的 Codex 程式都是 <code>config.toml</code> 裡那個條目刪掉之後才啟動的。</p>
+<p>拷完資料後會彈一個通知，列出還裝著的舊擴充套件（Claude Code Plus、Codex Plus、OpenCode Agent Plus、Agent Plus 這幾個，不包括 OpenAI 的 Codex 擴充套件），可以選 <strong>Uninstall Them</strong> 或 <strong>Keep Them for Now</strong>。</p>
+<h2 id="OpenAI-的-Codex-扩展"><a class="header-anchor" href="#OpenAI-的-Codex-扩展"></a>OpenAI 的 Codex 擴充套件</h2>
+<p>VS Code 啟動時如果在 Codex 自己的頁面裡重新打開了一些對話，Agent Tower 會問 <code>Open these conversations in Agent Tower?</code>。選 <strong>Move to Agent Tower</strong> 會關掉那些標籤頁，並在聊天頁裡開啟同樣的對話。</p>
+<p>Conversations 側欄第一次列出某個專案時，會從 Codex 匯入這個專案的歸檔、分組（Codex 的 sections）和置頂。</p>
+<p>Agent Tower 和 Codex 擴充套件不一樣的地方有這幾處：</p>
+<ul>
+<li><code>/feedback</code> 提交後，VS Code 會再問一次 <code>Send this feedback to OpenAI?</code>。</li>
+<li>拖進頁面或貼上的任何檔案都能當附件，Codex 擴充套件只收圖片。</li>
+<li>沒有語音輸入，沒有介面語言選擇。</li>
+<li>Codex 會話不出現在 VS Code 的 Chat 視圖裡。</li>
+</ul>
+<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
+<ul>
+<li>Agent Tower 裡開著的對話，不能在終端裡用 <code>codex</code> 繼續。</li>
+<li>在 macOS 和 Windows 上，Agent Tower 不會去找用 <code>nohup</code>、<code>setsid</code> 留在後臺繼續跑的命令和 <code>codex exec</code> 這類另起的程式。它們在聊天頁上看不到，也停不了，結束時也不會通知。</li>
+</ul>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
+<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
+<li>Agent Tower 裡的 Codex 對話（原 Codex Plus）</li>
+<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>【Agent Tower 系列 ③】Agent Tower 裡的 Antigravity 對話</title>
+    <url>/zh-tw/agent-tower-antigravity/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Agent Tower 2.0.0 在 Claude Code、Codex、OpenCode 之外新加了第四家 agent：Google 的 Antigravity，它的命令列程式是 <code>agy</code>（Antigravity CLI）。Agent Tower 執行 CLI 自帶的服務 <code>agy acp</code>，兩邊用 Agent Client Protocol（ACP）通訊。</p>
+<p>Antigravity 用的對話頁，和 Agent Tower 給 Claude Code、Codex、OpenCode 用的是同一種。下圖是一個 Antigravity 對話，每條訊息下面是一行 <code>run_command</code>（<code>agy</code> 給模型跑命令用的工具）呼叫和命令的輸出。輸入框上方 Agent Tower 的計劃欄顯示 1 to decide，工作計劃裡有一行在等你回答。</p>
+<p><img src="/assets/agent-tower-antigravity/antigravity-chat.png" alt="Antigravity 對話：兩條以 run 開頭的訊息，每條下面是 run_command 呼叫和命令輸出"></p>
+<p>對話頁、Supervisor（主管）、Work plan（工作計劃）和後臺對話在<a href="/agent-plus-series/">系列總覽</a>裡講，這裡不重複。</p>
+<h2 id="装-agy"><a class="header-anchor" href="#装-agy"></a>裝 <code>agy</code></h2>
+<p>Agent Tower 不下載也不安裝 <code>agy</code>。<strong>用 Remote-SSH 時，Agent Tower 跑在遠端機器上，<code>agy</code> 也得裝在遠端</strong>。</p>
+<p>macOS 和 Linux 上執行 Google 的安裝指令碼：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://antigravity.google/cli/install.sh | bash</span><br></pre></td></tr></table></figure>
+<p>指令碼把 <code>agy</code> 放在 <code>~/.local/bin/agy</code>。</p>
+<p>Windows 上在 PowerShell 裡執行 Google 的安裝程式：</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line"><span class="built_in">irm</span> https://antigravity.google/<span class="built_in">cli</span>/install.ps1 | <span class="built_in">iex</span></span><br></pre></td></tr></table></figure>
+<p>安裝程式把 <code>agy.exe</code> 裝在 <code>C:\Users\&lt;用户名&gt;\AppData\Local\agy\bin</code>。</p>
+<p>裝了 Google Antigravity 的 VS Code 擴充套件的話，不一定還要跑安裝指令碼：那個擴充套件會自己下載一份 <code>agy</code>，放在 <code>~/.gemini/bin/agy</code>。</p>
+<p>Agent Tower 裡啟動 <code>agy</code> 的一種方式叫 channel（通道），由程式、引數和環境變數組成，完整設定見後面「通道與 <code>agy</code> 的啟停」一節。通道沒寫 <code>program</code> 時，Agent Tower 按下面的順序找，用第一個找到的 <code>agy</code>：</p>
+<ol>
+<li><code>PATH</code> 上的每個資料夾（Windows 上找 <code>agy.exe</code>）</li>
+<li>Windows 上的 <code>%LOCALAPPDATA%\agy\bin</code></li>
+<li><code>~/.local/bin</code></li>
+<li><code>~/.gemini/bin</code></li>
+</ol>
+<p>Agent Tower 每次啟動 <code>agy</code> 都重新找一遍，所以裝好之後不用過載視窗。</p>
+<p>找不到 <code>agy</code> 時，Antigravity 對話裡會顯示這樣一句：</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">Antigravity is not installed: no agy program on PATH, in ~/.local/bin or in ~/.gemini/bin.</span><br></pre></td></tr></table></figure>
+<p>後面還跟著一句，讓你裝 <code>agy</code>，或者在通道里設 <code>program</code>。</p>
+<h2 id="登录"><a class="header-anchor" href="#登录"></a>登入</h2>
+<p><code>agy</code> 沒登入時，Antigravity 對話不管是列出、開始還是開啟，都會報 <code>Sign in to Antigravity to continue</code>。一輪因為要登入而結束，同樣是這條報錯。</p>
+<p>怎麼登入看賬號型別：</p>
+<table>
+<thead>
+<tr>
+<th>賬號</th>
+<th>怎麼登入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>個人 Google 賬號</td>
+<td>命令面板執行 Agent Tower: Sign In to an Agent，選 Antigravity</td>
+</tr>
+<tr>
+<td>Google Workspace、Gemini Enterprise、Google Cloud 賬號</td>
+<td>在終端裡執行一次 <code>agy</code>，在那裡登入；<code>agy acp</code> 用存下來的登入</td>
+</tr>
+<tr>
+<td>Gemini API key</td>
+<td>在通道的 <code>env</code> 裡設 <code>GEMINI_API_KEY</code>，同時在 <code>~/.gemini/antigravity-cli/settings.json</code> 裡設 <code>&quot;modelProvider&quot;: &quot;gemini&quot;</code>。只設 key 不起作用，見 <a href="https://antigravity.google/docs/install/">Google 的 Authenticate 頁面</a></td>
+</tr>
+<tr>
+<td>用 <code>gcloud</code> 設好的 Google Cloud 憑據（Application Default Credentials，ADC）</td>
+<td>執行 <code>gcloud auth application-default login --project &lt;项目 ID&gt;</code>，再在通道的 <code>env</code> 裡把 <code>AGY_ADC_AUTH</code> 設為 <code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="从命令面板登录"><a class="header-anchor" href="#从命令面板登录"></a>從命令面板登入</h3>
+<p>有多個通道時，Agent Tower: Sign In to an Agent 先問你登入哪一個。選定後它開啟一個名為 <code>Antigravity: Sign In (&lt;通道名&gt;)</code> 的終端，用這個通道的程式、引數和環境變數執行 <code>agy acp --login</code>。之後在終端裡：</p>
+<ol>
+<li>在你自己電腦的瀏覽器裡開啟 <code>agy</code> 打印出的地址，登入。</li>
+<li>把瀏覽器給的碼，或者登入後瀏覽器停在的那個頁面的完整地址，貼回終端，<code>agy</code> 登入後退出。</li>
+</ol>
+<p>用 Remote-SSH 時，這個終端在遠端機器上跑，登入也存在遠端。Agent Tower 看不到登入用的令牌。</p>
+<h3 id="核对登录"><a class="header-anchor" href="#核对登录"></a>核對登入</h3>
+<p>直接開啟或新開一個 Antigravity 對話就能核對。不想開對話，就執行 Agent Tower: Show Status，看 Output 面板裡 Agent Tower 通道的幾行：</p>
+<ul>
+<li><code>Antigravity program: &lt;路径&gt;, version &lt;版本&gt;</code>：用的是哪個 <code>agy</code>。</li>
+<li><code>agy acp</code> 有沒有在這個窗口裡跑。</li>
+<li>要是 <code>agy</code> 拒絕過請求，理由是沒登入，會多出一行，提示你執行登入命令。這行一直留著，直到有請求成功。</li>
+</ul>
+<h2 id="开一个-Antigravity-对话"><a class="header-anchor" href="#开一个-Antigravity-对话"></a>開一個 Antigravity 對話</h2>
+<h3 id="在-New-栏选-Antigravity"><a class="header-anchor" href="#在-New-栏选-Antigravity"></a>在 New 欄選 Antigravity</h3>
+<p>Conversations（會話列表）側欄頂上的 New 欄顯示下一個對話用哪家 agent。點 agent 圖示，選 Antigravity，再點 New in tab 或 New in sidebar。</p>
+<p><img src="/assets/agent-tower-antigravity/new-conversation.png" alt="New 欄的 agent 選單，四項依次是 Claude Code、Codex、Antigravity、OpenCode"></p>
+<p>Antigravity 對話的標籤頁圖示是品紅色方塊上的白色字母 A，Conversations 側欄裡的行用同一個圖示。</p>
+<p><img src="/assets/agent-tower-antigravity/antigravity-list.png" alt="Conversations 側欄，最上面一行是帶 A 圖示的 Antigravity 對話"></p>
+<p>命令 <code>Agent Tower: New Antigravity Conversation</code> 不管 New 欄選的是哪家，都在編輯器標籤頁裡開一個 Antigravity 對話。</p>
+<p>沒在 New 欄選過時看 <code>agentTower.chat.engine</code>，預設 <code>auto</code>，也就是按 Claude Code、Codex、Antigravity、OpenCode 的順序找，哪家的程式先找到就用哪家。</p>
+<p>窗口裡開了多個工作區資料夾時，Antigravity 對話在每一個裡面都能幹活。</p>
+<h3 id="模型和模式"><a class="header-anchor" href="#模型和模式"></a>模型和模式</h3>
+<p>能選哪些模型，取決於你登入 <code>agy</code> 用的 Google 賬號或 API key。輸入框下面的模型按鈕並排顯示模型名和當前的 thinking level（思考檔位），點開是模型列表，檔位也在這裡換。</p>
+<p>Agent Tower 把 Antigravity 的模型寫成 <code>antigravity/&lt;模型&gt;</code>，<code>&lt;模型&gt;</code> 是 <code>agy</code> 給的 ID。命令 <code>Agent Tower: Choose Model for New Conversations</code> 列出各家的模型，選中的存進 <code>agentTower.chat.model</code>。你也可以照這個格式自己寫。</p>
+<p><code>agy</code> 提供四個模式：Default、Accept edits、Auto、Plan，在傳送按鈕旁的模式選擇器裡選，每個模式名下面帶一行說明。在輸入框裡按 Shift+Tab 切到下一個模式。</p>
+<p><img src="/assets/agent-tower-antigravity/antigravity-mode-menu.png" alt="Mode 選單列出 Default、Accept edits、Auto、Plan 四個模式，每個帶一行說明"></p>
+<p>一輪正在跑時換了模型或模式，要到你發下一條訊息才生效。</p>
+<h3 id="对话正忙时发的消息"><a class="header-anchor" href="#对话正忙时发的消息"></a>對話正忙時發的訊息</h3>
+<p>在 Claude Code 和 OpenCode 對話裡，一輪進行中發的訊息會排隊，等當前一輪結束再處理。<strong>在 Antigravity 對話裡不排隊，訊息直接交給 <code>agy</code>，並進正在跑的那一輪，馬上出現在頁上。</strong> <code>agy</code> 把收進來的每條訊息都答完，才結束這一輪。</p>
+<p>你停止一輪後，<code>agy</code> 有 10 秒收尾，這段時間裡發的訊息會開始下一輪。超時還沒停，Agent Tower 就替它終止，頁上寫 <code>agy did not stop the turn within 10 seconds, so it was ended here.</code>；這時如果沒有別的 Antigravity 對話在跑一輪，還會重啟 <code>agy</code>。</p>
+<h2 id="通道与-agy-的启停"><a class="header-anchor" href="#通道与-agy-的启停"></a>通道與 <code>agy</code> 的啟停</h2>
+<p>通道寫在設定 <code>agentTower.chat.antigravity.channels</code> 裡，是一個列表。Agent Tower 讀的是使用者設定，Remote-SSH 窗口裡換成遠端機器的設定。</p>
+<h3 id="通道里写什么"><a class="header-anchor" href="#通道里写什么"></a>通道里寫什麼</h3>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>通道名，必填</td>
+</tr>
+<tr>
+<td><code>program</code></td>
+<td>要啟動的 <code>agy</code>，<code>~</code> 代表家目錄；空著時按「裝 <code>agy</code>」一節的順序去找</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td>放在 Agent Tower 自己的引數 <code>acp --disable-telemetry</code> 前面，後者啟動服務並關掉 <code>agy</code> 的遙測</td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td>給 <code>agy</code> 的環境變數，例如 <code>GEMINI_API_KEY</code>；用 <code>GEMINI_API_KEY</code> 時還要按「登入」一節設好 <code>modelProvider</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Antigravity 對話用列表裡的第一個通道</strong>，預設只有一個名為 <code>Antigravity</code> 的通道。下面這個例子裡，<code>Personal</code> 只寫了名字，啟動的是 Agent Tower 找到的那個 <code>agy</code>。把 <code>API key</code> 挪到 <code>Personal</code> 前面，就用你的 Gemini API key 啟動。</p>
+<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="attr">&quot;agentTower.chat.antigravity.channels&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">  <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Personal&quot;</span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;API key&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;GEMINI_API_KEY&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&lt;your API key&gt;&quot;</span> <span class="punctuation">&#125;</span> <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">]</span></span><br></pre></td></tr></table></figure>
+<h3 id="所有窗口共用一个-agy"><a class="header-anchor" href="#所有窗口共用一个-agy"></a>所有視窗共用一個 <code>agy</code></h3>
+<p><code>agentTower.chat.runInBackground</code> 預設開著。這時 Agent Tower 在它的後臺程序裡，為本機所有 VS Code 視窗跑一個 <code>agy acp</code>；關掉標籤頁，正在跑的一輪也照跑，細節見<a href="/agent-plus-background-and-alerts/">後臺對話</a>。關掉這個設定，每個視窗就各自起一個。</p>
+<h3 id="启动和停止"><a class="header-anchor" href="#启动和停止"></a>啟動和停止</h3>
+<table>
+<thead>
+<tr>
+<th>什麼時候</th>
+<th>Agent Tower 做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一次要用 <code>agy</code> 時，比如開啟或開始一個 Antigravity 對話</td>
+<td>用第一個通道的程式、引數和環境變數啟動 <code>agy acp --disable-telemetry</code></td>
+</tr>
+<tr>
+<td>10 分鐘沒有開啟著的 Antigravity 對話（怎麼算見表下）</td>
+<td>停掉 <code>agy</code></td>
+</tr>
+<tr>
+<td>有 Antigravity 對話開著時 <code>agy</code> 退出了</td>
+<td>1 秒後重啟；重啟後的 <code>agy</code> 每次在 1 分鐘內又退出，下次重啟前的等待時間加倍，最多等 5 分鐘</td>
+</tr>
+<tr>
+<td>你改了 <code>agentTower.chat.antigravity.channels</code></td>
+<td>等沒有 Antigravity 的一輪在跑時停掉 <code>agy</code>，下次用時按新設定啟動</td>
+</tr>
+</tbody>
+</table>
+<p>預設設定下，一個對話滿 30 分鐘既沒顯示在標籤頁裡，也沒在跑一輪，後臺程序就放掉它。表裡的 10 分鐘從放掉最後一個對話時開始數，所以關掉最後一個 Antigravity 標籤頁大約 40 分鐘之後，<code>agy</code> 才停。</p>
+<p>Conversations（會話列表）大約每分鐘重新整理一次，這不算開啟對話，不會讓 <code>agy</code> 一直跑著。</p>
+<p><code>agy</code> 停著時，Conversations 照樣顯示上次重新整理時的 Antigravity 對話。在 Agent Tower 裡開啟或新開一個，會重新啟動 <code>agy</code>，之後列表裡也會出現你在終端裡用 <code>agy</code> 開的對話。</p>
+<h2 id="工作计划插件与主管"><a class="header-anchor" href="#工作计划插件与主管"></a>工作計劃外掛與主管</h2>
+<p>Antigravity 對話的 Work plan（工作計劃）和 Supervisor（主管）都要用到 Agent Tower 的工作計劃外掛 <code>agent-work-plan</code>。</p>
+<p>工作計劃是什麼、主管怎麼用，分別在<a href="/agent-plus-work-plan/">工作計劃那篇</a>和<a href="/agent-plus-supervisor/">主管那篇</a>裡講，下面只講 <code>agy</code> 這邊怎麼接。</p>
+<h3 id="插件装在哪、什么时候装"><a class="header-anchor" href="#插件装在哪、什么时候装"></a>外掛裝在哪、什麼時候裝</h3>
+<p>Agent Tower 把外掛複製到 <code>~/.gemini/config/plugins/agent-work-plan</code>，<code>agy</code> 在那裡不用登記就能找到它。</p>
+<p>計劃本身存在 <code>~/.gemini/plugins/data/agent-work-plan-agent-tower/</code>，每個對話一個檔案，用對話 ID 命名。解除安裝 Agent Tower 後這些檔案還留著。</p>
+<p>在受信任的工作區裡開啟 VS Code 視窗時，Agent Tower 會安裝或更新外掛；改了 token 模式或工作計劃的開關 <code>agentTower.chat.workPlan</code> 時也會。token 模式決定 Agent Tower 往上下文里加哪些東西，見<a href="/agent-plus-series/">系列總覽</a>。</p>
+<p>token 模式是 Interface features，或者是 Custom 且 <code>agentTower.chat.workPlan</code> 關著，就不裝。</p>
+<p>外掛要 Python 3.7 以上。Windows 上可以執行 <code>Agent Tower: Download Python for Work Plans</code>，從 <a href="https://www.python.org/">python.org</a> 下載 Python；Linux 和 macOS 要自己裝。<strong>沒有 Python，模型拿不到計劃，也改不了計劃。</strong></p>
+<h3 id="插件带的三个-skill"><a class="header-anchor" href="#插件带的三个-skill"></a>外掛帶的三個 skill</h3>
+<p>skill 是放給模型看的說明，由 <code>agy</code> 自己載入：</p>
+<ul>
+<li><code>maintain</code>：維護工作計劃</li>
+<li><code>messages</code>：對話之間發訊息</li>
+<li><code>supervisor</code>：照看別的對話</li>
+</ul>
+<p><code>agy</code> 只讀每個 skill 的 <code>SKILL.md</code> 的前 24,000 位元組。skill 超過這個長度時，外掛把整節內容挪進 skill 自己的 <code>references/</code> 資料夾裡的檔案，<code>SKILL.md</code> 裡對應的標題帶一個連結，模型需要時去開啟。<code>maintain</code> 和 <code>supervisor</code> 就是這樣排的。</p>
+<h3 id="模型怎么维护计划"><a class="header-anchor" href="#模型怎么维护计划"></a>模型怎麼維護計劃</h3>
+<p>每一輪第一次呼叫模型時，外掛的一個 hook 把當前對話的計劃作為一條系統訊息，加進 <code>agy</code> 發給模型的請求。</p>
+<p>改計劃用的是外掛裡的 MCP server（Model Context Protocol 服務）。在 <code>agy</code> 裡它叫 <code>agent-work-plan_work_plan</code>，模型用它做這幾件事：</p>
+<ul>
+<li><code>set_row</code>：改一行的狀態或備註</li>
+<li><code>add_row</code>：加一行</li>
+<li><code>set_summary</code> 和 <code>set_status</code>：寫整個對話的簡報，也就是摘要和狀態</li>
+</ul>
+<p>MCP 服務用不了時，模型改用 <code>agy</code> 的 <code>run_command</code> 工具，執行外掛裡改計劃行的命令 <code>plan-row.py</code>。</p>
+<h3 id="关掉插件"><a class="header-anchor" href="#关掉插件"></a>關掉外掛</h3>
+<p>執行 <code>agy plugin disable agent-work-plan</code> 關掉外掛，不刪檔案；<code>agy plugin enable agent-work-plan</code> 再開啟。在 <code>agy</code> 的終端介面裡，對應的寫法是 <code>/plugin disable agent-work-plan</code> 和 <code>/plugin enable agent-work-plan</code>。</p>
+<p>Agent Tower 在 Interface features 模式下會把外掛關掉，換到別的 token 模式時再開啟。你自己用 <code>agy plugin disable</code> 關的，換 token 模式也保持關著。</p>
+<h3 id="当主管"><a class="header-anchor" href="#当主管"></a>當主管</h3>
+<p>在受信任、工作計劃開著的工作區裡，只要 <code>agy</code> 載入了外掛，Antigravity 對話就能當主管。</p>
+<p>主管用 <code>run_command</code> 執行外掛的 <code>steward-relay.py</code> 提出請求，用 <code>steward-peek.py</code> 讀被照看對話的狀態、沒做完的計劃行和最新回覆。它和 Claude Code 的主管一樣，能提<a href="/agent-plus-supervisor/">主管那篇</a>列出的全部請求。</p>
+<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
+<p>和另外三家比，Antigravity 對話有下面這些限制：</p>
+<ul>
+<li>經 ACP，<code>agy</code> 不能給 Antigravity 對話改名，也不能刪除它，或者把它回退到之前的某條訊息。</li>
+<li>Antigravity 對話的 <a href="/agent-tower-scheduled-tasks/">Scheduled tasks（定時任務）</a> 只在 VS Code 開著時跑，模型也不能自己申請定時任務。</li>
+<li>通道的 <code>args</code> 裡帶 <code>--sandbox</code>，或者在 Auto 模式下，<code>agy</code> 會在它的<a href="https://antigravity.google/docs/sandbox">終端沙箱</a>裡跑模型的命令，沙箱不讓命令寫 <code>~/.agent-work-plan</code>（Agent Tower 在視窗之間傳訊息用的資料夾）和 <code>~/.gemini</code>。這時發給別的對話的訊息、主管的請求和外掛的改行命令都會失敗，除非 <code>agy</code> 在沙箱外跑這幾樣背後的命令。</li>
+<li>Conversations（會話列表）側欄只列出 Antigravity CLI 存在 <code>~/.gemini/antigravity-cli</code> 裡的對話，Antigravity 應用和 Antigravity IDE 把對話存在別處。</li>
+<li>對 MCP 工具選了 Allow in this project，<code>agy</code> 也記不住，下一輪還會再問，例如計劃的 <code>set_status</code>。</li>
+<li>Antigravity 對話不能是<a href="/agent-plus-session-list/">臨時對話</a>（關掉後自動刪除的對話）。它當主管時只開 Antigravity 對話；你要它開一個臨時對話，它就什麼對話都不開。</li>
+<li>Conversations 側欄的 Account &amp; usage 裡沒有 Antigravity 這一塊。</li>
+</ul>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
+<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li>Agent Tower 裡的 Antigravity 對話</li>
+<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
+<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-antigravity/">https://xnerv.wang/agent-tower-antigravity/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>【Agent Tower 系列 ②】Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</title>
+    <url>/zh-tw/claude-code-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Agent Tower 2.0.0 直接啟動 Anthropic 的 <code>claude</code> 程式，對話顯示在 Agent Tower 的對話頁上。<code>claude</code> 用的設定和檔案，和你在 Claude Code 擴充套件的面板裡用的一樣。</p>
+<p>對話頁開在編輯器標籤頁裡，或者側欄的 Agent Tower Chat 裡。開 Claude Code 對話，在命令面板裡執行 <code>New Claude Code Conversation</code>；在 Conversations（會話列表）側欄頂上的 New 欄選 Claude Code 也行。</p>
+<p><img src="/assets/claude-code-plus/claude-chat-page.png" alt="Agent Tower 對話頁：一段帶表格的回覆，輸入框上方是顯示工作計劃的計劃欄，下面是模型和模式"></p>
+<p>Agent Tower 是什麼，以及 Supervisor（主管）、Work plan（工作計劃）和後臺對話，在<a href="/agent-plus-series/">系列總覽</a>裡講。</p>
+<h2 id="claude-从哪来"><a class="header-anchor" href="#claude-从哪来"></a><code>claude</code> 從哪來</h2>
+<p>Agent Tower 不自帶 <code>claude</code>，用的是你機器上已有的。它按這個順序找：</p>
+<ol>
+<li>Claude Code 擴充套件裡，它的面板執行的那個 <code>claude</code></li>
+<li>沒裝這個擴充套件時，<code>PATH</code> 上第一個 <code>claude</code></li>
+<li>還找不到，就看 Claude Code 安裝器放程式的位置</li>
+</ol>
+<p><strong>三處都找不到 <code>claude</code> 時，開 Claude Code 對話會報錯。</strong></p>
+<p>命令 <code>Agent Tower: Show Status</code> 的 Claude Code 一行寫著程式在哪，還會拿版本和 Agent Tower 核過的 Claude Code 2.1.346 比。比 2.1.346 新，提示 Agent Tower 對這個版本的支援還沒核過；比 2.1.346 舊，請你更新 Claude Code，因為對話頁有些部分可能用不了。</p>
+<h3 id="通道"><a class="header-anchor" href="#通道"></a>通道</h3>
+<p>通道（channel）是啟動 <code>claude</code> 的一種方式，寫在設定 <code>agentTower.chat.claude.channels</code> 裡，每項一個通道，有這些欄位：</p>
+<ul>
+<li><code>name</code>：必填，顯示在對話頁上</li>
+<li><code>program</code>：要啟動的程式，不寫就用 Agent Tower 找到的 <code>claude</code></li>
+<li><code>args</code>：加在 Agent Tower 傳給程式的引數前面</li>
+<li><code>env</code>：傳給程式的環境變數</li>
+</ul>
+<p>新對話用列表裡的第一個通道。預設只有一項，<code>name</code> 是 <code>Claude Code</code>。</p>
+<p>配了不止一個通道時，輸入框裡會顯示當前通道，兩輪之間可以換。換的時候 Agent Tower 重啟程式，接著同一個對話。</p>
+<p><img src="/assets/claude-code-plus/claude-channel-picker.png" alt="配了兩個通道時的輸入框，模式按鈕左邊顯示當前通道 Claude Code"></p>
+<p>用 Amazon Bedrock 時，在 <code>agentTower.chat.claude.channels</code> 里加這樣一項：</p>
+<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Bedrock&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;CLAUDE_CODE_USE_BEDROCK&quot;</span><span class="punctuation">:</span> <span class="string">&quot;1&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;AWS_PROFILE&quot;</span><span class="punctuation">:</span> <span class="string">&quot;my-profile&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;AWS_REGION&quot;</span><span class="punctuation">:</span> <span class="string">&quot;us-east-1&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>Google Vertex AI 在 <code>env</code> 裡設 <code>CLAUDE_CODE_USE_VERTEX</code>，Microsoft Foundry 設 <code>CLAUDE_CODE_USE_FOUNDRY</code>，再加上 <a href="https://code.claude.com/docs/en/vs-code#use-third-party-providers">Claude Code 文件</a>為你用的那家列出的其他變數。</p>
+<p>每個通道還會拿到 Claude Code 擴充套件設定 <code>claudeCode.environmentVariables</code> 裡的變數。通道 <code>env</code> 裡有同名變數時，用通道的值。</p>
+<h3 id="包装程序、Python-环境和空闲进程"><a class="header-anchor" href="#包装程序、Python-环境和空闲进程"></a>包裝程式、Python 環境和空閒程序</h3>
+<p>要在容器裡啟動 Claude Code，或者想用一個程式處理登入，設 <code>agentTower.chat.claude.processWrapper</code>。這個程式的第一個引數是 Agent Tower 本來要啟動的 <code>claude</code> 的路徑。<code>agentTower.chat.claude.processWrapper</code> 留空時，用 Claude Code 擴充套件的 <code>claudeCode.claudeProcessWrapper</code>。</p>
+<p><code>agentTower.chat.claude.usePythonEnvironment</code> 預設是開的。Python 擴充套件給對話所在資料夾選了虛擬環境或 Conda 環境時，<code>claude</code> 就在那個環境裡啟動，和 Claude Code 面板一樣。</p>
+<p>一個對話五分鐘沒有視窗顯示，它的 <code>claude</code> 程序也不在幹活，Agent Tower 就停掉這個程序。你發下一條訊息時，會在同一個會話上重新啟動 <code>claude</code>。</p>
+<h2 id="登录"><a class="header-anchor" href="#登录"></a>登入</h2>
+<p>Agent Tower 按 <code>claude</code> 自己的順序查當前怎麼登入。</p>
+<h3 id="先查什么"><a class="header-anchor" href="#先查什么"></a>先查什麼</h3>
+<p><code>claude</code> 啟動之後，Agent Tower 用它報告的登入方式。啟動之前，按下面的順序查：</p>
+<table>
+<thead>
+<tr>
+<th>順序</th>
+<th>登入方式</th>
+<th>由什麼決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Amazon Bedrock、Google Vertex AI 或 Microsoft Foundry</td>
+<td>環境變數 <code>CLAUDE_CODE_USE_BEDROCK</code>、<code>CLAUDE_CODE_USE_VERTEX</code> 或 <code>CLAUDE_CODE_USE_FOUNDRY</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>API key</td>
+<td><code>ANTHROPIC_API_KEY</code>、Claude Code 設定裡的 <code>apiKeyHelper</code>，或者 Claude Code 在 Anthropic Console 登入後存下的 key</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Auth token</td>
+<td><code>ANTHROPIC_AUTH_TOKEN</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="http://claude.ai">claude.ai</a> 賬號</td>
+<td><code>CLAUDE_CODE_OAUTH_TOKEN</code>，或者 Claude Code 存下的賬號</td>
+</tr>
+<tr>
+<td>5</td>
+<td>由那個程式決定</td>
+<td>通道用 <code>program</code> 啟動它自己的程式</td>
+</tr>
+<tr>
+<td>6</td>
+<td>沒登入</td>
+<td>以上都沒有</td>
+</tr>
+</tbody>
+</table>
+<p>這些變數從 VS Code 的環境、通道的 <code>env</code> 和 Claude Code 設定檔案裡的 <code>env</code> 讀。Agent Tower 不檢查 key 或賬號還能不能用。</p>
+<h3 id="登录页"><a class="header-anchor" href="#登录页"></a>登入頁</h3>
+<p>判斷不出 Claude Code 怎麼登入時，新對話裡會顯示登入頁，問 <code>How do you want to sign in?</code>，有三個選項：<a href="http://Claude.ai">Claude.ai</a> subscription、Anthropic Console、Bedrock, Foundry, or Vertex。選 Cancel 可以先不登入，直接看對話。</p>
+<p><img src="/assets/claude-code-plus/claude-signin-page.png" alt="新對話裡的登入頁，有三個登入選項和 Cancel"></p>
+<p>選 <a href="http://Claude.ai">Claude.ai</a> subscription 或 Anthropic Console，Agent Tower 會在 VS Code 的終端裡執行 <code>claude auth login</code>，Console 賬號加 <code>--console</code>。終端開著時，頁上寫 <code>Complete the sign-in in the terminal.</code></p>
+<p>關掉終端後 Agent Tower 再查一次：登入了就回到對話，沒登入就回到登入選項。</p>
+<p>選 Bedrock, Foundry, or Vertex 會開啟 Claude Code 對這幾家的設定指南。它們靠環境變數登入，要在通道里配，寫法見「<code>claude</code> 從哪來」一節的通道部分。</p>
+<p>命令面板裡的 Sign In to an Agent 同樣走 <code>claude auth login</code>，有多個通道時會先問你用哪個。退出登入用 Log Out of Claude Code，它調的是 <code>claude auth logout</code>。</p>
+<p>用 <code>claude auth login</code> 登入後，Claude Code 把賬號存在它平常存的地方，令牌不經過 Agent Tower。</p>
+<h3 id="Account-usage"><a class="header-anchor" href="#Account-usage"></a>Account &amp; usage</h3>
+<p>Conversations（會話列表）側欄的 Account &amp; usage（賬戶與用量）裡有一塊 Claude Code，內容是：</p>
+<ul>
+<li>Sign-in 一行，寫著當前是怎麼登入的</li>
+<li>當前對話的估算花費、API 時間、用時和增刪行數</li>
+<li>5 小時額度和每週額度各一條進度條，Claude Code 報了套餐用量之後才有</li>
+</ul>
+<h2 id="对话页和-Claude-Code-面板"><a class="header-anchor" href="#对话页和-Claude-Code-面板"></a>對話頁和 Claude Code 面板</h2>
+<p>預設情況下，對話頁和 Claude Code 面板跑的是同一份 <code>claude</code> 程式。</p>
+<h3 id="一样的地方"><a class="header-anchor" href="#一样的地方"></a>一樣的地方</h3>
+<p>兩邊讀的設定、說明檔案、hooks、skills、外掛和 MCP 服務是同一套，寫出來的對話記錄也一樣。</p>
+<p>Conversations（會話列表）側欄列出這個工作區的 Claude Code 對話，在面板裡或終端裡用 <code>claude</code> 開的也在其中。點一個就在對話頁上接著聊。</p>
+<p>一個對話同一時間只能在一個地方跑。它在面板、終端或別的窗口裡開著時，對話頁會告訴你在哪。</p>
+<p>工具呼叫行、卡片和對話方塊，對話頁上和麵板里長得一樣。<code>/status</code>、<code>/mcp</code>、<code>/plugin</code>、<code>/hooks</code>、<code>/permissions</code>、<code>/memory</code>、<code>/usage</code>、<code>/context</code> 開啟的是 Claude Code 自己的對話方塊。</p>
+<p>點輸入框下面的模式按鈕開啟 Mode 選單，各模式的說明和麵板一致；在輸入框裡按 Shift+Tab 切到下一個模式（Manual、Accept edits、Plan、Auto、Don't ask、Bypass permissions）。</p>
+<p><img src="/assets/claude-code-plus/claude-mode-menu.png" alt="Mode 選單列出 Manual、Accept edits、Plan，每個模式帶一行說明，右上角寫著 Shift Tab to switch"></p>
+<p>Bypass permissions 連危險的命令也不問就跑，只在開啟 <code>agentTower.chat.claude.allowDangerouslySkipPermissions</code> 時才出現，<strong>只該在不聯網的沙箱裡用</strong>。</p>
+<p>面板的快捷鍵照樣能用：</p>
+<ul>
+<li>Ctrl+Esc（macOS 上 Cmd+Esc）：在編輯器和輸入框之間切換</li>
+<li>Ctrl+Shift+Esc：在哪兒都能開新對話</li>
+<li>Alt+K：把編輯器裡選中內容的 <code>@</code> 引用放進輸入框</li>
+</ul>
+<h3 id="多出来的"><a class="header-anchor" href="#多出来的"></a>多出來的</h3>
+<p>原來 Claude Code Plus 加在 Claude Code 面板上的功能，在對話頁上都有對應：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>在對話頁上</th>
+<th>詳細說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Work plan（工作計劃）</td>
+<td>輸入框上方的計劃欄</td>
+<td><a href="/agent-plus-work-plan/">工作計劃</a></td>
+</tr>
+<tr>
+<td>Supervisor（主管）</td>
+<td>底部面板的 Supervisor</td>
+<td><a href="/agent-plus-supervisor/">主管</a></td>
+</tr>
+<tr>
+<td>後臺執行</td>
+<td>對話跑在後臺程序裡，關掉標籤頁或過載視窗也接著跑，取代面板的 <code>claudeCode.continueAfterReload</code></td>
+<td><a href="/agent-plus-background-and-alerts/">後臺程序和提醒</a></td>
+</tr>
+<tr>
+<td>時間和用時</td>
+<td>每條訊息和回覆的每一塊上方顯示時間（<code>agentTower.chat.timestamps</code>）；一輪最後一條回覆旁顯示這一輪的用時、上下文視窗已用的比例和花費（<code>agentTower.chat.turnFigures</code>）</td>
+<td></td>
+</tr>
+<tr>
+<td>改動統計</td>
+<td>輸入框旁的 <code>+N −M</code>，統計對話用檔案工具增刪的行數，只由 shell 命令改的不算</td>
+<td></td>
+</tr>
+<tr>
+<td>本地圖片</td>
+<td>回覆裡用絕對路徑或 <code>file://</code> 給出的本地 PNG、JPEG、GIF、WebP、SVG 圖片直接顯示，每張不超過 8 MB</td>
+<td></td>
+</tr>
+<tr>
+<td>對話連結</td>
+<td>回覆裡寫到另一個對話的標題或會話 ID，會變成開啟那個對話的連結，哪家 agent 的對話都行</td>
+<td></td>
+</tr>
+<tr>
+<td>Focus view</td>
+<td>只留你的訊息、每條回覆和發進對話的通知，中間的工具呼叫和思考折成一行；用輸入框下的 Focus 按鈕、Ctrl+Alt+F 或 <code>/focus</code> 開關</td>
+<td></td>
+</tr>
+<tr>
+<td>Agent map</td>
+<td>按類列出這個對話的後臺工作：後臺任務、detached command（脫離的命令，只在 Linux 上有）、定時提示、用 <code>claude -p</code> 跑的非互動會話、用 <code>claude --bg</code> 跑的後臺會話</td>
+<td><a href="/agent-plus-background-and-alerts/">後臺程序和提醒</a></td>
+</tr>
+</tbody>
+</table>
+<p>點 <code>+N −M</code> 開啟多檔案 diff，標題是 <code>Changes: &lt;对话标题&gt;</code>，每個檔案和對話第一次改它之前的版本比。</p>
+<p><img src="/assets/claude-code-plus/claude-session-changes.png" alt="左邊是對話頁，右邊是這個對話改過的檔案的多檔案 diff，列出五個新檔案"></p>
+<p>脫離的命令和 <code>claude -p</code> 會話結束時，Agent Tower 會在單獨的一輪裡告訴啟動它們的那個對話。<code>claude --bg</code> 會話結束或在等回答時也一樣。</p>
+<h3 id="没有或不一样的"><a class="header-anchor" href="#没有或不一样的"></a>沒有或不一樣的</h3>
+<p>面板有幾樣 Agent Tower 沒有。它們靠的是 <a href="http://claude.ai">claude.ai</a> 的服務，或者 Claude Code 擴充套件和 <code>claude</code> 之間沒有公開的請求。</p>
+<table>
+<thead>
+<tr>
+<th>面板裡的</th>
+<th>在 Agent Tower 裡改用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>終端模式（<code>claudeCode.useTerminal</code>）</td>
+<td>自己在終端裡跑 <code>claude</code>，這些對話也會出現在 Conversations 側欄裡</td>
+</tr>
+<tr>
+<td>Sessions 檢視的 Local、Cloud 兩個標籤頁，從雲端帶過來的會話</td>
+<td>用 <a href="https://claude.ai/code">claude.ai/code</a>，或者在終端裡執行 <code>claude --teleport</code></td>
+</tr>
+<tr>
+<td>Remote Control</td>
+<td>在終端裡執行 <code>claude remote-control</code></td>
+</tr>
+<tr>
+<td>語音通話</td>
+<td>沒有可替代的</td>
+</tr>
+</tbody>
+</table>
+<p>做法不一樣的還有這些：</p>
+<ul>
+<li>用 <a href="http://claude.ai">claude.ai</a> 訂閱登入時，面板要你貼一個碼，Agent Tower 是在 VS Code 終端裡執行 <code>claude auth login</code>。</li>
+<li>Agent Tower 的 Clear session 在 Claude 正在幹活或在等你回答時，會先問你一聲。</li>
+<li>Agent Tower 裡許可權請求卡片出現時，焦點留在輸入框裡；輸入框空著時按回車，就選中高亮的那個答案。</li>
+</ul>
+<h2 id="从-Claude-Code-Plus-换过来"><a class="header-anchor" href="#从-Claude-Code-Plus-换过来"></a>從 Claude Code Plus 換過來</h2>
+<p>Agent Tower 會把 Claude Code Plus 的設定、對話的置頂和標題顏色複製過來。Claude Code 面板裡還開著的對話，你同意之後才會搬到 Agent Tower 的對話頁。</p>
+<p>備份、遷移通知、搬 Work plan（工作計劃）和舊連結怎麼開，Claude Code Plus、Codex Plus 和 OpenCode Agent Plus 這三個舊外掛都一樣，在<a href="/agent-plus-series/">系列總覽</a>的「從三個舊外掛換過來」一節裡講過了。這裡只講 Claude Code 這邊的。</p>
+<h3 id="从-Claude-Code-Plus-复制的"><a class="header-anchor" href="#从-Claude-Code-Plus-复制的"></a>從 Claude Code Plus 複製的</h3>
+<p>第一次啟動時，Agent Tower 複製你改過的設定：名字以 <code>claudeCodePlus.</code> 開頭的，以及更老的 Claude Code Plus 版本里以 <code>claudeCodeWorkPlan.</code> 和 <code>claudeCodeExtras.</code> 開頭的。你在 Agent Tower 裡已經設過的值不會被覆蓋，Claude Code Plus 自己的設定也原樣留著。</p>
+<p>幾個設定對照如下（舊設定名都省略了 <code>claudeCodePlus.</code> 字首）：</p>
+<table>
+<thead>
+<tr>
+<th>Claude Code Plus 的設定</th>
+<th>Agent Tower 的設定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>show.timestamps</code></td>
+<td><code>agentTower.chat.timestamps</code></td>
+</tr>
+<tr>
+<td><code>show.toc</code></td>
+<td><code>agentTower.chat.conversationNavigation</code></td>
+</tr>
+<tr>
+<td><code>show.chime</code></td>
+<td><code>agentTower.chat.chime</code></td>
+</tr>
+<tr>
+<td><code>show.planBar</code></td>
+<td><code>agentTower.chat.planBar</code></td>
+</tr>
+<tr>
+<td><code>show.replyImages</code></td>
+<td><code>agentTower.chat.replyImages</code></td>
+</tr>
+<tr>
+<td><code>workPlan</code></td>
+<td><code>agentTower.chat.workPlan</code></td>
+</tr>
+<tr>
+<td><code>sessionPinsMarginDays</code></td>
+<td><code>agentTower.sessions.claudeCleanupMarginDays</code></td>
+</tr>
+</tbody>
+</table>
+<p>這幾個設定不復制：<code>show.contextMeter</code> 和 <code>hideBackgroundSessions</code> 這兩個名字在 Claude Code Plus 和 Agent Tower 裡意思不同；<code>hideOfficialSessionList</code> 和 <code>loadRestoredTabs</code> 在 Agent Tower 裡沒有對應的設定。</p>
+<p>Claude Code Plus 存的置頂和標題顏色，在 Agent Tower 第一次列出某個專案的對話時複製。</p>
+<h3 id="Claude-Code-扩展的设置和面板里的对话"><a class="header-anchor" href="#Claude-Code-扩展的设置和面板里的对话"></a>Claude Code 擴充套件的設定和麵板裡的對話</h3>
+<p>Claude Code 擴充套件自己的設定裡，Agent Tower 會讀其中四個，每個都能用 Agent Tower 的設定蓋過：</p>
+<table>
+<thead>
+<tr>
+<th>Claude Code 擴充套件的設定</th>
+<th>在 Agent Tower 裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claudeCode.environmentVariables</code></td>
+<td>加進每個 Claude Code 通道的環境變數，通道 <code>env</code> 裡的同名變數優先</td>
+</tr>
+<tr>
+<td><code>claudeCode.claudeProcessWrapper</code></td>
+<td><code>agentTower.chat.claude.processWrapper</code> 留空時用它</td>
+</tr>
+<tr>
+<td><code>claudeCode.disableLoginPrompt</code></td>
+<td><code>agentTower.chat.claude.disableLoginPrompt</code> 沒設時用它</td>
+</tr>
+<tr>
+<td><code>claudeCode.archiveInactiveSessions</code></td>
+<td><code>agentTower.sessions.archiveAfterDays</code> 沒設時用它；Claude Code 這邊的 Never 對應這裡的 0</td>
+</tr>
+</tbody>
+</table>
+<p>Claude Code 面板裡的歸檔、分組、摺疊的分組和未讀標記，同樣在第一次列出某個專案的對話時複製。</p>
+<p>視窗啟動時，VS Code 可能在 Claude Code 面板裡把對話重新開啟。Agent Tower 第一次在這樣的窗口裡啟動時會問：Open these conversations in Agent Tower?</p>
+<p>選 Move to Agent Tower，Claude Code 面板裡的那些標籤頁會關掉，對話改在原來的編輯器組裡用 Agent Tower 的對話頁開啟。<strong>正在跑的一輪會停掉</strong>。</p>
+<p>之後想再搬一次，執行命令 <code>Agent Tower: Move Conversations from Claude Code's Panel and Codex's Page</code>。</p>
+<p>裝了 Agent Tower 以後，Claude Code 的活動欄圖示和編輯器右上角的按鈕還在。VS Code 不讓一個擴充套件去藏另一個擴充套件的圖示和按鈕，只能你自己藏：右鍵圖示選 Hide 'Claude Code'，右鍵按鈕選 Hide 'Claude Code: Open'。擴充套件本身還裝著，Agent Tower 照樣用它帶的 <code>claude</code>。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
+<li>Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</li>
+<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
+<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
+<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
+<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
+<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
+<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/claude-code-plus/">https://xnerv.wang/claude-code-plus/</a></p>
 ]]></content>
   </entry>
   <entry>
