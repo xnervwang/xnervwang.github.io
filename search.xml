@@ -4060,6 +4060,464 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       </tags>
   </entry>
   <entry>
+    <title>【Agent Tower 系列 ⑦】后台对话与提醒：关掉标签页，这一轮照跑</title>
+    <url>/agent-plus-background-and-alerts/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>VS Code 里开着好几个 agent 对话时，每个现在是在跑、在等你批准，还是已经答完，得能看出来。在 Agent Tower 里，关掉一个对话的标签页，正在跑的那一轮默认不会停。</p>
+<p>先记住几样：聊天标签页图标右上角的绿点表示在跑，红点表示在等你，标题后面的铃铛表示有你没读的回复；状态栏上还有一项显示在等你的对话数，鼠标停上去能看到是哪些。</p>
+<p>这篇写的是 Agent Tower 2.0.0，系列入口在 <a href="/agent-plus-series/">系列总览</a>。</p>
+<h2 id="关了标签页，这一轮照跑"><a class="header-anchor" href="#关了标签页，这一轮照跑"></a>关了标签页，这一轮照跑</h2>
+<p>Agent Tower 默认在自己启动的后台进程里跑 Claude Code、Codex、Antigravity 和 OpenCode 的对话，同一台机器上所有窗口的对话共用同一个后台进程。所以关掉对话的标签页、甚至关掉 VS Code 窗口，正在跑的一轮都不会停。这由设置 <code>agentTower.chat.runInBackground</code> 管，默认开；设成 <code>false</code> 就改在窗口里跑。</p>
+<p>一轮还没跑完就关了标签页的对话，在 Conversations（会话列表）侧栏里照样标着在工作，跑完以后显示成有未读回复。会话列表里，没有标签页或窗口显示、只是 agent 还在后台跑的对话，行首是一条浅蓝描边的竖条。它仍算开着，点它就在这个窗口里重新打开。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/closed-tab.png" alt="会话列表里，关掉标签页的「Importer category assignment」仍在后台工作：行首是浅蓝描边的竖条，图标右上角是绿点"></p>
+<p>前四行按默认设置，后两行是关掉后台运行之后。</p>
+<table>
+<thead>
+<tr>
+<th>发生了什么</th>
+<th>这一轮怎么样</th>
+<th>你要做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>关掉正在跑的那一轮的标签页</td>
+<td>接着跑</td>
+<td>不用做什么</td>
+</tr>
+<tr>
+<td>关闭窗口、重载窗口或退出 VS Code</td>
+<td>接着跑，它的权限请求和问题会等着你</td>
+<td>重新打开对话，或等 VS Code 恢复它的标签页，就能看到中间发生了什么，并回答那些请求和问题</td>
+</tr>
+<tr>
+<td>Remote-SSH 断开</td>
+<td>接着跑，权限请求和问题同样等着</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>新对话还没发第一条消息就关掉它的标签页</td>
+<td>后台进程立刻停掉它，会话列表和 Supervisor（主管）面板里都看不到它（主管见 <a href="/agent-plus-supervisor/">主管</a>）</td>
+<td>不用做什么，要用再开一个新的</td>
+</tr>
+<tr>
+<td>关掉 <code>runInBackground</code> 后，关掉聊天标签页</td>
+<td>这一轮停掉</td>
+<td>不用做什么</td>
+</tr>
+<tr>
+<td>关掉 <code>runInBackground</code> 后，关闭或重载窗口</td>
+<td>Codex、Antigravity、OpenCode 的轮次停掉；Claude Code 的这一轮跑完</td>
+<td>不用做什么</td>
+</tr>
+</tbody>
+</table>
+<p>改 <code>agentTower.chat.runInBackground</code> 要重载窗口才生效。</p>
+<h3 id="停止、重启、更新和崩溃"><a class="header-anchor" href="#停止、重启、更新和崩溃"></a>停止、重启、更新和崩溃</h3>
+<table>
+<thead>
+<tr>
+<th>发生了什么</th>
+<th>正在跑的一轮怎么样</th>
+<th>你要做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>运行 <code>Agent Tower: Stop Background Conversations</code></td>
+<td>所有后台对话和后台进程都停掉</td>
+<td>命令先列出哪些对话还在忙，你确认后才停。在 Windows 上，更新 VS Code 之前先跑一次</td>
+</tr>
+<tr>
+<td>运行 <code>Agent Tower: Restart Background Process</code></td>
+<td>后台进程立刻重启，开着的聊天标签页几秒内重新连上，四家 agent 的轮次都接着跑</td>
+<td>只有重启会打断正在做的事时才要你确认，比如一条排在 OpenCode 那一轮后面、还没发出去的消息</td>
+</tr>
+<tr>
+<td>更新 Agent Tower 后重载窗口或重启 VS Code</td>
+<td>旧后台进程里正在跑的轮次都会停。在等你回答的权限请求或问题按拒绝答掉，对话留在后台的命令和 subagent（对话为子任务另起的 agent）也停</td>
+<td>不用点什么。要接着做那一轮的事，给对话再发一条消息</td>
+</tr>
+<tr>
+<td>后台进程崩了或被杀掉</td>
+<td>下一个需要它的窗口起一个新的，接管还在跑的 agent 程序，轮次接着跑</td>
+<td>消息还没送到 agent 时进程就停了，这条消息会丢，要再发一次</td>
+</tr>
+</tbody>
+</table>
+<p>更新那一行展开说：重载窗口或重启 VS Code 后，窗口连上新版本的后台进程，之后新开的对话在它那里跑。新进程一起来，就让旧进程停掉自己的所有对话然后退出，状态栏会显示 <code>Agent Tower: the background conversations of the earlier version stop and start again in this version.</code>。</p>
+<p>新进程再从保存的聊天记录里重新打开每个停掉的对话，聊天标签页里显示完整的对话；Codex 对话关掉后会被 Codex 锁住约一分钟，重新打开可能要等这么久。新进程把你排在停掉那一轮后面的消息发出去；切换过程中你发的消息，对话只收到一次。</p>
+<p>只重载窗口、没有更新时，轮次照旧在后台进程里接着跑。后台进程的日志在 <code>~/.agent-tower/run/&lt;机器名&gt;/host.log</code>，排查崩溃时看这个文件。</p>
+<h2 id="一眼看出每个对话在做什么"><a class="header-anchor" href="#一眼看出每个对话在做什么"></a>一眼看出每个对话在做什么</h2>
+<p>聊天标签页的图标是圆角方块里一个大的白色字母，会话列表里每一行用同样的图标。看字母和底色就知道是哪家 agent：</p>
+<table>
+<thead>
+<tr>
+<th>agent</th>
+<th>字母</th>
+<th>底色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>C</td>
+<td>橙色</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>X</td>
+<td>绿色</td>
+</tr>
+<tr>
+<td>Antigravity</td>
+<td>A</td>
+<td>品红色</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>O</td>
+<td>蓝色</td>
+</tr>
+</tbody>
+</table>
+<p>其余的标记这样读：</p>
+<table>
+<thead>
+<tr>
+<th>标记</th>
+<th>在哪里</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实心方块</td>
+<td>聊天标签页、会话列表</td>
+<td>对话已经启动：开在某个标签页或别的窗口里，或者还在后台跑</td>
+</tr>
+<tr>
+<td>只有轮廓</td>
+<td>会话列表</td>
+<td>对话没启动：方块只画轮廓，里面的字母是那家 agent 的颜色</td>
+</tr>
+<tr>
+<td>绿点</td>
+<td>方块右上角</td>
+<td>一轮正在跑，或者只剩它启动的后台工作还在跑</td>
+</tr>
+<tr>
+<td>红点</td>
+<td>方块右上角</td>
+<td>在等你，比如等你批准权限或回答问题；没有一轮在跑时，<a href="/agent-plus-work-plan/">工作计划</a>里有一个在你最后一条消息之后问你的问题，也算在等你</td>
+</tr>
+<tr>
+<td>没有点</td>
+<td>方块右上角</td>
+<td>既没在跑，也没在等你</td>
+</tr>
+<tr>
+<td>金色边框</td>
+<td>主管的标签页</td>
+<td>字母外面有金色描边，方块外面有金色边框，右上角的点照样画</td>
+</tr>
+<tr>
+<td>铃铛</td>
+<td>聊天标签页的标题后面；会话列表里那一行时间的前面</td>
+<td>有你没读的回复，图标本身不变</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/assets/agent-plus-background-and-alerts/tabs.png" alt="三个聊天标签页：Claude Code 的 C 带红点在等你，Codex 的 X 没有点，OpenCode 的 O 带绿点在跑一轮"></p>
+<p>对话要在前台、窗口有焦点，并且停留 1.5 秒，才算读过。</p>
+<p>会话列表里在等你的那一行，原本显示时间的位置换成 <code>Needs input</code>，前台那个对话除外。</p>
+<p>一轮结束，或者停下来需要你批准或回答问题时，聊天标签页会响一声短音。输入框工具栏里的音符按钮可以开关提示音。<code>agentTower.chat.chime</code> 管响不响，<code>agentTower.chat.chimeButton</code> 管工具栏里这个按钮显不显示，关掉它只是藏起按钮，提示音照旧；两个设置默认都开。</p>
+<h2 id="Agent-map：后台到底在跑什么"><a class="header-anchor" href="#Agent-map：后台到底在跑什么"></a>Agent map：后台到底在跑什么</h2>
+<p>输入框下面有一个后台胶囊，它数这个对话启动、还在跑的 subagent 和后台工作，当前这一轮正在跑的命令也算。subagent 是对话为一件子任务另起的 agent。胶囊上的点有四种颜色：</p>
+<ul>
+<li>红：对话在等你。</li>
+<li>绿：它启动的东西还在跑。</li>
+<li>橙：只剩一个还没到点的 Codex 唤醒或 Claude Code 定时提示，到点会让对话开始新的一轮。</li>
+<li>灰：只剩一个暂停的唤醒、一个 Codex goal，或者已经结束的工作。</li>
+</ul>
+<p>点胶囊，聊天页上方会打开 Agent map对话框。Claude Code 对话里也可以在输入框里打 <code>/tasks</code> 或 <code>/workflows</code> 打开它，后台什么都没在跑时也行。</p>
+<p>Claude Code 和 OpenCode 对话的 Agent map，标题下面一行写 subagent 的个数，比如 <code>2 agents</code>，什么都没有时写 <code>Agents and tasks show here while they run.</code>。再往下是对话自己那一行，写着标题、<code>Main agent</code>、模型和上下文里的 token 数，subagent 一行行接在它下面。</p>
+<p>留着在跑的工作每项一张卡片，带一个点和标题，另有一行写它是什么。还在跑的那一项带 <code>Stop</code> 按钮，可以单独停掉它；页面停不了的时候按钮是灰的，并说明原因。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/agent-map.png" alt="OpenCode 对话的 Agent map：对话自己那一行下面挂着一个在读文件的 subagent，下面 WORK LEFT RUNNING 一节是一个后台命令"></p>
+<p>点对话那一行或者某个 subagent，列表换成它的详情；按 Esc 或者点返回按钮回到列表。</p>
+<p>除了 subagent，map 还会列别的后台工作。后台命令在 Claude Code、Codex、OpenCode 的对话里都会列，其余几类不一样。下表逐项对比，格子空着表示那个 agent 的 map 不列这一类。</p>
+<table>
+<thead>
+<tr>
+<th>后台工作</th>
+<th>Claude Code</th>
+<th>Codex</th>
+<th>OpenCode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>后台命令</td>
+<td>后台命令、Monitor</td>
+<td>后台终端</td>
+<td>移到后台的命令</td>
+</tr>
+<tr>
+<td>分离出去的命令（macOS 和 Windows 上不列）</td>
+<td>离开 Claude Code 继续跑的命令</td>
+<td>它分离出去的命令</td>
+<td>离开 OpenCode 继续跑的命令</td>
+</tr>
+<tr>
+<td>后台 subagent</td>
+<td>后台 subagent</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>claude -p</code> worker</td>
+<td><code>claude -p</code> worker</td>
+<td><code>claude -p</code> worker</td>
+<td></td>
+</tr>
+<tr>
+<td><code>claude --bg</code> 会话</td>
+<td><code>claude --bg</code> 会话</td>
+<td><code>claude --bg</code> 会话</td>
+<td></td>
+</tr>
+<tr>
+<td>单独跑的一次运行</td>
+<td></td>
+<td><code>codex exec</code></td>
+<td><code>opencode run</code></td>
+</tr>
+<tr>
+<td>定时提示或唤醒</td>
+<td>定时提示</td>
+<td>唤醒</td>
+<td>唤醒</td>
+</tr>
+<tr>
+<td>goal</td>
+<td></td>
+<td>goal</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><img src="/assets/agent-plus-background-and-alerts/codex-agent-map.png" alt="Codex 对话的 Agent map 里的唤醒和 goal：唤醒写着每 30 分钟一次和下次时间，goal 写着进度和已用的 token"></p>
+<p>定时任务开着时，Agent map 里还有一节 Scheduled tasks，列出发给这个对话的定时任务，见 <a href="/agent-tower-scheduled-tasks/">定时任务</a>。</p>
+<h2 id="状态栏：有几个对话在等你"><a class="header-anchor" href="#状态栏：有几个对话在等你"></a>状态栏：有几个对话在等你</h2>
+<p>状态栏右边有一个对话气泡图标，数着这台机器（Remote-SSH 时是远程那台）上所有项目里在等你的对话，鼠标停上去能看到是哪几个、各自在等什么。它平时用状态栏自己的颜色，写着 <code>Conversations M</code>（M 是这个工作区里正在跑的对话数），有对话在等你时改成 <code>1 conversation needs you</code> 或 <code>N conversations need you</code>。</p>
+<h3 id="哪些对话算在里面"><a class="header-anchor" href="#哪些对话算在里面"></a>哪些对话算在里面</h3>
+<p>「在等你」指的是等你批准一次工具调用、回答问题、做选择、看一份计划；还有一种是别的对话发来一条消息，停在这个对话的输入框里，等你审过再发。</p>
+<p>每个对话只算一次，你眼前这个对话也算在内。各个窗口靠机器上的 <code>~/.agent-work-plan</code> 文件夹共享计数和通知，所以你在 A 项目的窗口里，也能看到 B 项目有对话在等你。Remote-SSH 窗口里扩展跑在远程机器上，那里的「本机」指远程那台，只和连到同一台机器的窗口共享。</p>
+<p>工作计划里的问题单独算：在你最后一条消息之后问了你一个问题，这个对话立刻算进去，不用等轮次结束；轮次结束、对话停了，也还算。对话已经停了，而且没有窗口或终端开着它，就算到最后一次活动后 14 天为止。</p>
+<p>只有未读回复、没在等你的对话不算，那种情况用铃铛标。临时对话（关掉后过一会儿就自动删掉的那种）也不算。<code>agentTower.sessions.hideBackground</code> 默认是开的，开着时，后台运行、subagent 和空对话同样不算。</p>
+<h3 id="看是哪些对话"><a class="header-anchor" href="#看是哪些对话"></a>看是哪些对话</h3>
+<p>鼠标停在这个图标上，提示分两组：<code>Waiting for your answer to a question in their plan:</code> 下面是计划里的问题还没回答的对话，<code>Waiting for you to approve something or answer:</code> 下面是等你批准或回答的。第二组里，对话标题后面的括号写着它在等什么，比如 <code>(approve Bash: npm test)</code>。每组最多列 10 个，其余写成 <code>and 3 more</code> 这样。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/status.png" alt="鼠标停在状态栏的 3 conversations need you 上：列出两个在等你回答计划里问题的对话，和一个在等你回答问题的对话"></p>
+<p>点一下这个图标，焦点会移到底部面板里的 Conversations 视图。底部面板的 Conversations 标签和侧栏的 Conversations 图标上也有数字，几处计数的范围不完全一样：</p>
+<table>
+<thead>
+<tr>
+<th>哪个计数</th>
+<th>数什么</th>
+<th>包括哪些项目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>状态栏 <code>N conversations need you</code></td>
+<td>在等你的对话</td>
+<td>本机所有项目</td>
+</tr>
+<tr>
+<td>状态栏 <code>Conversations M</code>（没人等你时）</td>
+<td>正在跑的对话</td>
+<td>当前工作区</td>
+</tr>
+<tr>
+<td>底部面板 Conversations 标签上的数字</td>
+<td>在等你的对话数，和状态栏上 <code>N conversations need you</code> 的数一样</td>
+<td>本机所有项目</td>
+</tr>
+<tr>
+<td>侧栏 Conversations 图标上的数字</td>
+<td>在等你的对话</td>
+<td>只有当前窗口的项目</td>
+</tr>
+</tbody>
+</table>
+<p>主题的状态栏本来就是蓝色、这个图标看不清时，可以在 <code>workbench.colorCustomizations</code> 里用 <code>agentTower.statusBar.attentionForeground</code> 换个颜色，比如：</p>
+<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="attr">&quot;workbench.colorCustomizations&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.statusBar.attentionForeground&quot;</span><span class="punctuation">:</span> <span class="string">&quot;#ffffff&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<h2 id="通知：什么时候弹、弹在哪个窗口"><a class="header-anchor" href="#通知：什么时候弹、弹在哪个窗口"></a>通知：什么时候弹、弹在哪个窗口</h2>
+<p>通知分三种情形：对话开始等你；计划里有新问题问你；对话停下后留着一条你没读的回复。下表把它们和上一节讲的状态栏计数放在一起看，弹的时机各不相同。</p>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>算进状态栏（见上一节）</th>
+<th>弹通知</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对话开始等你</td>
+<td>算</td>
+<td>开始等你时弹</td>
+</tr>
+<tr>
+<td>计划里在你最后一条消息之后新提的问题</td>
+<td>算</td>
+<td>那一轮结束时弹</td>
+</tr>
+<tr>
+<td>对话停下，留着一条你没读的回复</td>
+<td>不算</td>
+<td>停满 5 秒后弹</td>
+</tr>
+</tbody>
+</table>
+<p>计划里的问题那一行，通知会带上问题原文，前提是问题还不到一小时；同一个问题不会弹第二次。</p>
+<p>本机任何一个 VS Code 窗口、任何项目里的对话都算。关掉了标签页、agent 还在后台跑的对话，开始等你时照样有通知。这里的「本机」和上一节讲 Remote-SSH 时一样，指扩展所在的那台机器。</p>
+<p>通知以你所在时区的时间开头，比如 <code>[14:05]</code>，后面是 agent 的名字和消息。对话答完的写成 <code>Codex: &quot;&lt;标题&gt;&quot; finished.</code>，等你批准时消息部分写成 <code>&quot;&lt;标题&gt;&quot; is waiting for you to approve Bash: npm test.</code>。计划里的问题和工具调用的说明最多显示 120 个字符。通知文字一律是英文，上面有 <code>Open</code> 和 <code>Dismiss</code> 两个按钮。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/notification.png" alt="一条通知：[12:52] OpenCode 的一个对话有问题要问你，带 Open 和 Dismiss 两个按钮"></p>
+<h3 id="哪些轮次会弹完成通知"><a class="header-anchor" href="#哪些轮次会弹完成通知"></a>哪些轮次会弹完成通知</h3>
+<p><code>&quot;&lt;标题&gt;&quot; finished.</code> 这种未读回复的通知，只在那一轮算作你的轮次时才弹。由这几样开启的轮次不算：定时提示、Codex 唤醒、别的对话发来的消息、对话外面的事件。后台任务结束或者 subagent 交回报告后开启的那一轮算，因为它接着做的是你要的活。</p>
+<p>下面几种情况同样不弹 <code>&quot;&lt;标题&gt;&quot; finished.</code>：</p>
+<ul>
+<li>本机没有窗口在标签页或 Agent Tower Chat 侧栏里显示着它</li>
+<li>有主管管着它</li>
+<li>它是临时对话</li>
+<li>这轮是主管发消息开启的，你在这轮结束前没写东西</li>
+</ul>
+<p>这些回复照样算未读，会话列表那一行留着铃铛。</p>
+<h3 id="在哪个窗口弹"><a class="header-anchor" href="#在哪个窗口弹"></a>在哪个窗口弹</h3>
+<p>通知只在有焦点的那个 VS Code 窗口里弹。弹不弹，看这个窗口跟对话的关系。</p>
+<p>有焦点的窗口显示着它：不弹。你眼前的对话、这个窗口里开着标签页的、在 Agent Tower Chat 侧栏里的，都属于这种。它们在等你的话照样算进状态栏，标签页图标上能看到它们在做什么。</p>
+<p>有焦点的窗口没显示它：在这个窗口里弹，不管对话属于哪个项目。点 <code>Open</code> 会把对话和显示它的窗口带到前面：别的窗口显示着它，就切到那个窗口；否则在它所属项目的窗口里打开。对话在等你时你把它的标签页关掉，也算这种情形，几秒后弹。</p>
+<p>哪个窗口都没有焦点：通知先留着，等第一个拿到焦点的窗口弹一次，前提是对话那时还在等你，或者回复还没读。VS Code 外面没有系统通知。</p>
+<h3 id="关掉通知"><a class="header-anchor" href="#关掉通知"></a>关掉通知</h3>
+<p>设置关着时到的通知直接丢掉，再打开也不补；状态栏的计数不受影响。三个设置，默认都开：</p>
+<ul>
+<li><code>agentTower.notifications.enabled</code>：关掉全部通知</li>
+<li><code>agentTower.notifications.waiting</code>：管等你的那种，也管计划里问你的问题，以及别的对话发来、扣在输入框里等你审的消息</li>
+<li><code>agentTower.notifications.finished</code>：只管未读回复那种</li>
+</ul>
+<h2 id="从原来的几个插件换过来"><a class="header-anchor" href="#从原来的几个插件换过来"></a>从原来的几个插件换过来</h2>
+<p>旧插件的几个标记和按钮换了样子或位置：</p>
+<table>
+<thead>
+<tr>
+<th>旧插件</th>
+<th>旧标记或按钮</th>
+<th>现在是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code Plus</td>
+<td>标题后面的信封，标未读回复</td>
+<td>标题后面的铃铛</td>
+</tr>
+<tr>
+<td>Claude Code Plus</td>
+<td>皇冠，标主管</td>
+<td>图标的金色边框</td>
+</tr>
+<tr>
+<td>Claude Code Plus</td>
+<td>Claude Code 面板页脚的 <code>Agents</code> 按钮，用来打开 Agent map</td>
+<td>输入框下面的后台胶囊，点它打开</td>
+</tr>
+<tr>
+<td>Codex Plus、OpenCode Agent Plus</td>
+<td>标签页图标上的状态点</td>
+<td>标签页图标右上角的点</td>
+</tr>
+<tr>
+<td>Codex Plus、OpenCode Agent Plus</td>
+<td>信封，标未读</td>
+<td>铃铛</td>
+</tr>
+</tbody>
+</table>
+<p>旧设置的值会自动复制到对应的新名字下，只做一次，新名字下你自己已经设了值的不会动；几个插件设了同一个设置，就按 Claude Code Plus、Codex Plus、OpenCode Agent Plus 的顺序取第一个找到的值。</p>
+<table>
+<thead>
+<tr>
+<th>旧插件</th>
+<th>旧设置</th>
+<th>新设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent Plus</td>
+<td><code>agentPlus.*</code>，比如 <code>agentPlus.notifications.enabled</code></td>
+<td>同名的 <code>agentTower.*</code>，比如 <code>agentTower.notifications.enabled</code></td>
+</tr>
+<tr>
+<td>Claude Code Plus</td>
+<td><code>claudeCodePlus.show.chime</code>（提示音）</td>
+<td><code>agentTower.chat.chime</code></td>
+</tr>
+<tr>
+<td>Claude Code Plus</td>
+<td><code>claudeCodePlus.show.footerMute</code>（页脚静音按钮）</td>
+<td><code>agentTower.chat.chimeButton</code></td>
+</tr>
+<tr>
+<td>Codex Plus</td>
+<td><code>codexPlus.chime</code></td>
+<td><code>agentTower.chat.chime</code></td>
+</tr>
+<tr>
+<td>Codex Plus</td>
+<td><code>codexPlus.chimeButton</code></td>
+<td><code>agentTower.chat.chimeButton</code></td>
+</tr>
+<tr>
+<td>OpenCode Agent Plus</td>
+<td><code>opencodeAgentPlus.*</code></td>
+<td>同名的 <code>agentTower.chat.*</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">Agent Tower 系列总览：一个扩展跑四家编码代理</a></li>
+<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话（原 Claude Code Plus）</a></li>
+<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
+<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话（原 Codex Plus）</a></li>
+<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话（原 OpenCode Agent Plus）</a></li>
+<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
+<li>后台对话与提醒：关掉标签页，这一轮照跑</li>
+<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示</a></li>
+<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
+<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-background-and-alerts/">https://xnerv.wang/agent-plus-background-and-alerts/</a></p>
+]]></content>
+      <categories>
+        <category>VS Code 插件</category>
+      </categories>
+      <tags>
+        <tag>Agent Tower</tag>
+        <tag>Agent Plus</tag>
+        <tag>Agent map</tag>
+        <tag>Claude Code</tag>
+        <tag>Codex</tag>
+        <tag>Antigravity</tag>
+        <tag>OpenCode</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>【Agent Tower 系列 ①】Agent Tower 系列总览：一个扩展跑四家编码代理</title>
     <url>/agent-plus-series/</url>
     <content><![CDATA[<blockquote>
@@ -4327,7 +4785,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
 <p>Agent Tower 是 VS Code 扩展，本文讲的是 2.0.0 版。它的 Conversations（会话列表）侧栏把当前工作区里 Claude Code、Codex、Antigravity、OpenCode 四家 agent 的对话放进同一个列表。同时开着几家 agent 的几个对话时，找某一个对话、看哪个在跑、哪个在等你，都不用去各家自己的面板里翻。</p>
-<p><img src="/assets/agent-plus-session-list/list.png" alt="整理过的会话列表：一个分组、一个上了色的标题、一个置顶的对话，还有 Recently closed（最近关闭）和 Archived sessions（已归档）两个分区"></p>
+<p><img src="/assets/agent-plus-session-list/list.png" alt="整理过的会话列表：一个分组、一个上了色的标题、一个置顶的对话，还有 Recently closed（最近关闭）和 Archived sessions（已归档）两个分组"></p>
 <h2 id="打开侧栏，列表里有哪些对话"><a class="header-anchor" href="#打开侧栏，列表里有哪些对话"></a>打开侧栏，列表里有哪些对话</h2>
 <p>点活动栏上的 Agent Tower - Conversations 图标打开侧栏。它是单独一个图标，默认在 Agent Tower 图标上面，后者下面是 Work plan 视图，见<a href="/agent-plus-work-plan/">工作计划</a>。</p>
 <p>图标上的数字是这个项目（怎么算一个项目见下文「整理记录按项目保存」）里有几个对话在等你，悬停时显示 <code>3 conversations need you</code> 这样的文字。整台机器上的总数在状态栏，见<a href="/agent-plus-background-and-alerts/">后台对话与提醒</a>。列表的界面只有英文，不跟 VS Code 的显示语言走。</p>
@@ -4335,7 +4793,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>工作目录在这个窗口某个工作区文件夹里的对话会进列表，工作目录在同一个 Git 仓库另一个 worktree（同一个仓库检出的另一份工作目录）里的对话也会进。</p>
 <p>Claude Code 的对话有一条例外：在工作区文件夹的子文件夹里开始的不进列表。Claude Code 自己在 <code>.claude/worktrees</code> 下建的 worktree 里的对话照样进。</p>
 <p>别的项目的对话，只要它的页面在这个窗口的标签页或侧栏里显示对话的 Agent Tower Chat 视图里开着，也会进列表，标题后面带它工作目录的名字。</p>
-<p>临时对话（关掉后会自动删掉，见下文）不进列表的任何分区，也不计入图标上的数字。</p>
+<p>临时对话（关掉后会自动删掉，见下文）不进列表的任何分组，也不计入图标上的数字。</p>
 <h3 id="默认藏起来的三类"><a class="header-anchor" href="#默认藏起来的三类"></a>默认藏起来的三类</h3>
 <p>单独在后台起的运行（比如用 <code>opencode run</code> 起的对话）、子 agent 的对话、还没有消息的空对话，这三类默认不显示。把 <code>agentTower.sessions.hideBackground</code> 关掉就会显示。子 agent 的对话缩进在启动它的那个对话下面，最多三层。</p>
 <h3 id="整理记录按项目保存"><a class="header-anchor" href="#整理记录按项目保存"></a>整理记录按项目保存</h3>
@@ -4449,11 +4907,11 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 </table>
 <p>点和铃铛什么时候出现、怎么提醒你，在<a href="/agent-plus-background-and-alerts/">后台对话与提醒</a>里讲。</p>
 <p>前台那个对话（你最后切到前面或点进去的那个）的标题加粗，整行着色。一个对话在前台停 1.5 秒（窗口有焦点时）就算读过。</p>
-<p>鼠标在一行上停 600 毫秒会弹出详情框，写明这个对话是哪家 agent 的、在哪个分区、Session ID，开始时间和最后活动时间，以及行上的点代表什么、它在哪里开着。在 worktree 里跑的还会写 worktree 名。</p>
+<p>鼠标在一行上停 600 毫秒会弹出详情框，写明这个对话是哪家 agent 的、在哪个分组、Session ID，开始时间和最后活动时间，以及行上的点代表什么、它在哪里开着。在 worktree 里跑的还会写 worktree 名。</p>
 <p>行尾还会换成三个按钮：Pin、Rename、Archive（用方向键选中一行时也一样），已置顶的行上是 Unpin，已归档的行上是 Unarchive。</p>
 <p><img src="/assets/agent-plus-session-list/row-hover.png" alt="鼠标停在一行上：行尾换成置顶、改名、归档三个按钮，下面是详情框"></p>
 <h3 id="行按什么顺序排，什么时候会挪"><a class="header-anchor" href="#行按什么顺序排，什么时候会挪"></a>行按什么顺序排，什么时候会挪</h3>
-<p>列表里你建的每个分组是一个分区，没放进分组、也没归档的对话在 Ungrouped 分区。这里讲的顺序只管分组和 Ungrouped；Recently closed 和 Archived sessions 各有自己的顺序，见下文「关掉、重开与归档」。</p>
+<p>没放进你建的分组、也没归档的对话在 Ungrouped 分组。这里讲的顺序只管分组和 Ungrouped；Recently closed 和 Archived sessions 各有自己的顺序，见下文「关掉、重开与归档」。</p>
 <p>先排在这个窗口开着的，然后是在别处开着的（页面都关了、agent 还在后台跑的也算这一类），最后是哪里都没开的，这一类按最后一条消息从新到旧排。</p>
 <p>开着的那两类按最后一条消息落在哪个 15 分钟时段排，时段从每小时的 :00、:15、:30、:45 开始，新的时段在前。同一个时段里来了新消息，行不动；落进更新的时段，才移到那个时段的最前面。所以几个对话同时在跑时，列表不会每来一条消息就重排一次。</p>
 <p>置顶、一轮开始或停下，都不会让行挪位置。鼠标在列表上、列表的菜单开着、或者正用方向键选着某一行时，行也都不挪；新行照样会出现。</p>
@@ -4517,7 +4975,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p><img src="/assets/agent-plus-session-list/row-menu.png" alt="右键菜单，Title Color 子菜单展开"></p>
 <p>行尾的铃铛表示这个对话有没读的回复，什么时候自动算已读见上文「一行能看出什么」。想手动改已读状态，右键选 Mark as Unread 或 Mark as Read；在对话的标签页上右键，也能标未读。</p>
 <h3 id="分组"><a class="header-anchor" href="#分组"></a>分组</h3>
-<p>分组是你自己建的分区，四家 agent 的对话都能放进去。点视图标题栏里的 New Group 按钮（文件夹图标）新建一个，新组叫 <code>New group</code>，名字直接进入编辑状态，打字回车就改好了。一个项目最多 100 个分组。</p>
+<p>分组可以自己建，四家 agent 的对话都能放进去。点视图标题栏里的 New Group 按钮（文件夹图标）新建一个，新组叫 <code>New group</code>，名字直接进入编辑状态，打字回车就改好了。一个项目最多 100 个分组。</p>
 <p>放进已有的分组，可以把行拖到分组标题或组里任意一行上，也可以右键选 Add to Group，在子菜单里选组；想用右键点的那个对话直接建一个新组，就选 New Group from Conversation。</p>
 <p>一个对话只能在一个组里，加进另一个组就是从原来的组挪过去。把行拖到 Ungrouped 上，或者选 Remove from Group，就移出分组了。归档一个对话会把它移出分组，已归档的对话不能放进分组。</p>
 <p>右键点分组标题，菜单里有这几项：</p>
@@ -4532,7 +4990,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>按住 Ctrl 单击，逐个加选（macOS 上是 Cmd）；按住 Shift 单击，选中一段。右键菜单里的操作对选中的每一行都生效，拖动时选中的行一起走。按 Esc 清掉选择。</p>
 <h2 id="关掉、重开与归档"><a class="header-anchor" href="#关掉、重开与归档"></a>关掉、重开与归档</h2>
 <h3 id="重开关掉的对话"><a class="header-anchor" href="#重开关掉的对话"></a>重开关掉的对话</h3>
-<p>关掉的对话在原来的分区里还留着那一行，Recently closed 分区里再多出一行，新关的排在前面，行尾写 <code>closed 5m</code> 这样的时间；点 Recently closed 里的这一行，就在这个窗口重开那个对话。默认最多列 10 个，数量由 <code>agentTower.sessions.recentlyClosed</code> 控制。</p>
+<p>关掉的对话在原来的分组里还留着那一行，Recently closed 分组里再多出一行，新关的排在前面，行尾写 <code>closed 5m</code> 这样的时间；点 Recently closed 里的这一行，就在这个窗口重开那个对话。默认最多列 10 个，数量由 <code>agentTower.sessions.recentlyClosed</code> 控制。</p>
 <p>下面几种对话不会进 Recently closed：</p>
 <ul>
 <li>还在这个窗口开着的</li>
@@ -4542,7 +5000,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>关闭记录是这台机器上所有窗口共用的。在同一个仓库另一个 worktree 的窗口里关掉的对话，这边的 Recently closed 里也有。</p>
 <p>Ctrl+Shift+T（macOS 上是 Cmd+Shift+T）会看这个窗口最后关掉的编辑器标签：如果是对话标签，就重开最近关掉的那个对话；否则还是 VS Code 原来的 Reopen Closed Editor。</p>
 <h3 id="手动归档"><a class="header-anchor" href="#手动归档"></a>手动归档</h3>
-<p>点行尾的 Archive 按钮，或者右键选 Archive，对话就移进 Archived sessions 分区，最近归档的在最前面。开着的、在跑的对话也能归档，归档不会停掉它们，也不会关掉它们。对话标签页的右键菜单里也有 Archive Conversation。</p>
+<p>点行尾的 Archive 按钮，或者右键选 Archive，对话就移进 Archived sessions 分组，最近归档的在最前面。开着的、在跑的对话也能归档，归档不会停掉它们，也不会关掉它们。对话标签页的右键菜单里也有 Archive Conversation。</p>
 <p>这里的归档只发生在 Agent Tower 的列表里，不会去 agent 自己的应用里归档。</p>
 <p>打开已归档的对话不会把它移出 Archived sessions；要拿出来，可以在信任的工作区里给它发一条消息，或者点 Unarchive，它就回到 Ungrouped。</p>
 <h3 id="自动归档和自动删除"><a class="header-anchor" href="#自动归档和自动删除"></a>自动归档和自动删除</h3>
@@ -4612,7 +5070,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <td><code>agentTower.sessions.recentlyClosed</code></td>
 <td>10</td>
 <td>0 到 50</td>
-<td>Recently closed 最多列几个；0 隐藏这个分区</td>
+<td>Recently closed 最多列几个；0 隐藏这个分组</td>
 </tr>
 <tr>
 <td><code>agentTower.sessions.archiveAfterDays</code></td>
@@ -4772,7 +5230,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 </tr>
 <tr>
 <td>Codex</td>
-<td>归档、置顶、分区（分区变成分组）</td>
+<td>归档、置顶、分组（Codex 的 sections）</td>
 <td>拷一次</td>
 </tr>
 <tr>
@@ -7766,464 +8224,6 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       </tags>
   </entry>
   <entry>
-    <title>【Agent Tower 系列 ⑦】后台对话与提醒：关掉标签页，这一轮照跑</title>
-    <url>/agent-plus-background-and-alerts/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>VS Code 里开着好几个 agent 对话时，每个现在是在跑、在等你批准，还是已经答完，得能看出来。在 Agent Tower 里，关掉一个对话的标签页，正在跑的那一轮默认不会停。</p>
-<p>先记住几样：聊天标签页图标右上角的绿点表示在跑，红点表示在等你，标题后面的铃铛表示有你没读的回复；状态栏上还有一项显示在等你的对话数，鼠标停上去能看到是哪些。</p>
-<p>这篇写的是 Agent Tower 2.0.0，系列入口在 <a href="/agent-plus-series/">系列总览</a>。</p>
-<h2 id="关了标签页，这一轮照跑"><a class="header-anchor" href="#关了标签页，这一轮照跑"></a>关了标签页，这一轮照跑</h2>
-<p>Agent Tower 默认在自己启动的后台进程里跑 Claude Code、Codex、Antigravity 和 OpenCode 的对话，同一台机器上所有窗口的对话共用同一个后台进程。所以关掉对话的标签页、甚至关掉 VS Code 窗口，正在跑的一轮都不会停。这由设置 <code>agentTower.chat.runInBackground</code> 管，默认开；设成 <code>false</code> 就改在窗口里跑。</p>
-<p>一轮还没跑完就关了标签页的对话，在 Conversations（会话列表）侧栏里照样标着在工作，跑完以后显示成有未读回复。会话列表里，没有标签页或窗口显示、只是 agent 还在后台跑的对话，行首是一条浅蓝描边的竖条。它仍算开着，点它就在这个窗口里重新打开。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/closed-tab.png" alt="会话列表里，关掉标签页的「Importer category assignment」仍在后台工作：行首是浅蓝描边的竖条，图标右上角是绿点"></p>
-<p>前四行按默认设置，后两行是关掉后台运行之后。</p>
-<table>
-<thead>
-<tr>
-<th>发生了什么</th>
-<th>这一轮怎么样</th>
-<th>你要做什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>关掉正在跑的那一轮的标签页</td>
-<td>接着跑</td>
-<td>不用做什么</td>
-</tr>
-<tr>
-<td>关闭窗口、重载窗口或退出 VS Code</td>
-<td>接着跑，它的权限请求和问题会等着你</td>
-<td>重新打开对话，或等 VS Code 恢复它的标签页，就能看到中间发生了什么，并回答那些请求和问题</td>
-</tr>
-<tr>
-<td>Remote-SSH 断开</td>
-<td>接着跑，权限请求和问题同样等着</td>
-<td>同上</td>
-</tr>
-<tr>
-<td>新对话还没发第一条消息就关掉它的标签页</td>
-<td>后台进程立刻停掉它，会话列表和 Supervisor（主管）面板里都看不到它（主管见 <a href="/agent-plus-supervisor/">主管</a>）</td>
-<td>不用做什么，要用再开一个新的</td>
-</tr>
-<tr>
-<td>关掉 <code>runInBackground</code> 后，关掉聊天标签页</td>
-<td>这一轮停掉</td>
-<td>不用做什么</td>
-</tr>
-<tr>
-<td>关掉 <code>runInBackground</code> 后，关闭或重载窗口</td>
-<td>Codex、Antigravity、OpenCode 的轮次停掉；Claude Code 的这一轮跑完</td>
-<td>不用做什么</td>
-</tr>
-</tbody>
-</table>
-<p>改 <code>agentTower.chat.runInBackground</code> 要重载窗口才生效。</p>
-<h3 id="停止、重启、更新和崩溃"><a class="header-anchor" href="#停止、重启、更新和崩溃"></a>停止、重启、更新和崩溃</h3>
-<table>
-<thead>
-<tr>
-<th>发生了什么</th>
-<th>正在跑的一轮怎么样</th>
-<th>你要做什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>运行 <code>Agent Tower: Stop Background Conversations</code></td>
-<td>所有后台对话和后台进程都停掉</td>
-<td>命令先列出哪些对话还在忙，你确认后才停。在 Windows 上，更新 VS Code 之前先跑一次</td>
-</tr>
-<tr>
-<td>运行 <code>Agent Tower: Restart Background Process</code></td>
-<td>后台进程立刻重启，开着的聊天标签页几秒内重新连上，四家 agent 的轮次都接着跑</td>
-<td>只有重启会打断正在做的事时才要你确认，比如一条排在 OpenCode 那一轮后面、还没发出去的消息</td>
-</tr>
-<tr>
-<td>更新 Agent Tower 后重载窗口或重启 VS Code</td>
-<td>旧后台进程里正在跑的轮次都会停。在等你回答的权限请求或问题按拒绝答掉，对话留在后台的命令和 subagent（对话为子任务另起的 agent）也停</td>
-<td>不用点什么。要接着做那一轮的事，给对话再发一条消息</td>
-</tr>
-<tr>
-<td>后台进程崩了或被杀掉</td>
-<td>下一个需要它的窗口起一个新的，接管还在跑的 agent 程序，轮次接着跑</td>
-<td>消息还没送到 agent 时进程就停了，这条消息会丢，要再发一次</td>
-</tr>
-</tbody>
-</table>
-<p>更新那一行展开说：重载窗口或重启 VS Code 后，窗口连上新版本的后台进程，之后新开的对话在它那里跑。新进程一起来，就让旧进程停掉自己的所有对话然后退出，状态栏会显示 <code>Agent Tower: the background conversations of the earlier version stop and start again in this version.</code>。</p>
-<p>新进程再从保存的聊天记录里重新打开每个停掉的对话，聊天标签页里显示完整的对话；Codex 对话关掉后会被 Codex 锁住约一分钟，重新打开可能要等这么久。新进程把你排在停掉那一轮后面的消息发出去；切换过程中你发的消息，对话只收到一次。</p>
-<p>只重载窗口、没有更新时，轮次照旧在后台进程里接着跑。后台进程的日志在 <code>~/.agent-tower/run/&lt;机器名&gt;/host.log</code>，排查崩溃时看这个文件。</p>
-<h2 id="一眼看出每个对话在做什么"><a class="header-anchor" href="#一眼看出每个对话在做什么"></a>一眼看出每个对话在做什么</h2>
-<p>聊天标签页的图标是圆角方块里一个大的白色字母，会话列表里每一行用同样的图标。看字母和底色就知道是哪家 agent：</p>
-<table>
-<thead>
-<tr>
-<th>agent</th>
-<th>字母</th>
-<th>底色</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td>C</td>
-<td>橙色</td>
-</tr>
-<tr>
-<td>Codex</td>
-<td>X</td>
-<td>绿色</td>
-</tr>
-<tr>
-<td>Antigravity</td>
-<td>A</td>
-<td>品红色</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td>O</td>
-<td>蓝色</td>
-</tr>
-</tbody>
-</table>
-<p>其余的标记这样读：</p>
-<table>
-<thead>
-<tr>
-<th>标记</th>
-<th>在哪里</th>
-<th>意思</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>实心方块</td>
-<td>聊天标签页、会话列表</td>
-<td>对话已经启动：开在某个标签页或别的窗口里，或者还在后台跑</td>
-</tr>
-<tr>
-<td>只有轮廓</td>
-<td>会话列表</td>
-<td>对话没启动：方块只画轮廓，里面的字母是那家 agent 的颜色</td>
-</tr>
-<tr>
-<td>绿点</td>
-<td>方块右上角</td>
-<td>一轮正在跑，或者只剩它启动的后台工作还在跑</td>
-</tr>
-<tr>
-<td>红点</td>
-<td>方块右上角</td>
-<td>在等你，比如等你批准权限或回答问题；没有一轮在跑时，<a href="/agent-plus-work-plan/">工作计划</a>里有一个在你最后一条消息之后问你的问题，也算在等你</td>
-</tr>
-<tr>
-<td>没有点</td>
-<td>方块右上角</td>
-<td>既没在跑，也没在等你</td>
-</tr>
-<tr>
-<td>金色边框</td>
-<td>主管的标签页</td>
-<td>字母外面有金色描边，方块外面有金色边框，右上角的点照样画</td>
-</tr>
-<tr>
-<td>铃铛</td>
-<td>聊天标签页的标题后面；会话列表里那一行时间的前面</td>
-<td>有你没读的回复，图标本身不变</td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/agent-plus-background-and-alerts/tabs.png" alt="三个聊天标签页：Claude Code 的 C 带红点在等你，Codex 的 X 没有点，OpenCode 的 O 带绿点在跑一轮"></p>
-<p>对话要在前台、窗口有焦点，并且停留 1.5 秒，才算读过。</p>
-<p>会话列表里在等你的那一行，原本显示时间的位置换成 <code>Needs input</code>，前台那个对话除外。</p>
-<p>一轮结束，或者停下来需要你批准或回答问题时，聊天标签页会响一声短音。输入框工具栏里的音符按钮可以开关提示音。<code>agentTower.chat.chime</code> 管响不响，<code>agentTower.chat.chimeButton</code> 管工具栏里这个按钮显不显示，关掉它只是藏起按钮，提示音照旧；两个设置默认都开。</p>
-<h2 id="Agent-map：后台到底在跑什么"><a class="header-anchor" href="#Agent-map：后台到底在跑什么"></a>Agent map：后台到底在跑什么</h2>
-<p>输入框下面有一个后台胶囊，它数这个对话启动、还在跑的 subagent 和后台工作，当前这一轮正在跑的命令也算。subagent 是对话为一件子任务另起的 agent。胶囊上的点有四种颜色：</p>
-<ul>
-<li>红：对话在等你。</li>
-<li>绿：它启动的东西还在跑。</li>
-<li>橙：只剩一个还没到点的 Codex 唤醒或 Claude Code 定时提示，到点会让对话开始新的一轮。</li>
-<li>灰：只剩一个暂停的唤醒、一个 Codex goal，或者已经结束的工作。</li>
-</ul>
-<p>点胶囊，聊天页上方会打开 Agent map对话框。Claude Code 对话里也可以在输入框里打 <code>/tasks</code> 或 <code>/workflows</code> 打开它，后台什么都没在跑时也行。</p>
-<p>Claude Code 和 OpenCode 对话的 Agent map，标题下面一行写 subagent 的个数，比如 <code>2 agents</code>，什么都没有时写 <code>Agents and tasks show here while they run.</code>。再往下是对话自己那一行，写着标题、<code>Main agent</code>、模型和上下文里的 token 数，subagent 一行行接在它下面。</p>
-<p>留着在跑的工作每项一张卡片，带一个点和标题，另有一行写它是什么。还在跑的那一项带 <code>Stop</code> 按钮，可以单独停掉它；页面停不了的时候按钮是灰的，并说明原因。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/agent-map.png" alt="OpenCode 对话的 Agent map：对话自己那一行下面挂着一个在读文件的 subagent，下面 WORK LEFT RUNNING 一节是一个后台命令"></p>
-<p>点对话那一行或者某个 subagent，列表换成它的详情；按 Esc 或者点返回按钮回到列表。</p>
-<p>除了 subagent，map 还会列别的后台工作。后台命令在 Claude Code、Codex、OpenCode 的对话里都会列，其余几类不一样。下表逐项对比，格子空着表示那个 agent 的 map 不列这一类。</p>
-<table>
-<thead>
-<tr>
-<th>后台工作</th>
-<th>Claude Code</th>
-<th>Codex</th>
-<th>OpenCode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>后台命令</td>
-<td>后台命令、Monitor</td>
-<td>后台终端</td>
-<td>移到后台的命令</td>
-</tr>
-<tr>
-<td>分离出去的命令（macOS 和 Windows 上不列）</td>
-<td>离开 Claude Code 继续跑的命令</td>
-<td>它分离出去的命令</td>
-<td>离开 OpenCode 继续跑的命令</td>
-</tr>
-<tr>
-<td>后台 subagent</td>
-<td>后台 subagent</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>claude -p</code> worker</td>
-<td><code>claude -p</code> worker</td>
-<td><code>claude -p</code> worker</td>
-<td></td>
-</tr>
-<tr>
-<td><code>claude --bg</code> 会话</td>
-<td><code>claude --bg</code> 会话</td>
-<td><code>claude --bg</code> 会话</td>
-<td></td>
-</tr>
-<tr>
-<td>单独跑的一次运行</td>
-<td></td>
-<td><code>codex exec</code></td>
-<td><code>opencode run</code></td>
-</tr>
-<tr>
-<td>定时提示或唤醒</td>
-<td>定时提示</td>
-<td>唤醒</td>
-<td>唤醒</td>
-</tr>
-<tr>
-<td>goal</td>
-<td></td>
-<td>goal</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/agent-plus-background-and-alerts/codex-agent-map.png" alt="Codex 对话的 Agent map 里的唤醒和 goal：唤醒写着每 30 分钟一次和下次时间，goal 写着进度和已用的 token"></p>
-<p>定时任务开着时，Agent map 里还有一节 Scheduled tasks，列出发给这个对话的定时任务，见 <a href="/agent-tower-scheduled-tasks/">定时任务</a>。</p>
-<h2 id="状态栏：有几个对话在等你"><a class="header-anchor" href="#状态栏：有几个对话在等你"></a>状态栏：有几个对话在等你</h2>
-<p>状态栏右边有一个对话气泡图标，数着这台机器（Remote-SSH 时是远程那台）上所有项目里在等你的对话，鼠标停上去能看到是哪几个、各自在等什么。它平时用状态栏自己的颜色，写着 <code>Conversations M</code>（M 是这个工作区里正在跑的对话数），有对话在等你时改成 <code>1 conversation needs you</code> 或 <code>N conversations need you</code>。</p>
-<h3 id="哪些对话算在里面"><a class="header-anchor" href="#哪些对话算在里面"></a>哪些对话算在里面</h3>
-<p>「在等你」指的是等你批准一次工具调用、回答问题、做选择、看一份计划；还有一种是别的对话发来一条消息，停在这个对话的输入框里，等你审过再发。</p>
-<p>每个对话只算一次，你眼前这个对话也算在内。各个窗口靠机器上的 <code>~/.agent-work-plan</code> 文件夹共享计数和通知，所以你在 A 项目的窗口里，也能看到 B 项目有对话在等你。Remote-SSH 窗口里扩展跑在远程机器上，那里的「本机」指远程那台，只和连到同一台机器的窗口共享。</p>
-<p>工作计划里的问题单独算：在你最后一条消息之后问了你一个问题，这个对话立刻算进去，不用等轮次结束；轮次结束、对话停了，也还算。对话已经停了，而且没有窗口或终端开着它，就算到最后一次活动后 14 天为止。</p>
-<p>只有未读回复、没在等你的对话不算，那种情况用铃铛标。临时对话（关掉后过一会儿就自动删掉的那种）也不算。<code>agentTower.sessions.hideBackground</code> 默认是开的，开着时，后台运行、subagent 和空对话同样不算。</p>
-<h3 id="看是哪些对话"><a class="header-anchor" href="#看是哪些对话"></a>看是哪些对话</h3>
-<p>鼠标停在这个图标上，提示分两组：<code>Waiting for your answer to a question in their plan:</code> 下面是计划里的问题还没回答的对话，<code>Waiting for you to approve something or answer:</code> 下面是等你批准或回答的。第二组里，对话标题后面的括号写着它在等什么，比如 <code>(approve Bash: npm test)</code>。每组最多列 10 个，其余写成 <code>and 3 more</code> 这样。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/status.png" alt="鼠标停在状态栏的 3 conversations need you 上：列出两个在等你回答计划里问题的对话，和一个在等你回答问题的对话"></p>
-<p>点一下这个图标，焦点会移到底部面板里的 Conversations 视图。底部面板的 Conversations 标签和侧栏的 Conversations 图标上也有数字，几处计数的范围不完全一样：</p>
-<table>
-<thead>
-<tr>
-<th>哪个计数</th>
-<th>数什么</th>
-<th>包括哪些项目</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>状态栏 <code>N conversations need you</code></td>
-<td>在等你的对话</td>
-<td>本机所有项目</td>
-</tr>
-<tr>
-<td>状态栏 <code>Conversations M</code>（没人等你时）</td>
-<td>正在跑的对话</td>
-<td>当前工作区</td>
-</tr>
-<tr>
-<td>底部面板 Conversations 标签上的数字</td>
-<td>在等你的对话数，和状态栏上 <code>N conversations need you</code> 的数一样</td>
-<td>本机所有项目</td>
-</tr>
-<tr>
-<td>侧栏 Conversations 图标上的数字</td>
-<td>在等你的对话</td>
-<td>只有当前窗口的项目</td>
-</tr>
-</tbody>
-</table>
-<p>主题的状态栏本来就是蓝色、这个图标看不清时，可以在 <code>workbench.colorCustomizations</code> 里用 <code>agentTower.statusBar.attentionForeground</code> 换个颜色，比如：</p>
-<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="attr">&quot;workbench.colorCustomizations&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.statusBar.attentionForeground&quot;</span><span class="punctuation">:</span> <span class="string">&quot;#ffffff&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<h2 id="通知：什么时候弹、弹在哪个窗口"><a class="header-anchor" href="#通知：什么时候弹、弹在哪个窗口"></a>通知：什么时候弹、弹在哪个窗口</h2>
-<p>通知分三种情形：对话开始等你；计划里有新问题问你；对话停下后留着一条你没读的回复。下表把它们和上一节讲的状态栏计数放在一起看，弹的时机各不相同。</p>
-<table>
-<thead>
-<tr>
-<th>情形</th>
-<th>算进状态栏（见上一节）</th>
-<th>弹通知</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>对话开始等你</td>
-<td>算</td>
-<td>开始等你时弹</td>
-</tr>
-<tr>
-<td>计划里在你最后一条消息之后新提的问题</td>
-<td>算</td>
-<td>那一轮结束时弹</td>
-</tr>
-<tr>
-<td>对话停下，留着一条你没读的回复</td>
-<td>不算</td>
-<td>停满 5 秒后弹</td>
-</tr>
-</tbody>
-</table>
-<p>计划里的问题那一行，通知会带上问题原文，前提是问题还不到一小时；同一个问题不会弹第二次。</p>
-<p>本机任何一个 VS Code 窗口、任何项目里的对话都算。关掉了标签页、agent 还在后台跑的对话，开始等你时照样有通知。这里的「本机」和上一节讲 Remote-SSH 时一样，指扩展所在的那台机器。</p>
-<p>通知以你所在时区的时间开头，比如 <code>[14:05]</code>，后面是 agent 的名字和消息。对话答完的写成 <code>Codex: &quot;&lt;标题&gt;&quot; finished.</code>，等你批准时消息部分写成 <code>&quot;&lt;标题&gt;&quot; is waiting for you to approve Bash: npm test.</code>。计划里的问题和工具调用的说明最多显示 120 个字符。通知文字一律是英文，上面有 <code>Open</code> 和 <code>Dismiss</code> 两个按钮。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/notification.png" alt="一条通知：[12:52] OpenCode 的一个对话有问题要问你，带 Open 和 Dismiss 两个按钮"></p>
-<h3 id="哪些轮次会弹完成通知"><a class="header-anchor" href="#哪些轮次会弹完成通知"></a>哪些轮次会弹完成通知</h3>
-<p><code>&quot;&lt;标题&gt;&quot; finished.</code> 这种未读回复的通知，只在那一轮算作你的轮次时才弹。由这几样开启的轮次不算：定时提示、Codex 唤醒、别的对话发来的消息、对话外面的事件。后台任务结束或者 subagent 交回报告后开启的那一轮算，因为它接着做的是你要的活。</p>
-<p>下面几种情况同样不弹 <code>&quot;&lt;标题&gt;&quot; finished.</code>：</p>
-<ul>
-<li>本机没有窗口在标签页或 Agent Tower Chat 侧栏里显示着它</li>
-<li>有主管管着它</li>
-<li>它是临时对话</li>
-<li>这轮是主管发消息开启的，你在这轮结束前没写东西</li>
-</ul>
-<p>这些回复照样算未读，会话列表那一行留着铃铛。</p>
-<h3 id="在哪个窗口弹"><a class="header-anchor" href="#在哪个窗口弹"></a>在哪个窗口弹</h3>
-<p>通知只在有焦点的那个 VS Code 窗口里弹。弹不弹，看这个窗口跟对话的关系。</p>
-<p>有焦点的窗口显示着它：不弹。你眼前的对话、这个窗口里开着标签页的、在 Agent Tower Chat 侧栏里的，都属于这种。它们在等你的话照样算进状态栏，标签页图标上能看到它们在做什么。</p>
-<p>有焦点的窗口没显示它：在这个窗口里弹，不管对话属于哪个项目。点 <code>Open</code> 会把对话和显示它的窗口带到前面：别的窗口显示着它，就切到那个窗口；否则在它所属项目的窗口里打开。对话在等你时你把它的标签页关掉，也算这种情形，几秒后弹。</p>
-<p>哪个窗口都没有焦点：通知先留着，等第一个拿到焦点的窗口弹一次，前提是对话那时还在等你，或者回复还没读。VS Code 外面没有系统通知。</p>
-<h3 id="关掉通知"><a class="header-anchor" href="#关掉通知"></a>关掉通知</h3>
-<p>设置关着时到的通知直接丢掉，再打开也不补；状态栏的计数不受影响。三个设置，默认都开：</p>
-<ul>
-<li><code>agentTower.notifications.enabled</code>：关掉全部通知</li>
-<li><code>agentTower.notifications.waiting</code>：管等你的那种，也管计划里问你的问题，以及别的对话发来、扣在输入框里等你审的消息</li>
-<li><code>agentTower.notifications.finished</code>：只管未读回复那种</li>
-</ul>
-<h2 id="从原来的几个插件换过来"><a class="header-anchor" href="#从原来的几个插件换过来"></a>从原来的几个插件换过来</h2>
-<p>旧插件的几个标记和按钮换了样子或位置：</p>
-<table>
-<thead>
-<tr>
-<th>旧插件</th>
-<th>旧标记或按钮</th>
-<th>现在是什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code Plus</td>
-<td>标题后面的信封，标未读回复</td>
-<td>标题后面的铃铛</td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td>皇冠，标主管</td>
-<td>图标的金色边框</td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td>Claude Code 面板页脚的 <code>Agents</code> 按钮，用来打开 Agent map</td>
-<td>输入框下面的后台胶囊，点它打开</td>
-</tr>
-<tr>
-<td>Codex Plus、OpenCode Agent Plus</td>
-<td>标签页图标上的状态点</td>
-<td>标签页图标右上角的点</td>
-</tr>
-<tr>
-<td>Codex Plus、OpenCode Agent Plus</td>
-<td>信封，标未读</td>
-<td>铃铛</td>
-</tr>
-</tbody>
-</table>
-<p>旧设置的值会自动复制到对应的新名字下，只做一次，新名字下你自己已经设了值的不会动；几个插件设了同一个设置，就按 Claude Code Plus、Codex Plus、OpenCode Agent Plus 的顺序取第一个找到的值。</p>
-<table>
-<thead>
-<tr>
-<th>旧插件</th>
-<th>旧设置</th>
-<th>新设置</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Agent Plus</td>
-<td><code>agentPlus.*</code>，比如 <code>agentPlus.notifications.enabled</code></td>
-<td>同名的 <code>agentTower.*</code>，比如 <code>agentTower.notifications.enabled</code></td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td><code>claudeCodePlus.show.chime</code>（提示音）</td>
-<td><code>agentTower.chat.chime</code></td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td><code>claudeCodePlus.show.footerMute</code>（页脚静音按钮）</td>
-<td><code>agentTower.chat.chimeButton</code></td>
-</tr>
-<tr>
-<td>Codex Plus</td>
-<td><code>codexPlus.chime</code></td>
-<td><code>agentTower.chat.chime</code></td>
-</tr>
-<tr>
-<td>Codex Plus</td>
-<td><code>codexPlus.chimeButton</code></td>
-<td><code>agentTower.chat.chimeButton</code></td>
-</tr>
-<tr>
-<td>OpenCode Agent Plus</td>
-<td><code>opencodeAgentPlus.*</code></td>
-<td>同名的 <code>agentTower.chat.*</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Agent Tower 系列总览：一个扩展跑四家编码代理</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话（原 Claude Code Plus）</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
-<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话（原 Codex Plus）</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话（原 OpenCode Agent Plus）</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li>后台对话与提醒：关掉标签页，这一轮照跑</li>
-<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-background-and-alerts/">https://xnerv.wang/agent-plus-background-and-alerts/</a></p>
-]]></content>
-      <categories>
-        <category>VS Code 插件</category>
-      </categories>
-      <tags>
-        <tag>Agent Tower</tag>
-        <tag>Agent Plus</tag>
-        <tag>Agent map</tag>
-        <tag>Claude Code</tag>
-        <tag>Codex</tag>
-        <tag>Antigravity</tag>
-        <tag>OpenCode</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>分布式理论及架构的一些整理</title>
     <url>/summary-of-distributed-theory-and-architecture/</url>
     <content><![CDATA[<h2 id="CAP理论及BASE理论"><a class="header-anchor" href="#CAP理论及BASE理论"></a>CAP理论及BASE理论</h2>
@@ -9632,86 +9632,6 @@ RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两�
       </tags>
   </entry>
   <entry>
-    <title>【游戏东西】听了无数遍的番茄花园Windows XP开机音乐，原来出自这个游戏</title>
-    <url>/winxp-boot-bgm/</url>
-    <content><![CDATA[<p><img src="/assets/winxp-boot-bgm/1.jpg" alt=""></p>
-<blockquote>
-<p>你或许没玩过这个游戏，但一定听过它的存档音乐。</p>
-</blockquote>
-<p>游戏音乐：<a href="https://link.zhihu.com/?target=http%3A//alioss.yystv.cn/music/2cacf266f51b76aab557dd211013eb78.mp3">盗版WINDOWS开机音乐</a></p>
-<p>读高中时，一位朋友给我安利了一款游戏。他说，这游戏的安装包你留着，等什么时候有妹子让你给她推荐游戏，你就教她玩这个，准没错。</p>
-<p>这个游戏叫《双星物语》，原名“Zwei!!”——德语数字“贰”的意思，因为游戏有两位主角。</p>
-<p><img src="/assets/winxp-boot-bgm/2.jpg" alt=""></p>
-<p>可惜的是，我至今没有等到妹子找我推荐游戏的机会，倒是自己彻底爱上了这款可爱的日式ARPG。</p>
-<p>《双星物语》是日本Falcom在2001年推出的作品，画风可爱，音乐动听，操作简单，连怪物的造型都是萌系——的确第一印象就很讨妹子喜欢。</p>
-<p>当时的Falcom还是一家以PC为主要阵地的游戏公司，《空之轨迹》尚未发售，最新的“伊苏”还是二代重制，公司正处于不断复刻老游戏的尴尬时期，亟需一个全新的游戏品牌来激活市场。正是这一关键时期，寄托了F社未来希望的《双星物语》出现了。</p>
-<p>有了“伊苏”系列制作经验，Falcom把《双星物语》做成了当时为数不多的ARPG。知乎上有网友评论说，这个游戏可能是很多中国PC玩家玩到的第一款日本人做的ARPG。</p>
-<p>在水彩风的片头动画中，玩家跟随着一只白鸽的视角，俯视着阿尔杰斯大陆的迷人风貌。最终，视野定格在两位主角所居住的小屋，游戏正式开始。</p>
-<p>觉得这段开场的色彩搭配非常眼熟？因为著名动画人新海诚曾参与了《双星物语》美术制作，并且，这也是新海诚在Falcom的最后一部作品——2001年夏天，新海诚离开了供职5年的F社，潜心制作日后让他名声大振的短片《星之声》。</p>
-<p>而游戏的插图和人物设定，是由七濑葵女士完成的。她是一位90年代就小有名气的日本插画师，以绘制活泼可爱的美少女著称，经手了很多高人气的《侍魂》娜可露露同人画作。为维持生计，她也画过不少18禁的成人向作品，比如……感兴趣的读者可以自行寻找。</p>
-<p><img src="/assets/winxp-boot-bgm/3.jpg" alt=""></p>
-<div align="center">由七濑葵绘制的两位主角</div><br/>
-<p>我们的主角是布库尔和皮皮洛，一对没有血缘关系的姐弟。</p>
-<p>年纪稍大的皮皮洛是一位魔法天赋过人的少女，随意散漫，热衷时尚，经常戴着一顶粉色的帽子，被人称作“圣女转世”但本人却对此毫不在意。而布库尔是标准的五好少年，成绩优异，热心勤奋，身后一直有一条狼尾装饰物，梦想是成为传说中的圣骑士。</p>
-<p><img src="/assets/winxp-boot-bgm/4.gif" alt=""></p>
-<p>表面看来平平淡淡的童话故事，却被Falcom编织成了一段令玩家念念不忘的美好回忆。</p>
-<p>和我们的主角一样，游戏中玩家遇到的每位NPC都充满个性。即便毫无目的地在村庄闲逛，也能在与他们的对话中发现惊喜。</p>
-<p>富翁普休凯总是在不遗余力的炫耀自己的财富，在村民们称赞他肯出钱悬赏神像窃贼时，他坦诚的表示“并不是要做好事，只是想让大家知道我多么富有”；</p>
-<p>住在湖边的丘特爷爷对蘑菇有着异于常人的喜爱，除了在自己的屋子里种满蘑菇之外，还会大声呵斥年轻人“决不允许你们说蘑菇的坏话！”；</p>
-<p>酒店女仆切丽帕对布克村的一切无所不知，自称“行走中的宣传车”，总爱拉着你讲“阿尔杰斯七大不可思议”……</p>
-<p><img src="/assets/winxp-boot-bgm/5.jpg" alt=""></p>
-<div align="center">“你那顽强的生命力，就像是生长在卡普洛洞窟中的蘑菇。”——出利萨赫的情诗</div><br/>
-<p>作为一款ARPG，《双星物语》为玩家们提供了一个不太一样的角色养成模式：战斗不会为玩家直接提供任何经验，角色通过“吃东西”来获得成长。食物的来源是怪物掉落，或者宝箱拾取。当物品栏里攒够了10个同样的食物之后，就可以回到村里的旅店换成一个1.5倍经验的高级食物，以便更快升级。</p>
-<p>但作为经验值唯一获取手段的食物除了用来升级之外，还有一个重要功能是“恢复生命”。这些好吃的应该用来留着升级，还是在关键时刻救命，就要取决于玩家的玩法风格了。</p>
-<p><img src="/assets/winxp-boot-bgm/6.jpg" alt=""></p>
-<div align="center">柿子，经验值60，可恢复55HP</div><br/>
-<p>游戏以迷宫探索形式推进剧情。</p>
-<p>序章过后，展现在大家面前就是游戏的整个大地图了。虽然表面上看起来是一个可供随意谈岁的开放世界，但多数场景有机关堵住去路。当击破了迷宫中的Boss，玩家会得到用于开启其他迷宫机关的道具，从而继续探索。</p>
-<p>就像游戏的整体风格一般，迷宫中出现的怪物和敌人也是蠢萌蠢萌的。傻乎乎的大耳兽，跳来跳去的母猴精，还有作为反派头目出现的猫咪魔导士，每一只都可爱得让人不忍下手。</p>
-<p><img src="/assets/winxp-boot-bgm/7.jpg" alt=""></p>
-<div align="center">大耳兽是“初学者掠取食物与道具的优选对象”</div><br/>
-<p>网络上有关《双星物语》的评价，绝大多数玩家都提到了它的背景音乐——融合了民族风、电子系、现代式的出色配乐，成了游戏的另一个鲜明标签。依照Falcom的一贯传统，游戏音乐依旧是由旗下的JDK小组完成。同样也是来自于F社铁律，作曲者并不会单独标明，仅以JDK的名字统一对外。</p>
-<p>目前已知的《双星物语》音乐制作人，其一是2014年不幸离世的石桥渡先生，片头动画的配乐就是他的杰作之一。石桥渡同时也是《空之轨迹SC》主题曲《银之意志 金之翼》的作曲者。</p>
-<p>而另一位，则是与新海诚渊源颇深的作曲家天门（白川笃史），他的故事我们此前曾有专文介绍——和新海诚一样，这部作品也是白川在Falcom参与的最后一个项目。2002年，白川加入minori，继续为《ef》《eden*》等游戏制作音乐。</p>
-<p>在WindowsXP盛行的年代，很多用户在开机时经常会听到一段吉他弹奏的音乐，<strong>就是这篇文章开头插入的那个音频</strong>。这段被广泛用于各种盗版，特别是番茄花园版XP的音频，其实就是《双星物语》的存盘音乐。有不少网友直到现在，还以为这是微软官方的开机音乐。</p>
-<p><img src="/assets/winxp-boot-bgm/8.jpg" alt=""></p>
-<p>至于番茄花园版XP的关机音乐，则出自于PS游戏《幻想传说》获得贵重物品时的音乐，曲名为《Contract》，作曲家是大名鼎鼎的樱庭统，听过开机的朋友肯定也一样熟悉关机音乐。</p>
-<p><a href="https://link.zhihu.com/?target=http%3A//alioss.yystv.cn/music/c2c240c1ce35426e915aaa9333be924b.mp3">盗版Windows XP关机音乐</a></p>
-<p>或许当初参与制作盗版镜像的那位哥们也是一名日式RPG的忠实粉丝。但不管怎么说，番茄花园盗版违法，开发者被判入狱三年半。出狱之后，时过境迁，已经是Win7末期，而正版使用率也比当年的XP高了不少。</p>
-<p>如今的Win10，默认是关闭开机音乐的，因为要实现快速启动。你可以去“声音”设置里把开机音乐打开，但是意义不大，因为这段音频只有短促的一声音效，已经不算音乐了。</p>
-<p><img src="/assets/winxp-boot-bgm/9.jpg" alt=""></p>
-<p>说回游戏。《双星物语》的日本本土的PC版发售半年后，国内的单机游戏发行商——北京新天地互动代理并汉化了《双星物语》，初上市标准版价格69元，豪华典藏版148元。</p>
-<p>其中豪华版包含主题闹钟、手机架、攻略本、设定集和手机手绳等赠品，以现在的物价看来实在是非常厚道。这个版本目前市面上留存不多，完整包含所有附件的二手已经被炒到了千元以上，属于可遇不可求的藏品。</p>
-<p><img src="/assets/winxp-boot-bgm/10.jpg" alt=""></p>
-<div align="center">新天地豪华版的部分赠品，图片来源淘宝</div><br/>
-<p>因环境逐渐恶化，在PC平台耕耘多年的Falcom在2000年后逐渐决定进军家用游戏机，《双星物语》就是他们的一次尝试。2004年，在优化了手柄操作模式之后，《双星物语》PS2版发售，新增了宠物、道具、必杀技种类，并加入了一些隐藏剧情。</p>
-<p>2008年，PSP平台日趋成熟，Falcom又将游戏移植到了PSP，并为16:9的屏幕做出了适配。另外，PSP版替换了七濑葵的人设，改成更为低龄可爱的版本。对于这项改动，玩家反响褒贬不一。</p>
-<p><img src="/assets/winxp-boot-bgm/11.jpg" alt=""></p>
-<div align="center">PSP版人设看起来更加低龄</div><br/>
-<p>初代推出数年后，《双星物语2》于2008年上市。游戏依旧是男女双主角设计，一位是热衷飞机的宝藏猎人拉格纳，一位是傲娇高贵的吸血鬼公主艾尔温。前作的布库尔和皮皮洛作为不可操作的客串角色，在剧情中也有一些戏份。</p>
-<p>二代使用了类似同厂出品《咕噜小天使》的3D画面风格，并加入大量换装要素。不过续作仅有PC版，国内由娱乐通代理，全新的正版仍能够在淘宝搜到，价格不贵。</p>
-<p><img src="/assets/winxp-boot-bgm/12.jpg" alt=""></p>
-<div align="center">3D建模的布库尔和皮皮洛感觉不太一样</div><br/>
-<p>今年11月初，日式游戏发行商XSeed将《双星物语2》搬上了Steam，国区售价90元。而《双星物语》初代也已经出现了商品页面，预计冬季推出。不过遗憾的是，因为Steam游戏多为针对欧美玩家，目前两款作品都仅有英文语音和英日字幕。</p>
-<p>最近几年，Falcom一直忙着给“轨迹”系列持续挖坑，却再也没有了这款充满童趣的《双星物语》系列的相关消息，连Steam版都是外包上市。</p>
-<p>在二代的Steam页面下，很多玩家都在评测中向制作方请愿，希望他们能够重拾这一系列，继续推出新作。就看刚刚重返PC平台的Falcom，会不会因为Steam版的乐观销量而重视玩家们的心愿了。</p>
-<p>看到最后，估计你的问题也来了，听了盗版XP的音乐，那正版XP的开机音乐是啥样呢？我们把它放在了文章的最后，看看你还是否记得这段旋律：</p>
-<p><a href="https://link.zhihu.com/?target=http%3A//alioss.yystv.cn/music/89bf8cda0f805dcd3b334f0dc7d89107.mp3">正版XP的开机音乐</a></p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/winxp-boot-bgm/">https://xnerv.wang/winxp-boot-bgm/</a></p>
-<p class="source-note">转载自：<a href="https://www.yystv.cn/p/2287">听了无数遍的番茄花园Windows XP开机音乐，原来出自这个游戏</a></p>
-]]></content>
-      <categories>
-        <category>游戏东西</category>
-      </categories>
-      <tags>
-        <tag>游戏东西</tag>
-        <tag>Windows XP</tag>
-        <tag>番茄花园</tag>
-        <tag>音乐</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>还是没能跑起FF8。。。</title>
     <url>/blog-20160221/</url>
     <content><![CDATA[<p>各种模拟器一轮下来之后，最终还是以失败告终。后来我也曾在几度在模糊的记忆中仔细追寻，却仍不确定，在03年的那个夏天，看见的究竟是FF8，还是FF10的CG？人们都幻想将来会有那么一条界限，只要跨过那条界限，就可以和过去一切的痛苦诀别，就可以拥抱那不会再有后悔只有幸福充斥的新世界。而生活从来都不会以美满冠名，在灿烂的瞬间过后残留的应是戛然而止的结束，彷如一颗水晶球落地后绽放的满地璀璨。</p>
@@ -10840,6 +10760,86 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
         <tag>原创</tag>
         <tag>美国生活</tag>
         <tag>银行</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>【游戏东西】听了无数遍的番茄花园Windows XP开机音乐，原来出自这个游戏</title>
+    <url>/winxp-boot-bgm/</url>
+    <content><![CDATA[<p><img src="/assets/winxp-boot-bgm/1.jpg" alt=""></p>
+<blockquote>
+<p>你或许没玩过这个游戏，但一定听过它的存档音乐。</p>
+</blockquote>
+<p>游戏音乐：<a href="https://link.zhihu.com/?target=http%3A//alioss.yystv.cn/music/2cacf266f51b76aab557dd211013eb78.mp3">盗版WINDOWS开机音乐</a></p>
+<p>读高中时，一位朋友给我安利了一款游戏。他说，这游戏的安装包你留着，等什么时候有妹子让你给她推荐游戏，你就教她玩这个，准没错。</p>
+<p>这个游戏叫《双星物语》，原名“Zwei!!”——德语数字“贰”的意思，因为游戏有两位主角。</p>
+<p><img src="/assets/winxp-boot-bgm/2.jpg" alt=""></p>
+<p>可惜的是，我至今没有等到妹子找我推荐游戏的机会，倒是自己彻底爱上了这款可爱的日式ARPG。</p>
+<p>《双星物语》是日本Falcom在2001年推出的作品，画风可爱，音乐动听，操作简单，连怪物的造型都是萌系——的确第一印象就很讨妹子喜欢。</p>
+<p>当时的Falcom还是一家以PC为主要阵地的游戏公司，《空之轨迹》尚未发售，最新的“伊苏”还是二代重制，公司正处于不断复刻老游戏的尴尬时期，亟需一个全新的游戏品牌来激活市场。正是这一关键时期，寄托了F社未来希望的《双星物语》出现了。</p>
+<p>有了“伊苏”系列制作经验，Falcom把《双星物语》做成了当时为数不多的ARPG。知乎上有网友评论说，这个游戏可能是很多中国PC玩家玩到的第一款日本人做的ARPG。</p>
+<p>在水彩风的片头动画中，玩家跟随着一只白鸽的视角，俯视着阿尔杰斯大陆的迷人风貌。最终，视野定格在两位主角所居住的小屋，游戏正式开始。</p>
+<p>觉得这段开场的色彩搭配非常眼熟？因为著名动画人新海诚曾参与了《双星物语》美术制作，并且，这也是新海诚在Falcom的最后一部作品——2001年夏天，新海诚离开了供职5年的F社，潜心制作日后让他名声大振的短片《星之声》。</p>
+<p>而游戏的插图和人物设定，是由七濑葵女士完成的。她是一位90年代就小有名气的日本插画师，以绘制活泼可爱的美少女著称，经手了很多高人气的《侍魂》娜可露露同人画作。为维持生计，她也画过不少18禁的成人向作品，比如……感兴趣的读者可以自行寻找。</p>
+<p><img src="/assets/winxp-boot-bgm/3.jpg" alt=""></p>
+<div align="center">由七濑葵绘制的两位主角</div><br/>
+<p>我们的主角是布库尔和皮皮洛，一对没有血缘关系的姐弟。</p>
+<p>年纪稍大的皮皮洛是一位魔法天赋过人的少女，随意散漫，热衷时尚，经常戴着一顶粉色的帽子，被人称作“圣女转世”但本人却对此毫不在意。而布库尔是标准的五好少年，成绩优异，热心勤奋，身后一直有一条狼尾装饰物，梦想是成为传说中的圣骑士。</p>
+<p><img src="/assets/winxp-boot-bgm/4.gif" alt=""></p>
+<p>表面看来平平淡淡的童话故事，却被Falcom编织成了一段令玩家念念不忘的美好回忆。</p>
+<p>和我们的主角一样，游戏中玩家遇到的每位NPC都充满个性。即便毫无目的地在村庄闲逛，也能在与他们的对话中发现惊喜。</p>
+<p>富翁普休凯总是在不遗余力的炫耀自己的财富，在村民们称赞他肯出钱悬赏神像窃贼时，他坦诚的表示“并不是要做好事，只是想让大家知道我多么富有”；</p>
+<p>住在湖边的丘特爷爷对蘑菇有着异于常人的喜爱，除了在自己的屋子里种满蘑菇之外，还会大声呵斥年轻人“决不允许你们说蘑菇的坏话！”；</p>
+<p>酒店女仆切丽帕对布克村的一切无所不知，自称“行走中的宣传车”，总爱拉着你讲“阿尔杰斯七大不可思议”……</p>
+<p><img src="/assets/winxp-boot-bgm/5.jpg" alt=""></p>
+<div align="center">“你那顽强的生命力，就像是生长在卡普洛洞窟中的蘑菇。”——出利萨赫的情诗</div><br/>
+<p>作为一款ARPG，《双星物语》为玩家们提供了一个不太一样的角色养成模式：战斗不会为玩家直接提供任何经验，角色通过“吃东西”来获得成长。食物的来源是怪物掉落，或者宝箱拾取。当物品栏里攒够了10个同样的食物之后，就可以回到村里的旅店换成一个1.5倍经验的高级食物，以便更快升级。</p>
+<p>但作为经验值唯一获取手段的食物除了用来升级之外，还有一个重要功能是“恢复生命”。这些好吃的应该用来留着升级，还是在关键时刻救命，就要取决于玩家的玩法风格了。</p>
+<p><img src="/assets/winxp-boot-bgm/6.jpg" alt=""></p>
+<div align="center">柿子，经验值60，可恢复55HP</div><br/>
+<p>游戏以迷宫探索形式推进剧情。</p>
+<p>序章过后，展现在大家面前就是游戏的整个大地图了。虽然表面上看起来是一个可供随意谈岁的开放世界，但多数场景有机关堵住去路。当击破了迷宫中的Boss，玩家会得到用于开启其他迷宫机关的道具，从而继续探索。</p>
+<p>就像游戏的整体风格一般，迷宫中出现的怪物和敌人也是蠢萌蠢萌的。傻乎乎的大耳兽，跳来跳去的母猴精，还有作为反派头目出现的猫咪魔导士，每一只都可爱得让人不忍下手。</p>
+<p><img src="/assets/winxp-boot-bgm/7.jpg" alt=""></p>
+<div align="center">大耳兽是“初学者掠取食物与道具的优选对象”</div><br/>
+<p>网络上有关《双星物语》的评价，绝大多数玩家都提到了它的背景音乐——融合了民族风、电子系、现代式的出色配乐，成了游戏的另一个鲜明标签。依照Falcom的一贯传统，游戏音乐依旧是由旗下的JDK小组完成。同样也是来自于F社铁律，作曲者并不会单独标明，仅以JDK的名字统一对外。</p>
+<p>目前已知的《双星物语》音乐制作人，其一是2014年不幸离世的石桥渡先生，片头动画的配乐就是他的杰作之一。石桥渡同时也是《空之轨迹SC》主题曲《银之意志 金之翼》的作曲者。</p>
+<p>而另一位，则是与新海诚渊源颇深的作曲家天门（白川笃史），他的故事我们此前曾有专文介绍——和新海诚一样，这部作品也是白川在Falcom参与的最后一个项目。2002年，白川加入minori，继续为《ef》《eden*》等游戏制作音乐。</p>
+<p>在WindowsXP盛行的年代，很多用户在开机时经常会听到一段吉他弹奏的音乐，<strong>就是这篇文章开头插入的那个音频</strong>。这段被广泛用于各种盗版，特别是番茄花园版XP的音频，其实就是《双星物语》的存盘音乐。有不少网友直到现在，还以为这是微软官方的开机音乐。</p>
+<p><img src="/assets/winxp-boot-bgm/8.jpg" alt=""></p>
+<p>至于番茄花园版XP的关机音乐，则出自于PS游戏《幻想传说》获得贵重物品时的音乐，曲名为《Contract》，作曲家是大名鼎鼎的樱庭统，听过开机的朋友肯定也一样熟悉关机音乐。</p>
+<p><a href="https://link.zhihu.com/?target=http%3A//alioss.yystv.cn/music/c2c240c1ce35426e915aaa9333be924b.mp3">盗版Windows XP关机音乐</a></p>
+<p>或许当初参与制作盗版镜像的那位哥们也是一名日式RPG的忠实粉丝。但不管怎么说，番茄花园盗版违法，开发者被判入狱三年半。出狱之后，时过境迁，已经是Win7末期，而正版使用率也比当年的XP高了不少。</p>
+<p>如今的Win10，默认是关闭开机音乐的，因为要实现快速启动。你可以去“声音”设置里把开机音乐打开，但是意义不大，因为这段音频只有短促的一声音效，已经不算音乐了。</p>
+<p><img src="/assets/winxp-boot-bgm/9.jpg" alt=""></p>
+<p>说回游戏。《双星物语》的日本本土的PC版发售半年后，国内的单机游戏发行商——北京新天地互动代理并汉化了《双星物语》，初上市标准版价格69元，豪华典藏版148元。</p>
+<p>其中豪华版包含主题闹钟、手机架、攻略本、设定集和手机手绳等赠品，以现在的物价看来实在是非常厚道。这个版本目前市面上留存不多，完整包含所有附件的二手已经被炒到了千元以上，属于可遇不可求的藏品。</p>
+<p><img src="/assets/winxp-boot-bgm/10.jpg" alt=""></p>
+<div align="center">新天地豪华版的部分赠品，图片来源淘宝</div><br/>
+<p>因环境逐渐恶化，在PC平台耕耘多年的Falcom在2000年后逐渐决定进军家用游戏机，《双星物语》就是他们的一次尝试。2004年，在优化了手柄操作模式之后，《双星物语》PS2版发售，新增了宠物、道具、必杀技种类，并加入了一些隐藏剧情。</p>
+<p>2008年，PSP平台日趋成熟，Falcom又将游戏移植到了PSP，并为16:9的屏幕做出了适配。另外，PSP版替换了七濑葵的人设，改成更为低龄可爱的版本。对于这项改动，玩家反响褒贬不一。</p>
+<p><img src="/assets/winxp-boot-bgm/11.jpg" alt=""></p>
+<div align="center">PSP版人设看起来更加低龄</div><br/>
+<p>初代推出数年后，《双星物语2》于2008年上市。游戏依旧是男女双主角设计，一位是热衷飞机的宝藏猎人拉格纳，一位是傲娇高贵的吸血鬼公主艾尔温。前作的布库尔和皮皮洛作为不可操作的客串角色，在剧情中也有一些戏份。</p>
+<p>二代使用了类似同厂出品《咕噜小天使》的3D画面风格，并加入大量换装要素。不过续作仅有PC版，国内由娱乐通代理，全新的正版仍能够在淘宝搜到，价格不贵。</p>
+<p><img src="/assets/winxp-boot-bgm/12.jpg" alt=""></p>
+<div align="center">3D建模的布库尔和皮皮洛感觉不太一样</div><br/>
+<p>今年11月初，日式游戏发行商XSeed将《双星物语2》搬上了Steam，国区售价90元。而《双星物语》初代也已经出现了商品页面，预计冬季推出。不过遗憾的是，因为Steam游戏多为针对欧美玩家，目前两款作品都仅有英文语音和英日字幕。</p>
+<p>最近几年，Falcom一直忙着给“轨迹”系列持续挖坑，却再也没有了这款充满童趣的《双星物语》系列的相关消息，连Steam版都是外包上市。</p>
+<p>在二代的Steam页面下，很多玩家都在评测中向制作方请愿，希望他们能够重拾这一系列，继续推出新作。就看刚刚重返PC平台的Falcom，会不会因为Steam版的乐观销量而重视玩家们的心愿了。</p>
+<p>看到最后，估计你的问题也来了，听了盗版XP的音乐，那正版XP的开机音乐是啥样呢？我们把它放在了文章的最后，看看你还是否记得这段旋律：</p>
+<p><a href="https://link.zhihu.com/?target=http%3A//alioss.yystv.cn/music/89bf8cda0f805dcd3b334f0dc7d89107.mp3">正版XP的开机音乐</a></p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/winxp-boot-bgm/">https://xnerv.wang/winxp-boot-bgm/</a></p>
+<p class="source-note">转载自：<a href="https://www.yystv.cn/p/2287">听了无数遍的番茄花园Windows XP开机音乐，原来出自这个游戏</a></p>
+]]></content>
+      <categories>
+        <category>游戏东西</category>
+      </categories>
+      <tags>
+        <tag>游戏东西</tag>
+        <tag>Windows XP</tag>
+        <tag>番茄花园</tag>
+        <tag>音乐</tag>
       </tags>
   </entry>
 </search>
