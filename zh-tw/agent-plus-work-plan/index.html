@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>【Agent Tower 系列 ⑩】工作計劃：每件事一行帶狀態，各對話的問題在一處回答 | XNERV JOURNAL</title>
-<meta name="description" content="Agent Tower 2.0.0 的 Work plan：agent 把接下的每件事記成帶狀態的一行，壓縮也不丟；計劃欄、Work plan 檢視和 Answer 檢視讓你看進度、集中回答各對話的問題。">
+<meta name="description" content="對話接下的事一多就散在聊天記錄裡，壓縮後只剩摘要。這篇講 Agent Tower 的工作計劃怎麼記事、改狀態、提問，以及要花多少 token。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -41,7 +41,7 @@
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
 <meta property="og:title" content="【Agent Tower 系列 ⑩】工作計劃：每件事一行帶狀態，各對話的問題在一處回答">
-<meta property="og:description" content="Agent Tower 2.0.0 的 Work plan：agent 把接下的每件事記成帶狀態的一行，壓縮也不丟；計劃欄、Work plan 檢視和 Answer 檢視讓你看進度、集中回答各對話的問題。">
+<meta property="og:description" content="對話接下的事一多就散在聊天記錄裡，壓縮後只剩摘要。這篇講 Agent Tower 的工作計劃怎麼記事、改狀態、提問，以及要花多少 token。">
 <meta property="og:url" content="https://xnerv.wang/zh-tw/agent-plus-work-plan/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_TW">
@@ -101,7 +101,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 10 / 共 10</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 182</p>
   <h1 class="post-title">【Agent Tower 系列 ⑩】工作計劃：每件事一行帶狀態，各對話的問題在一處回答</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:10:00-08:00">2026 年 12 月 21 日 10:10:00</time><span>約 19 分鐘</span><span>4,859 字</span><span>659 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:10:00-08:00">2026 年 12 月 21 日 10:10:00</time><span>約 8 分鐘</span><span>2,250 字</span><span>104 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
@@ -115,520 +115,68 @@
   </div>
   <details class="toc-fold">
     <summary>目錄</summary>
-    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E4%BB%8E%E5%93%AA%E6%9D%A5"><span class="toc-text">計劃從哪來</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%84%E5%AE%B6%E9%9C%80%E8%A6%81%E4%BB%80%E4%B9%88"><span class="toc-text">各家需要什麼</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E7%A7%8D%E7%8A%B6%E6%80%81%EF%BC%8C%E8%B0%81%E6%9D%A5%E6%94%B9"><span class="toc-text">七種狀態，誰來改</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Work-plan-%E8%A7%86%E5%9B%BE"><span class="toc-text">Work plan 檢視</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9C%8B%E8%AE%A1%E5%88%92"><span class="toc-text">看計劃</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%93%E5%BC%80%E3%80%81%E4%BF%AE%E6%94%B9%E5%92%8C%E4%BF%AE%E5%A4%8D%E8%AE%A1%E5%88%92%E6%96%87%E4%BB%B6"><span class="toc-text">開啟、修改和修復計劃檔案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E6%8E%89%E7%9A%84%E8%A1%8C%E5%8E%BB%E5%93%AA%E4%BA%86"><span class="toc-text">關掉的行去哪了</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%86%E5%9B%BE%E9%A1%B6%E4%B8%8A%E7%9A%84%E8%AD%A6%E5%91%8A"><span class="toc-text">檢視頂上的警告</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8C%87%E7%9D%80%E6%9F%90%E4%B8%80%E8%A1%8C%E8%AF%B4%E8%AF%9D"><span class="toc-text">指著某一行說話</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%89%E4%BD%A0%E7%9A%84%E8%A1%8C%E8%A6%81%E5%86%99%E6%88%90%E4%B8%80%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="toc-text">等你的行要寫成一個問題</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E6%A0%8F"><span class="toc-text">計劃欄</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conversations-%E9%9D%A2%E6%9D%BF%E5%92%8C-Answer-%E8%A7%86%E5%9B%BE"><span class="toc-text">Conversations 面板和 Answer 檢視</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%BE%E5%88%B0%E7%AD%89%E4%BD%A0%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-text">找到等你的問題</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%99%E7%AD%94%E6%A1%88"><span class="toc-text">寫答案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B2%A1%E9%80%81%E5%88%B0%EF%BC%8C%E6%88%96%E8%80%85%E9%97%AE%E9%A2%98%E5%B7%B2%E7%BB%8F%E5%8F%98%E4%BA%86"><span class="toc-text">沒送到，或者問題已經變了</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E7%9A%84%E7%AE%80%E6%8A%A5"><span class="toc-text">對話的簡報</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E7%AE%A1%E6%9B%BF%E4%BD%A0%E9%A2%84%E5%A1%AB%E7%AD%94%E6%A1%88"><span class="toc-text">主管替你預填答案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E5%85%B3%E5%92%8C%E4%BB%A3%E4%BB%B7"><span class="toc-text">開關和代價</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%84-token-%E6%A8%A1%E5%BC%8F%E4%B8%8B%E5%BC%80%E4%B8%8D%E5%BC%80"><span class="toc-text">各 token 模式下開不開</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%80%E4%B8%8A%E4%B8%8B%E6%96%87%E9%87%8C%E5%8A%A0%E5%A4%9A%E5%B0%91%E5%AD%97"><span class="toc-text">往上下文里加多少字</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE"><span class="toc-text">設定</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E6%97%A7%E7%9A%84-Plus-%E6%8F%92%E4%BB%B6%E6%8D%A2%E8%BF%87%E6%9D%A5"><span class="toc-text">從舊的 Plus 外掛換過來</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A7%E6%8F%92%E4%BB%B6%E7%95%99%E4%B8%8B%E7%9A%84%E8%AE%A1%E5%88%92%E6%8F%92%E4%BB%B6"><span class="toc-text">舊外掛留下的計劃外掛</span></a></li></ol></li></ol></nav>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E6%80%8E%E4%B9%88%E8%B7%9F%E7%9D%80%E5%AF%B9%E8%AF%9D%E8%B5%B0"><span class="toc-text">計劃怎麼跟著對話走</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E7%94%B1%E8%B0%81%E6%9D%A5%E6%94%B9"><span class="toc-text">狀態由誰來改</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%89%E4%BD%A0%E7%9A%84%E4%BA%8B%E8%A6%81%E5%86%99%E6%88%90%E4%B8%80%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="toc-text">等你的事要寫成一個問題</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E4%BE%A7%E6%A0%8F%E5%92%8C%E8%BE%93%E5%85%A5%E6%A1%86%E4%B8%8A%E6%96%B9%E7%9C%8B%E8%AE%A1%E5%88%92"><span class="toc-text">在側欄和輸入框上方看計劃</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E5%BA%95%E9%83%A8%E9%9D%A2%E6%9D%BF%E9%9B%86%E4%B8%AD%E5%9B%9E%E7%AD%94"><span class="toc-text">在底部面板集中回答</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E7%AE%A1%E6%8B%9F%E7%9A%84%E7%AD%94%E6%A1%88"><span class="toc-text">主管擬的答案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E6%8A%A5"><span class="toc-text">簡報</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E4%BB%B7%E5%92%8C%E5%89%8D%E6%8F%90"><span class="toc-text">代價和前提</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 是一個 VS Code 擴充套件（本文講 2.0.0 版），它讓每個對話都可以有一份 Work plan（工作計劃）：agent 接下的每件事佔一行，每行標著狀態。裝上它，長對話中途冒出要先定的問題時，答完仍能看到主線；同一個工作區裡幾個對話的計劃都有等你回答的問題時，也能在一處看到各自在等什麼。</p>
-<p>Claude Code、Codex、Antigravity、OpenCode 的對話都支援。agent 有活要記時才開計劃；計劃存在對話之外，較早的回合被縮成一段摘要時也不丟，每一輪開頭工作計劃外掛（Agent Tower 給 agent 裝上的外掛）提醒 agent 還有哪些行沒做完（見「計劃從哪來」）。計劃畫在三個地方：</p>
-<ul>
-<li>Agent Tower 對話頁（編輯器標籤頁，或側欄的 Agent Tower Chat 檢視）輸入框正上方的計劃欄</li>
-<li>側欄的 Work plan 檢視（跟著你最後切到前面的那個 Agent Tower 對話頁）</li>
-<li>底部面板的 Conversations 標籤：和側欄裡列出所有對話的<a href="/zh-tw/agent-plus-session-list/">會話列表</a>不是一個東西，這個標籤裡跟工作計劃有關的是兩個檢視。Conversations 檢視列出各對話在等你回答的問題，Answer 檢視（回答檢視）是你填寫回復的地方</li>
-</ul>
-<p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="Work plan 檢視：一份三層巢狀的計劃，前面有黃色問號的幾行在等你回答"></p>
-<h2 id="计划从哪来"><a class="header-anchor" href="#计划从哪来"></a>計劃從哪來</h2>
-<p>agent 拿到的說明是：有活要記時才開計劃，一問一答的對話不用。對話已經聊了一陣還沒有計劃時，agent 會收到開計劃的提議。條件是你發的訊息數和一輪裡的工具呼叫數都要達到門檻，每個對話只提議一次。兩個門檻的設定名和預設值在「開關和代價」的設定表裡。</p>
-<p>計劃是對話之外的一個檔案，一輪接一輪保留下來。對話被壓縮（較早的回合換成一段摘要）時，計劃也不丟。計劃裡還有沒做完、也沒放棄的行時，外掛在每一輪開頭提醒 agent：這些行有變化時列出全部沒關的行和編號，沒變化時只給一行檔案位置。</p>
-<p>在 Claude Code、Codex、Antigravity 的對話裡，上下文快到壓縮線時，外掛還要 agent 把每個 doing 行（正在做的行）寫到別人能接手的程度：確切的下一步、不要做什麼、你說過而別處沒記下的話。</p>
-<h3 id="各家需要什么"><a class="header-anchor" href="#各家需要什么"></a>各家需要什麼</h3>
-<p>四家都要 Python 3.7 或更高，找不到時怎麼辦見 Work plan 檢視一節。</p>
-<p>OpenCode 要 OpenCode 2，而且只拿到每輪跟著計劃來的簡短說明，沒有維護計劃的 skill，也沒有壓縮前的交接。</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Claude Code</th>
-<th>Codex</th>
-<th>Antigravity</th>
-<th>OpenCode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>額外要求</td>
-<td>無</td>
-<td>無</td>
-<td>無</td>
-<td>OpenCode 2</td>
-</tr>
-<tr>
-<td>講怎麼維護計劃的 skill</td>
-<td>有</td>
-<td>有</td>
-<td>有</td>
-<td>沒有</td>
-</tr>
-<tr>
-<td>壓縮前交接 doing 行</td>
-<td>有</td>
-<td>有</td>
-<td>有</td>
-<td>沒有</td>
-</tr>
-</tbody>
-</table>
-<p>計劃開不開，要看狀態列上的 token 模式入口，它管的是 Agent Tower 往 agent 上下文里加哪些東西，各模式見「開關和代價」。</p>
-<h2 id="七种状态，谁来改"><a class="header-anchor" href="#七种状态，谁来改"></a>七種狀態，誰來改</h2>
-<p>一行有七種狀態，每種有自己的圖示，改成這個狀態的人也不同：</p>
-<table>
-<thead>
-<tr>
-<th>狀態</th>
-<th>圖示</th>
-<th>意思</th>
-<th>誰把行改成這個狀態</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>discussing</td>
-<td>黃色對話氣泡</td>
-<td>在商量，還沒說定</td>
-<td>agent 把它提議的事、以及你提出的新事放進來（你讓它馬上做的除外）</td>
-</tr>
-<tr>
-<td>to do</td>
-<td>紫色圓圈</td>
-<td>說定了，還沒開始</td>
-<td>你說了才改</td>
-</tr>
-<tr>
-<td>doing</td>
-<td>藍色三角</td>
-<td>正在做</td>
-<td>agent 開始做時自己改；你讓它馬上做的事直接進這裡</td>
-</tr>
-<tr>
-<td>waiting</td>
-<td>灰色時鐘</td>
-<td>卡住了，在等別人或別的事（等誰見「等你的行要寫成一個問題」）</td>
-<td>agent 照實際情況改</td>
-</tr>
-<tr>
-<td>parked</td>
-<td>淡灰色暫停符號</td>
-<td>先放著，備註裡寫原因</td>
-<td>你說了才改</td>
-</tr>
-<tr>
-<td>done</td>
-<td>綠色對勾</td>
-<td>做完了</td>
-<td>agent 做完，或你說做完了時改</td>
-</tr>
-<tr>
-<td>dropped</td>
-<td>淡灰色斜槓圓圈</td>
-<td>決定不做，描述裡寫原因</td>
-<td>你說了才改</td>
-</tr>
-</tbody>
-</table>
-<p>done 和 dropped 算關了，其餘的（包括 parked）都算沒關。在等你回答的 waiting 行，時鐘換成黃色問號。</p>
-<p>你同意一件事之後，agent 照進度自己把它改成 doing、waiting 或 done。你讓它去查個問題時，查的過程中那行是 doing，答完改成 done；查的時候發現值得做的新事，放進 discussing。</p>
-<p>一輪結束時如果還有行停在 doing，agent 要把它改成 done 或 waiting，或者留在 doing，並在備註裡寫明還有什麼在跑。</p>
-<ul>
-<li>A 要等 B 先做完時，把 B 作為子行加在 A 下面。</li>
-<li>agent 的指示裡寫了不刪行，agent 改行用的命令也沒有刪除選項：做完的留成 done，不做的改成 dropped 並寫原因。</li>
-</ul>
-<p>改狀態用的是工作計劃外掛的改行命令 <code>plan-row.py</code>，它會記下改的時間。在 Codex、Antigravity、OpenCode 裡，agent 用外掛的計劃工具，跑的是同一個命令。</p>
-<p>一行的描述超過 12 行或 900 個字元時，命令會拒絕，檔案保持原樣。</p>
-<h2 id="Work-plan-视图"><a class="header-anchor" href="#Work-plan-视图"></a>Work plan 檢視</h2>
-<p>點活動欄的 Agent Tower 圖示開啟 Work plan 檢視。它顯示你最後切到前面的那個 Agent Tower 對話頁的計劃，標籤頁和側欄的 Agent Tower Chat 檢視都算。檢視標題旁邊寫著這個對話是哪家 agent。切到普通檔案或別的不是對話頁的標籤頁，視圖裡還是同一份計劃。</p>
-<p>Agent Tower 圖示上的數字，是你正在看的這份計劃裡 to do 和 discussing 的行數。</p>
-<h3 id="看计划"><a class="header-anchor" href="#看计划"></a>看計劃</h3>
-<p>每行有編號和標題，圖示的形狀和顏色是它的狀態。頂層行編號 <code>1</code>、<code>2</code>，第 2 行下的第一個子行是 <code>2.1</code>。</p>
-<p>每一層裡沒關的行在前，關了的在後，各自最新加的在最上面。整枝都關了的預設折起來。doing 和 waiting 的行上有 <code>for 10m</code> 這樣的標記，說明它在這個狀態裡待了多久；<code>12/11 09:30 → 11:05</code> 這種寫法則是每行建立和關閉的時間。</p>
-<p>把滑鼠停在一行上，會浮出它的狀態，還有備註、等待的物件、問題和描述。點一下會彈出對話方塊，內容一樣，另外寫著它的上級行，以及它下面直接掛著幾行。</p>
-<p><img src="/assets/agent-plus-work-plan/row-dialog.png" alt="一行 parked 的詳情：狀態、為什麼先放著、從什麼時候起"></p>
-<p>在等你回答的 waiting 行（黃色問號）例外：點它不彈對話方塊，而是在 Answer 視圖裡開啟它的問題。</p>
-<h3 id="打开、修改和修复计划文件"><a class="header-anchor" href="#打开、修改和修复计划文件"></a>開啟、修改和修復計劃檔案</h3>
-<p>檢視標題欄有 Agent Tower: Open the Work Plan File，用它開啟計劃的 JSON 檔案。agent 寫錯了可以直接手改。檔案一變檢視就跟著更新，沒變也會每 30 秒自己重新整理一次。改行命令每次改之前都會先讀一遍檔案，你已經儲存的修改不會丟。</p>
-<p>檔案不是合法的 JSON 時，檢視顯示 <code>This work plan could not be read</code>，改行命令也不接受修改，直到你把檔案修好。</p>
-<h3 id="关掉的行去哪了"><a class="header-anchor" href="#关掉的行去哪了"></a>關掉的行去哪了</h3>
-<p>一行連同它下面的所有行關了一天以上，就會被挪進計劃檔案旁邊 <code>closed</code> 資料夾裡的同名檔案，原位置留一個佔位，編號不變。檢視兩份都讀，挪走的行照樣顯示在原位。</p>
-<h3 id="视图顶上的警告"><a class="header-anchor" href="#视图顶上的警告"></a>檢視頂上的警告</h3>
-<p>計劃出問題時，檢視頂上會有一行帶橙色警告圖示的提示，點它去處理。例如：</p>
-<ul>
-<li><code>Work plans need Python 3</code>：Windows 上點它從 <a href="http://python.org">python.org</a> 下載 Python；別的系統裝好 Python 3.7 或更高版本後再點它重試。Antigravity 缺 Python 時不顯示這一行，這時它的計劃外掛沒有 hooks、MCP 服務和 skill，模型看不到計劃，也沒有改計劃的工具。</li>
-<li><code>Work plans need OpenCode 2</code>：點它開啟設定 <code>agentTower.chat.opencode.path</code>，在那裡選 OpenCode 程式。</li>
-<li><code>Another work plan plugin is loaded in Codex</code>：Codex 裡同時載入了另一份工作計劃外掛，比如舊外掛留下的那份（文末有說明）。兩份都載入時，每個 Codex 對話會有兩份計劃。停掉其中一份外掛就行；要停 Agent Tower 這一份，用命令 Agent Tower: Stop Loading the Work Plan Plugin in Codex。</li>
-</ul>
-<h2 id="指着某一行说话"><a class="header-anchor" href="#指着某一行说话"></a>指著某一行說話</h2>
-<p>在對話裡按編號說就行，比如 <code>close 3</code>、<code>put 2.1 back to todo</code>。一條訊息裡要回好幾行時，每行寫一個答案：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">2.1: not now</span><br><span class="line">3: go ahead</span><br></pre></td></tr></table></figure>
-<p>照行上顯示的數字說；關掉的行也算在內，所以第五個沒關的行可能是第 44 行，因為數字就是這一行在計劃檔案裡的位置，關掉以後也不會變。</p>
-<p>Work plan 檢視每行末尾有一支筆。點它，Agent Tower 會把這個對話的頁面切到前面（需要時先在標籤頁裡開啟），在輸入框裡你已經打的字後面加上 <code>About row &lt;N&gt; (&lt;标题&gt;): </code>，游標放在末尾，不會自己發出去。</p>
-<p><img src="/assets/agent-plus-work-plan/pen-row.png" alt="Work plan 視圖裡一行末尾的筆，滑鼠停在行上時顯示這一行的詳情"></p>
-<p><img src="/assets/agent-plus-work-plan/pen-input.png" alt="點筆之後，對話的輸入框裡填上了這一行的編號和標題"></p>
-<p>比如第 11.1 行會加上 <code>About row 11.1 (Pick colour or a marker character): </code>。標題超過 80 個字元會被截斷。</p>
-<p>VS Code 的顯示語言是簡體中文時，加上去的是中文，像 <code>关于第 2.1 行（Rewrite the parser）：</code>。</p>
-<p>Claude Code、Codex、Antigravity、OpenCode 四家的 Agent Tower 對話頁上都有這支筆，但工作區得是受信任的，對話也得已經開始，筆才會出現。</p>
-<h2 id="等你的行要写成一个问题"><a class="header-anchor" href="#等你的行要写成一个问题"></a>等你的行要寫成一個問題</h2>
-<p>agent 把一行改成 waiting 時，必須說明在等誰：你、一次構建或 CI、某個人（比如審閱人）、另一個對話，或者別的什麼。「在等誰」是 waiting 行和 discussing 行才有的欄位，後者只能填「你」，用在 agent 往下做之前要你拍板的地方。</p>
-<p>等的是你時，這一行必須帶一個問題：最多 200 個字元，最多一個問號（<code>?</code> 或全形 <code>？</code>）。還有別的問題，各自拆成這一行下面的子行。</p>
-<table>
-<thead>
-<tr>
-<th>這一行</th>
-<th>要寫什麼</th>
-<th>在 Conversations 視圖裡</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>waiting，等你</td>
-<td>等誰寫「你」，再加一個問題</td>
-<td>作為一個等你回答的問題列出來</td>
-</tr>
-<tr>
-<td>discussing，等你拍板</td>
-<td>等誰寫「你」，再加一個問題</td>
-<td>同樣作為問題列出來</td>
-</tr>
-<tr>
-<td>waiting，等構建、別人、另一個對話或別的</td>
-<td>只寫等誰</td>
-<td>不作為問題列出</td>
-</tr>
-<tr>
-<td>只在備註裡寫「等你確認」</td>
-<td>「在等誰」和「問題」都沒填</td>
-<td>不會出現</td>
-</tr>
-</tbody>
-</table>
-<p>這些規則不靠 agent 自覺，寫得不合規的改動，改行的命令會直接拒絕，計劃檔案保持原樣。</p>
-<p>Conversations 檢視列出等你的事，只認「在等誰」和「問題」，備註裡的話它不看，所以這兩項得單獨成欄位。</p>
-<p>waiting 行也可以指向另一個對話，或同一份計劃裡的另一行。Work plan 視圖裡，這一 waiting 行的標題後面會顯示 <code>waiting for &quot;&lt;对话标题&gt;&quot;</code> 或 <code>waiting for row 3 &quot;&lt;第 3 行的标题&gt;&quot;</code>；第 3 行關了以後，後面跟上 <code>(done)</code> 或 <code>(dropped)</code>。懸停裡有連結，點一下就過去。</p>
-<h2 id="计划栏"><a class="header-anchor" href="#计划栏"></a>計劃欄</h2>
-<p>Claude Code、Codex、Antigravity、OpenCode 四家的 Agent Tower 對話頁上，只要這個對話有計劃，輸入框正上方就有一條計劃欄。寫訊息時抬眼就能看到各狀態還剩幾行、有幾個問題等你決定。</p>
-<p>下表按欄上從左到右的順序，一行一段。主管標籤那兩行和 Supervisor（主管）有關，它照看其他對話，見<a href="/zh-tw/agent-plus-supervisor/">主管</a>。</p>
-<table>
-<thead>
-<tr>
-<th>這一段</th>
-<th>數的是什麼</th>
-<th>滑鼠停上去</th>
-<th>點它</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>列表圖示和 <code>Plan</code></td>
-<td>不計數</td>
-<td>沒關的行，有 doing 行時先列當前那一行（最深一層 doing 行裡排在最前的）</td>
-<td>在 Work plan 視圖裡顯示這份計劃</td>
-</tr>
-<tr>
-<td>doing 氣泡</td>
-<td>正在做的行</td>
-<td>這些行</td>
-<td>在 Work plan 視圖裡顯示這份計劃</td>
-</tr>
-<tr>
-<td>一個從方框裡伸出箭頭的氣泡</td>
-<td>交給別的對話、在等它的行</td>
-<td>這些行和各自在等的對話</td>
-<td>在 Work plan 視圖裡顯示這份計劃</td>
-</tr>
-<tr>
-<td>waiting、discussing、to do 氣泡（依次排）</td>
-<td>那個狀態的行，在等你回答的不算在這裡，交給別的對話的也不算進 waiting</td>
-<td>那個狀態的行</td>
-<td>在 Work plan 視圖裡顯示這份計劃</td>
-</tr>
-<tr>
-<td>實心黃色的 <code>N to decide</code></td>
-<td>在等你回答的行</td>
-<td>每個問題和它的行號</td>
-<td>在 Answer 視圖裡開啟計劃裡第一個問題</td>
-</tr>
-<tr>
-<td>主管標籤，普通對話裡</td>
-<td>顯示這個對話的主主管，灰色膠囊帶一個指南針</td>
-<td>各個主管和它們的角色</td>
-<td>去主主管的對話</td>
-</tr>
-<tr>
-<td>主管標籤，主管自己的對話裡</td>
-<td>它領著和觀察著幾個對話</td>
-<td>這些對話</td>
-<td>開啟主管面板</td>
-</tr>
-<tr>
-<td>最右邊的箭頭</td>
-<td>不計數</td>
-<td>無</td>
-<td>在 Work plan 視圖裡顯示這份計劃</td>
-</tr>
-</tbody>
-</table>
-<p>parked 沒有氣泡。所有行都關了時，欄上寫 <code>All rows done</code>，前面是一個綠色對勾。列表要滑鼠在一段上停 350 毫秒才彈出，最長 30 行。</p>
-<p><img src="/assets/agent-plus-work-plan/plan-bar.png" alt="計劃欄：11 行在商量、5 行待做、4 個問題等你決定；滑鼠停在 to decide 上，列出四個問題"></p>
-<p>計劃欄窄於 400 畫素時，<code>Plan</code>、最右邊的箭頭和 <code>All rows done</code> 會收起來，<code>to decide</code> 只剩問號和數字。</p>
-<p>不想要計劃欄就把它關掉，不用過載視窗，對應的設定在「開關和代價」的設定表裡。</p>
-<h2 id="Conversations-面板和-Answer-视图"><a class="header-anchor" href="#Conversations-面板和-Answer-视图"></a>Conversations 面板和 Answer 檢視</h2>
-<p>這個工作區裡的對話有問題等你回答，底部面板按對話把這些問題集中列出來。你在 Answer 視圖裡寫答案，答案送回提問的那個對話。</p>
-<h3 id="找到等你的问题"><a class="header-anchor" href="#找到等你的问题"></a>找到等你的問題</h3>
-<p>執行 Agent Tower: Show Conversations，或點 Work plan 檢視標題欄的列表圖示，開啟開頭說過的 Conversations 標籤。標籤上的數字和狀態列右邊對話氣泡圖示那一項的數一樣，是有幾個對話在等你。有對話登記了資源時，這裡還有第三個檢視 Resources，見<a href="/zh-tw/agent-plus-session-list/">會話列表</a>。</p>
-<p>Conversations 檢視列出這個工作區裡所有在跑的對話，四家 agent 的都算。停了的對話，只要計劃 7 天內寫過、還有沒關的行，也會列出來，放在一個預設折起的 <code>N not running, with open rows</code> 裡。</p>
-<p>前臺那個對話（和 Work plan 檢視一樣，最後切到前面的那個）排第一，其餘在跑的按狀態從上到下排：</p>
-<ol>
-<li><code>at a permission prompt</code></li>
-<li><code>needs you</code></li>
-<li><code>working</code></li>
-<li><code>replied, not read</code>（agent 回覆了、你還沒讀）</li>
-<li><code>idle</code></li>
-</ol>
-<p>同一狀態裡，最近活動的在前。</p>
-<p>展開一個對話，先是它計劃裡等你回答的問題，每個問題一行：黃色問號、行號、問題、問了多久，比如 <code>asked 5m ago</code>。再往下是它正在做的行。</p>
-<h3 id="写答案"><a class="header-anchor" href="#写答案"></a>寫答案</h3>
-<p>點一個問題，它會在右邊的 Answer 視圖裡開啟。上面是對話標題、<code>Row N: &lt;行标题&gt; · asked &lt;多久&gt; ago</code> 和問題本身，展開 Row details 可以看這一行的備註和描述。下面是輸入框，以及 Go to the conversation 和 Send 兩個按鈕。Ctrl+Enter（macOS 上 Cmd+Enter）傳送，Alt+Enter（Option+Enter）換行。</p>
-<p><img src="/assets/agent-plus-work-plan/panel.png" alt="Conversations 面板：左邊是一個對話等你回答的四個問題，右邊的 Answer 檢視打開了其中一個"></p>
-<p>對話收到的是一條訊息：第一行是 <code>My answer to row N (&quot;&lt;问题&gt;&quot;):</code>，下一行是你的回答。問題裡有中文、日文或韓文時，第一行寫成 <code>第 N 行的问题「&lt;问题&gt;」，我的回答：</code>。</p>
-<p>Send 把答案交給正在顯示這個對話的 VS Code 視窗，所以在哪個窗口裡寫都行；對話停了也可以直接點 Send，見下一節。你寫答案的這個視窗開著期間，Answer 檢視最多替 200 個問題留著你沒發出的草稿，切走再切回來還在。</p>
-<h3 id="没送到，或者问题已经变了"><a class="header-anchor" href="#没送到，或者问题已经变了"></a>沒送到，或者問題已經變了</h3>
-<p>顯示這個對話的視窗要在 15 秒內接下答案。對話沒在執行時，Send 會先開啟它，最多等 120 秒，等它能收訊息了再發。送不到時，Answer 檢視的狀態行寫明原因，答案複製到剪貼簿。</p>
-<p>如果那一行已經不再等你回答這個問題，輸入框會變灰，寫著 <code>This row is no longer asking this. Look at the conversation to see what it needs now.</code></p>
-<h2 id="对话的简报"><a class="header-anchor" href="#对话的简报"></a>對話的簡報</h2>
-<p>點 Conversations 視圖裡對話本身那一行，Answer 檢視會變成 Brief（要 token 模式同時開著工作計劃和簡報，見本節末尾），顯示這個對話的簡報。最上面是對話標題和 Go to the conversation。</p>
-<p>簡報分四部分，每部分的文字有總寬度上限（中日韓文字算兩列）：</p>
-<table>
-<thead>
-<tr>
-<th>部分</th>
-<th>寫的是什麼</th>
-<th>寬度上限</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Summary</td>
-<td>agent 專門為簡報寫的摘要</td>
-<td>400 列</td>
-</tr>
-<tr>
-<td>Doing</td>
-<td>現在在做什麼</td>
-<td>80 列</td>
-</tr>
-<tr>
-<td>Latest</td>
-<td>最近的進展</td>
-<td>100 列</td>
-</tr>
-<tr>
-<td>Next</td>
-<td>下一步，或者在等誰</td>
-<td>60 列</td>
-</tr>
-</tbody>
-</table>
-<p>Doing、Latest、Next 三項合在 Where it stands 下面。超了上限，Agent Tower 不會截斷，而是直接拒收，讓 agent 自己寫短。對話寫過的部分，標題旁邊會寫著多久前寫的。</p>
-<p><img src="/assets/agent-plus-work-plan/brief.png" alt="一個對話的簡報：它寫的摘要，以及現在做什麼、最近做了什麼、下一步"></p>
-<p>對話寫完狀態（Doing、Latest、Next）之後如果又活動了 5 分鐘以上，簡報會提示 <code>May be out of date: the conversation has run since this was written.</code>。</p>
-<p>對話沒寫的部分，Agent Tower 會從計劃拼一份，並標明 <code>Put together from the work plan, not written by the conversation.</code></p>
-<p>簡報只在工作計劃開著、簡報也開著的 token 模式下才有，具體見「開關和代價」。寫摘要和狀態要花 token。</p>
-<h2 id="主管替你预填答案"><a class="header-anchor" href="#主管替你预填答案"></a>主管替你預填答案</h2>
-<p>Claude Code 或 Antigravity 的主管（計劃欄一節介紹過）可以替它領著的對話預填計劃問題的答案，那個對話是四家 agent 裡的哪一家都行。只有這個對話的主主管能這樣做，而且要有開啟的 VS Code 視窗。</p>
-<p>預填的答案會放進 Answer 檢視的輸入框，檢視同時切到這個問題。輸入框上方寫著 <code>Suggested by supervisor &quot;&lt;标题&gt;&quot;.</code>，說明這段字是哪個主管建議的；你一改文字，這行就消失。</p>
-<p><img src="/assets/agent-plus-work-plan/suggested.png" alt="主管預填的答案：輸入框上方寫著是哪個主管建議的，Send 之前可以隨意改"></p>
-<p>什麼都不會自動發出去。你讀一遍、改一改，點 Send（或按 Ctrl+Enter，macOS 上 Cmd+Enter）才發。</p>
-<p>主管之後又建議了新的答案時：</p>
-<ul>
-<li>你沒動過的那一份會被替換。</li>
-<li>你打過的字留在框裡，不會被覆蓋。</li>
-<li>你清空過一次建議之後，再來的建議不會往框裡填。</li>
-</ul>
-<h2 id="开关和代价"><a class="header-anchor" href="#开关和代价"></a>開關和代價</h2>
-<h3 id="各-token-模式下开不开"><a class="header-anchor" href="#各-token-模式下开不开"></a>各 token 模式下開不開</h3>
-<p>Essential features 有計劃沒有簡報，All features 兩樣都有，Custom 下看各自的設定。</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Interface features</th>
-<th>Essential features</th>
-<th>All features</th>
-<th>Custom</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>工作計劃</td>
-<td>關，也沒有計劃工具</td>
-<td>開</td>
-<td>開</td>
-<td>看 <code>agentTower.chat.workPlan</code></td>
-</tr>
-<tr>
-<td>簡報</td>
-<td>關</td>
-<td>關</td>
-<td>開</td>
-<td>看 <code>agentTower.chat.conversationBrief</code>，並且計劃要開著</td>
-</tr>
-</tbody>
-</table>
-<h3 id="往上下文里加多少字"><a class="header-anchor" href="#往上下文里加多少字"></a>往上下文里加多少字</h3>
-<p>第一條訊息和壓縮之後加得最多，計劃沒變時只加一行。下表是用一份小計劃、從外掛程式碼量出來的英文字元數，一個 token 大約四個字元。</p>
-<table>
-<thead>
-<tr>
-<th>什麼時候</th>
-<th>大約多少字元</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>第一條訊息和壓縮之後，帶沒關的行的全文</td>
-<td>2,100 到 3,200</td>
-</tr>
-<tr>
-<td>有行變了</td>
-<td>900 到 1,200</td>
-</tr>
-<tr>
-<td>什麼都沒變，只給一行</td>
-<td>350</td>
-</tr>
-<tr>
-<td>一輪之中和一輪結束時提醒 agent 更新計劃</td>
-<td>每條 300 到 1,000</td>
-</tr>
-</tbody>
-</table>
-<p>計劃正文本身最多 6,000 個字元。計劃一直不變的話，每條訊息都帶那一行，約 350 個字元，100 條訊息之後上下文里約有 35k 個字元的計劃文字，接近 9k token。</p>
-<h3 id="设置"><a class="header-anchor" href="#设置"></a>設定</h3>
-<table>
-<thead>
-<tr>
-<th>設定</th>
-<th>預設值</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>agentTower.workPlanView</code></td>
-<td>開</td>
-<td>顯示 Work plan 檢視</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.workPlan</code></td>
-<td>開</td>
-<td>每個對話維護計劃，只在 Custom 下生效</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.conversationBrief</code></td>
-<td>開</td>
-<td>對話寫簡報，只在 Custom 下生效</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.planBar</code></td>
-<td>開</td>
-<td>顯示計劃欄</td>
-</tr>
-<tr>
-<td><code>agentTower.conversationsView</code></td>
-<td>開</td>
-<td>顯示底部面板的 Conversations、Answer 和 Resources 檢視</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.workPlanOfferMinTurns</code></td>
-<td>3</td>
-<td>提議開計劃的訊息數門檻（見「計劃從哪來」）</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.workPlanOfferMinToolCalls</code></td>
-<td>25</td>
-<td>提議開計劃的工具呼叫數門檻</td>
-</tr>
-</tbody>
-</table>
-<p>關掉 <code>agentTower.conversationsView</code> 以後，狀態列的計數只在有對話等你時才出現。</p>
-<h2 id="从旧的-Plus-插件换过来"><a class="header-anchor" href="#从旧的-Plus-插件换过来"></a>從舊的 Plus 外掛換過來</h2>
-<p>以前用 Claude Code Plus、Codex Plus、OpenCode Agent Plus，或者它們共用的 Agent Plus 的話，這幾個外掛已經被 Agent Tower 取代。</p>
-<p>在有舊外掛資料的機器上第一次啟動時，Agent Tower 會把 Claude Code、Codex、OpenCode 對話的工作計劃拷進自己的目錄。Codex 的計劃按每個 Codex 資料目錄（<code>CODEX_HOME</code>）分別拷，拷到那個目錄下 Agent Tower 的外掛資料目錄。拷之前先把遷移要寫入或刪除的檔案備份到 <code>~/.agent-tower-migration/&lt;时间&gt;/</code>。</p>
-<p>計劃欄的位置變了。Claude Code Plus 是改了 Claude Code 擴充套件的檔案，把它畫進 Claude Code 自己的面板裡的；Agent Tower 不改這些檔案，所以計劃欄現在在 Agent Tower 自己的 Claude Code 對話頁上。</p>
-<p>設定按舊外掛的值拷一次，你已經在 Agent Tower 裡設過的不覆蓋。對應關係如下：</p>
-<table>
-<thead>
-<tr>
-<th>舊設定</th>
-<th>新設定</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>claudeCodePlus.workPlan</code></td>
-<td><code>agentTower.chat.workPlan</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.show.planBar</code></td>
-<td><code>agentTower.chat.planBar</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.conversationBrief</code></td>
-<td><code>agentTower.chat.conversationBrief</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.workPlanOfferMinTurns</code></td>
-<td><code>agentTower.chat.workPlanOfferMinTurns</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.workPlanOfferMinToolCalls</code></td>
-<td><code>agentTower.chat.workPlanOfferMinToolCalls</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.workPlan</code></td>
-<td><code>agentTower.chat.workPlan</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.conversationBrief</code></td>
-<td><code>agentTower.chat.conversationBrief</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.workPlanOfferMinTurns</code></td>
-<td><code>agentTower.chat.workPlanOfferMinTurns</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.workPlanOfferMinToolCalls</code></td>
-<td><code>agentTower.chat.workPlanOfferMinToolCalls</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.planBar</code></td>
-<td><code>agentTower.chat.planBar</code></td>
-</tr>
-<tr>
-<td><code>opencodeAgentPlus.*</code>，比如 <code>opencodeAgentPlus.workPlan</code>、<code>opencodeAgentPlus.planBar</code></td>
-<td><code>agentTower.chat.</code> 下同名的設定</td>
-</tr>
-<tr>
-<td><code>agentPlus.*</code>，比如 <code>agentPlus.workPlanView</code></td>
-<td><code>agentTower.</code> 下同名的設定，比如 <code>agentTower.workPlanView</code></td>
-</tr>
-</tbody>
-</table>
-<p>幾個舊外掛給同一個對話頁設定（比如計劃欄）設了不同的值時，Agent Tower 按 Claude Code Plus、Codex Plus、OpenCode Agent Plus 的順序取第一個，並彈通知說明。</p>
-<h3 id="旧插件留下的计划插件"><a class="header-anchor" href="#旧插件留下的计划插件"></a>舊外掛留下的計劃外掛</h3>
-<p>Claude Code 裡如果還裝著舊擴充套件留下的工作計劃外掛，而且沒有已安裝的擴充套件在更新它，Agent Tower 會停用那一份，在新的 Claude Code 對話裡用自己的，並彈一條通知說明。這種情況不用做什麼。</p>
-<p>Codex 裡，舊外掛留下的那份可能和 Agent Tower 的一起被載入。這時 Work plan 檢視頂上會有提示，處理辦法見上文「Work plan 檢視」。</p>
-<p>遷移的其餘部分見<a href="/zh-tw/agent-plus-series/">總覽</a>。</p>
+<p>一個對話用得久了，agent 接下的事會越攢越多，散落在聊天記錄裡；對話一壓縮，較早的回合就只剩一段摘要，哪件事做到了哪一步，要看摘要裡碰巧留下了什麼。</p>
+<p>Claude Code、Codex、Antigravity、OpenCode 在 Agent Tower 裡的對話都可以帶一份工作計劃，它是放在對話之外的一個檔案，agent 接下的每件事佔一行、標著狀態，一輪接一輪留著，對話壓縮時也不丟。這份計劃在 Agent Tower 對話頁的輸入框上方、側欄和 VS Code 的底部面板裡都看得到。</p>
+<p><a href="/zh-tw/agent-plus-series/">總覽</a>裡已經講過計劃大概的樣子，這篇往下講它裡面的規矩。</p>
+<h2 id="计划怎么跟着对话走"><a class="header-anchor" href="#计划怎么跟着对话走"></a>計劃怎麼跟著對話走</h2>
+<p>Agent Tower 給 agent 的說明裡寫的是有活要記時才開計劃，一問一答用不著；對話聊了一陣、工具也調了不少而計劃還沒有，就會提醒 agent 開一份，這樣的提醒每個對話只發一次。</p>
+<p>Agent Tower 給 agent 裝了一個工作計劃外掛，計劃裡還有沒做完也沒否掉的行時，它在每一輪開頭都提醒 agent 一遍：第一條訊息和壓縮之後把這些行全列出來，其餘時候計劃沒變就只提一句。</p>
+<p>Claude Code、Codex、Antigravity 的對話裡，外掛還給 agent 一份講怎麼維護計劃的 skill，上下文快到壓縮線時，這份 skill 要 agent 把每件正在做的事寫到別人能接手的程度：確切的下一步、不要做什麼、使用者說過而別處沒記下的話。</p>
+<p>壓縮時較早的回合會換成一段摘要，計劃卻不受影響，所以接手要用的這些得先寫進計劃裡。OpenCode 的對話沒有這份 skill，只有每輪跟著計劃來的簡短說明。</p>
+<h2 id="状态由谁来改"><a class="header-anchor" href="#状态由谁来改"></a>狀態由誰來改</h2>
+<p>一行有七種狀態：agent 提的事先是「在商量」，在你開口之前一直是，你同意了才改成「說定了還沒開始」，你說暫時不動才改成「先放著」，你否掉了才改成「決定不做」；說定之後，「正在做」「在等」「做完」由 agent 照進度自己改。七種裡只有「做完」和「決定不做」算關了。</p>
+<p>一輪結束時如果還有行停在「正在做」，agent 得把它改成「做完」或「在等」，要是還有東西在跑，就留著不動，並在這一行的備註裡寫明跑的是什麼。做下去發現要先做完另一件事，就把那件事作為子行加在下面。</p>
+<p>agent 的說明裡要求不刪行，它改計劃用的命令裡也沒有刪除這一項，不做了的事就改成「決定不做」並寫上原因，做完的事也一直留在計劃裡。</p>
+<p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="側欄裡的工作計劃，三層巢狀"></p>
+<p>圖裡是一個給記賬小工具加 CSV 匯出和按類別月預算的對話的計劃，嵌了三層，還在商量的、等你回答的和已經做完的行排在一起。</p>
+<h2 id="等你的事要写成一个问题"><a class="header-anchor" href="#等你的事要写成一个问题"></a>等你的事要寫成一個問題</h2>
+<p>agent 把一行改成「在等」時必須寫明在等誰，等的可以是你、一次構建或 CI、審閱人這類的某個人。agent 往下做之前要你拍板的事，狀態仍是「在商量」，同時標明在等你。</p>
+<p>等你的行前面是一個黃色問號，必須帶一個問題；還有別的要問，就各自拆成它下面的子行。</p>
+<p>這些規則由改行的命令把關，不靠 agent 自覺：等你卻沒寫問題，命令直接拒絕，計劃檔案保持原樣。</p>
+<p>底部面板彙總等你回答的問題時，只看「在等誰」和「問題」這兩項，只在備註裡留一句「等你確認」的行進不了那份彙總。</p>
+<p>「在等」的行也可以指向另一個對話，或者同一份計劃裡的另一行，側欄的工作計劃視圖裡會寫出它在等哪一個。</p>
+<h2 id="在侧栏和输入框上方看计划"><a class="header-anchor" href="#在侧栏和输入框上方看计划"></a>在側欄和輸入框上方看計劃</h2>
+<p>側欄的工作計劃檢視顯示你最後切到前面的那個 Agent Tower 對話頁的計劃，切到普通檔案時它仍然是同一份。</p>
+<p>每行有固定編號：頂層是 1、2，第 2 行下的第一個子行是 2.1，行關掉之後也不變。可以按編號跟 agent 說話，讓它關掉第 3 行，或者把 2.1 改回「說定了還沒開始」；一條訊息裡回好幾行，就每行寫一個答案，前面標上編號。</p>
+<p>四家的對話頁上，只要對話有計劃，輸入框正上方就有一條計劃欄，寫著各狀態有幾行、有幾個問題等你回答，以及照看這個對話的<a href="/zh-tw/agent-plus-supervisor/">主管</a>是哪個對話，寫訊息時抬眼就能看到；幾個主管同時照看一個對話時，欄上顯示的是其中能對它動手的那一個。點問題的計數會開啟計劃裡的第一個問題，要去主管的對話就點主管那一段。</p>
+<p>計劃檔案是 JSON，agent 寫錯了可以直接手改，檔案一變側欄檢視就重讀；改行的命令每次都先讀檔案再動手，你已經儲存的修改不會被它蓋掉。</p>
+<h2 id="在底部面板集中回答"><a class="header-anchor" href="#在底部面板集中回答"></a>在底部面板集中回答</h2>
+<p>底部面板會列出這個工作區裡所有在跑的對話，四家都算。停了的對話只要計劃 7 天內寫過、還有沒關的行，也會列出來，放在一個預設折起的組裡。</p>
+<p>列表第一個是前臺的那個對話，其餘在跑的按狀態分先後，停在許可權確認上的和計劃裡有問題等你回答的靠前。</p>
+<p>展開一個對話能看到它計劃裡等你回答的問題和正在做的行；點開其中一個問題，右邊上面是這個問題，下面是輸入框。</p>
+<p>發給對話的是一條訊息，裡面寫明這是對第幾行那個問題的回答，接著是你寫的內容。回答是交給正在顯示這個對話的 VS Code 視窗去發的，所以你不必在開著那個對話的窗口裡寫。</p>
+<p>對話沒在跑時，Agent Tower 會先把它開啟，等它能收訊息了再把回答發過去；實在送不到，回答就複製到剪貼簿。</p>
+<h2 id="主管拟的答案"><a class="header-anchor" href="#主管拟的答案"></a>主管擬的答案</h2>
+<p>主管是 Claude Code 或 Antigravity 的話，可以替自己照看的對話先擬好計劃問題的答案，對方是四家裡的哪一家都行；答案填進輸入框，框上方寫著是哪個主管建議的。</p>
+<p>擬好的答案不會自動發出去，發不發、改不改都由你。主管之後又擬了新答案時，你打過的字留在框裡不會被蓋掉。</p>
+<p>怎麼給一個對話設主管，在<a href="/zh-tw/agent-plus-supervisor/">主管那篇</a>裡講。</p>
+<h2 id="简报"><a class="header-anchor" href="#简报"></a>簡報</h2>
+<p>在底部面板裡點對話本身而不是它下面的某個問題，右邊就換成這個對話的簡報（只有部分檔位帶簡報，最後一節會講）：上面是 agent 自己寫的一段摘要，下面三行寫它現在在做什麼、最近的進展、下一步或者在等誰。</p>
+<p>agent 寫完之後如果對話又活動了 5 分鐘以上，簡報會提示內容可能已經過時。沒寫的部分由 Agent Tower 照著計劃拼出來補上，並標明是從計劃來的。</p>
+<p><img src="/assets/agent-plus-work-plan/brief.png" alt="左邊是等你回答的問題，右邊是對話的簡報"></p>
+<p>圖裡還是那個記賬小工具的對話：右邊的簡報說 CSV 匯出和按類別的月預算已經提交，剩下的幾處要你來定。</p>
+<h2 id="代价和前提"><a class="header-anchor" href="#代价和前提"></a>代價和前提</h2>
+<p>計劃和簡報都要花 token，開不開由一個檔位定：第一次在 Agent Tower 的對話頁裡發訊息時會問你選哪一檔，之後隨時能改，預設的一檔兩樣都有，也可以只留計劃，最省的一檔連計劃也不要。</p>
+<p>開著計劃時，每發一條訊息都會往 agent 的上下文里加字，第一條訊息和壓縮之後最多，要帶上沒關的行的全文，拿一份不大的計劃量下來是兩三千字元，其餘時候少得多，計劃沒變就只多一行提示，三百多字元。</p>
+<p>計劃一直不變又沒有壓縮的話，一百條訊息下來上下文裡累積了約三萬五千字元的計劃文字，按大約四個字元一個 token 折算接近九千個 token。</p>
+<p>OpenCode 的對話要 OpenCode 2 才有計劃。</p>
+<p>命令、設定和各種提示的原文都在 GitHub 上的說明書裡：<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/work-plan.md">工作計劃</a>、<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/plan-bar.md">計劃欄</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/conversations-panel.md">底部的對話面板</a>各有一篇。</p>
 <p><strong>本系列文章</strong></p>
 <ol>
-<li><a href="/zh-tw/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li><a href="/zh-tw/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
+<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
 <li><a href="/zh-tw/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
-<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
+<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
+<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
 <li><a href="/zh-tw/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
 <li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
 <li><a href="/zh-tw/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
 <li>工作計劃：每件事一行帶狀態，各對話的問題在一處回答</li>
 </ol>

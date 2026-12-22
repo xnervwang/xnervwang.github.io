@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>【Agent Tower 系列 ③】Agent Tower 里的 Antigravity 对话 | XNERV JOURNAL</title>
-<meta name="description" content="Agent Tower 2.0.0 新加的 Antigravity 对话：装 agy、登录、通道、工作计划插件与主管，以及它比另外三家少了哪些功能。">
+<meta name="description" content="Antigravity 对话和 Claude Code、Codex、OpenCode 共用一种对话页，这篇讲 agy 的安装和登录，以及用起来的不同和限制。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -41,7 +41,7 @@
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
 <meta property="og:title" content="【Agent Tower 系列 ③】Agent Tower 里的 Antigravity 对话">
-<meta property="og:description" content="Agent Tower 2.0.0 新加的 Antigravity 对话：装 agy、登录、通道、工作计划插件与主管，以及它比另外三家少了哪些功能。">
+<meta property="og:description" content="Antigravity 对话和 Claude Code、Codex、OpenCode 共用一种对话页，这篇讲 agy 的安装和登录，以及用起来的不同和限制。">
 <meta property="og:url" content="https://xnerv.wang/agent-tower-antigravity/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_CN">
@@ -98,7 +98,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 3 / 共 10</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 175</p>
   <h1 class="post-title">【Agent Tower 系列 ③】Agent Tower 里的 Antigravity 对话</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>约 12 分钟</span><span>2,672 字</span><span>598 词</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>约 8 分钟</span><span>1,966 字</span><span>221 词</span></p>
     <ul class="post-info-tags" aria-label="标签">
       <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/tags/Agent-Plus/">Agent Plus</a></li>
@@ -109,213 +109,59 @@
   </div>
   <details class="toc-fold">
     <summary>目录</summary>
-    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A3%85-agy"><span class="toc-text">装 agy</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%99%BB%E5%BD%95"><span class="toc-text">登录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%91%BD%E4%BB%A4%E9%9D%A2%E6%9D%BF%E7%99%BB%E5%BD%95"><span class="toc-text">从命令面板登录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%AF%B9%E7%99%BB%E5%BD%95"><span class="toc-text">核对登录</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E4%B8%80%E4%B8%AA-Antigravity-%E5%AF%B9%E8%AF%9D"><span class="toc-text">开一个 Antigravity 对话</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8-New-%E6%A0%8F%E9%80%89-Antigravity"><span class="toc-text">在 New 栏选 Antigravity</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%92%8C%E6%A8%A1%E5%BC%8F"><span class="toc-text">模型和模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E6%AD%A3%E5%BF%99%E6%97%B6%E5%8F%91%E7%9A%84%E6%B6%88%E6%81%AF"><span class="toc-text">对话正忙时发的消息</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E9%81%93%E4%B8%8E-agy-%E7%9A%84%E5%90%AF%E5%81%9C"><span class="toc-text">通道与 agy 的启停</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E9%81%93%E9%87%8C%E5%86%99%E4%BB%80%E4%B9%88"><span class="toc-text">通道里写什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%80%E6%9C%89%E7%AA%97%E5%8F%A3%E5%85%B1%E7%94%A8%E4%B8%80%E4%B8%AA-agy"><span class="toc-text">所有窗口共用一个 agy</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%92%8C%E5%81%9C%E6%AD%A2"><span class="toc-text">启动和停止</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E8%AE%A1%E5%88%92%E6%8F%92%E4%BB%B6%E4%B8%8E%E4%B8%BB%E7%AE%A1"><span class="toc-text">工作计划插件与主管</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%92%E4%BB%B6%E8%A3%85%E5%9C%A8%E5%93%AA%E3%80%81%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E8%A3%85"><span class="toc-text">插件装在哪、什么时候装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%92%E4%BB%B6%E5%B8%A6%E7%9A%84%E4%B8%89%E4%B8%AA-skill"><span class="toc-text">插件带的三个 skill</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E6%80%8E%E4%B9%88%E7%BB%B4%E6%8A%A4%E8%AE%A1%E5%88%92"><span class="toc-text">模型怎么维护计划</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E6%8E%89%E6%8F%92%E4%BB%B6"><span class="toc-text">关掉插件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BD%93%E4%B8%BB%E7%AE%A1"><span class="toc-text">当主管</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%90%E5%88%B6"><span class="toc-text">限制</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A3%85-agy"><span class="toc-text">装 agy</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%99%BB%E5%BD%95"><span class="toc-text">登录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#agy-%E7%9A%84%E5%90%AF%E5%8A%A8%E5%92%8C%E5%81%9C%E6%AD%A2"><span class="toc-text">agy 的启动和停止</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%92%8C%E6%9D%83%E9%99%90%E6%A8%A1%E5%BC%8F"><span class="toc-text">模型和权限模式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E8%BD%AE%E4%B8%AD%E9%80%94%E5%8F%91%E7%9A%84%E6%B6%88%E6%81%AF"><span class="toc-text">一轮中途发的消息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E8%AE%A1%E5%88%92%E5%92%8C%E4%B8%BB%E7%AE%A1%E9%9D%A0%E4%B8%80%E4%B8%AA%E6%8F%92%E4%BB%B6"><span class="toc-text">工作计划和主管靠一个插件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%90%E5%88%B6"><span class="toc-text">限制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B2%99%E7%AE%B1%E5%92%8C%E6%8E%88%E6%9D%83"><span class="toc-text">沙箱和授权</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 2.0.0 在 Claude Code、Codex、OpenCode 之外新加了第四家 agent：Google 的 Antigravity，它的命令行程序是 <code>agy</code>（Antigravity CLI）。Agent Tower 运行 CLI 自带的服务 <code>agy acp</code>，两边用 Agent Client Protocol（ACP）通信。</p>
-<p>Antigravity 用的对话页，和 Agent Tower 给 Claude Code、Codex、OpenCode 用的是同一种。下图是一个 Antigravity 对话，每条消息下面是一行 <code>run_command</code>（<code>agy</code> 给模型跑命令用的工具）调用和命令的输出。输入框上方 Agent Tower 的计划栏显示 1 to decide，工作计划里有一行在等你回答。</p>
-<p><img src="/assets/agent-tower-antigravity/antigravity-chat.png" alt="Antigravity 对话：两条以 run 开头的消息，每条下面是 run_command 调用和命令输出"></p>
-<p>对话页、Supervisor（主管）、Work plan（工作计划）和后台对话在<a href="/agent-plus-series/">系列总览</a>里讲，这里不重复。</p>
-<h2 id="装-agy"><a class="header-anchor" href="#装-agy"></a>装 <code>agy</code></h2>
-<p>Agent Tower 不下载也不安装 <code>agy</code>。<strong>用 Remote-SSH 时，Agent Tower 跑在远端机器上，<code>agy</code> 也得装在远端</strong>。</p>
-<p>macOS 和 Linux 上运行 Google 的安装脚本：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -fsSL https://antigravity.google/cli/install.sh | bash</span><br></pre></td></tr></table></figure>
-<p>脚本把 <code>agy</code> 放在 <code>~/.local/bin/agy</code>。</p>
-<p>Windows 上在 PowerShell 里运行 Google 的安装程序：</p>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">irm</span> https://antigravity.google/<span class="built_in">cli</span>/install.ps1 | <span class="built_in">iex</span></span><br></pre></td></tr></table></figure>
-<p>安装程序把 <code>agy.exe</code> 装在 <code>C:\Users\&lt;用户名&gt;\AppData\Local\agy\bin</code>。</p>
-<p>装了 Google Antigravity 的 VS Code 扩展的话，不一定还要跑安装脚本：那个扩展会自己下载一份 <code>agy</code>，放在 <code>~/.gemini/bin/agy</code>。</p>
-<p>Agent Tower 里启动 <code>agy</code> 的一种方式叫 channel（通道），由程序、参数和环境变量组成，完整设置见后面「通道与 <code>agy</code> 的启停」一节。通道没写 <code>program</code> 时，Agent Tower 按下面的顺序找，用第一个找到的 <code>agy</code>：</p>
-<ol>
-<li><code>PATH</code> 上的每个文件夹（Windows 上找 <code>agy.exe</code>）</li>
-<li>Windows 上的 <code>%LOCALAPPDATA%\agy\bin</code></li>
-<li><code>~/.local/bin</code></li>
-<li><code>~/.gemini/bin</code></li>
-</ol>
-<p>Agent Tower 每次启动 <code>agy</code> 都重新找一遍，所以装好之后不用重载窗口。</p>
-<p>找不到 <code>agy</code> 时，Antigravity 对话里会显示这样一句：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Antigravity is not installed: no agy program on PATH, in ~/.local/bin or in ~/.gemini/bin.</span><br></pre></td></tr></table></figure>
-<p>后面还跟着一句，让你装 <code>agy</code>，或者在通道里设 <code>program</code>。</p>
+<p>Antigravity 是 Google 出的 AI 编程工具，它的命令行程序 Antigravity CLI 叫 agy。在 Agent Tower 这个 VS Code 扩展里，Antigravity 和 Claude Code、Codex、OpenCode 共用同一种对话页，侧栏的对话列表里，四家的对话也都在一处。</p>
+<p>agent 还在跑的时候，你发的新消息在 Claude Code 和 OpenCode 对话里要排队，在 Antigravity 对话里则马上并进正在跑的这一轮；Antigravity 对话还少几样功能（见后面的「限制」），这些限制多半在 agy 那一边。</p>
+<p><img src="/assets/agent-tower-antigravity/antigravity-chat.png" alt="一个 Antigravity 对话：两条消息各让它跑一个命令，下面是跑命令的工具调用和输出，输入框上方的计划栏显示工作计划里有 1 件事等你定"></p>
+<h2 id="装-agy"><a class="header-anchor" href="#装-agy"></a>装 agy</h2>
+<p>Agent Tower 和 agy 自带的一个服务通过 Agent Client Protocol（ACP）通信。Agent Tower 不下载也不安装 agy：macOS 和 Linux 用 Google 的安装脚本，Windows 用安装程序。</p>
+<p>装了 Google 的 Antigravity VS Code 扩展的话，扩展会自己下载一份 agy，就不一定还要装。用 Remote-SSH 时 Agent Tower 在远端机器上运行，agy 的安装和登录都落在那台机器上。Agent Tower 每次启动 agy 都会重新找一遍它装在哪，装好后不用重载窗口。</p>
 <h2 id="登录"><a class="header-anchor" href="#登录"></a>登录</h2>
-<p><code>agy</code> 没登录时，Antigravity 对话不管是列出、开始还是打开，都会报 <code>Sign in to Antigravity to continue</code>。一轮因为要登录而结束，同样是这条报错。</p>
-<p>怎么登录看账号类型：</p>
-<table>
-<thead>
-<tr>
-<th>账号</th>
-<th>怎么登录</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>个人 Google 账号</td>
-<td>命令面板运行 Agent Tower: Sign In to an Agent，选 Antigravity</td>
-</tr>
-<tr>
-<td>Google Workspace、Gemini Enterprise、Google Cloud 账号</td>
-<td>在终端里运行一次 <code>agy</code>，在那里登录；<code>agy acp</code> 用存下来的登录</td>
-</tr>
-<tr>
-<td>Gemini API key</td>
-<td>在通道的 <code>env</code> 里设 <code>GEMINI_API_KEY</code>，同时在 <code>~/.gemini/antigravity-cli/settings.json</code> 里设 <code>&quot;modelProvider&quot;: &quot;gemini&quot;</code>。只设 key 不起作用，见 <a href="https://antigravity.google/docs/install/">Google 的 Authenticate 页面</a></td>
-</tr>
-<tr>
-<td>用 <code>gcloud</code> 设好的 Google Cloud 凭据（Application Default Credentials，ADC）</td>
-<td>运行 <code>gcloud auth application-default login --project &lt;项目 ID&gt;</code>，再在通道的 <code>env</code> 里把 <code>AGY_ADC_AUTH</code> 设为 <code>true</code></td>
-</tr>
-</tbody>
-</table>
-<h3 id="从命令面板登录"><a class="header-anchor" href="#从命令面板登录"></a>从命令面板登录</h3>
-<p>有多个通道时，Agent Tower: Sign In to an Agent 先问你登录哪一个。选定后它打开一个名为 <code>Antigravity: Sign In (&lt;通道名&gt;)</code> 的终端，用这个通道的程序、参数和环境变量运行 <code>agy acp --login</code>。之后在终端里：</p>
-<ol>
-<li>在你自己电脑的浏览器里打开 <code>agy</code> 打印出的地址，登录。</li>
-<li>把浏览器给的码，或者登录后浏览器停在的那个页面的完整地址，贴回终端，<code>agy</code> 登录后退出。</li>
-</ol>
-<p>用 Remote-SSH 时，这个终端在远端机器上跑，登录也存在远端。Agent Tower 看不到登录用的令牌。</p>
-<h3 id="核对登录"><a class="header-anchor" href="#核对登录"></a>核对登录</h3>
-<p>直接打开或新开一个 Antigravity 对话就能核对。不想开对话，就运行 Agent Tower: Show Status，看 Output 面板里 Agent Tower 通道的几行：</p>
-<ul>
-<li><code>Antigravity program: &lt;路径&gt;, version &lt;版本&gt;</code>：用的是哪个 <code>agy</code>。</li>
-<li><code>agy acp</code> 有没有在这个窗口里跑。</li>
-<li>要是 <code>agy</code> 拒绝过请求，理由是没登录，会多出一行，提示你运行登录命令。这行一直留着，直到有请求成功。</li>
-</ul>
-<h2 id="开一个-Antigravity-对话"><a class="header-anchor" href="#开一个-Antigravity-对话"></a>开一个 Antigravity 对话</h2>
-<h3 id="在-New-栏选-Antigravity"><a class="header-anchor" href="#在-New-栏选-Antigravity"></a>在 New 栏选 Antigravity</h3>
-<p>Conversations（会话列表）侧栏顶上的 New 栏显示下一个对话用哪家 agent。点 agent 图标，选 Antigravity，再点 New in tab 或 New in sidebar。</p>
-<p><img src="/assets/agent-tower-antigravity/new-conversation.png" alt="New 栏的 agent 菜单，四项依次是 Claude Code、Codex、Antigravity、OpenCode"></p>
-<p>Antigravity 对话的标签页图标是品红色方块上的白色字母 A，Conversations 侧栏里的行用同一个图标。</p>
-<p><img src="/assets/agent-tower-antigravity/antigravity-list.png" alt="Conversations 侧栏，最上面一行是带 A 图标的 Antigravity 对话"></p>
-<p>命令 <code>Agent Tower: New Antigravity Conversation</code> 不管 New 栏选的是哪家，都在编辑器标签页里开一个 Antigravity 对话。</p>
-<p>没在 New 栏选过时看 <code>agentTower.chat.engine</code>，默认 <code>auto</code>，也就是按 Claude Code、Codex、Antigravity、OpenCode 的顺序找，哪家的程序先找到就用哪家。</p>
-<p>窗口里开了多个工作区文件夹时，Antigravity 对话在每一个里面都能干活。</p>
-<h3 id="模型和模式"><a class="header-anchor" href="#模型和模式"></a>模型和模式</h3>
-<p>能选哪些模型，取决于你登录 <code>agy</code> 用的 Google 账号或 API key。输入框下面的模型按钮并排显示模型名和当前的 thinking level（思考档位），点开是模型列表，档位也在这里换。</p>
-<p>Agent Tower 把 Antigravity 的模型写成 <code>antigravity/&lt;模型&gt;</code>，<code>&lt;模型&gt;</code> 是 <code>agy</code> 给的 ID。命令 <code>Agent Tower: Choose Model for New Conversations</code> 列出各家的模型，选中的存进 <code>agentTower.chat.model</code>。你也可以照这个格式自己写。</p>
-<p><code>agy</code> 提供四个模式：Default、Accept edits、Auto、Plan，在发送按钮旁的模式选择器里选，每个模式名下面带一行说明。在输入框里按 Shift+Tab 切到下一个模式。</p>
-<p><img src="/assets/agent-tower-antigravity/antigravity-mode-menu.png" alt="Mode 菜单列出 Default、Accept edits、Auto、Plan 四个模式，每个带一行说明"></p>
-<p>一轮正在跑时换了模型或模式，要到你发下一条消息才生效。</p>
-<h3 id="对话正忙时发的消息"><a class="header-anchor" href="#对话正忙时发的消息"></a>对话正忙时发的消息</h3>
-<p>在 Claude Code 和 OpenCode 对话里，一轮进行中发的消息会排队，等当前一轮结束再处理。<strong>在 Antigravity 对话里不排队，消息直接交给 <code>agy</code>，并进正在跑的那一轮，马上出现在页上。</strong> <code>agy</code> 把收进来的每条消息都答完，才结束这一轮。</p>
-<p>你停止一轮后，<code>agy</code> 有 10 秒收尾，这段时间里发的消息会开始下一轮。超时还没停，Agent Tower 就替它终止，页上写 <code>agy did not stop the turn within 10 seconds, so it was ended here.</code>；这时如果没有别的 Antigravity 对话在跑一轮，还会重启 <code>agy</code>。</p>
-<h2 id="通道与-agy-的启停"><a class="header-anchor" href="#通道与-agy-的启停"></a>通道与 <code>agy</code> 的启停</h2>
-<p>通道写在设置 <code>agentTower.chat.antigravity.channels</code> 里，是一个列表。Agent Tower 读的是用户设置，Remote-SSH 窗口里换成远端机器的设置。</p>
-<h3 id="通道里写什么"><a class="header-anchor" href="#通道里写什么"></a>通道里写什么</h3>
-<table>
-<thead>
-<tr>
-<th>字段</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>name</code></td>
-<td>通道名，必填</td>
-</tr>
-<tr>
-<td><code>program</code></td>
-<td>要启动的 <code>agy</code>，<code>~</code> 代表家目录；空着时按「装 <code>agy</code>」一节的顺序去找</td>
-</tr>
-<tr>
-<td><code>args</code></td>
-<td>放在 Agent Tower 自己的参数 <code>acp --disable-telemetry</code> 前面，后者启动服务并关掉 <code>agy</code> 的遥测</td>
-</tr>
-<tr>
-<td><code>env</code></td>
-<td>给 <code>agy</code> 的环境变量，例如 <code>GEMINI_API_KEY</code>；用 <code>GEMINI_API_KEY</code> 时还要按「登录」一节设好 <code>modelProvider</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Antigravity 对话用列表里的第一个通道</strong>，默认只有一个名为 <code>Antigravity</code> 的通道。下面这个例子里，<code>Personal</code> 只写了名字，启动的是 Agent Tower 找到的那个 <code>agy</code>。把 <code>API key</code> 挪到 <code>Personal</code> 前面，就用你的 Gemini API key 启动。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">&quot;agentTower.chat.antigravity.channels&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">  <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Personal&quot;</span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;API key&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;GEMINI_API_KEY&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&lt;your API key&gt;&quot;</span> <span class="punctuation">&#125;</span> <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">]</span></span><br></pre></td></tr></table></figure>
-<h3 id="所有窗口共用一个-agy"><a class="header-anchor" href="#所有窗口共用一个-agy"></a>所有窗口共用一个 <code>agy</code></h3>
-<p><code>agentTower.chat.runInBackground</code> 默认开着。这时 Agent Tower 在它的后台进程里，为本机所有 VS Code 窗口跑一个 <code>agy acp</code>；关掉标签页，正在跑的一轮也照跑，细节见<a href="/agent-plus-background-and-alerts/">后台对话</a>。关掉这个设置，每个窗口就各自起一个。</p>
-<h3 id="启动和停止"><a class="header-anchor" href="#启动和停止"></a>启动和停止</h3>
-<table>
-<thead>
-<tr>
-<th>什么时候</th>
-<th>Agent Tower 做什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>第一次要用 <code>agy</code> 时，比如打开或开始一个 Antigravity 对话</td>
-<td>用第一个通道的程序、参数和环境变量启动 <code>agy acp --disable-telemetry</code></td>
-</tr>
-<tr>
-<td>10 分钟没有打开着的 Antigravity 对话（怎么算见表下）</td>
-<td>停掉 <code>agy</code></td>
-</tr>
-<tr>
-<td>有 Antigravity 对话开着时 <code>agy</code> 退出了</td>
-<td>1 秒后重启；重启后的 <code>agy</code> 每次在 1 分钟内又退出，下次重启前的等待时间加倍，最多等 5 分钟</td>
-</tr>
-<tr>
-<td>你改了 <code>agentTower.chat.antigravity.channels</code></td>
-<td>等没有 Antigravity 的一轮在跑时停掉 <code>agy</code>，下次用时按新设置启动</td>
-</tr>
-</tbody>
-</table>
-<p>默认设置下，一个对话满 30 分钟既没显示在标签页里，也没在跑一轮，后台进程就放掉它。表里的 10 分钟从放掉最后一个对话时开始数，所以关掉最后一个 Antigravity 标签页大约 40 分钟之后，<code>agy</code> 才停。</p>
-<p>Conversations（会话列表）大约每分钟刷新一次，这不算打开对话，不会让 <code>agy</code> 一直跑着。</p>
-<p><code>agy</code> 停着时，Conversations 照样显示上次刷新时的 Antigravity 对话。在 Agent Tower 里打开或新开一个，会重新启动 <code>agy</code>，之后列表里也会出现你在终端里用 <code>agy</code> 开的对话。</p>
-<h2 id="工作计划插件与主管"><a class="header-anchor" href="#工作计划插件与主管"></a>工作计划插件与主管</h2>
-<p>Antigravity 对话的 Work plan（工作计划）和 Supervisor（主管）都要用到 Agent Tower 的工作计划插件 <code>agent-work-plan</code>。</p>
-<p>工作计划是什么、主管怎么用，分别在<a href="/agent-plus-work-plan/">工作计划那篇</a>和<a href="/agent-plus-supervisor/">主管那篇</a>里讲，下面只讲 <code>agy</code> 这边怎么接。</p>
-<h3 id="插件装在哪、什么时候装"><a class="header-anchor" href="#插件装在哪、什么时候装"></a>插件装在哪、什么时候装</h3>
-<p>Agent Tower 把插件复制到 <code>~/.gemini/config/plugins/agent-work-plan</code>，<code>agy</code> 在那里不用登记就能找到它。</p>
-<p>计划本身存在 <code>~/.gemini/plugins/data/agent-work-plan-agent-tower/</code>，每个对话一个文件，用对话 ID 命名。卸载 Agent Tower 后这些文件还留着。</p>
-<p>在受信任的工作区里打开 VS Code 窗口时，Agent Tower 会安装或更新插件；改了 token 模式或工作计划的开关 <code>agentTower.chat.workPlan</code> 时也会。token 模式决定 Agent Tower 往上下文里加哪些东西，见<a href="/agent-plus-series/">系列总览</a>。</p>
-<p>token 模式是 Interface features，或者是 Custom 且 <code>agentTower.chat.workPlan</code> 关着，就不装。</p>
-<p>插件要 Python 3.7 以上。Windows 上可以运行 <code>Agent Tower: Download Python for Work Plans</code>，从 <a href="https://www.python.org/">python.org</a> 下载 Python；Linux 和 macOS 要自己装。<strong>没有 Python，模型拿不到计划，也改不了计划。</strong></p>
-<h3 id="插件带的三个-skill"><a class="header-anchor" href="#插件带的三个-skill"></a>插件带的三个 skill</h3>
-<p>skill 是放给模型看的说明，由 <code>agy</code> 自己加载：</p>
-<ul>
-<li><code>maintain</code>：维护工作计划</li>
-<li><code>messages</code>：对话之间发消息</li>
-<li><code>supervisor</code>：照看别的对话</li>
-</ul>
-<p><code>agy</code> 只读每个 skill 的 <code>SKILL.md</code> 的前 24,000 字节。skill 超过这个长度时，插件把整节内容挪进 skill 自己的 <code>references/</code> 文件夹里的文件，<code>SKILL.md</code> 里对应的标题带一个链接，模型需要时去打开。<code>maintain</code> 和 <code>supervisor</code> 就是这样排的。</p>
-<h3 id="模型怎么维护计划"><a class="header-anchor" href="#模型怎么维护计划"></a>模型怎么维护计划</h3>
-<p>每一轮第一次调用模型时，插件的一个 hook 把当前对话的计划作为一条系统消息，加进 <code>agy</code> 发给模型的请求。</p>
-<p>改计划用的是插件里的 MCP server（Model Context Protocol 服务）。在 <code>agy</code> 里它叫 <code>agent-work-plan_work_plan</code>，模型用它做这几件事：</p>
-<ul>
-<li><code>set_row</code>：改一行的状态或备注</li>
-<li><code>add_row</code>：加一行</li>
-<li><code>set_summary</code> 和 <code>set_status</code>：写整个对话的简报，也就是摘要和状态</li>
-</ul>
-<p>MCP 服务用不了时，模型改用 <code>agy</code> 的 <code>run_command</code> 工具，运行插件里改计划行的命令 <code>plan-row.py</code>。</p>
-<h3 id="关掉插件"><a class="header-anchor" href="#关掉插件"></a>关掉插件</h3>
-<p>运行 <code>agy plugin disable agent-work-plan</code> 关掉插件，不删文件；<code>agy plugin enable agent-work-plan</code> 再打开。在 <code>agy</code> 的终端界面里，对应的写法是 <code>/plugin disable agent-work-plan</code> 和 <code>/plugin enable agent-work-plan</code>。</p>
-<p>Agent Tower 在 Interface features 模式下会把插件关掉，换到别的 token 模式时再打开。你自己用 <code>agy plugin disable</code> 关的，换 token 模式也保持关着。</p>
-<h3 id="当主管"><a class="header-anchor" href="#当主管"></a>当主管</h3>
-<p>在受信任、工作计划开着的工作区里，只要 <code>agy</code> 加载了插件，Antigravity 对话就能当主管。</p>
-<p>主管用 <code>run_command</code> 运行插件的 <code>steward-relay.py</code> 提出请求，用 <code>steward-peek.py</code> 读被照看对话的状态、没做完的计划行和最新回复。它和 Claude Code 的主管一样，能提<a href="/agent-plus-supervisor/">主管那篇</a>列出的全部请求。</p>
+<p>没登录的话，Antigravity 对话列不出来，也开不了，要你先登录。个人 Google 账号从 VS Code 的命令面板里运行 Agent Tower 的登录命令，它会开一个终端让 agy 登录：你在自己电脑的浏览器里打开 agy 打印出的地址，再把浏览器给的码贴回终端，贴浏览器最后停在的那个页面的完整地址也可以。</p>
+<p>Google Workspace、Gemini Enterprise、Google Cloud 的账号要先自己在终端里运行一次 agy，在那里完成登录，之后 Agent Tower 直接用 agy 存下的登录信息。已经用 gcloud 设好 Google Cloud 凭据的，也可以用这份凭据。登录用的 token Agent Tower 看不到。</p>
+<p>用 Gemini API key 要多绕一步。Agent Tower 启动 agy 靠的是启动配置，每份配置有名字，可以指定程序、参数和环境变量，Antigravity 对话用列表里排第一的那份。要用 API key，就把 key 写进某份启动配置的环境变量，再把它挪到最前面，agy 启动时就会带着这个 key；启动配置的列表在 VS Code 的用户设置里，用 Remote-SSH 时在远端机器的设置里。</p>
+<p>光给 key 不起作用，还得在 Antigravity CLI 自己的设置文件里把模型提供商设成 Gemini，<a href="https://antigravity.google/docs/install/">Google 的说明页</a>的 Authenticate 一节也这么写。</p>
+<p>登录好后，在侧栏对话列表顶上新建对话的地方选 Antigravity，就会开出一个对话，它在标签页和对话列表里的图标是品红色方块上的白色字母 A。</p>
+<h2 id="agy-的启动和停止"><a class="header-anchor" href="#agy-的启动和停止"></a>agy 的启动和停止</h2>
+<p>默认情况下，Agent Tower 在自己的后台进程里跑一个 agy 服务，这台机器上所有的 VS Code 窗口共用它，用的是排第一的那份启动配置；关掉标签页不会打断正在跑的一轮，它照样跑完。</p>
+<p>agy 要到你第一次用它时才启动，比如打开或新开一个 Antigravity 对话。关掉最后一个 Antigravity 标签页以后，只要没有一轮还在跑，大约 40 分钟 agy 就会停掉；对话列表每分钟左右刷新一次，这不会让它一直跑着。</p>
+<p>有 Antigravity 对话开着时 agy 意外退出，Agent Tower 会自动把它重启，接连退出的话等得越来越久，每次最多等 5 分钟。agy 停着的时候，<a href="/agent-plus-session-list/">对话列表</a>照样列出上次刷新时的 Antigravity 对话，从列表里打开一个就会重新启动 agy，你在终端里用 agy 开的对话也会出现在列表里。</p>
+<h2 id="模型和权限模式"><a class="header-anchor" href="#模型和权限模式"></a>模型和权限模式</h2>
+<p>能选哪些模型取决于你登录 agy 用的 Google 账号或 API key；输入框下面的模型按钮上能看到当前的模型和它的思考强度，点开可以换这两样。</p>
+<p>权限模式是 agy 自己提供的四种，菜单里每种名字下面带一行说明，见下图。模型和模式在一轮跑着的时候也能换，从你的下一条消息起生效。</p>
+<p><img src="/assets/agent-tower-antigravity/antigravity-mode-menu.png" alt="Antigravity 的权限模式菜单"></p>
+<h2 id="一轮中途发的消息"><a class="header-anchor" href="#一轮中途发的消息"></a>一轮中途发的消息</h2>
+<p>在 Claude Code 和 OpenCode 对话（见 <a href="/claude-code-plus/">Claude Code 对话</a>、<a href="/opencode-agent-plus/">OpenCode 对话</a>）里，一轮没跑完时发的消息要排队，等跑完才处理。Antigravity 对话不排队，消息直接交给 agy，并进还在跑的那一轮，页上也同时显示出来；agy 要把收进来的每条消息都答完，一轮才算结束。</p>
+<p>你停下一轮之后，agy 有 10 秒收尾，这期间发的消息会开始下一轮；收尾超过 10 秒，Agent Tower 就替 agy 结束当前的一轮，再往后发的消息要等 Agent Tower 把 agy 重启以后才处理。重启要等别的 Antigravity 对话都没有一轮在跑，因为 agy 是所有对话共用的，重启会打断它们。</p>
+<h2 id="工作计划和主管靠一个插件"><a class="header-anchor" href="#工作计划和主管靠一个插件"></a>工作计划和主管靠一个插件</h2>
+<p>对话有活要做时会自己列一份<a href="/agent-plus-work-plan/">工作计划</a>，一件事一行，每行标着状态；也可以让一个对话当<a href="/agent-plus-supervisor/">主管</a>去照看别的对话，要你拿主意的事才带给你，被照看的对话四家里哪一家的都行。</p>
+<p>Antigravity 对话里两样都靠 Agent Tower 的工作计划插件，Agent Tower 把插件复制到 agy 找插件的文件夹里，agy 不用登记就能加载。Agent Tower 在受信任的工作区里打开窗口时复制这个插件，已经装过就更新。</p>
+<p>模型每一轮开头都看得到这个对话的计划；改计划用的是插件带的一个 MCP 服务。插件可以在 agy 里关掉，插件的文件不用删，关掉后 agy 不加载它，Antigravity 对话就没有工作计划，也不能当主管。</p>
+<p>插件之外，当主管还要求工作区受信任、Agent Tower 里的工作计划功能开着。条件都满足时，Antigravity 对话能做的事和 Claude Code 当主管时一样，包括开新对话、关标签页、归档对话、替你拟好对问题的回答；它开出的新对话都是 Antigravity 对话。</p>
+<p>主管在沙箱里跑时发出的请求会失败（原因见「沙箱和授权」一节）；被照看的 Antigravity 对话在等你批准时，主管收到的通知只说要你自己到那个对话的窗口里回答，主管发过去的消息也送不进去。</p>
 <h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
-<p>和另外三家比，Antigravity 对话有下面这些限制：</p>
-<ul>
-<li>经 ACP，<code>agy</code> 不能给 Antigravity 对话改名，也不能删除它，或者把它回退到之前的某条消息。</li>
-<li>Antigravity 对话的 <a href="/agent-tower-scheduled-tasks/">Scheduled tasks（定时任务）</a> 只在 VS Code 开着时跑，模型也不能自己申请定时任务。</li>
-<li>通道的 <code>args</code> 里带 <code>--sandbox</code>，或者在 Auto 模式下，<code>agy</code> 会在它的<a href="https://antigravity.google/docs/sandbox">终端沙箱</a>里跑模型的命令，沙箱不让命令写 <code>~/.agent-work-plan</code>（Agent Tower 在窗口之间传消息用的文件夹）和 <code>~/.gemini</code>。这时发给别的对话的消息、主管的请求和插件的改行命令都会失败，除非 <code>agy</code> 在沙箱外跑这几样背后的命令。</li>
-<li>Conversations（会话列表）侧栏只列出 Antigravity CLI 存在 <code>~/.gemini/antigravity-cli</code> 里的对话，Antigravity 应用和 Antigravity IDE 把对话存在别处。</li>
-<li>对 MCP 工具选了 Allow in this project，<code>agy</code> 也记不住，下一轮还会再问，例如计划的 <code>set_status</code>。</li>
-<li>Antigravity 对话不能是<a href="/agent-plus-session-list/">临时对话</a>（关掉后自动删除的对话）。它当主管时只开 Antigravity 对话；你要它开一个临时对话，它就什么对话都不开。</li>
-<li>Conversations 侧栏的 Account &amp; usage 里没有 Antigravity 这一块。</li>
-</ul>
+<p>agy 通过 ACP 不让 Agent Tower 对 Antigravity 对话做三件事：改名、删除、回退到之前的某条消息。Antigravity 对话也不能是临时对话，就是关掉后自动删除的那种；侧栏的账号与用量里没有 Antigravity 那一块，因为 Antigravity 不报用量。对话列表里的 Antigravity 对话只有 Antigravity CLI 自己存的那些，Antigravity 应用和 Antigravity IDE 里的对话存在别处。</p>
+<p>Antigravity 对话的<a href="/agent-tower-scheduled-tasks/">定时任务</a>由你来排，模型自己申请定时任务，在 Antigravity 对话里任何时候都不行。VS Code 全关后 Agent Tower 开不了 Antigravity 对话，所以任务只在窗口开着时才跑。</p>
+<h2 id="沙箱和授权"><a class="header-anchor" href="#沙箱和授权"></a>沙箱和授权</h2>
+<p>在启动配置的参数里让 agy 用沙箱，或者选了上面模式菜单里“改文件和安全的命令不问就批，不可逆的操作之前才问”的那个模式，agy 就会把模型的命令放进它的终端沙箱里跑。</p>
+<p>沙箱不让写 Agent Tower 在窗口之间传消息用的文件夹，也不让写 agy 自己的配置文件夹，所以发给别的对话的消息、主管的请求、插件里改计划的那条命令（MCP 服务用不了时，模型改用它改计划）都会失败，除非 agy 把这些操作背后的命令放到沙箱外跑。</p>
+<p>对一个 MCP 工具选了在这个项目里一直允许，agy 也记不住，下一轮用到它还会再问，改计划用的工具也是这样。</p>
+<p>GitHub 上的<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/antigravity.md">说明书</a>讲了每个功能怎么用，命令和设置也都在那里。</p>
 <p><strong>本系列文章</strong></p>
 <ol>
-<li><a href="/agent-plus-series/">Agent Tower 系列总览：一个扩展跑四家编码代理</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话（原 Claude Code Plus）</a></li>
+<li><a href="/agent-plus-series/">在 VS Code 里同时照看多个 AI 编程 agent</a></li>
+<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话</a></li>
 <li>Agent Tower 里的 Antigravity 对话</li>
-<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话（原 Codex Plus）</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话（原 OpenCode Agent Plus）</a></li>
+<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话</a></li>
+<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话</a></li>
 <li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
 <li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示词</a></li>
 <li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
 <li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
 </ol>
@@ -325,11 +171,11 @@
   <nav class="post-nav">
     <a class="post-nav-older" href="/claude-code-plus/" rel="prev">
       <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 174</span>
-      <span class="post-nav-title">【Agent Tower 系列 ②】Agent Tower 里的 Claude Code 对话（原 Claude Code Plus）</span>
+      <span class="post-nav-title">【Agent Tower 系列 ②】Agent Tower 里的 Claude Code 对话</span>
     </a>
     <a class="post-nav-newer" href="/codex-plus/" rel="next">
       <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 176</span>
-      <span class="post-nav-title">【Agent Tower 系列 ④】Agent Tower 里的 Codex 对话（原 Codex Plus）</span>
+      <span class="post-nav-title">【Agent Tower 系列 ④】Agent Tower 里的 Codex 对话</span>
     </a>
   </nav>
 </article>

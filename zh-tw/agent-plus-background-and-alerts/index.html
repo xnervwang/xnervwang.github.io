@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>【Agent Tower 系列 ⑦】後臺對話與提醒：關掉標籤頁，這一輪照跑 | XNERV JOURNAL</title>
-<meta name="description" content="Agent Tower 2.0.0 怎樣讓關掉標籤頁的對話接著跑，以及怎樣靠圖示、Agent map、狀態列和通知看出哪個對話在跑、哪個在等你。">
+<meta name="description" content="對話關掉標籤頁後仍在後臺跑，這篇講它的狀態在圖示、Agent map 和狀態列上怎麼顯示，以及什麼情況下會彈通知。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -41,7 +41,7 @@
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
 <meta property="og:title" content="【Agent Tower 系列 ⑦】後臺對話與提醒：關掉標籤頁，這一輪照跑">
-<meta property="og:description" content="Agent Tower 2.0.0 怎樣讓關掉標籤頁的對話接著跑，以及怎樣靠圖示、Agent map、狀態列和通知看出哪個對話在跑、哪個在等你。">
+<meta property="og:description" content="對話關掉標籤頁後仍在後臺跑，這篇講它的狀態在圖示、Agent map 和狀態列上怎麼顯示，以及什麼情況下會彈通知。">
 <meta property="og:url" content="https://xnerv.wang/zh-tw/agent-plus-background-and-alerts/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_TW">
@@ -100,7 +100,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 7 / 共 10</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 179</p>
   <h1 class="post-title">【Agent Tower 系列 ⑦】後臺對話與提醒：關掉標籤頁，這一輪照跑</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:07:00-08:00">2026 年 12 月 21 日 10:07:00</time><span>約 15 分鐘</span><span>3,963 字</span><span>383 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:07:00-08:00">2026 年 12 月 21 日 10:07:00</time><span>約 8 分鐘</span><span>2,331 字</span><span>97 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
@@ -113,445 +113,60 @@
   </div>
   <details class="toc-fold">
     <summary>目錄</summary>
-    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E4%BA%86%E6%A0%87%E7%AD%BE%E9%A1%B5%EF%BC%8C%E8%BF%99%E4%B8%80%E8%BD%AE%E7%85%A7%E8%B7%91"><span class="toc-text">關了標籤頁，這一輪照跑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%81%9C%E6%AD%A2%E3%80%81%E9%87%8D%E5%90%AF%E3%80%81%E6%9B%B4%E6%96%B0%E5%92%8C%E5%B4%A9%E6%BA%83"><span class="toc-text">停止、重啟、更新和崩潰</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E7%9C%BC%E7%9C%8B%E5%87%BA%E6%AF%8F%E4%B8%AA%E5%AF%B9%E8%AF%9D%E5%9C%A8%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-text">一眼看出每個對話在做什麼</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Agent-map%EF%BC%9A%E5%90%8E%E5%8F%B0%E5%88%B0%E5%BA%95%E5%9C%A8%E8%B7%91%E4%BB%80%E4%B9%88"><span class="toc-text">Agent map：後臺到底在跑什麼</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E6%A0%8F%EF%BC%9A%E6%9C%89%E5%87%A0%E4%B8%AA%E5%AF%B9%E8%AF%9D%E5%9C%A8%E7%AD%89%E4%BD%A0"><span class="toc-text">狀態列：有幾個對話在等你</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%93%AA%E4%BA%9B%E5%AF%B9%E8%AF%9D%E7%AE%97%E5%9C%A8%E9%87%8C%E9%9D%A2"><span class="toc-text">哪些對話算在裡面</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9C%8B%E6%98%AF%E5%93%AA%E4%BA%9B%E5%AF%B9%E8%AF%9D"><span class="toc-text">看是哪些對話</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E7%9F%A5%EF%BC%9A%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%BC%B9%E3%80%81%E5%BC%B9%E5%9C%A8%E5%93%AA%E4%B8%AA%E7%AA%97%E5%8F%A3"><span class="toc-text">通知：什麼時候彈、彈在哪個視窗</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%93%AA%E4%BA%9B%E8%BD%AE%E6%AC%A1%E4%BC%9A%E5%BC%B9%E5%AE%8C%E6%88%90%E9%80%9A%E7%9F%A5"><span class="toc-text">哪些輪次會彈完成通知</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8%E5%93%AA%E4%B8%AA%E7%AA%97%E5%8F%A3%E5%BC%B9"><span class="toc-text">在哪個視窗彈</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E6%8E%89%E9%80%9A%E7%9F%A5"><span class="toc-text">關掉通知</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E5%8E%9F%E6%9D%A5%E7%9A%84%E5%87%A0%E4%B8%AA%E6%8F%92%E4%BB%B6%E6%8D%A2%E8%BF%87%E6%9D%A5"><span class="toc-text">從原來的幾個外掛換過來</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E4%B8%8D%E9%9A%8F%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%81%9C%E4%B8%8B"><span class="toc-text">對話不隨標籤頁停下</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%81%9C%E6%8E%89%E3%80%81%E9%87%8D%E5%90%AF%E3%80%81%E6%9B%B4%E6%96%B0%E5%92%8C%E5%B4%A9%E6%BA%83"><span class="toc-text">停掉、重啟、更新和崩潰</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%92%8C%E5%88%97%E8%A1%A8%E4%B8%8A%E7%9A%84%E6%A0%87%E8%AE%B0"><span class="toc-text">標籤頁和列表上的標記</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Agent-map-%E9%87%8C%E5%88%97%E5%87%BA%E7%9A%84%E5%90%8E%E5%8F%B0%E5%B7%A5%E4%BD%9C"><span class="toc-text">Agent map 裡列出的後臺工作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E6%A0%8F%E4%B8%8A%E7%9A%84%E6%95%B0%E5%AD%97"><span class="toc-text">狀態列上的數字</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E7%9F%A5%E5%92%8C%E7%AA%97%E5%8F%A3%E7%84%A6%E7%82%B9"><span class="toc-text">通知和視窗焦點</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%A4%E7%A7%8D%E9%80%9A%E7%9F%A5%E5%90%84%E8%87%AA%E7%9A%84%E6%9D%A1%E4%BB%B6"><span class="toc-text">兩種通知各自的條件</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>VS Code 裡開著好幾個 agent 對話時，每個現在是在跑、在等你批准，還是已經答完，得能看出來。在 Agent Tower 裡，關掉一個對話的標籤頁，正在跑的那一輪預設不會停。</p>
-<p>先記住幾樣：聊天標籤頁圖示右上角的綠點表示在跑，紅點表示在等你，標題後面的鈴鐺表示有你沒讀的回覆；狀態列上還有一項顯示在等你的對話數，滑鼠停上去能看到是哪些。</p>
-<p>這篇寫的是 Agent Tower 2.0.0，系列入口在 <a href="/zh-tw/agent-plus-series/">系列總覽</a>。</p>
-<h2 id="关了标签页，这一轮照跑"><a class="header-anchor" href="#关了标签页，这一轮照跑"></a>關了標籤頁，這一輪照跑</h2>
-<p>Agent Tower 預設在自己啟動的後臺程序裡跑 Claude Code、Codex、Antigravity 和 OpenCode 的對話，同一臺機器上所有視窗的對話共用同一個後臺程序。所以關掉對話的標籤頁、甚至關掉 VS Code 視窗，正在跑的一輪都不會停。這由設定 <code>agentTower.chat.runInBackground</code> 管，預設開；設成 <code>false</code> 就改在窗口裡跑。</p>
-<p>一輪還沒跑完就關了標籤頁的對話，在 Conversations（會話列表）側欄裡照樣標著在工作，跑完以後顯示成有未讀回覆。會話列表裡，沒有標籤頁或視窗顯示、只是 agent 還在後臺跑的對話，行首是一條淺藍描邊的豎條。它仍算開著，點它就在這個窗口裡重新開啟。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/closed-tab.png" alt="會話列表裡，關掉標籤頁的「Importer category assignment」仍在後臺工作：行首是淺藍描邊的豎條，圖示右上角是綠點"></p>
-<p>前四行按預設設定，後兩行是關掉後臺執行之後。</p>
-<table>
-<thead>
-<tr>
-<th>發生了什麼</th>
-<th>這一輪怎麼樣</th>
-<th>你要做什麼</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>關掉正在跑的那一輪的標籤頁</td>
-<td>接著跑</td>
-<td>不用做什麼</td>
-</tr>
-<tr>
-<td>關閉視窗、過載視窗或退出 VS Code</td>
-<td>接著跑，它的許可權請求和問題會等著你</td>
-<td>重新開啟對話，或等 VS Code 恢復它的標籤頁，就能看到中間發生了什麼，並回答那些請求和問題</td>
-</tr>
-<tr>
-<td>Remote-SSH 斷開</td>
-<td>接著跑，許可權請求和問題同樣等著</td>
-<td>同上</td>
-</tr>
-<tr>
-<td>新對話還沒發第一條訊息就關掉它的標籤頁</td>
-<td>後臺程序立刻停掉它，會話列表和 Supervisor（主管）面板裡都看不到它（主管見 <a href="/zh-tw/agent-plus-supervisor/">主管</a>）</td>
-<td>不用做什麼，要用再開一個新的</td>
-</tr>
-<tr>
-<td>關掉 <code>runInBackground</code> 後，關掉聊天標籤頁</td>
-<td>這一輪停掉</td>
-<td>不用做什麼</td>
-</tr>
-<tr>
-<td>關掉 <code>runInBackground</code> 後，關閉或過載視窗</td>
-<td>Codex、Antigravity、OpenCode 的輪次停掉；Claude Code 的這一輪跑完</td>
-<td>不用做什麼</td>
-</tr>
-</tbody>
-</table>
-<p>改 <code>agentTower.chat.runInBackground</code> 要過載窗口才生效。</p>
-<h3 id="停止、重启、更新和崩溃"><a class="header-anchor" href="#停止、重启、更新和崩溃"></a>停止、重啟、更新和崩潰</h3>
-<table>
-<thead>
-<tr>
-<th>發生了什麼</th>
-<th>正在跑的一輪怎麼樣</th>
-<th>你要做什麼</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>執行 <code>Agent Tower: Stop Background Conversations</code></td>
-<td>所有後臺對話和後臺程序都停掉</td>
-<td>命令先列出哪些對話還在忙，你確認後才停。在 Windows 上，更新 VS Code 之前先跑一次</td>
-</tr>
-<tr>
-<td>執行 <code>Agent Tower: Restart Background Process</code></td>
-<td>後臺程序立刻重啟，開著的聊天標籤頁幾秒內重新連上，四家 agent 的輪次都接著跑</td>
-<td>只有重啟會打斷正在做的事時才要你確認，比如一條排在 OpenCode 那一輪後面、還沒發出去的訊息</td>
-</tr>
-<tr>
-<td>更新 Agent Tower 後重載視窗或重啟 VS Code</td>
-<td>舊後臺程序里正在跑的輪次都會停。在等你回答的許可權請求或問題按拒絕答掉，對話留在後臺的命令和 subagent（對話為子任務另起的 agent）也停</td>
-<td>不用點什麼。要接著做那一輪的事，給對話再發一條訊息</td>
-</tr>
-<tr>
-<td>後臺程序崩了或被殺掉</td>
-<td>下一個需要它的視窗起一個新的，接管還在跑的 agent 程式，輪次接著跑</td>
-<td>訊息還沒送到 agent 時程序就停了，這條訊息會丟，要再發一次</td>
-</tr>
-</tbody>
-</table>
-<p>更新那一行展開說：過載視窗或重啟 VS Code 後，視窗連上新版本的後臺程序，之後新開的對話在它那裡跑。新程序一起來，就讓舊程序停掉自己的所有對話然後退出，狀態列會顯示 <code>Agent Tower: the background conversations of the earlier version stop and start again in this version.</code>。</p>
-<p>新程序再從儲存的聊天記錄裡重新開啟每個停掉的對話，聊天標籤頁裡顯示完整的對話；Codex 對話關掉後會被 Codex 鎖住約一分鐘，重新開啟可能要等這麼久。新程序把你排在停掉那一輪後面的訊息發出去；切換過程中你發的訊息，對話只收到一次。</p>
-<p>只過載視窗、沒有更新時，輪次照舊在後臺程序裡接著跑。後臺程序的日誌在 <code>~/.agent-tower/run/&lt;机器名&gt;/host.log</code>，排查崩潰時看這個檔案。</p>
-<h2 id="一眼看出每个对话在做什么"><a class="header-anchor" href="#一眼看出每个对话在做什么"></a>一眼看出每個對話在做什麼</h2>
-<p>聊天標籤頁的圖示是圓角方塊裡一個大的白色字母，會話列表裡每一行用同樣的圖示。看字母和底色就知道是哪家 agent：</p>
-<table>
-<thead>
-<tr>
-<th>agent</th>
-<th>字母</th>
-<th>底色</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td>C</td>
-<td>橙色</td>
-</tr>
-<tr>
-<td>Codex</td>
-<td>X</td>
-<td>綠色</td>
-</tr>
-<tr>
-<td>Antigravity</td>
-<td>A</td>
-<td>品紅色</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td>O</td>
-<td>藍色</td>
-</tr>
-</tbody>
-</table>
-<p>其餘的標記這樣讀：</p>
-<table>
-<thead>
-<tr>
-<th>標記</th>
-<th>在哪裡</th>
-<th>意思</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>實心方塊</td>
-<td>聊天標籤頁、會話列表</td>
-<td>對話已經啟動：開在某個標籤頁或別的窗口裡，或者還在後臺跑</td>
-</tr>
-<tr>
-<td>只有輪廓</td>
-<td>會話列表</td>
-<td>對話沒啟動：方塊只畫輪廓，裡面的字母是那家 agent 的顏色</td>
-</tr>
-<tr>
-<td>綠點</td>
-<td>方塊右上角</td>
-<td>一輪正在跑，或者只剩它啟動的後臺工作還在跑</td>
-</tr>
-<tr>
-<td>紅點</td>
-<td>方塊右上角</td>
-<td>在等你，比如等你批准許可權或回答問題；沒有一輪在跑時，<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>裡有一個在你最後一條訊息之後問你的問題，也算在等你</td>
-</tr>
-<tr>
-<td>沒有點</td>
-<td>方塊右上角</td>
-<td>既沒在跑，也沒在等你</td>
-</tr>
-<tr>
-<td>金色邊框</td>
-<td>主管的標籤頁</td>
-<td>字母外面有金色描邊，方塊外面有金色邊框，右上角的點照樣畫</td>
-</tr>
-<tr>
-<td>鈴鐺</td>
-<td>聊天標籤頁的標題後面；會話列表裡那一行時間的前面</td>
-<td>有你沒讀的回覆，圖示本身不變</td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/agent-plus-background-and-alerts/tabs.png" alt="三個聊天標籤頁：Claude Code 的 C 帶紅點在等你，Codex 的 X 沒有點，OpenCode 的 O 帶綠點在跑一輪"></p>
-<p>對話要在前臺、視窗有焦點，並且停留 1.5 秒，才算讀過。</p>
-<p>會話列表裡在等你的那一行，原本顯示時間的位置換成 <code>Needs input</code>，前臺那個對話除外。</p>
-<p>一輪結束，或者停下來需要你批准或回答問題時，聊天標籤頁會響一聲短音。輸入框工具欄裡的音符按鈕可以開關提示音。<code>agentTower.chat.chime</code> 管響不響，<code>agentTower.chat.chimeButton</code> 管工具欄裡這個按鈕顯不顯示，關掉它只是藏起按鈕，提示音照舊；兩個設定預設都開。</p>
-<h2 id="Agent-map：后台到底在跑什么"><a class="header-anchor" href="#Agent-map：后台到底在跑什么"></a>Agent map：後臺到底在跑什麼</h2>
-<p>輸入框下面有一個後臺膠囊，它數這個對話啟動、還在跑的 subagent 和後臺工作，當前這一輪正在跑的命令也算。subagent 是對話為一件子任務另起的 agent。膠囊上的點有四種顏色：</p>
-<ul>
-<li>紅：對話在等你。</li>
-<li>綠：它啟動的東西還在跑。</li>
-<li>橙：只剩一個還沒到點的 Codex 喚醒或 Claude Code 定時提示，到點會讓對話開始新的一輪。</li>
-<li>灰：只剩一個暫停的喚醒、一個 Codex goal，或者已經結束的工作。</li>
-</ul>
-<p>點膠囊，聊天頁上方會開啟 Agent map對話方塊。Claude Code 對話裡也可以在輸入框裡打 <code>/tasks</code> 或 <code>/workflows</code> 開啟它，後臺什麼都沒在跑時也行。</p>
-<p>Claude Code 和 OpenCode 對話的 Agent map，標題下面一行寫 subagent 的個數，比如 <code>2 agents</code>，什麼都沒有時寫 <code>Agents and tasks show here while they run.</code>。再往下是對話自己那一行，寫著標題、<code>Main agent</code>、模型和上下文裡的 token 數，subagent 一行行接在它下面。</p>
-<p>留著在跑的工作每項一張卡片，帶一個點和標題，另有一行寫它是什麼。還在跑的那一項帶 <code>Stop</code> 按鈕，可以單獨停掉它；頁面停不了的時候按鈕是灰的，並說明原因。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/agent-map.png" alt="OpenCode 對話的 Agent map：對話自己那一行下面掛著一個在讀檔案的 subagent，下面 WORK LEFT RUNNING 一節是一個後臺命令"></p>
-<p>點對話那一行或者某個 subagent，列表換成它的詳情；按 Esc 或者點返回按鈕回到列表。</p>
-<p>除了 subagent，map 還會列別的後臺工作。後臺命令在 Claude Code、Codex、OpenCode 的對話裡都會列，其餘幾類不一樣。下表逐項對比，格子空著表示那個 agent 的 map 不列這一類。</p>
-<table>
-<thead>
-<tr>
-<th>後臺工作</th>
-<th>Claude Code</th>
-<th>Codex</th>
-<th>OpenCode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>後臺命令</td>
-<td>後臺命令、Monitor</td>
-<td>後臺終端</td>
-<td>移到後臺的命令</td>
-</tr>
-<tr>
-<td>分離出去的命令（macOS 和 Windows 上不列）</td>
-<td>離開 Claude Code 繼續跑的命令</td>
-<td>它分離出去的命令</td>
-<td>離開 OpenCode 繼續跑的命令</td>
-</tr>
-<tr>
-<td>後臺 subagent</td>
-<td>後臺 subagent</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>claude -p</code> worker</td>
-<td><code>claude -p</code> worker</td>
-<td><code>claude -p</code> worker</td>
-<td></td>
-</tr>
-<tr>
-<td><code>claude --bg</code> 會話</td>
-<td><code>claude --bg</code> 會話</td>
-<td><code>claude --bg</code> 會話</td>
-<td></td>
-</tr>
-<tr>
-<td>單獨跑的一次執行</td>
-<td></td>
-<td><code>codex exec</code></td>
-<td><code>opencode run</code></td>
-</tr>
-<tr>
-<td>定時提示或喚醒</td>
-<td>定時提示</td>
-<td>喚醒</td>
-<td>喚醒</td>
-</tr>
-<tr>
-<td>goal</td>
-<td></td>
-<td>goal</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/agent-plus-background-and-alerts/codex-agent-map.png" alt="Codex 對話的 Agent map 裡的喚醒和 goal：喚醒寫著每 30 分鐘一次和下次時間，goal 寫著進度和已用的 token"></p>
-<p>定時任務開著時，Agent map 裡還有一節 Scheduled tasks，列出發給這個對話的定時任務，見 <a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務</a>。</p>
-<h2 id="状态栏：有几个对话在等你"><a class="header-anchor" href="#状态栏：有几个对话在等你"></a>狀態列：有幾個對話在等你</h2>
-<p>狀態列右邊有一個對話氣泡圖示，數著這臺機器（Remote-SSH 時是遠端那臺）上所有專案裡在等你的對話，滑鼠停上去能看到是哪幾個、各自在等什麼。它平時用狀態列自己的顏色，寫著 <code>Conversations M</code>（M 是這個工作區里正在跑的對話數），有對話在等你時改成 <code>1 conversation needs you</code> 或 <code>N conversations need you</code>。</p>
-<h3 id="哪些对话算在里面"><a class="header-anchor" href="#哪些对话算在里面"></a>哪些對話算在裡面</h3>
-<p>「在等你」指的是等你批准一次工具呼叫、回答問題、做選擇、看一份計劃；還有一種是別的對話發來一條訊息，停在這個對話的輸入框裡，等你審過再發。</p>
-<p>每個對話只算一次，你眼前這個對話也算在內。各個視窗靠機器上的 <code>~/.agent-work-plan</code> 資料夾共享計數和通知，所以你在 A 專案的窗口裡，也能看到 B 專案有對話在等你。Remote-SSH 窗口裡擴充套件跑在遠端機器上，那裡的「本機」指遠端那臺，只和連到同一臺機器的視窗共享。</p>
-<p>工作計劃裡的問題單獨算：在你最後一條訊息之後問了你一個問題，這個對話立刻算進去，不用等輪次結束；輪次結束、對話停了，也還算。對話已經停了，而且沒有視窗或終端開著它，就算到最後一次活動後 14 天為止。</p>
-<p>只有未讀回覆、沒在等你的對話不算，那種情況用鈴鐺標。臨時對話（關掉後過一會兒就自動刪掉的那種）也不算。<code>agentTower.sessions.hideBackground</code> 預設是開的，開著時，後臺執行、subagent 和空對話同樣不算。</p>
-<h3 id="看是哪些对话"><a class="header-anchor" href="#看是哪些对话"></a>看是哪些對話</h3>
-<p>滑鼠停在這個圖示上，提示分兩組：<code>Waiting for your answer to a question in their plan:</code> 下面是計劃裡的問題還沒回答的對話，<code>Waiting for you to approve something or answer:</code> 下面是等你批准或回答的。第二組裡，對話標題後面的括號寫著它在等什麼，比如 <code>(approve Bash: npm test)</code>。每組最多列 10 個，其餘寫成 <code>and 3 more</code> 這樣。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/status.png" alt="滑鼠停在狀態列的 3 conversations need you 上：列出兩個在等你回答計劃裡問題的對話，和一個在等你回答問題的對話"></p>
-<p>點一下這個圖示，焦點會移到底部面板裡的 Conversations 檢視。底部面板的 Conversations 標籤和側欄的 Conversations 圖示上也有數字，幾處計數的範圍不完全一樣：</p>
-<table>
-<thead>
-<tr>
-<th>哪個計數</th>
-<th>數什麼</th>
-<th>包括哪些專案</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>狀態列 <code>N conversations need you</code></td>
-<td>在等你的對話</td>
-<td>本機所有專案</td>
-</tr>
-<tr>
-<td>狀態列 <code>Conversations M</code>（沒人等你時）</td>
-<td>正在跑的對話</td>
-<td>當前工作區</td>
-</tr>
-<tr>
-<td>底部面板 Conversations 標籤上的數字</td>
-<td>在等你的對話數，和狀態列上 <code>N conversations need you</code> 的數一樣</td>
-<td>本機所有專案</td>
-</tr>
-<tr>
-<td>側欄 Conversations 圖示上的數字</td>
-<td>在等你的對話</td>
-<td>只有當前視窗的專案</td>
-</tr>
-</tbody>
-</table>
-<p>主題的狀態列本來就是藍色、這個圖示看不清時，可以在 <code>workbench.colorCustomizations</code> 裡用 <code>agentTower.statusBar.attentionForeground</code> 換個顏色，比如：</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">&quot;workbench.colorCustomizations&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.statusBar.attentionForeground&quot;</span><span class="punctuation">:</span> <span class="string">&quot;#ffffff&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<h2 id="通知：什么时候弹、弹在哪个窗口"><a class="header-anchor" href="#通知：什么时候弹、弹在哪个窗口"></a>通知：什麼時候彈、彈在哪個視窗</h2>
-<p>通知分三種情形：對話開始等你；計劃裡有新問題問你；對話停下後留著一條你沒讀的回覆。下表把它們和上一節講的狀態列計數放在一起看，彈的時機各不相同。</p>
-<table>
-<thead>
-<tr>
-<th>情形</th>
-<th>算進狀態列（見上一節）</th>
-<th>彈通知</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>對話開始等你</td>
-<td>算</td>
-<td>開始等你時彈</td>
-</tr>
-<tr>
-<td>計劃裡在你最後一條訊息之後新提的問題</td>
-<td>算</td>
-<td>那一輪結束時彈</td>
-</tr>
-<tr>
-<td>對話停下，留著一條你沒讀的回覆</td>
-<td>不算</td>
-<td>停滿 5 秒後彈</td>
-</tr>
-</tbody>
-</table>
-<p>計劃裡的問題那一行，通知會帶上問題原文，前提是問題還不到一小時；同一個問題不會彈第二次。</p>
-<p>本機任何一個 VS Code 視窗、任何專案裡的對話都算。關掉了標籤頁、agent 還在後臺跑的對話，開始等你時照樣有通知。這裡的「本機」和上一節講 Remote-SSH 時一樣，指擴充套件所在的那臺機器。</p>
-<p>通知以你所在時區的時間開頭，比如 <code>[14:05]</code>，後面是 agent 的名字和訊息。對話答完的寫成 <code>Codex: &quot;&lt;标题&gt;&quot; finished.</code>，等你批准時訊息部分寫成 <code>&quot;&lt;标题&gt;&quot; is waiting for you to approve Bash: npm test.</code>。計劃裡的問題和工具呼叫的說明最多顯示 120 個字元。通知文字一律是英文，上面有 <code>Open</code> 和 <code>Dismiss</code> 兩個按鈕。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/notification.png" alt="一條通知：[12:52] OpenCode 的一個對話有問題要問你，帶 Open 和 Dismiss 兩個按鈕"></p>
-<h3 id="哪些轮次会弹完成通知"><a class="header-anchor" href="#哪些轮次会弹完成通知"></a>哪些輪次會彈完成通知</h3>
-<p><code>&quot;&lt;标题&gt;&quot; finished.</code> 這種未讀回覆的通知，只在那一輪算作你的輪次時才彈。由這幾樣開啟的輪次不算：定時提示、Codex 喚醒、別的對話發來的訊息、對話外面的事件。後臺任務結束或者 subagent 交回報告後開啟的那一輪算，因為它接著做的是你要的活。</p>
-<p>下面幾種情況同樣不彈 <code>&quot;&lt;标题&gt;&quot; finished.</code>：</p>
-<ul>
-<li>本機沒有視窗在標籤頁或 Agent Tower Chat 側欄裡顯示著它</li>
-<li>有主管管著它</li>
-<li>它是臨時對話</li>
-<li>這輪是主管發訊息開啟的，你在這輪結束前沒寫東西</li>
-</ul>
-<p>這些回覆照樣算未讀，會話列表那一行留著鈴鐺。</p>
-<h3 id="在哪个窗口弹"><a class="header-anchor" href="#在哪个窗口弹"></a>在哪個視窗彈</h3>
-<p>通知只在有焦點的那個 VS Code 窗口裡彈。彈不彈，看這個視窗跟對話的關係。</p>
-<p>有焦點的視窗顯示著它：不彈。你眼前的對話、這個窗口裡開著標籤頁的、在 Agent Tower Chat 側欄裡的，都屬於這種。它們在等你的話照樣算進狀態列，標籤頁圖示上能看到它們在做什麼。</p>
-<p>有焦點的視窗沒顯示它：在這個窗口裡彈，不管對話屬於哪個專案。點 <code>Open</code> 會把對話和顯示它的視窗帶到前面：別的視窗顯示著它，就切到那個視窗；否則在它所屬專案的窗口裡開啟。對話在等你時你把它的標籤頁關掉，也算這種情形，幾秒後彈。</p>
-<p>哪個視窗都沒有焦點：通知先留著，等第一個拿到焦點的視窗彈一次，前提是對話那時還在等你，或者回復還沒讀。VS Code 外面沒有系統通知。</p>
-<h3 id="关掉通知"><a class="header-anchor" href="#关掉通知"></a>關掉通知</h3>
-<p>設定關著時到的通知直接丟掉，再開啟也不補；狀態列的計數不受影響。三個設定，預設都開：</p>
-<ul>
-<li><code>agentTower.notifications.enabled</code>：關掉全部通知</li>
-<li><code>agentTower.notifications.waiting</code>：管等你的那種，也管計劃裡問你的問題，以及別的對話發來、扣在輸入框裡等你審的訊息</li>
-<li><code>agentTower.notifications.finished</code>：只管未讀回覆那種</li>
-</ul>
-<h2 id="从原来的几个插件换过来"><a class="header-anchor" href="#从原来的几个插件换过来"></a>從原來的幾個外掛換過來</h2>
-<p>舊外掛的幾個標記和按鈕換了樣子或位置：</p>
-<table>
-<thead>
-<tr>
-<th>舊外掛</th>
-<th>舊標記或按鈕</th>
-<th>現在是什麼</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code Plus</td>
-<td>標題後面的信封，標未讀回覆</td>
-<td>標題後面的鈴鐺</td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td>皇冠，標主管</td>
-<td>圖示的金色邊框</td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td>Claude Code 面板頁尾的 <code>Agents</code> 按鈕，用來開啟 Agent map</td>
-<td>輸入框下面的後臺膠囊，點它開啟</td>
-</tr>
-<tr>
-<td>Codex Plus、OpenCode Agent Plus</td>
-<td>標籤頁圖示上的狀態點</td>
-<td>標籤頁圖示右上角的點</td>
-</tr>
-<tr>
-<td>Codex Plus、OpenCode Agent Plus</td>
-<td>信封，標未讀</td>
-<td>鈴鐺</td>
-</tr>
-</tbody>
-</table>
-<p>舊設定的值會自動複製到對應的新名字下，只做一次，新名字下你自己已經設了值的不會動；幾個外掛設了同一個設定，就按 Claude Code Plus、Codex Plus、OpenCode Agent Plus 的順序取第一個找到的值。</p>
-<table>
-<thead>
-<tr>
-<th>舊外掛</th>
-<th>舊設定</th>
-<th>新設定</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Agent Plus</td>
-<td><code>agentPlus.*</code>，比如 <code>agentPlus.notifications.enabled</code></td>
-<td>同名的 <code>agentTower.*</code>，比如 <code>agentTower.notifications.enabled</code></td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td><code>claudeCodePlus.show.chime</code>（提示音）</td>
-<td><code>agentTower.chat.chime</code></td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td><code>claudeCodePlus.show.footerMute</code>（頁尾靜音按鈕）</td>
-<td><code>agentTower.chat.chimeButton</code></td>
-</tr>
-<tr>
-<td>Codex Plus</td>
-<td><code>codexPlus.chime</code></td>
-<td><code>agentTower.chat.chime</code></td>
-</tr>
-<tr>
-<td>Codex Plus</td>
-<td><code>codexPlus.chimeButton</code></td>
-<td><code>agentTower.chat.chimeButton</code></td>
-</tr>
-<tr>
-<td>OpenCode Agent Plus</td>
-<td><code>opencodeAgentPlus.*</code></td>
-<td>同名的 <code>agentTower.chat.*</code></td>
-</tr>
-</tbody>
-</table>
+<p>對話跑在後臺程序裡、關掉標籤頁也不停，<a href="/zh-tw/agent-plus-series/">總覽</a>已經講過。標籤頁一關，你就得靠別的地方知道哪個對話還在跑、哪個停下來等你，等你的時候也得有東西把你叫回去。</p>
+<p>單個對話的狀態看它的標籤頁圖示或對話列表裡那一行，有幾個對話在等你看狀態列，輪到你時 VS Code 裡還會彈通知。</p>
+<h2 id="对话不随标签页停下"><a class="header-anchor" href="#对话不随标签页停下"></a>對話不隨標籤頁停下</h2>
+<p>Claude Code、Codex、Antigravity、OpenCode 的對話預設都跑在 Agent Tower 自己的後臺程序裡，同一臺機器上的所有視窗共用一個。Remote-SSH 窗口裡它跑在遠端機器上，那邊另有一個。</p>
+<p>關標籤頁、過載視窗、退出 VS Code、Remote-SSH 斷線，正在跑的這輪都接著跑。中途要你批准或回答的就停在那裡，你回來時能看到這段時間發生了什麼，再作答。</p>
+<p>關標籤頁時這一輪還在跑，側欄的<a href="/zh-tw/agent-plus-session-list/">對話列表</a>裡它照樣標著在工作，跑完了就標成有沒讀的回覆。哪個視窗都不顯示它、agent 還在後臺跑著的時候，那一行開頭的豎條是淺藍描邊，點這一行就在當前視窗重新開啟。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/closed-tab.png" alt="對話列表，第二行的對話關了標籤頁、還在後臺跑"></p>
+<p>一條訊息都還沒發的對話，關掉標籤頁就停了，也不會出現在列表裡。後臺執行可以關掉，讓對話改回在窗口裡跑，那樣關標籤頁就停這一輪，Agent Tower 的<a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務</a>（到點給對話發提示詞）也就不跑了。</p>
+<h2 id="停掉、重启、更新和崩溃"><a class="header-anchor" href="#停掉、重启、更新和崩溃"></a>停掉、重啟、更新和崩潰</h2>
+<p>一次停掉全部後臺對話時，會先列出哪些對話還在忙，你確認後連後臺程序一起停，正在跑的這輪也就停了。Windows 上更新 VS Code 之前要先這樣停一次。</p>
+<p>只重啟後臺程序不影響正在跑的這一輪，開著的標籤頁幾秒內就連回來；重啟要是會打斷還沒做完的事，比如一條排著隊的訊息，Agent Tower 會先問你一聲。</p>
+<p>更新 Agent Tower 後重載視窗，更新後的後臺程序會讓舊程序停掉所有對話：正在跑的這一輪停下，對話留在後臺的命令和 子 agent 也跟著停；還沒答覆的批准請求和問題，就算你拒絕了。新程序從儲存的記錄裡把對話重新開啟，排隊的訊息照發，只是被停掉的那一輪不會自己接上，你得再發一條訊息它才動。</p>
+<p>後臺程序崩了或被殺，下一個用得到它的視窗會另起一個，把還在跑的 agent 程式接過去，這一輪不受影響；真正會丟的，是程序倒下那一刻還沒送到 agent 的那條訊息，得重發。</p>
+<h2 id="标签页和列表上的标记"><a class="header-anchor" href="#标签页和列表上的标记"></a>標籤頁和列表上的標記</h2>
+<p>標籤頁上的圖示是帶底色的方塊，上面一個白色字母，四家各不相同，對話列表裡每一行用同一個圖示。對話一旦啟動，方塊就是實心的，哪怕沒有哪個標籤頁開著它、只剩後臺程序在跑；還沒啟動的只畫個輪廓。</p>
+<p>方塊右上角的點是綠的，說明對話還在幹活，哪怕只剩它啟動的後臺工作還沒完。點變紅是它在等你批准或回答。你發完最後一條訊息以後，它又在<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>（對話自己列的待辦）裡給你留了問題，就算這時沒在跑，點也是紅的。</p>
+<p>有一種對話叫<a href="/zh-tw/agent-plus-supervisor/">主管</a>，專門替你照看別的對話，它的圖示字母和方塊外面各多一圈金邊。</p>
+<p>有沒讀的回覆時圖示不變，多出來的是一個鈴鐺，標籤頁標題後面有，列表裡那一行也有。把對話切到前面看過以後才算讀過。對話列表裡在等你的那一行不顯示時間，換成一個標籤。</p>
+<h2 id="Agent-map-里列出的后台工作"><a class="header-anchor" href="#Agent-map-里列出的后台工作"></a>Agent map 裡列出的後臺工作</h2>
+<p>一輪結束，對話啟動的東西不一定都停了。輸入框下面那個小按鈕上的數字告訴你還有多少 子 agent 和後臺工作在跑，這一輪正在跑的命令也算。點的紅綠和標籤頁圖示一個意思。只剩 agent 自己定的提醒還沒到時候，點是橙的，Codex 定好的下一次喚醒、Claude Code 設的定時器都算這種提醒。連這些也暫停了，或者活已經幹完，點就變灰。</p>
+<p>點開這個按鈕，對話頁上方彈出 Agent map。Claude Code 和 OpenCode 裡第一行是這個對話本身，下面每行一個 子 agent；在 Claude Code 裡，哪個 子 agent 正在幹活，它那一行就寫著它最近一步在做什麼。Codex 則把 子 agent 單列一節，點哪個就在標籤頁裡開啟哪個。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/agent-map.png" alt="一個 OpenCode 對話的 Agent map"></p>
+<p>上圖下半部分是一輪結束後對話留下的命令、另起的程序和定時器，每項一張卡片，還在跑的能直接在卡片上停掉。開著 Agent Tower 的定時任務時，最底下還多一節，列出哪些任務會到點給這個對話發提示詞。</p>
+<p>Linux 的 /proc 目錄裡記著每個程序的資訊，掛到後臺的命令和對話另起的那幾種程序，Agent Tower 就是從那裡找出來的。macOS 和 Windows 沒有 /proc，那兩個系統上 Agent map 列不出這些程序，按鈕上的數字也不算它們，要停只能自己去終端。Claude Code 的後臺任務這類 agent 自己留在後臺的工作不受這個限制，在哪個系統上都能在 Agent map 裡看到、停掉。</p>
+<h2 id="状态栏上的数字"><a class="header-anchor" href="#状态栏上的数字"></a>狀態列上的數字</h2>
+<p>狀態列右邊的數字是有幾個對話在等你，這臺機器上所有視窗、所有專案的都算，眼前這個也算。一個都不剩時，這個數字換成這個工作區里正在跑的對話數。滑鼠移上去能看到是哪幾個、各在等什麼。</p>
+<p>在等你，指的是它要你批准一次工具呼叫、回答問題、做選擇或看一份計劃。別的對話發來一條訊息、停在輸入框裡等你過目再發，也是在等你。光有一條沒讀的回覆不在其中，所以鈴鐺和這個數是兩回事。</p>
+<p>關了標籤頁、還在後臺等你的普通對話照樣算。工作計劃裡給你留的問題，一齣現就算進去，這一輪結束、對話停了也還在。不算的有<a href="/zh-tw/agent-plus-session-list/">臨時對話</a>（關掉後過幾分鐘就自動刪掉的那種），以及預設藏起來的 子 agent 和空對話。</p>
+<h2 id="通知和窗口焦点"><a class="header-anchor" href="#通知和窗口焦点"></a>通知和視窗焦點</h2>
+<p>通知在兩種時候彈，一是對話開始等你，二是一輪答完、留著你沒讀的回覆又停滿了 5 秒；彈不彈到你眼前，還要看你在用哪個視窗，以及這一輪是怎麼開始的。</p>
+<p>這臺機器上哪個視窗、哪個專案的對話都會提醒，可提醒只出現在你正在用、有焦點的那個窗口裡。對話就在你眼前，或者已經開在這個視窗的標籤頁或側欄裡，就不彈，它的點和鈴鐺已經擺在那裡。所以對話在等你時把它的標籤頁關掉，幾秒後反倒會收到通知。</p>
+<p>你要是在別的程式裡、沒有哪個視窗有焦點，通知就先攢著，你回到哪個視窗，它就在哪個視窗彈一次。VS Code 外面沒有系統通知。從通知上開啟對話，會把它所在的視窗帶到前面。</p>
+<h2 id="两种通知各自的条件"><a class="header-anchor" href="#两种通知各自的条件"></a>兩種通知各自的條件</h2>
+<p>等你的那種，關了標籤頁、agent 還在後臺跑的對話照樣彈。計劃裡提給你的問題，要等那一輪結束才彈一條帶著問題原文的通知，之後不再重複。</p>
+<p>不是你開的那一輪，跑完不叫你，比如定時任務、agent 自己的定時器、別的對話發來的訊息開出來的。後臺任務結束、子 agent 交回報告之後接著跑的那一輪，做的還是你交代的事，答完會通知你。</p>
+<p>完成通知要彈到你正在用的視窗，所以對話得開在另一個視窗的標籤頁或側欄裡；標籤頁全關了，它答完就沒有通知，回覆還算未讀，列表裡留著鈴鐺，要自己去看。主管管著的對話和臨時對話不彈完成通知，由主管發訊息開出來、你一直沒插話的那一輪也不彈。</p>
+<p>通知能只關一種也能全關，狀態列上的數字照舊；關掉期間該彈的通知不會攢著，等你重新開啟時也不補。</p>
+<p>命令和設定都寫在 GitHub 上的說明書裡，見<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/background.md">後臺對話</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/notifications.md">通知與狀態列</a>兩章。</p>
 <p><strong>本系列文章</strong></p>
 <ol>
-<li><a href="/zh-tw/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li><a href="/zh-tw/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
+<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
 <li><a href="/zh-tw/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
-<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
+<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
+<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
 <li><a href="/zh-tw/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
 <li>後臺對話與提醒：關掉標籤頁，這一輪照跑</li>
-<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
 <li><a href="/zh-tw/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
 <li><a href="/zh-tw/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
 </ol>
@@ -565,7 +180,7 @@
     </a>
     <a class="post-nav-newer" href="/zh-tw/agent-tower-scheduled-tasks/" rel="next">
       <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 180</span>
-      <span class="post-nav-title">【Agent Tower 系列 ⑧】定時任務：按時給對話發提示</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑧】定時任務：按時給對話發提示詞</span>
     </a>
   </nav>
 </article>

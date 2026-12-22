@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus） | XNERV JOURNAL</title>
-<meta name="description" content="Agent Tower 2.0.0 裡的 OpenCode 對話：裝 OpenCode、連線模型提供方、選模型和許可權模式，以及從 OpenCode Agent Plus 換過來要知道的事。">
+<title>【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話 | XNERV JOURNAL</title>
+<meta name="description" content="介紹 Agent Tower 裡的 OpenCode 對話：怎麼接模型提供商，改檔案前怎麼問你，怎麼看改動和回退，沒有視窗時它還在做什麼。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,18 +40,17 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）">
-<meta property="og:description" content="Agent Tower 2.0.0 裡的 OpenCode 對話：裝 OpenCode、連線模型提供方、選模型和許可權模式，以及從 OpenCode Agent Plus 換過來要知道的事。">
+<meta property="og:title" content="【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話">
+<meta property="og:description" content="介紹 Agent Tower 裡的 OpenCode 對話：怎麼接模型提供商，改檔案前怎麼問你，怎麼看改動和回退，沒有視窗時它還在做什麼。">
 <meta property="og:url" content="https://xnerv.wang/zh-tw/opencode-agent-plus/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:image" content="https://xnerv.wang/assets/opencode-agent-plus/conversation.png">
+<meta property="og:image" content="https://xnerv.wang/assets/opencode-agent-plus/mode-menu.png">
 <meta property="article:published_time" content="2026-12-21T10:05:00-08:00">
 <meta property="article:tag" content="Agent Tower">
 <meta property="article:tag" content="Agent Plus">
 <meta property="article:tag" content="OpenCode">
 <meta property="article:tag" content="Work plan">
-<meta property="article:tag" content="OpenCode Agent Plus">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,248 +95,74 @@
 
 <article class="post meta-inline has-toc toc-float">
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 5 / 共 10</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 177</p>
-  <h1 class="post-title">【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</h1>
+  <h1 class="post-title">【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:05:00-08:00">2026 年 12 月 21 日 10:05:00</time><span>約 13 分鐘</span><span>3,043 字</span><span>667 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:05:00-08:00">2026 年 12 月 21 日 10:05:00</time><span>約 9 分鐘</span><span>2,314 字</span><span>188 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
       <li><a href="/zh-tw/tags/OpenCode/">OpenCode</a></li>
       <li><a href="/zh-tw/tags/Work-plan/">Work plan</a></li>
-      <li><a href="/zh-tw/tags/OpenCode-Agent-Plus/">OpenCode Agent Plus</a></li>
     </ul>
   </div>
   <details class="toc-fold">
     <summary>目錄</summary>
-    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A3%85-OpenCode"><span class="toc-text">裝 OpenCode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9E%E6%8E%A5%E6%A8%A1%E5%9E%8B%E6%8F%90%E4%BE%9B%E6%96%B9"><span class="toc-text">連線模型提供方</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%8D%E8%B4%B9%E6%A8%A1%E5%9E%8B"><span class="toc-text">免費模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A5%E5%85%B6%E4%BB%96%E6%8F%90%E4%BE%9B%E6%96%B9"><span class="toc-text">接其他提供方</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Amazon-Bedrock"><span class="toc-text">Amazon Bedrock</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%99-OpenCode-%E4%BC%A0%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">給 OpenCode 傳環境變數</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%94%B9%E8%AE%BE%E7%BD%AE%E5%90%8E%EF%BC%9A%E9%87%8D%E5%90%AF%E4%B8%8E%E6%A0%B8%E5%AF%B9%E8%BF%9E%E6%8E%A5"><span class="toc-text">改設定後：重啟與核對連線</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E5%AF%B9%E8%AF%9D%E4%B8%8E%E9%80%89%E6%A8%A1%E5%9E%8B"><span class="toc-text">開對話與選模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%88%97%E8%A1%A8"><span class="toc-text">模型列表</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%81%8A%E5%A4%A9%E9%A1%B5%E4%B8%8A%E7%9A%84-OpenCode"><span class="toc-text">聊天頁上的 OpenCode</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%83%E9%99%90%E6%A8%A1%E5%BC%8F%E4%B8%8E%E8%AE%A1%E5%88%92"><span class="toc-text">許可權模式與計劃</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9C%8B%E6%94%B9%E5%8A%A8"><span class="toc-text">看改動</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%83%E9%99%90%E8%A7%84%E5%88%99%E3%80%81MCP%E3%80%81skill-%E5%92%8C%E6%8C%87%E4%BB%A4"><span class="toc-text">許可權規則、MCP、skill 和指令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%94%A4%E9%86%92%E3%80%81%E5%90%8E%E5%8F%B0%E5%91%BD%E4%BB%A4%E5%92%8C%E7%BB%88%E7%AB%AF"><span class="toc-text">喚醒、後臺命令和終端</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%94%A4%E9%86%92%EF%BC%88wake-up%EF%BC%89"><span class="toc-text">喚醒（wake-up）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Linux-%E4%B8%8A%E7%9A%84%E5%90%8E%E5%8F%B0%E5%91%BD%E4%BB%A4"><span class="toc-text">Linux 上的後臺命令</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%90%8E%E5%8F%B0%E8%BF%9B%E7%A8%8B"><span class="toc-text">後臺程序</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BB%88%E7%AB%AF%E4%BC%9A%E8%AF%9D"><span class="toc-text">終端會話</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-OpenCode-Agent-Plus-%E6%8D%A2%E8%BF%87%E6%9D%A5"><span class="toc-text">從 OpenCode Agent Plus 換過來</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A7%E4%BB%B6%E7%8E%B0%E5%9C%A8%E5%9C%A8%E5%93%AA"><span class="toc-text">控制元件現在在哪</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%90%E5%88%B6"><span class="toc-text">限制</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A3%85-OpenCode"><span class="toc-text">裝 OpenCode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E4%B8%8A%E6%A8%A1%E5%9E%8B%E6%8F%90%E4%BE%9B%E5%95%86"><span class="toc-text">接上模型提供商</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%89%E6%A8%A1%E5%9E%8B"><span class="toc-text">選模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B9%E6%96%87%E4%BB%B6%E5%89%8D%E7%9A%84%E4%B8%89%E7%A7%8D%E6%A8%A1%E5%BC%8F%E5%92%8C%E6%9D%83%E9%99%90%E8%A7%84%E5%88%99"><span class="toc-text">改檔案前的三種模式和許可權規則</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9C%8B%E6%94%B9%E5%8A%A8%EF%BC%8C%E9%80%80%E5%9B%9E%E6%88%96%E5%88%86%E5%8F%89"><span class="toc-text">看改動，退回或分叉</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9D%83%E9%99%90%E8%A7%84%E5%88%99%E3%80%81MCP-%E6%9C%8D%E5%8A%A1%E5%99%A8%E3%80%81skill-%E5%92%8C%E8%AF%B4%E6%98%8E%E6%96%87%E4%BB%B6"><span class="toc-text">許可權規則、MCP 伺服器、skill 和說明檔案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B2%A1%E6%9C%89%E7%AA%97%E5%8F%A3%E6%98%BE%E7%A4%BA%E5%AF%B9%E8%AF%9D%E7%9A%84%E6%97%B6%E5%80%99"><span class="toc-text">沒有視窗顯示對話的時候</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E5%8F%B0%E5%85%B3%E6%8E%89%E8%BF%87%E7%9A%84%E5%AF%B9%E8%AF%9D"><span class="toc-text">後臺關掉過的對話</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 2.0.0 可以在 VS Code 的編輯器標籤頁裡和 OpenCode 對話。你在 OpenCode 上接了哪個提供方，就能用那個提供方的模型。Agent Tower 跑的是 <code>opencode acp</code>，也就是 OpenCode 給編輯器用的模式；對話顯示在 Claude Code 和 Codex 也用的聊天頁上，控制元件和每一行的佈局沿用 Claude Code 自己的面板。</p>
-<p>第一次用的話，從 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a>（擴充套件 ID <code>xnervwang.agent-tower</code>）或 <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a> 裝 Agent Tower，裝好 OpenCode，再執行 <strong>New OpenCode Conversation</strong>，發第一條訊息時按提示選一個模型。想用自己的模型服務，再看「連線模型提供方」。</p>
-<p><a href="/zh-tw/agent-plus-work-plan/">Work plan（工作計劃）</a>、下載過的 OpenCode 和大部分設定，都會從 OpenCode Agent Plus 帶過來。</p>
-<p><img src="/assets/opencode-agent-plus/conversation.png" alt="一個 OpenCode 對話開在編輯器標籤頁裡，回覆下面是計劃欄，輸入框下方是模型名和許可權模式 Ask before edits。"></p>
+<p>Agent Tower 是我做的一個 VS Code 擴充套件（概況見<a href="/zh-tw/agent-plus-series/">總覽</a>），它把 OpenCode 的對話開在自己的對話頁上，也就是編輯器裡的一個標籤頁。<a href="/zh-tw/claude-code-plus/">Claude Code</a>、<a href="/zh-tw/codex-plus/">Codex</a>、<a href="/zh-tw/agent-tower-antigravity/">Antigravity</a> 的對話用的是同一種頁面。</p>
+<p>OpenCode 頁面上的控制元件怎麼擺、每一行怎麼排，都照 Claude Code 自己的面板來；許可權規則、MCP 伺服器、skill 和說明檔案的位置，則和 Agent Tower 裡的 Claude Code 對話頁一樣，幾家換著用，不用重新認介面。模型提供商隨你給 OpenCode 接。</p>
+<p>OpenCode 對話也有<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>，能和別的對話互相發訊息，對方用哪家 agent 都行。它還能當<a href="/zh-tw/agent-plus-supervisor/">主管</a>照看其他對話，別的主管也能照看它。主管讀得到這些對話的工作計劃和最新回覆，不用翻全部記錄就知道做到哪了，需要你拿主意的事才帶給你。這幾樣要 OpenCode 2，OpenCode 1 的對話能聊但用不了。</p>
 <h2 id="装-OpenCode"><a class="header-anchor" href="#装-OpenCode"></a>裝 OpenCode</h2>
-<p>Agent Tower 需要 1.19.6 或更新的 <code>opencode</code>，所以更老的版本（比如 <code>PATH</code> 上留著的舊版）會先被跳過，找不到別的才用它。</p>
-<p>OpenCode 2 在 Linux 和 macOS 上用安裝指令碼裝：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -fsSL https://opencode.ai/v2/install | bash</span><br></pre></td></tr></table></figure>
-<p>Windows 上用 npm：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install -g @opencode/cli</span><br></pre></td></tr></table></figure>
-<p>也可以在命令面板裡執行 <strong>Download OpenCode 2.4.1</strong>，從 GitHub 下載一份。</p>
-<p>OpenCode 1 也能用，裝法二選一：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">curl -fsSL https://opencode.ai/install | bash</span><br><span class="line"><span class="comment"># or</span></span><br><span class="line">npm install -g opencode-ai</span><br></pre></td></tr></table></figure>
-<p>不過 Agent Tower 加的大部分功能要 OpenCode 2，具體哪些見「限制」一節。</p>
-<p><code>agentTower.chat.opencode.path</code> 為空時，Agent Tower 依次在這些地方找 <code>opencode</code>：</p>
-<ol>
-<li><code>PATH</code> 上的每個目錄</li>
-<li><code>~/.opencode/bin</code>、<code>~/.local/bin</code>、<code>~/.bun/bin</code>、<code>~/.npm-global/bin</code>、<code>~/.volta/bin</code>、<code>~/.local/share/pnpm</code></li>
-<li>Windows 上是 <code>%APPDATA%\npm</code> 和 <code>%LOCALAPPDATA%\opencode\bin</code>；Linux 和 macOS 上是 <code>/opt/homebrew/bin</code>、<code>/usr/local/bin</code>、<code>/usr/bin</code></li>
-<li><strong>Download OpenCode 2.4.1</strong> 下載的那份，在 <code>~/.agent-tower-chat/opencode/2.4.1/</code></li>
-<li>OpenCode Agent Plus 下載的那份（只認 2.4.1，見「從 OpenCode Agent Plus 換過來」）</li>
-</ol>
-<p><code>opencode</code> 裝在這些位置以外，或者想固定用某一份時，把 <code>agentTower.chat.opencode.path</code> 設成 <code>opencode</code> 程式的路徑。改 User 設定就行，Remote-SSH 窗口裡要改遠端機器上的設定。這樣指定的版本即使比 1.19.6 老也照用。</p>
-<p>第一次因為找不到 OpenCode 而對話失敗時，彈出的通知會問要不要從 GitHub 下載 OpenCode 2.4.1，下載大小直接標在通知裡，點 <strong>Download OpenCode</strong> 即可。同一個視窗不會彈第二次；x64 或 arm64 的 macOS、Linux、Windows 以外的平臺也不彈。</p>
-<p>找到的版本比 1.19.6 老時，Conversations 側欄的列表上方會顯示 <code>OpenCode &lt;版本&gt; is too old: Agent Tower needs 1.19.6 or later.</code>，並提示用下面的命令更新：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install -g opencode-ai@latest</span><br></pre></td></tr></table></figure>
-<h2 id="连接模型提供方"><a class="header-anchor" href="#连接模型提供方"></a>連線模型提供方</h2>
-<h3 id="免费模型"><a class="header-anchor" href="#免费模型"></a>免費模型</h3>
-<p><code>agentTower.chat.openCodeModels</code> 決定模型列表裡要不要出現 OpenCode 自己的免費模型（跑在 <a href="http://opencode.ai">opencode.ai</a> 上）：</p>
-<ul>
-<li><code>auto</code>（預設）：沒接別的提供方時，列表裡有這些模型。</li>
-<li><code>show</code>：一直顯示。</li>
-<li><code>hide</code>：不顯示，同時關掉 OpenCode 自己的提供方。</li>
-</ul>
-<h3 id="接其他提供方"><a class="header-anchor" href="#接其他提供方"></a>接其他提供方</h3>
-<p>在聊天標籤頁的模型列表裡選 <strong>Connect a provider…</strong>，或者執行命令 <strong>Connect a Model Provider</strong>。Agent Tower 會在 VS Code 終端裡跑 <code>opencode auth login</code>，提供方和憑據都在這個終端裡選、填。Remote-SSH 窗口裡，這個終端跑在遠端，憑據也存在遠端。</p>
-<p>關掉終端後 OpenCode 會重啟，各標籤頁重新讀模型列表。如果這時有 OpenCode 的輪次正在跑，會等它們結束。重啟後彈出的通知會寫明這次的結果：新接上了一個提供方、給已有的提供方存了新憑據，或者什麼都沒存。</p>
-<p>沒有 Agent Tower 專用設定的提供方，都走這條路，也可以直接在 OpenCode 執行的那臺機器上跑 <code>opencode auth login</code>。Agent Tower 的 AWS profile、AWS Region 和 Bedrock API key 設定只管 Bedrock。</p>
-<h3 id="Amazon-Bedrock"><a class="header-anchor" href="#Amazon-Bedrock"></a>Amazon Bedrock</h3>
-<p>OpenCode 通過 AWS 憑據鏈（AWS 查詢憑據的預設順序）連 Bedrock，模型在 <code>amazon-bedrock</code> 提供方下。</p>
-<p>可以直接在 Agent Tower 裡配。profile 和 region 在 User 設定（Remote-SSH 窗口裡是 Remote 設定）裡設，API key 用命令存，都會傳給 OpenCode：</p>
-<table>
-<thead>
-<tr>
-<th>來源</th>
-<th>作為環境變數傳給 OpenCode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>agentTower.chat.bedrock.profile</code></td>
-<td><code>AWS_PROFILE</code></td>
-</tr>
-<tr>
-<td><code>agentTower.chat.bedrock.region</code></td>
-<td><code>AWS_REGION</code></td>
-</tr>
-<tr>
-<td>命令 <strong>Set Amazon Bedrock API Key</strong> 存的 key</td>
-<td><code>AWS_BEARER_TOKEN_BEDROCK</code></td>
-</tr>
-</tbody>
-</table>
-<p>這個 key 存在你電腦上 VS Code 的金鑰儲存裡。Remote-SSH 時，Agent Tower 從你電腦讀出來，再交給遠端的 OpenCode。不想留了就執行 <strong>Clear Amazon Bedrock API Key</strong> 刪掉。</p>
-<p>也可以不用這些設定，直接在 <code>~/.config/opencode/opencode.json</code> 裡配。OpenCode 2 寫在 <code>providers</code> → <code>amazon-bedrock</code> → <code>settings</code> 下：</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;providers&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;amazon-bedrock&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;settings&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;region&quot;</span><span class="punctuation">:</span> <span class="string">&quot;us-east-1&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;profile&quot;</span><span class="punctuation">:</span> <span class="string">&quot;my-aws-profile&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p>OpenCode 1 的位置是 <code>provider</code> → <code>amazon-bedrock</code> → <code>options</code>。</p>
-<h3 id="给-OpenCode-传环境变量"><a class="header-anchor" href="#给-OpenCode-传环境变量"></a>給 OpenCode 傳環境變數</h3>
-<p>需要別的環境變數時，在 User 或 Remote 設定裡設 <code>agentTower.chat.opencode.environment</code>，例如：</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.opencode.environment&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;OPENAI_BASE_URL&quot;</span><span class="punctuation">:</span> <span class="string">&quot;https://…&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p>這個設定不能放在 Workspace 設定裡。</p>
-<h3 id="改设置后：重启与核对连接"><a class="header-anchor" href="#改设置后：重启与核对连接"></a>改設定後：重啟與核對連線</h3>
-<p>改了 <code>agentTower.chat.opencode.path</code>、<code>agentTower.chat.opencode.environment</code>、待辦列表設定 <code>agentTower.chat.todoList</code>、兩個 Bedrock 設定，或者存的 Bedrock key 變了，Agent Tower 都會重啟 OpenCode。它會等 OpenCode 對話的輪次、後臺命令和子 agent 都結束，再重啟。</p>
-<p>配完執行 <strong>Test OpenCode Connection</strong>。它會統計 OpenCode 列出的模型數量，例如：</p>
-<p><code>OpenCode 2.4.1 is connected: 120 models, 40 of them on Amazon Bedrock.</code></p>
-<h2 id="开对话与选模型"><a class="header-anchor" href="#开对话与选模型"></a>開對話與選模型</h2>
-<p>在命令面板執行 <strong>New OpenCode Conversation</strong>，會開一個聊天標籤頁。<a href="/zh-tw/agent-plus-session-list/">Conversations 側欄</a>的 <strong>New</strong> 欄也能開一個。</p>
-<p><code>agentTower.chat.model</code>（新對話預設用的模型）沒有指定 OpenCode 模型時，聊天頁會在你發第一條訊息時讓你選模型，之後的 OpenCode 對話都用它，不再問。</p>
-<p><strong>New Conversation</strong> 開哪一家的對話（Claude Code、Codex 或 OpenCode），不受你在聊天頁上選的模型影響。要改的話，執行 <strong>Choose Model for New Conversations</strong>，它設的是 <code>agentTower.chat.model</code>。</p>
-<h3 id="模型列表"><a class="header-anchor" href="#模型列表"></a>模型列表</h3>
-<p>模型按鈕在輸入框下方，顯示當前選的模型，後面的灰字是 effort（推理強度）。點開按鈕是模型列表，頂上是 <strong>Connect a provider…</strong> 和 <strong>Reload the model list</strong>。</p>
-<p>選過模型後，列表裡多一組 <strong>Recent models</strong>，是你在各個 OpenCode 對話裡最近選的模型和 effort 組合，最多三個。在過濾框裡打字時，<strong>Recent models</strong> 會隱藏。</p>
-<p>每個模型顯示模型名和提供方，effort 和預設值不同時也會帶上；同一個模型出現在兩個提供方下，就列兩次。要設 effort，用列表最下面一行。</p>
-<p><img src="/assets/opencode-agent-plus/model-list.png" alt="OpenCode 對話的模型列表"></p>
-<h2 id="聊天页上的-OpenCode"><a class="header-anchor" href="#聊天页上的-OpenCode"></a>聊天頁上的 OpenCode</h2>
-<h3 id="权限模式与计划"><a class="header-anchor" href="#权限模式与计划"></a>許可權模式與計劃</h3>
-<p>模式決定 OpenCode 改檔案前問不問你。選了 <strong>Plan</strong>，計劃做完後要你點頭，它才開始動手。</p>
-<p>輸入框下方的模式按鈕開啟 <code>Mode</code> 選單，有三項：</p>
-<ul>
-<li><strong>Ask before edits</strong>：每次改檔案都等你答。</li>
-<li><strong>Edit automatically</strong>：這個對話目錄裡的檔案改動不用問，命令照樣問。</li>
-<li><strong>Plan</strong>：讀程式碼、做計劃，什麼都不改。</li>
-</ul>
-<p>在輸入框裡按 Shift+Tab 換到下一個模式。</p>
-<p><img src="/assets/opencode-agent-plus/mode-menu.png" alt="OpenCode 對話的 Mode 選單"></p>
-<p><strong>Edit automatically</strong> 和 <strong>Ask before edits</strong> 一樣用 OpenCode 的 build 模式，區別是這個對話目錄裡的改檔案請求，Agent Tower 會替你答一次「允許」。選 Edit automatically 這件事按對話記在工作區狀態裡，關掉標籤頁再開啟還在。</p>
-<p><code>agentTower.chat.opencode.askPermissions</code> 控制 OpenCode 要不要先問你，預設開：改檔案、跑命令、抓網頁、讀寫專案外的檔案之前它都會先問，這取代了 OpenCode 配置裡對這幾類動作的許可權規則。把它關掉，<strong>Ask before edits</strong> 和 <strong>Edit automatically</strong> 會換成 <strong>Bypass permissions</strong>，按 OpenCode 自己的許可權規則跑。</p>
-<p>請求卡片上有三個選項：</p>
-<ul>
-<li><strong>Allow once</strong>：只放行這一次。</li>
-<li><strong>Allow in this project</strong>：相當於 OpenCode 的 <strong>Always allow</strong>，以後同類請求不再問。存下來的規則可以在下面的 <strong>Permissions</strong> 列表裡刪。</li>
-<li><strong>Deny</strong>：拒絕。</li>
-</ul>
-<p><strong>Plan</strong> 輪次以一條回覆收尾時，輸入框上方會問 <code>Implement this plan?</code>，有 <strong>Yes</strong> 和 <strong>No</strong> 兩個按鈕。你自己停掉的輪次、出錯結束的輪次，之後不會問。</p>
-<p>選 <strong>Yes</strong>，Agent Tower 把對話切回進 <strong>Plan</strong> 之前的那個模式，再替你發一條 <code>Please implement the plan.</code>。選 <strong>No</strong> 只是關掉這個問題。</p>
-<h3 id="看改动"><a class="header-anchor" href="#看改动"></a>看改動</h3>
-<p>想知道這個對話把哪些檔案改成了什麼樣，用 <strong>Review changes</strong>。它拿每個檔案的當前內容，和這個對話第一次改它之前的內容做對比。</p>
-<p>OpenCode 在每一步開始和結束時給對話目錄拍快照，所以 shell 命令改的檔案也在 diff 裡，目錄外的檔案不在。要用它，對話目錄得在 Git 倉庫裡，OpenCode 的 <code>snapshot</code> 設定也不能是 <code>false</code>。</p>
-<p>第一輪之後，標籤頁標題欄右上角的第一個按鈕就是 <strong>Review changes</strong>。點它會開啟一個名為 <code>Changes: &lt;标题&gt;</code> 的多檔案 diff，按鈕隨後顯示 <code>+N −M</code>，即新增 N 行、刪除 M 行。</p>
-<h3 id="权限规则、MCP、skill-和指令"><a class="header-anchor" href="#权限规则、MCP、skill-和指令"></a>許可權規則、MCP、skill 和指令</h3>
-<p>在對話裡看 OpenCode 此刻為這個目錄存了什麼，不用去翻配置檔案。在 <code>/</code> 選單的 <code>Customize</code> 下能找到 <strong>MCP servers</strong>、<strong>Instructions</strong> 和 <strong>Permissions</strong>，另外還有 <code>/skills</code>。它們都在 VS Code 視窗頂部的快速選擇裡開啟。</p>
-<ul>
-<li><strong>Permissions</strong>（<code>/permissions</code>）：列出你用 <strong>Allow in this project</strong> 存下的規則，點規則旁的垃圾桶按鈕並確認就能刪。</li>
-<li><strong>MCP servers</strong>（<code>/mcp</code>）：列出為這個目錄配置的伺服器，以及定義它們的配置檔案。<strong>Add server…</strong> 跑的是 <code>opencode mcp add</code>。</li>
-<li><code>/skills</code>：列出 OpenCode 為這個目錄找到的 skill。</li>
-<li><strong>Instructions</strong>（<code>/instructions</code>）：列出 OpenCode 為這個目錄讀的指令檔案，比如 <code>AGENTS.md</code>。</li>
-</ul>
-<p><strong>Permissions</strong>、<strong>MCP servers</strong> 和 <code>/skills</code> 要 OpenCode 2.0.29 或更新。</p>
-<h3 id="唤醒、后台命令和终端"><a class="header-anchor" href="#唤醒、后台命令和终端"></a>喚醒、後臺命令和終端</h3>
-<h4 id="唤醒（wake-up）"><a class="header-anchor" href="#唤醒（wake-up）"></a>喚醒（wake-up）</h4>
-<p>模型可以用 <a href="/zh-tw/agent-plus-work-plan/">Work plan（工作計劃）</a>的 <code>set_wakeup</code> 工具設一段提示，加一個 1 到 1440 分鐘的重複間隔。到點後，如果對話空閒、而且有 VS Code 視窗顯示著它，Agent Tower 就把這段提示作為標著 <code>Scheduled wake-up</code> 的訊息發出去。沒有視窗顯示它時，喚醒先攢著，視窗再顯示時，把錯過的幾次合成一條發。</p>
-<p>喚醒設下七天後過期。想看下次什麼時候到，或者取消它，去對話的 <a href="/zh-tw/agent-plus-background-and-alerts/">Agent map</a> 裡，點 <strong>Remove</strong> 就取消了。喚醒用到的工具來自工作計劃外掛，要 OpenCode 2。</p>
-<h4 id="Linux-上的后台命令"><a class="header-anchor" href="#Linux-上的后台命令"></a>Linux 上的後臺命令</h4>
-<p>對話用 <code>nohup</code> 或 <code>setsid</code> 留在後臺跑的命令結束後，Agent Tower 會在單獨一輪裡通知對話，訊息裡寫明是哪條命令、什麼時候發現它結束的。Agent Tower 讀不到退出碼，結果得由模型自己去看命令的輸出。</p>
-<h4 id="后台进程"><a class="header-anchor" href="#后台进程"></a>後臺程序</h4>
-<p>OpenCode 預設跑在 Agent Tower 的後臺程序裡，這臺機器上的各個視窗共用它，過載視窗不會重啟它。這由 <code>agentTower.chat.runInBackground</code> 控制。</p>
-<h4 id="终端会话"><a class="header-anchor" href="#终端会话"></a>終端會話</h4>
-<p>命令 <strong>Open a New opencode Session in Terminal</strong> 會在編輯器旁邊一個叫 <code>opencode</code> 的終端裡開一個新的 <code>opencode</code> 會話，用的是 <code>agentTower.chat.opencode.path</code> 指定的程式和你設的環境變數。在對話的 <code>/</code> 選單裡也能找到它，或者直接打 <code>/terminal</code>。</p>
-<h2 id="从-OpenCode-Agent-Plus-换过来"><a class="header-anchor" href="#从-OpenCode-Agent-Plus-换过来"></a>從 OpenCode Agent Plus 換過來</h2>
-<table>
-<thead>
-<tr>
-<th>帶過來的東西</th>
-<th>怎麼帶過來</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>資料目錄與工作計劃</td>
-<td>OpenCode Agent Plus 的檔案在 <code>~/.opencode-agent-plus</code>（或 <code>OPENCODE_AGENT_PLUS_HOME</code> 指的目錄）。Agent Tower 第一次啟動時，把那裡的工作計劃和 OpenCode 對話存下的檔案複製到自己的 <code>~/.agent-tower-chat</code>（或 <code>AGENT_TOWER_CHAT_HOME</code>）。兩邊不共用一個目錄：兩個擴充套件的工作計劃外掛、鎖和視窗記錄同名，共用一個目錄的話，兩個都裝著時會互相覆蓋。</td>
-</tr>
-<tr>
-<td>一般的設定</td>
-<td>改過的 <code>opencodeAgentPlus.*</code> 複製到 <code>agentTower.chat</code> 下的同名設定，例如 <code>opencodeAgentPlus.bedrock.profile</code> 變成 <code>agentTower.chat.bedrock.profile</code>。每個設定只複製一次，而且只在你還沒在 Agent Tower 裡設過它時複製。</td>
-</tr>
-<tr>
-<td><code>opencodeAgentPlus.loadRestoredTabs</code></td>
-<td>不復制，Agent Tower 沒有這個設定。</td>
-</tr>
-<tr>
-<td><code>opencodeAgentPlus.model</code></td>
-<td>複製成新 OpenCode 對話的起始模型，不復制到 <code>agentTower.chat.model</code>。只在它指的是 OpenCode 模型，且你在 Agent Tower 裡還沒選過時複製。</td>
-</tr>
-<tr>
-<td>機器級的五個設定</td>
-<td><code>opencode.path</code>、<code>opencode.askPermissions</code>、<code>opencode.environment</code>、<code>bedrock.profile</code>、<code>bedrock.region</code> 是機器級設定，按「一般的設定」那一行的規則複製。Remote-SSH 窗口裡每臺機器複製一次，兩邊都在遠端機器的 Remote 設定裡。</td>
-</tr>
-<tr>
-<td>下載過的 OpenCode</td>
-<td>Agent Tower 在 OpenCode Agent Plus 的目錄裡只認 2.4.1，找到就直接用，不會讓你再下載。解除安裝舊擴充套件後的下一次啟動，會把舊目錄 <code>opencode/</code> 下各版本目錄複製到 <code>~/.agent-tower-chat/opencode/</code>，之後不再用舊目錄裡那份，改用自己目錄裡的。</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>換提供方或改設定時，OpenCode Agent Plus 會立即重啟 OpenCode，正在跑的輪次以錯誤結束。Agent Tower 不會打斷正在跑的輪次，重啟的時機見「連線模型提供方」。</li>
-<li><code>PATH</code> 上有一份比 1.19.6 老的 OpenCode 時，OpenCode Agent Plus 用找到的第一份並報它太老，<a href="/zh-tw/agent-plus-session-list/">會話列表</a>因此被擋住。Agent Tower 會跳過它繼續找。</li>
-</ul>
-<p>資料複製完後會彈一條通知，可以順手解除安裝還裝著的舊擴充套件（Claude Code Plus、Codex Plus、OpenCode Agent Plus、Agent Plus 這幾個），按鈕是 <strong>Uninstall Them</strong> 和 <strong>Keep Them for Now</strong>。這條通知的說明在<a href="/zh-tw/agent-plus-series/">總覽</a>。</p>
-<h3 id="控件现在在哪"><a class="header-anchor" href="#控件现在在哪"></a>控制元件現在在哪</h3>
-<table>
-<thead>
-<tr>
-<th>控制元件</th>
-<th>在 Agent Tower 裡</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>選區卡片</td>
-<td>顯示 <code>N lines selected</code>，懸停看檔案和行</td>
-</tr>
-<tr>
-<td>effort</td>
-<td>不再是單獨的下拉框，在模型列表最下面一行設</td>
-</tr>
-<tr>
-<td>模式</td>
-<td>模式按鈕開啟一個標題為 <code>Mode</code> 的選單，<code>Shift+Tab</code> 換下一個</td>
-</tr>
-<tr>
-<td>許可權請求</td>
-<td>回答過的請求不再留一行 <code>Allowed once</code></td>
-</tr>
-<tr>
-<td>分叉和回退</td>
-<td>合進一個 <strong>Fork or rewind</strong> 按鈕</td>
-</tr>
-<tr>
-<td>壓縮</td>
-<td>顯示 <code>Compacting conversation</code>，點壓縮那一行看摘要</td>
-</tr>
-</tbody>
-</table>
-<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
-<ul>
-<li>OpenCode 1 的對話沒有<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>和計劃欄、對話簡報、時區提示、待辦列表、對話之間互發訊息、<a href="/zh-tw/agent-plus-supervisor/">Supervisor</a>（主管）、skill 搜尋和 <code>resources</code> 工具。</li>
-<li>OpenCode 1 的對話不能改名、不能從某條訊息分叉、不能回退（把對話和它改過的檔案退回到某條訊息之前），也沒有 <strong>Permissions</strong>、<strong>MCP servers</strong>、<code>/skills</code> 列表。</li>
-<li>工作計劃還要求 OpenCode 執行的機器上有 Python 3.7 或更新的版本。</li>
-<li><strong>Review changes</strong> 按鈕要 OpenCode 2.0.10 或更新。</li>
-<li>接上 Amazon Bedrock 後，OpenCode 2 會把整個 Bedrock 模型目錄加進模型列表，包括你的賬號或 Region 調不了的模型。</li>
-<li>OpenCode 把回退介面標成了實驗性的（確認框裡寫著 <code>Rewinding is experimental in OpenCode.</code>），OpenCode 更新後回退可能失效。</li>
-<li>用 <strong>Stop Background Conversations</strong> 停掉，或者後臺程序因為 30 分鐘沒有視窗顯示而關掉，之後再開啟時，Agent Tower 是從 OpenCode 把對話讀回來的。顯示的細節會少一些，比如回答過的許可權請求不見了，子 agent 只剩提示和結果。</li>
-</ul>
+<p>先裝 Agent Tower（VS Code 擴充套件市場和 Open VSX 都有），再裝 OpenCode 2：Linux 和 macOS 用 OpenCode 的安裝指令碼，Windows 用 npm，也可以讓 Agent Tower 從 GitHub 下載。</p>
+<p>Agent Tower 會在 PATH 和安裝指令碼常用的幾個目錄裡找 opencode，裝在別處就自己指定路徑。找不到時對話會失敗，第一次失敗會彈通知，問要不要從 GitHub 下載一份。</p>
+<h2 id="接上模型提供商"><a class="header-anchor" href="#接上模型提供商"></a>接上模型提供商</h2>
+<p>在側欄的<a href="/zh-tw/agent-plus-session-list/">對話列表</a>裡選 OpenCode，開一個對話，點輸入框下方的模型按鈕，列表頂上就有接入提供商的入口。選了它，Agent Tower 會在 VS Code 的終端裡替你調出 OpenCode 自帶的登入介面，提供商和憑據都在那個終端裡選、填。Remote-SSH 窗口裡這個終端跑在遠端機器上，憑據也存在遠端。</p>
+<p>關掉終端後，Agent Tower 會等這個窗口裡正在跑的輪次結束，再重啟 OpenCode，各個標籤頁重新讀一遍模型列表，就能選到新提供商的模型。沒接別的提供商時，列表裡有 OpenCode 自己的免費模型，它們跑在 <a href="http://opencode.ai">opencode.ai</a> 上。</p>
+<p>Bedrock 在 Agent Tower 裡也能配。OpenCode 預設按 AWS 的憑據查詢順序來；你也可以在 Agent Tower 裡設好 AWS profile 和 Region，再存一個 Bedrock API key，一併交給 OpenCode。key 存在你電腦上 VS Code 的金鑰儲存裡，用 Remote-SSH 時，Agent Tower 從本機讀出來，送到遠端的 OpenCode 那裡。</p>
+<p>改了程式路徑、環境變數或 Bedrock 設定後，Agent Tower 要等所有 OpenCode 對話都跑完當前這一輪，對話留在後臺跑的命令和子 agent 也都結束，才會重啟 OpenCode。</p>
+<h2 id="选模型"><a class="header-anchor" href="#选模型"></a>選模型</h2>
+<p>沒設新對話預設模型的話，第一次發訊息時頁面會讓你選一個，之後的 OpenCode 對話都用它，不再問。模型列表裡先列著你最近在各個 OpenCode 對話裡用過的模型和推理強度的搭配，最多三個。同一個模型要是列在兩家提供商名下，就列成兩行，各標著提供商；推理強度也在這個列表裡設。</p>
+<p>接上 Bedrock 後，列表裡會有整個 Bedrock 模型目錄，包括你的賬號或 Region 調不了的模型，得自己挑一個調得了的。</p>
+<h2 id="改文件前的三种模式和权限规则"><a class="header-anchor" href="#改文件前的三种模式和权限规则"></a>改檔案前的三種模式和許可權規則</h2>
+<p>輸入框下方的模式選單有三項：改檔案前先問、目錄裡的改動直接放行、只做計劃，區別在於哪些操作要停下來等你點頭。改檔案前先問這一檔，改檔案和跑命令都要等你答，在這個專案裡設成一直放行的那類請求除外。</p>
+<p>目錄裡的改動直接放行這一檔，OpenCode 每次要改對話工作目錄裡的檔案，Agent Tower 都替你放行；要跑命令，還是得問。這一檔按對話記著，關掉標籤頁再開啟也不會變。</p>
+<p><img src="/assets/opencode-agent-plus/mode-menu.png" alt="模式選單，三項各帶一句說明，當前選的是改檔案前先問"></p>
+<p>只做計劃那一檔只讀程式碼、做計劃，什麼都不改。OpenCode 正常答完一輪，輸入框上方會出現提示，問你要不要照計劃做。答應了，Agent Tower 把對話切回做計劃前用的模式，再替你發一條訊息，請 OpenCode 照計劃做；不答應，這條提示就關掉。要是你中途叫停，或者 OpenCode 答到一半出錯停了，就不會出現這條提示。</p>
+<p><img src="/assets/opencode-agent-plus/conversation.png" alt="OpenCode 對話開在編輯器標籤頁裡，它剛把一件事記進工作計劃，還沒動手"></p>
+<p>圖裡的對話用的是改檔案前先問那一檔，記下的那件事進的是 Agent Tower 的工作計劃，和只做計劃那一檔是兩回事。</p>
+<p>許可權請求的卡片上有三種答法：只放行這一次；在這個專案裡一直放行，相當於 OpenCode 自己的總是放行，以後同類請求不再問；拒絕。在卡片的輸入框裡寫字就是拒絕，Agent Tower 會替你把這段話當作下一條訊息發給 OpenCode。</p>
+<p>OpenCode 要改檔案、跑命令、抓網頁或讀寫專案外的檔案，Agent Tower 預設都會先問你，不按你在 OpenCode 配置裡給這些操作定的許可權規則來。在 Agent Tower 的設定裡把這一項關掉，改檔案前先問和目錄裡的改動直接放行會合成一檔，按 OpenCode 自己的許可權規則來。</p>
+<p>你用一直放行存下的規則，能在頁面上列出來、逐條刪掉。刪掉之後，OpenCode 再碰到同類動作會重新問你，已經開著的對話也一樣。</p>
+<h2 id="看改动，退回或分叉"><a class="header-anchor" href="#看改动，退回或分叉"></a>看改動，退回或分叉</h2>
+<p>第一輪結束後，點標籤頁標題欄右上角的第一個按鈕，就能看這個對話改了什麼：它會開啟一個多檔案 diff，每個檔案在這個對話第一次改它之前是什麼內容、現在是什麼內容，都能對照著看，按鈕上也隨後顯示增刪了多少行。</p>
+<p>OpenCode 幹活時每一步前後都會給對話的工作目錄拍快照，按鈕顯示的改動就來自這些快照，所以 shell 命令改的檔案也算在裡面，工作目錄之外的檔案不算。</p>
+<p>要用這個按鈕，對話的工作目錄得在 Git 倉庫裡，OpenCode 的快照也不能關掉。Agent Tower 只在你點按鈕時才向 OpenCode 要改動；後面又跑完一輪，按鈕上的數字會變淡，表示這是新一輪之前數的，再點一次才重新數。</p>
+<p>對話也能回退到某條訊息之前，連同改過的檔案一起退回去，或者從那條訊息分叉出一個新對話。回退用的是 OpenCode 標成實驗性的介面，更新之後可能用不了。</p>
+<h2 id="权限规则、MCP-服务器、skill-和说明文件"><a class="header-anchor" href="#权限规则、MCP-服务器、skill-和说明文件"></a>許可權規則、MCP 伺服器、skill 和說明檔案</h2>
+<p>在對話裡就能看到 OpenCode 此刻為這個目錄存了什麼，不用去翻配置檔案。前面說的一直放行規則、MCP 伺服器（連同定義它的配置檔案）和 skill 都列得出來。說明檔案有這個目錄的 <a href="http://AGENTS.md">AGENTS.md</a>，也有上層目錄裡的和全域性的那一份。MCP 伺服器、skill、說明檔案選一項，就會開啟對應的檔案。</p>
+<p>MCP 伺服器那一處不顯示連沒連上，因為每個對話自己連伺服器。加 MCP 伺服器也能在這裡做，Agent Tower 問清名字和存進哪份配置，再替你跑 OpenCode 自帶的新增命令。</p>
+<h2 id="没有窗口显示对话的时候"><a class="header-anchor" href="#没有窗口显示对话的时候"></a>沒有視窗顯示對話的時候</h2>
+<p>Agent Tower 的<a href="/zh-tw/agent-plus-background-and-alerts/">後臺程序</a>由這臺機器上所有 VS Code 視窗共用，OpenCode 預設就跑在裡面，過載視窗不會讓後臺程序重啟。對話沒有視窗顯示時，OpenCode 照樣在後臺跑，這樣過了 30 分鐘，後臺程序才會關掉這個對話。</p>
+<p>模型可以用工作計劃裡的工具設定時喚醒：寫一段提示詞，設好每隔多少分鐘喚醒一次；到了時間，如果對話正空閒，又有 VS Code 視窗顯示著它，Agent Tower 就把提示詞當訊息發出去，並註明是定時喚醒發的。</p>
+<p>到點時要是沒有視窗顯示它，喚醒先攢著，視窗回來後把錯過的幾次合成一條發。喚醒設好七天後過期，對話裡能看到下一次什麼時候到，也能取消。</p>
+<p>Linux 上，對話可以把命令掛到後臺，脫離 OpenCode 接著跑；等命令結束，Agent Tower 會另開一輪，在對話裡說清楚哪條命令結束了、是什麼時候發現的。Agent Tower 讀不到退出碼，結果要模型自己去看命令的輸出。不過這種通知只在命令結束時有視窗顯示著對話才發，當時沒有的話，視窗回來也不會補報。</p>
+<h2 id="后台关掉过的对话"><a class="header-anchor" href="#后台关掉过的对话"></a>後臺關掉過的對話</h2>
+<p>你把後臺的對話全停掉，或者某個對話連續 30 分鐘沒有視窗顯示、被後臺程序關掉，這樣的對話再開啟時，Agent Tower 是從 OpenCode 把它讀回來的。顯示的細節會少一些：回答過的許可權請求不見了，子 agent 只剩提示詞和結果。</p>
+<p>每個功能對應的命令和設定都寫在 GitHub 上的說明書裡，上面這些內容見 <a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/opencode.md">OpenCode 說明書</a>，四家共有的對話頁功能見 <a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/chat.md">對話頁說明書</a>。</p>
 <p><strong>本系列文章</strong></p>
 <ol>
-<li><a href="/zh-tw/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li><a href="/zh-tw/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
+<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
 <li><a href="/zh-tw/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
-<li>Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</li>
+<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
+<li>Agent Tower 裡的 OpenCode 對話</li>
 <li><a href="/zh-tw/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
 <li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
 <li><a href="/zh-tw/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
 <li><a href="/zh-tw/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
 </ol>
@@ -347,7 +172,7 @@
   <nav class="post-nav">
     <a class="post-nav-older" href="/zh-tw/codex-plus/" rel="prev">
       <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 176</span>
-      <span class="post-nav-title">【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話（原 Codex Plus）</span>
+      <span class="post-nav-title">【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話</span>
     </a>
     <a class="post-nav-newer" href="/zh-tw/agent-plus-supervisor/" rel="next">
       <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 178</span>

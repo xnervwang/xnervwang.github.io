@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話（原 Codex Plus） | XNERV JOURNAL</title>
-<meta name="description" content="Agent Tower 2.0.0 怎樣跑 Codex 對話：準備 codex、登入、審批與沙箱、目標與喚醒、Codex Settings，以及從 Codex Plus 換過來要知道的事。">
+<title>【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話 | XNERV JOURNAL</title>
+<meta name="description" content="講 Agent Tower 對話頁上的 Codex 對話：審批怎樣少打斷你，改動怎樣檢視和撤回，模型與配置沿用 Codex 自己那一份，另有兩處限制。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,18 +40,17 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話（原 Codex Plus）">
-<meta property="og:description" content="Agent Tower 2.0.0 怎樣跑 Codex 對話：準備 codex、登入、審批與沙箱、目標與喚醒、Codex Settings，以及從 Codex Plus 換過來要知道的事。">
+<meta property="og:title" content="【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話">
+<meta property="og:description" content="講 Agent Tower 對話頁上的 Codex 對話：審批怎樣少打斷你，改動怎樣檢視和撤回，模型與配置沿用 Codex 自己那一份，另有兩處限制。">
 <meta property="og:url" content="https://xnerv.wang/zh-tw/codex-plus/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:image" content="https://xnerv.wang/assets/codex-plus/conversation.png">
+<meta property="og:image" content="https://xnerv.wang/assets/codex-plus/approve-nudge.png">
 <meta property="article:published_time" content="2026-12-21T10:04:00-08:00">
 <meta property="article:tag" content="Agent Tower">
 <meta property="article:tag" content="Agent Plus">
 <meta property="article:tag" content="Codex">
 <meta property="article:tag" content="Work plan">
-<meta property="article:tag" content="Codex Plus">
 <meta property="article:tag" content="Codex Settings">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
@@ -97,314 +96,74 @@
 
 <article class="post meta-inline has-toc toc-float">
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 4 / 共 10</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 176</p>
-  <h1 class="post-title">【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話（原 Codex Plus）</h1>
+  <h1 class="post-title">【Agent Tower 系列 ④】Agent Tower 裡的 Codex 對話</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:04:00-08:00">2026 年 12 月 21 日 10:04:00</time><span>約 18 分鐘</span><span>3,968 字</span><span>879 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:04:00-08:00">2026 年 12 月 21 日 10:04:00</time><span>約 9 分鐘</span><span>2,405 字</span><span>198 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
       <li><a href="/zh-tw/tags/Codex/">Codex</a></li>
       <li><a href="/zh-tw/tags/Work-plan/">Work plan</a></li>
-      <li><a href="/zh-tw/tags/Codex-Plus/">Codex Plus</a></li>
       <li><a href="/zh-tw/tags/Codex-Settings/">Codex Settings</a></li>
     </ul>
   </div>
   <details class="toc-fold">
     <summary>目錄</summary>
-    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87-codex-%E7%A8%8B%E5%BA%8F"><span class="toc-text">準備 codex 程式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A0%E4%B8%80%E4%B8%AA%E9%A2%91%E9%81%93"><span class="toc-text">加一個頻道</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%99%BB%E5%BD%95"><span class="toc-text">登入</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E4%B8%80%E4%B8%AA-Codex-%E5%AF%B9%E8%AF%9D"><span class="toc-text">開一個 Codex 對話</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E9%A1%B5%E4%B8%8A-Codex-%E8%87%AA%E5%B7%B1%E7%9A%84%E9%83%A8%E5%88%86"><span class="toc-text">對話頁上 Codex 自己的部分</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A1%86%E4%B8%80%E5%B8%A6"><span class="toc-text">輸入框一帶</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E6%A8%A1%E5%BC%8F"><span class="toc-text">計劃模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A3%80%E6%9F%A5%E5%92%8C%E6%92%A4%E9%94%80%E6%94%B9%E5%8A%A8"><span class="toc-text">檢查和撤銷改動</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%A1%E6%89%B9%E4%B8%8E%E6%B2%99%E7%AE%B1"><span class="toc-text">審批與沙箱</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E5%AE%A1%E6%9F%A5"><span class="toc-text">自動審查</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%A1%E6%89%B9%E8%AF%B7%E6%B1%82"><span class="toc-text">審批請求</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Windows-%E6%B2%99%E7%AE%B1"><span class="toc-text">Windows 沙箱</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E6%A0%87%E4%B8%8E%E5%94%A4%E9%86%92"><span class="toc-text">目標與喚醒</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%AE%E6%A0%87"><span class="toc-text">目標</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%94%A4%E9%86%92"><span class="toc-text">喚醒</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E3%80%81effort%E3%80%81%E9%80%9F%E5%BA%A6%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AA%97%E5%8F%A3"><span class="toc-text">模型、effort、速度與上下文視窗</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Codex-Settings-%E4%B8%8E%E5%B7%A5%E4%BD%9C%E8%AE%A1%E5%88%92%E6%8F%92%E4%BB%B6"><span class="toc-text">Codex Settings 與工作計劃外掛</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E8%AE%A1%E5%88%92%E6%8F%92%E4%BB%B6"><span class="toc-text">工作計劃外掛</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-Codex-Plus-%E6%8D%A2%E8%BF%87%E6%9D%A5"><span class="toc-text">從 Codex Plus 換過來</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#OpenAI-%E7%9A%84-Codex-%E6%89%A9%E5%B1%95"><span class="toc-text">OpenAI 的 Codex 擴充套件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%90%E5%88%B6"><span class="toc-text">限制</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%A1%E6%89%B9"><span class="toc-text">審批</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9C%8B%E6%94%B9%E5%8A%A8%E3%80%81%E6%92%A4%E5%9B%9E%E6%94%B9%E5%8A%A8%E5%92%8C%E5%AE%A1%E6%9F%A5"><span class="toc-text">看改動、撤回改動和審查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E6%A8%A1%E5%BC%8F%E3%80%81%E7%9B%AE%E6%A0%87%E5%92%8C%E5%94%A4%E9%86%92"><span class="toc-text">計劃模式、目標和喚醒</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%92%8C%E9%85%8D%E7%BD%AE%E6%B2%BF%E7%94%A8-Codex-%E8%87%AA%E5%B7%B1%E7%9A%84"><span class="toc-text">模型和配置沿用 Codex 自己的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%92%8C-Codex-%E6%89%A9%E5%B1%95%E9%9D%A2%E6%9D%BF%E7%9A%84%E4%B8%8D%E5%90%8C%EF%BC%8C%E4%BB%A5%E5%8F%8A%E4%B8%A4%E5%A4%84%E9%99%90%E5%88%B6"><span class="toc-text">和 Codex 擴充套件面板的不同，以及兩處限制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E6%89%8B"><span class="toc-text">上手</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 2.0.0 在同一個聊天頁上跑 Claude Code、Codex、Antigravity、OpenCode 四家的對話。Agent Tower 用 <code>codex app-server</code> 把 <code>codex</code> 起成一個服務，Codex 的對話都在這個服務裡跑，配置讀的是 Codex 自己的 <code>config.toml</code> 和 <code>AGENTS.md</code>。所以機器上只要有 <code>codex</code> 程式就行，裝不裝 OpenAI 的 Codex 擴充套件都可以。</p>
-<p>Agent Tower 和 OpenAI 的 Codex 擴充套件自己的頁面、終端裡的 <code>codex</code> 用同一個 <code>CODEX_HOME</code>（Codex 的主目錄），三處看到的是同一批對話、同一份 <code>config.toml</code>、<code>AGENTS.md</code>、skills 和 plugins。已有的 Codex 對話從 <a href="/zh-tw/agent-plus-session-list/">Conversations</a>（會話列表）側欄開啟。Agent Tower 在 <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a>（<code>xnervwang.agent-tower</code>）和 <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a> 上都能裝。</p>
-<p>第一次用的，照這條路走：裝好 Agent Tower 和 <code>codex</code>，用 <strong>New Codex Conversation in a Tab</strong> 開一個對話，頁面要你登入時在頁面上登入。用過 Codex Plus 的，<a href="/zh-tw/agent-plus-work-plan/">Work plan</a>（工作計劃）、大部分設定和會話列表會被帶過來，補丁命令沒有了，細節在「從 Codex Plus 換過來」。</p>
-<p><img src="/assets/codex-plus/conversation.png" alt="一個 Codex 對話開在編輯器標籤頁裡，最後一條回覆是 10 月各類支出的柱狀圖"></p>
-<h2 id="准备-codex-程序"><a class="header-anchor" href="#准备-codex-程序"></a>準備 <code>codex</code> 程式</h2>
-<p>Agent Tower 不會替你裝 Codex，它跑的是機器上已有的 <code>codex</code>。還沒有的話，裝 OpenAI 的 Codex 擴充套件，或者用 npm 裝：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install -g @openai/codex</span><br></pre></td></tr></table></figure>
-<p>Windows 上 npm 裝出來的是 <code>codex.cmd</code>。Agent Tower 會找到這個指令碼啟動的 <code>codex.exe</code>，直接啟動它。</p>
-<p>已經裝了 Codex 擴充套件的話不用卸，它可以和 Agent Tower 一起裝著。兩邊有幾處不同，寫在「OpenAI 的 Codex 擴充套件」一節。</p>
-<p>Agent Tower 按設定 <code>agentTower.chat.codex.channels</code> 裡的頻道（channel，一種啟動 Codex 的方式）啟動 Codex，預設只有一個，叫 <code>Codex</code>。頻道里沒寫 <code>program</code> 時，Agent Tower 按下面的順序找 <code>codex</code>：</p>
-<ol>
-<li>VS Code 報給這個視窗的 Codex 擴充套件裡的 <code>codex</code></li>
-<li>家目錄下為 VS Code、VS Code Server、VS Code Insiders 或 Cursor 裝的 Codex 擴充套件，取最新的那個裡的 <code>codex</code></li>
-<li><code>PATH</code> 上第一個 <code>codex</code></li>
-</ol>
-<p>Agent Tower 不讀 Codex 擴充套件的 <code>chatgpt.cliExecutable</code>，你設了它的話，兩邊跑的就不一定是同一個 <code>codex</code>。</p>
-<p>找不到 <code>codex</code> 時，對話裡會說 Codex 沒裝。</p>
-<h3 id="加一个频道"><a class="header-anchor" href="#加一个频道"></a>加一個頻道</h3>
-<p>只有要換程式，或者要帶上另一個 Codex profile（<code>config.toml</code> 裡一組有名字的配置）時，才需要自己加頻道。每個頻道有 <code>name</code>，其餘是可選的：</p>
-<ul>
-<li><code>program</code>：要跑的程式，不寫就按上面的順序找</li>
-<li><code>args</code>：傳給程式的引數，放在 Agent Tower 自己的引數之前</li>
-<li><code>env</code>：傳給程式的環境變數</li>
-</ul>
-<p>在預設的 <code>Codex</code> 後面加一個叫 <code>Work</code> 的頻道，<code>/path/to/codex</code> 換成你自己的路徑：</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.codex.channels&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Codex&quot;</span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Work&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;program&quot;</span><span class="punctuation">:</span> <span class="string">&quot;/path/to/codex&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;args&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;--profile&quot;</span><span class="punctuation">,</span> <span class="string">&quot;work&quot;</span><span class="punctuation">]</span> <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p><code>agentTower.chat.codex.channels</code> 是機器級設定，Remote-SSH 窗口裡要設在遠端機器的設定裡。新對話用列表裡第一個頻道，這裡還是 <code>Codex</code>；有不止一個頻道時，輸入框下方會顯示這個對話用的是哪個頻道，兩輪之間可以切換。</p>
-<h2 id="登录"><a class="header-anchor" href="#登录"></a>登入</h2>
-<p>新開 Codex 對話時，沒有憑據而模型提供方又要求 OpenAI 登入，頁面上會先出現登入頁，問 <code>How do you want to sign in?</code>。</p>
-<p><img src="/assets/codex-plus/signin.png" alt="側欄 Agent Tower Chat 視圖裡的 Codex 登入頁"></p>
-<p>登入頁有三種方式：</p>
-<ul>
-<li><strong>Sign in with ChatGPT</strong>：在瀏覽器裡開啟登入頁。Codex 在它執行的那臺機器上等登入結果；拿到登入頁的地址後，側欄顯示 <code>Continue in browser</code> 和這個地址，可以複製。</li>
-<li><strong>Use API Key</strong>：貼上 OpenAI 的 API key，點 <strong>Continue</strong>。環境裡設了 <code>OPENAI_API_KEY</code> 時，輸入框裡已經填好。</li>
-<li><strong>Use device code</strong>：複製頁面給的程式碼，到頁面上顯示的地址貼上。它是給遠端機器和無介面的機器用的。</li>
-</ul>
-<p>Agent Tower 的登入頁裡沒有 <strong>Sign in with GitHub Copilot</strong>，它只在 Codex 擴充套件自己的面板裡能用。</p>
-<p>想在終端裡登入，執行命令 <strong>Sign In to an Agent</strong>，選 Codex（有多個頻道時再選頻道）。它會在終端裡用該頻道的程式、引數和環境跑 <code>codex login</code>。</p>
-<p>賬號由 Codex 自己存在 <code>CODEX_HOME</code> 下的 <code>auth.json</code> 裡，Agent Tower 看不到登入用的 token。</p>
-<p>登入以後，對話標題欄的 <strong>Settings</strong> 選單裡能看到 Codex 是怎麼登入的：顯示郵箱和 workspace（或 <code>Personal account</code>）的是 ChatGPT 登入，顯示 <code>Logged in with API key</code> 的是 API key 登入（用 Amazon Bedrock 的顯示 <code>Logged in with Amazon Bedrock</code>）。同一個選單裡有 <strong>Log out</strong>。命令 <strong>Log Out of Codex</strong> 也能登出，有多個頻道時會先問登出哪個。</p>
-<p>額度和重置時間在 <code>/status</code> 和 <a href="/zh-tw/agent-plus-session-list/">Conversations 側欄</a>的 <code>Account &amp; usage</code> 裡看，只有 ChatGPT 登入時才有。</p>
-<h2 id="开一个-Codex-对话"><a class="header-anchor" href="#开一个-Codex-对话"></a>開一個 Codex 對話</h2>
-<p>對話可以開在標籤頁或側欄裡，入口有這幾個：</p>
-<ul>
-<li><strong>New Codex Conversation in a Tab</strong>：開在標籤頁裡。</li>
-<li><strong>New Chat in ChatGPT Sidebar</strong>：開在側欄的 Agent Tower Chat 視圖裡。命令名是 Codex 擴充套件起的，所以寫的是 ChatGPT Sidebar。在 Codex 標籤頁的輸入框裡按 Ctrl+N（macOS 上 Cmd+N）也行。</li>
-<li><strong>Open Codex</strong>：預設開在標籤頁裡；<code>agentTower.chat.tabBarButton</code> 設成 <code>sidebar</code> 時開在側欄裡。</li>
-<li><strong>New Conversation</strong>：<a href="/zh-tw/agent-plus-session-list/">Conversations 側欄</a>的 <strong>New</strong> 欄裡選了 Codex 時，開的是 Codex 對話。</li>
-<li><strong>Implement with Codex</strong>：<code>agentTower.chat.commentCodeLens</code> 預設是 <code>codex</code>，這時 TODO 註釋上方會出現它。點它會在側欄開一個 Codex 對話，去實現這條註釋。</li>
-</ul>
-<p>新對話的第一條訊息要先等 Codex 返回對話所在目錄適用的管理員要求和許可權 profile（見「審批與沙箱」）。等的時候傳送按鈕上顯示轉圈，等到了 Agent Tower 自動把訊息發出去。</p>
-<p>Codex 一次只讓一個程式繼續一個對話。如果對話已經在 Codex 自己的頁面裡開著，或者在終端裡的 <code>codex</code>、<code>codex exec</code> 這類程式裡開著，Agent Tower 裡輸入框的位置會顯示 <code>This is open in another app</code> 和 <code>Close it there to continue here.</code>。這時對話歷史照樣能讀；想在這裡接著聊，就到那邊把對話關掉，再回來點 <strong>Retry</strong>。</p>
-<h2 id="对话页上-Codex-自己的部分"><a class="header-anchor" href="#对话页上-Codex-自己的部分"></a>對話頁上 Codex 自己的部分</h2>
-<p>Codex 對話用的是四家 agent 共用的聊天頁，Agent Tower 在上面加了 Codex 自己的控制元件。</p>
-<h3 id="输入框一带"><a class="header-anchor" href="#输入框一带"></a>輸入框一帶</h3>
-<p>輸入框下方有審批模式選單（懸停顯示 <code>Change permissions</code>）和模型按鈕。</p>
-<p>輸入框上方的 <strong>Work locally</strong> 一行顯示 Codex 在哪裡跑。它的選單裡只有 <strong>Local</strong> 一項（對話不在雲端跑），懸停能看到當前檢出的分支。</p>
-<p>在輸入框裡打 <code>/</code>，再打命令裡的幾個字母，就能找命令。匹配方式和 Codex 自己一樣：字母按順序出現在命令標題或 ID 裡就算匹配，第一個字母之後可以跳到後面某個詞的開頭，例如 <code>/pm</code> 能找到 <strong>Plan mode</strong>。打 <code>$</code> 可以從 Codex 啟用的 skill 裡挑；<code>+</code> 選單裡的 <strong>Plugins</strong> 用來插入一個外掛。</p>
-<p>輸入框下方的上下文圓環在 Codex 頁面上預設關著，和新裝的 Codex 擴充套件一樣。要用就到 Codex Settings 標籤頁裡把 <strong>Show context usage</strong>（<code>agentTower.chat.codex.contextMeter</code>）開啟。圓環出來後，點它可以壓縮對話。</p>
-<p>一輪還在跑的時候發的訊息，預設進 Codex 的佇列，在對話末尾標 <code>Queued</code>（設定 <code>agentTower.chat.codex.followUpQueueMode</code>，預設 <code>queue</code>）。用 Ctrl+Enter（macOS 上 Cmd+Enter）傳送的那條反過來：不排隊，直接插進正在跑的這輪。</p>
-<h3 id="计划模式"><a class="header-anchor" href="#计划模式"></a>計劃模式</h3>
-<p>在 <code>/</code> 選單裡選 <strong>Turn plan mode on</strong> 進入計劃模式，Codex 會先提計劃。對話裡是一行 <code>Codex’s plan</code>，點標題在單獨的標籤頁裡讀。計劃出來後，輸入框換成 <code>Implement this plan?</code>，按 1 讓 Codex 照計劃做。</p>
-<p>這個計劃是 Codex 提的，和 Agent Tower 自己給對話記的<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>不是一回事。</p>
-<h3 id="检查和撤销改动"><a class="header-anchor" href="#检查和撤销改动"></a>檢查和撤銷改動</h3>
-<p><code>/review</code> 讓 Codex 審查改動，有兩種選法：<strong>Review uncommitted changes</strong> 審查還沒提交的改動；在 <strong>Review against a base branch</strong> 下選一個分支，就以它為基準審。<code>agentTower.chat.codex.reviewDelivery</code> 預設是 <code>inline</code>，審查在當前對話裡做；改成 <code>detached</code>，每次另開一個對話。</p>
-<p>預設每輪結束時有一張改動卡片，列出這輪改過的檔案。<strong>View changes</strong> 用 VS Code 的多檔案 diff 開啟這些改動；<strong>Undo</strong> 一次撤回這輪的全部檔案改動，不再確認，撤回後按鈕變成 <strong>Reapply</strong>。</p>
-<p><img src="/assets/codex-plus/undo.png" alt="一輪結束後的改動卡片，寫著 Edited 5 files、+54 −20，帶有 Undo 和 View changes，下面列出改過的檔案"></p>
-<p><strong>Undo</strong> 要求目錄在 git 倉庫裡：目錄不在倉庫裡、改動的檔案在倉庫外，或者改動太大時，按鈕是灰的。</p>
-<p>對話日誌裡每輪顯示多少內容，由 <code>agentTower.chat.codex.conversationDetailMode</code> 決定，預設 <code>STEPS_COMMANDS</code>。設成 <code>STEPS_PROSE</code> 日誌會更短，但命令沒有可以展開的卡片，也沒有改動卡片，所以不能 <strong>Undo</strong>。</p>
-<h2 id="审批与沙箱"><a class="header-anchor" href="#审批与沙箱"></a>審批與沙箱</h2>
-<p>輸入框下方的審批模式選單決定 Codex 做到哪一步之前要問你。在輸入框裡按 Shift+Tab 換到下一個模式；最後選的模式是所有 VS Code 窗口裡新 Codex 對話的起始模式。</p>
-<table>
-<thead>
-<tr>
-<th>模式</th>
-<th>Codex 自己的說明</th>
-<th>誰來批</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Ask for approval</strong></td>
-<td><code>Always ask to edit external files and use the internet</code></td>
-<td>你</td>
-</tr>
-<tr>
-<td><strong>Approve for me</strong></td>
-<td><code>Only ask for actions detected as potentially unsafe</code></td>
-<td>Codex 的自動審查（automatic review）替你回答，它判斷可能不安全的動作才來問你</td>
-</tr>
-<tr>
-<td><strong>Full access</strong></td>
-<td><code>Unrestricted access to the internet and any file on your computer</code></td>
-<td>不用批</td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/codex-plus/approval-modes.png" alt="審批模式選單，Approve for me 一項打著勾"></p>
-<p>切到 <strong>Full access</strong> 要先過一道確認：彈出的 <code>Turn on Full Access?</code> 裡列著 Codex 在這個模式下能做什麼，點 <strong>Confirm</strong> 才切換。</p>
-<p>選單裡的選項也跟 <code>config.toml</code> 有關。它裡面的審批設定和三個模式都對不上時，選單多出一項 <code>Custom (config.toml)</code>；裡面用 <code>[permissions.&lt;id&gt;]</code> 定義的許可權 profile 也能在選單裡選。這個檔案是 Codex 自己的配置，在別處用 Codex 時同樣生效，細節在「Codex Settings 與工作計劃外掛」一節。</p>
-<p>管理員可以用 <code>requirements.toml</code> 或裝置策略限制能選的模式。限制按對話所在目錄適用的要求算，Agent Tower 讀的就是那一份。</p>
-<h3 id="自动审查"><a class="header-anchor" href="#自动审查"></a>自動審查</h3>
-<p><strong>Approve for me</strong> 下，自動審查在一輪裡拒了動作，這輪的 <code>Worked for &lt;时间&gt;</code> 那一行顯示 <code>&lt;N&gt; denied actions</code>。想看細節，打開回復下面 <strong>More</strong> 選單裡的 <strong>Auto-review stats</strong>，裡面列著這輪批了哪些動作、拒了哪些動作，還有原因。</p>
-<p>被拒的動作想再試一次，打 <code>/approve</code>：從這個對話最近十次拒絕裡挑一個，允許它重試一次。重試照樣要過自動審查。</p>
-<h3 id="审批请求"><a class="header-anchor" href="#审批请求"></a>審批請求</h3>
-<p>審批請求來問你的時候，焦點落在第一個答案 <strong>Allow once</strong> 上，直接按回車就允許；按 1 到 9 可以選對應的答案。用 <strong>Ask for approval</strong> 時，在同一個對話裡手動批准第三次之後，輸入框的位置換成一張 <code>Want fewer approval prompts?</code> 卡片，卡片上有兩個按鈕：<strong>Approve for me</strong> 把這個對話切到自動審查，<strong>Keep manual approvals</strong> 讓以後所有對話都不再問這個問題。</p>
-<p><img src="/assets/codex-plus/approve-nudge.png" alt="Want fewer approval prompts? 卡片，帶 Keep manual approvals 和 Approve for me 兩個按鈕"></p>
-<h3 id="Windows-沙箱"><a class="header-anchor" href="#Windows-沙箱"></a>Windows 沙箱</h3>
-<p>Windows 上，Codex 要先裝好沙箱，才能建檔案、改程式碼。沙箱沒裝或者要更新時，輸入框上方出現橫幅 <code>Finish Windows setup to continue</code>，點 <strong>Continue</strong> 執行 Codex 的安裝。裝好之前，這臺電腦上的每個 Codex 對話都按 Codex 的只讀模式跑，不管你選的是哪個模式，<strong>Full access</strong> 也一樣。</p>
-<h2 id="目标与唤醒"><a class="header-anchor" href="#目标与唤醒"></a>目標與喚醒</h2>
-<h3 id="目标"><a class="header-anchor" href="#目标"></a>目標</h3>
-<p>給對話設一個目標（goal），Codex 會自己一直圍繞這個目標做事。命令面板裡的 <strong>Set Goal...</strong> 和對話裡的 <code>/goal &lt;目标&gt;</code> 都能設。</p>
-<p>輸入框上方的目標欄顯示目標、狀態和已經花的時間，有 token 預算的話再加上預算已用了多少。</p>
-<ul>
-<li><code>Pursuing goal</code>：可以暫停</li>
-<li><code>Paused goal</code>、<code>Goal stalled</code>、<code>Goal usage limited</code>：可以繼續</li>
-<li><code>Goal limited</code>：token 預算用完了，不能繼續</li>
-</ul>
-<p>欄上還能改目標，或者把目標清掉。Codex 達成目標後欄會消失，回覆下面顯示 <code>Goal achieved in &lt;时间&gt;</code>。</p>
-<p><img src="/assets/codex-plus/goal.png" alt="Codex 對話上開著 Edit goal 對話方塊"></p>
-<p>命令 <strong>Pause Goal</strong>、<strong>Resume Goal</strong>、<strong>Clear Goal</strong> 作用於當前的聊天標籤頁；在 Conversations 側欄的某一行上也可以執行。對話的 <a href="/zh-tw/agent-plus-background-and-alerts/">Agent map</a> 裡還列著目標。</p>
-<h3 id="唤醒"><a class="header-anchor" href="#唤醒"></a>喚醒</h3>
-<p>喚醒（wake-up）是模型自己用<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>的 <code>set_wakeup</code> 工具設的，呼叫時傳一段提示和間隔的分鐘數。間隔到了、對話空閒、又在某個 VS Code 視窗的標籤頁或側欄裡開著，Agent Tower 才會把提示作為一條標著 <code>Scheduled wake-up</code> 的訊息發給它。</p>
-<p>所有顯示這個對話的標籤頁和視窗都關掉後，喚醒暫停，有視窗再顯示它時繼續。你停掉一輪的話，要等這個對話開始下一輪，喚醒才繼續。喚醒設下七天後過期；想取消，在對話的 Agent map 裡點 <strong>Remove</strong>。</p>
-<p>按時間表給對話發提示、關著 VS Code 也能跑的，是另一個功能：<a href="/zh-tw/agent-tower-scheduled-tasks/">Scheduled tasks（定時任務）</a>，單獨有一篇。</p>
-<h2 id="模型、effort、速度与上下文窗口"><a class="header-anchor" href="#模型、effort、速度与上下文窗口"></a>模型、effort、速度與上下文視窗</h2>
-<table>
-<thead>
-<tr>
-<th>要改什麼</th>
-<th>在哪改</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>模型</td>
-<td>輸入框下方的模型按鈕，或按 Ctrl+Shift+M，開啟 <code>Model</code> 列表</td>
-</tr>
-<tr>
-<td>effort（推理強度）</td>
-<td>模型列表下方的 <code>Effort (&lt;档位&gt;)</code> 一行</td>
-</tr>
-<tr>
-<td>速度</td>
-<td>ChatGPT 或 Amazon Bedrock 登入時：模型列表的 <strong>Speed</strong> 一行、<code>/fast</code>、<code>/ultrafast</code>，或執行 <strong>Cycle Codex Speed</strong></td>
-</tr>
-<tr>
-<td>上下文視窗</td>
-<td>設定 <code>agentTower.chat.codex.contextWindow</code></td>
-</tr>
-</tbody>
-</table>
-<p>列表裡的模型名用 Codex 的叫法，<code>5.5</code> 指 GPT-5.5。實驗性的模型在 <strong>Experiments</strong> 下面。</p>
-<p><img src="/assets/codex-plus/model-list.png" alt="模型列表"></p>
-<p>選的模型和 effort 跟著當前對話走。換模型時，Agent Tower 還會把模型和它的 effort 存進 <code>config.toml</code>，給以後的對話用，和 Codex 擴充套件的做法一樣。<code>config.toml</code> 裡設了 <code>profile</code> 時，存進那個 profile。</p>
-<p>用的模型不在 Codex 的列表裡時（比如你在 <code>config.toml</code> 裡自己配了提供方），模型按鈕上顯示的是模型自己的名字和 effort，Codex 自己的頁面這時顯示 <code>Custom</code>。</p>
-<p>要選 <code>Persistent</code>（Codex 給長時間任務用的 effort），點各檔位後面的圓按鈕；只有模型提供 <code>Persistent</code> 時才有這個選項。</p>
-<p><code>agentTower.chat.codex.contextWindow</code> 按模型覆蓋 Codex 預設的上下文視窗，不改 <code>config.toml</code>。值可以寫 <code>1.05M</code>、<code>512K</code>，也可以直接寫 token 數。Agent Tower 會先減去最多 128K 留給輸出，再把剩下的交給 Codex。鍵是模型名，寫法照 <code>config.toml</code> 或模型選單裡的：</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.codex.contextWindow&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;&lt;model&gt;&quot;</span><span class="punctuation">:</span> <span class="string">&quot;512K&quot;</span> <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<h2 id="Codex-Settings-与工作计划插件"><a class="header-anchor" href="#Codex-Settings-与工作计划插件"></a>Codex Settings 與工作計劃外掛</h2>
-<p>Codex Settings 在編輯器標籤頁裡開啟，有三個入口：執行命令 <strong>Codex Settings</strong>，在對話裡輸入 <code>/settings</code>，或者在標題欄 <strong>Settings</strong> 選單裡選 <strong>Codex settings</strong>。在這裡改的 Codex 配置寫進 <code>config.toml</code> 或 <code>AGENTS.md</code>，所以在 Codex 自己的頁面和終端裡同樣生效。同一時間只能開一個 Codex Settings 標籤頁，它顯示的是一個頻道的設定，有多個頻道時可以在標籤頁裡換。</p>
-<p><img src="/assets/codex-plus/codex-settings.png" alt="Codex Settings 標籤頁，當前開啟的是 General 一節"></p>
-<p>標籤頁分成下面幾節：</p>
-<table>
-<thead>
-<tr>
-<th>節</th>
-<th>能做什麼</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>General</code></td>
-<td>改 <code>Review delivery</code>、<code>Show context usage</code>、<code>Send message</code>、<code>Follow-up behavior</code> 和 <code>Speed</code>；前四項是 Agent Tower 自己的設定，<code>Speed</code> 存進 Codex 的配置</td>
-</tr>
-<tr>
-<td><code>Configuration</code></td>
-<td>讀 <code>config.toml</code> 和 Codex 對它的警告</td>
-</tr>
-<tr>
-<td><code>Personalization</code></td>
-<td>編輯 <code>AGENTS.md</code>；開關、刪除 Codex 的 memories</td>
-</tr>
-<tr>
-<td><code>Usage &amp; billing</code></td>
-<td>ChatGPT 登入時的額度和重置時間</td>
-</tr>
-<tr>
-<td><code>MCP servers</code></td>
-<td>開關或編輯每個 server，給等著登入的 server 登入，新增新的 server</td>
-</tr>
-<tr>
-<td><code>Hooks</code></td>
-<td>列出各來源（<code>config.toml</code>、專案、各外掛）的 hook，逐個開關；新的或改過的 hook 要點 <strong>Trust</strong></td>
-</tr>
-<tr>
-<td><code>Plugins</code></td>
-<td>開關、解除安裝已裝的外掛</td>
-</tr>
-</tbody>
-</table>
-<h3 id="工作计划插件"><a class="header-anchor" href="#工作计划插件"></a>工作計劃外掛</h3>
-<p>Codex 對話裡的 <a href="/zh-tw/agent-plus-work-plan/">Work plan（工作計劃）</a> 靠 <code>agent-work-plan@agent-tower</code> 這個 Codex 外掛，Agent Tower 把它裝進 <code>CODEX_HOME</code>；計劃存在 <code>$CODEX_HOME/plugins/data/agent-work-plan-agent-tower/</code> 下。</p>
-<p>Codex 只跑你信任過的 hook，工作計劃的 hook 也一樣，信任一次就行；外掛檔案一變（比如更新之後），Codex 會再問。</p>
-<p>Agent Tower 在你給 Codex 對話發訊息時才問你是否信任，這條訊息不會被攔下。輸入框上方會出現一張卡片，問 <code>Trust work plan hooks?</code>：<strong>Trust them</strong>、<strong>Show the hooks</strong>、<strong>Not now</strong>。</p>
-<p>工作計劃需要 Python。Windows 上有命令 <strong>Download Python for Work Plans</strong>。</p>
-<h2 id="从-Codex-Plus-换过来"><a class="header-anchor" href="#从-Codex-Plus-换过来"></a>從 Codex Plus 換過來</h2>
-<p>Codex Plus 是給 Codex 擴充套件的頁面加功能；Agent Tower 自己畫聊天頁，不動 Codex 擴充套件的檔案，所以沒有那些打補丁的命令，也沒有 <strong>Check for Codex Updates</strong>。</p>
-<p>第一次啟動時，Agent Tower 先把要改的檔案備份到 <code>~/.agent-tower-migration/&lt;时间&gt;/</code>，再把每個 <code>CODEX_HOME</code> 裡 Codex 對話的工作計劃複製進 Agent Tower 的外掛資料目錄，解除安裝 Codex Plus 時留下的 <code>agent-work-plan-plans-&lt;时间&gt;</code> 目錄也在內。</p>
-<table>
-<thead>
-<tr>
-<th>Codex Plus 裡的東西</th>
-<th>換過來以後</th>
-<th>說明</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="/zh-tw/agent-plus-work-plan/">工作計劃</a></td>
-<td>複製過來</td>
-<td><code>$CODEX_HOME/plugins/data/agent-work-plan-agent-tower/</code></td>
-</tr>
-<tr>
-<td><a href="/zh-tw/agent-plus-session-list/">會話列表</a></td>
-<td>四家的對話合在一個列表裡</td>
-<td>Conversations 側欄</td>
-</tr>
-<tr>
-<td>在側欄開 Codex 對話的 <strong>New Codex Conversation in the Sidebar</strong></td>
-<td>改了名</td>
-<td><strong>New Chat in ChatGPT Sidebar</strong></td>
-</tr>
-<tr>
-<td><code>codexPlus.*</code> 設定</td>
-<td>部分複製</td>
-<td><code>agentTower.chat.codex</code> 和 <code>agentTower.chat</code> 下的設定，以及 <code>agentTower.sessions.deleteArchived</code>、<code>agentTower.sessions.deleteAfterDays</code>；例外見表下</td>
-</tr>
-<tr>
-<td>工作計劃外掛在 Codex <code>config.toml</code> 裡的條目</td>
-<td>刪掉</td>
-<td>沒有；Codex Plus 還裝著也刪</td>
-</tr>
-<tr>
-<td>舊對話裡的 <code>Codex Plus notice: …</code></td>
-<td>保留</td>
-<td>日誌中間的一行灰色小字，點開能讀原文</td>
-</tr>
-<tr>
-<td><a href="/zh-tw/agent-plus-supervisor/">主管</a>寫在舊回覆和計劃裡的 <code>vscode://xnervwang.claude-code-plus/open?session=…</code>（Codex 對話還帶 <code>&amp;source=…</code>）</td>
-<td>在 Agent Tower 的聊天頁裡點能開啟</td>
-<td>在瀏覽器或文件裡開啟，要把 <code>xnervwang.claude-code-plus</code> 換成 <code>xnervwang.agent-tower</code></td>
-</tr>
-</tbody>
-</table>
-<p>你改過的 <code>codexPlus.*</code> 會複製成 Agent Tower 的設定。例如 <code>codexPlus.skillsListBudget</code> 變成 <code>agentTower.chat.codex.skillsListBudget</code>，<code>timestamps</code> 這類頁面設定變成 <code>agentTower.chat</code> 下的同名設定。例外有這幾個：</p>
-<ul>
-<li><code>codexPlus.deleteArchivedAfterDays</code>：為 <code>0</code> 時關掉 <code>agentTower.sessions.deleteArchived</code>；大於 <code>90</code> 時把天數設進 <code>agentTower.sessions.deleteAfterDays</code>；<code>1</code> 到 <code>90</code> 不復制，因為這兩個設定管的是所有 agent 的已歸檔對話。</li>
-<li>不復制：<code>codexPlus.enabled</code>、<code>loadRestoredTabs</code>、<code>manageCodexUpdates</code>（Agent Tower 沒有對應設定），以及 <code>contextMeter</code>。</li>
-</ul>
-<p>只複製你還沒在 Agent Tower 裡設過、型別和範圍對得上的值，之後不再同步，Codex Plus 自己的設定不動。</p>
-<p>Codex Plus 最後一版留在 <code>$CODEX_HOME/plugins/cache/codex-plus/</code> 的檔案，Agent Tower 也會刪，條件是所有在跑的 Codex 程式都是 <code>config.toml</code> 裡那個條目刪掉之後才啟動的。</p>
-<p>拷完資料後會彈一個通知，列出還裝著的舊擴充套件（Claude Code Plus、Codex Plus、OpenCode Agent Plus、Agent Plus 這幾個，不包括 OpenAI 的 Codex 擴充套件），可以選 <strong>Uninstall Them</strong> 或 <strong>Keep Them for Now</strong>。</p>
-<h2 id="OpenAI-的-Codex-扩展"><a class="header-anchor" href="#OpenAI-的-Codex-扩展"></a>OpenAI 的 Codex 擴充套件</h2>
-<p>VS Code 啟動時如果在 Codex 自己的頁面裡重新打開了一些對話，Agent Tower 會問 <code>Open these conversations in Agent Tower?</code>。選 <strong>Move to Agent Tower</strong> 會關掉那些標籤頁，並在聊天頁裡開啟同樣的對話。</p>
-<p>Conversations 側欄第一次列出某個專案時，會從 Codex 匯入這個專案的歸檔、分組（Codex 的 sections）和置頂。</p>
-<p>Agent Tower 和 Codex 擴充套件不一樣的地方有這幾處：</p>
-<ul>
-<li><code>/feedback</code> 提交後，VS Code 會再問一次 <code>Send this feedback to OpenAI?</code>。</li>
-<li>拖進頁面或貼上的任何檔案都能當附件，Codex 擴充套件只收圖片。</li>
-<li>沒有語音輸入，沒有介面語言選擇。</li>
-<li>Codex 會話不出現在 VS Code 的 Chat 視圖裡。</li>
-</ul>
-<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
-<ul>
-<li>Agent Tower 裡開著的對話，不能在終端裡用 <code>codex</code> 繼續。</li>
-<li>在 macOS 和 Windows 上，Agent Tower 不會去找用 <code>nohup</code>、<code>setsid</code> 留在後臺繼續跑的命令和 <code>codex exec</code> 這類另起的程式。它們在聊天頁上看不到，也停不了，結束時也不會通知。</li>
-</ul>
+<p>AI 程式設計工具的對話隔一會兒就會停下來，問你一個問題，或者等你批准它要做的操作；開著好幾個對話時，想知道哪個在等你，就得一個個切過去看。Agent Tower 是我做的 VS Code 擴充套件（概況見<a href="/zh-tw/agent-plus-series/">總覽</a>），有對話在等你時，狀態列上會顯示個數，滑鼠移上去能看到是哪幾個，照看其他對話的<a href="/zh-tw/agent-plus-supervisor/">主管</a>也會收到通知。</p>
+<p>Claude Code、Codex、Antigravity、OpenCode 四家共用一種對話頁，所以 Codex 對話同樣有<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>，由對話自己記待辦，這個對話也可以交給主管照看。</p>
+<p>Agent Tower 不會為對話另起一套 Codex：它把你機器上已有的 codex 程式起成一個服務，Codex 對話都經這個服務跑，用的是 Codex 自己的配置檔案和 <a href="http://AGENTS.md">AGENTS.md</a>（寫給 agent 的指令）。如果你靠 Copilot 套餐用 Codex，這個套餐在 Agent Tower 裡用不了。</p>
+<h2 id="审批"><a class="header-anchor" href="#审批"></a>審批</h2>
+<p>輸入框下方的審批模式有三檔，決定 Codex 動手前問不問你：選每次都問，Codex 改外部檔案或上網之前總要先問你；選交給自動審查，只有 Codex 判斷某個動作可能不安全時才問你，其餘的審批請求由 Codex 的自動審查替你回答；選完全放開，Codex 能上網，也能動電腦上任何檔案，不再問你。Windows 上不管選哪一檔，都要先裝好 Codex 的沙箱才能改檔案。</p>
+<p>以後不管在哪個 VS Code 窗口裡新開 Codex 對話，預設都用你最後選的那一檔。切到完全放開之前，你得先確認一次，確認框裡會列出這一檔下 Codex 能做什麼；管理員也可以限制你能選哪幾檔。</p>
+<p>交給自動審查時，停下來等你的次數比每次都問少；代價是可能多用額度，而且哪些操作算不安全，由 Codex 判，不由你判。</p>
+<p>好在事後能查：自動審查在一輪裡拒了動作，這一輪顯示用時的那一行會寫著拒了幾個，點開能看這輪批了哪些、拒了哪些、各是什麼原因。被拒的操作可以挑一個出來，允許 Codex 再試一次，重試照樣要過自動審查。一輪裡被拒的請求太多時，Codex 會結束這輪。</p>
+<p><img src="/assets/codex-plus/approve-nudge.png" alt="同一個對話裡第三次手動批准時出現的卡片"></p>
+<p>審批模式選每次都問時，你在同一個對話裡手動批到第三次，輸入框就會換成一張卡片，問你以後要不要少彈幾次審批提示。卡片上有 Codex 自己的說明：可以在幹活時自動批准符合條件的操作，這樣可能多用額度。卡片給兩個選擇：讓 Codex 替你批，這個對話就改成交給自動審查；繼續手動批，以後所有對話都不再問這個問題。</p>
+<h2 id="看改动、撤回改动和审查"><a class="header-anchor" href="#看改动、撤回改动和审查"></a>看改動、撤回改動和審查</h2>
+<p>每輪結束時會出一張卡片，列出這輪改過哪些檔案、增刪了多少行；想看具體改了什麼，可以開啟 VS Code 的多檔案 diff。整輪的檔案改動可以一下撤回，不再確認，撤回之後還能恢復，所以點錯了也有退路。</p>
+<p>要撤回，對話的工作目錄得在 git 倉庫裡，改過的檔案也不能在倉庫外；改動太大，同樣沒法撤回。</p>
+<p>還可以請 Codex 審查還沒提交的改動，或者以你選的一個分支為基準來審。預設在當前對話裡審，也可以設成每次另開一個對話。</p>
+<h2 id="计划模式、目标和唤醒"><a class="header-anchor" href="#计划模式、目标和唤醒"></a>計劃模式、目標和喚醒</h2>
+<p>用計劃模式時，Codex 動手前先提一份計劃，計劃在對話裡佔一行，點開就能在單獨的標籤頁裡讀。接著 Codex 會問你要不要照這份做，不想照做，就直接說你想怎麼做。這份計劃和 Agent Tower 給對話記的工作計劃是兩回事。</p>
+<p>在對話裡給它定一個目標，Codex 會自己一直做下去。輸入框上方有目標欄，顯示目標、狀態和已經花的時間；設了 token 預算的話，還顯示預算用掉了多少。目標達成之後目標欄消失，回覆下面寫著用了多久。</p>
+<p>喚醒由模型自己用工作計劃帶的一個工具設定：寫一段提示詞，定一個間隔，之後每隔這麼多分鐘就觸發一次。到點時，只有對話正閒著，而且還在某個 VS Code 窗口裡開著，Agent Tower 才會往對話裡發那段提示詞，並在訊息上註明是定時喚醒發的。</p>
+<p>把顯示這個對話的標籤頁和視窗都關掉，喚醒就暫停，等對話重新出現在某個窗口裡再恢復。喚醒設好七天後過期，隨時可以取消。要是關了 VS Code 也想按時間表發提示詞，得用另一個功能：<a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務</a>。</p>
+<h2 id="模型和配置沿用-Codex-自己的"><a class="header-anchor" href="#模型和配置沿用-Codex-自己的"></a>模型和配置沿用 Codex 自己的</h2>
+<p>模型列表用的是 Codex 自己的叫法，每個模型都能選推理強度，實驗性的模型單列一組；如果你是用 ChatGPT 或 Amazon Bedrock 登入的，還能選速度。選的模型和推理強度跟著這個對話走；換模型時，Agent Tower 也把這兩樣存進 Codex 的配置檔案，給以後的對話用，這和 Codex 擴充套件的做法一樣。</p>
+<p>用的模型不在 Codex 的列表裡時，例如在配置檔案裡自己配了模型提供商，輸入框下方顯示的是這個模型的名字和推理強度。上下文視窗的大小可以按模型改，這是 Agent Tower 自己的一項設定，不寫進 Codex 的配置檔案，所以終端裡的 codex 不會跟著變。</p>
+<p>Codex 的設定在一個編輯器標籤頁裡開啟，在這裡改的配置寫進 Codex 的配置檔案或 <a href="http://AGENTS.md">AGENTS.md</a>，所以在 Codex 擴充套件自己的頁面和終端裡的 codex 同樣生效。</p>
+<p>標籤頁裡能編輯 <a href="http://AGENTS.md">AGENTS.md</a>，管理 Codex 的記憶功能（memories）和 MCP 伺服器，hook 和外掛這些也在這裡管。要用另一個 codex 程式，或者同一個程式帶另一套配置，可以多配一種啟動方式。</p>
+<h2 id="和-Codex-扩展面板的不同，以及两处限制"><a class="header-anchor" href="#和-Codex-扩展面板的不同，以及两处限制"></a>和 Codex 擴充套件面板的不同，以及兩處限制</h2>
+<p>和 Codex 擴充套件面板最實在的一處差別是 Copilot：Codex 擴充套件通過 VS Code 的一個介面連上 Copilot，而 VS Code 只向 Codex 擴充套件開放這個介面，所以 GitHub Copilot 登入只能在 Codex 擴充套件自己的面板裡用，Agent Tower 裡的 Codex 對話用不了你的 Copilot 套餐。</p>
+<p>檔案拖進頁面或貼上進輸入框，什麼型別都能當附件，Codex 擴充套件那邊只能加圖片。提交反饋時，發給 OpenAI 之前 VS Code 會再問你一次。</p>
+<p>不過 Agent Tower 沒有語音輸入，也不能選介面語言，對話只在本機跑；在 Agent Tower 裡開的 Codex 對話，也不會出現在 VS Code 自帶的 Chat 視圖裡。</p>
+<p>同一個 Codex 對話一次只能在一個程式裡接著聊。如果對話已經在 Codex 擴充套件自己的頁面裡或終端裡的 codex 這類程式裡開著，Agent Tower 裡就只能看聊天記錄，想接著聊得先去那邊關掉對話。</p>
+<p>還有一處限制只在 macOS 和 Windows 上：如果 agent 起的命令掛到了後臺、脫離 Codex 繼續跑，Agent Tower 不會去找這條命令，你在對話頁上看不到它，也沒法把它停掉，命令跑完也收不到通知，只能自己到系統裡管。</p>
+<h2 id="上手"><a class="header-anchor" href="#上手"></a>上手</h2>
+<p>先裝 Agent Tower，VS Code 的擴充套件市場或 Open VSX 裡都有。機器上還得有 codex 程式，可以裝 Codex 擴充套件得到（這時 Agent Tower 預設用的就是擴充套件自己跑的那個），也可以用 npm 裝。在側欄的<a href="/zh-tw/agent-plus-session-list/">對話列表</a>裡選 Codex，開一個新對話。</p>
+<p>Windows 上 Codex 要先裝好沙箱才能建檔案、改程式碼。沙箱沒裝好之前，不管你選的是哪一檔審批模式，這臺電腦上的每個 Codex 對話都是隻讀的。輸入框上方會出現一條橫幅，點橫幅讓 Codex 去裝沙箱。</p>
+<p>你可以在編輯器標籤頁裡開 Codex 對話，也可以在側欄裡開，用的是 Agent Tower 的對話頁，不是 VS Code 自帶的 Chat 檢視。程式碼裡 TODO 註釋上方有一個連結，點開會在側欄開一個 Codex 對話，去做註釋裡寫的事。</p>
+<p>新開對話時，如果 Codex 沒有憑據，而模型提供商又要求登入 OpenAI，你會先看到登入頁：在瀏覽器裡用 ChatGPT 賬號登入、貼上 OpenAI 的 API key，或者用裝置碼（把頁面給的程式碼粘到它給的地址上，適合遠端機器和沒有介面的機器）。賬號由 Codex 自己存著，Agent Tower 看不到登入用的 token。</p>
+<p>工作計劃靠 Agent Tower 裝進 Codex 的一個外掛，外掛裡帶著 hook，而 Codex 只跑你信任過的 hook，所以第一次發訊息時，頁面會問你信不信任它們。你信任過一次，Codex 就不會再問，除非外掛的檔案變了，比如更新之後。在你信任之前，訊息照常發出，只是 Codex 跳過工作計劃的 hook。</p>
+<p><img src="/assets/codex-plus/conversation.png" alt="Codex 對話開在編輯器標籤頁裡，最後一條回覆是一張按類別排的柱狀圖"></p>
+<p>圖裡使用者請 Codex 畫一張 10 月各類支出的圖，不要改程式碼，它回的柱狀圖直接顯示在回覆裡，agent 給出本機圖片的絕對路徑時都是這樣。</p>
+<p>每個功能的命令和設定都寫在 GitHub 上的 <a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/codex.md">Codex 說明書</a>裡，四家共有的對話頁功能在<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/chat.md">對話頁的說明</a>裡。</p>
 <p><strong>本系列文章</strong></p>
 <ol>
-<li><a href="/zh-tw/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li><a href="/zh-tw/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
+<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
 <li><a href="/zh-tw/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li>Agent Tower 裡的 Codex 對話（原 Codex Plus）</li>
-<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
+<li>Agent Tower 裡的 Codex 對話</li>
+<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
 <li><a href="/zh-tw/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
 <li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
 <li><a href="/zh-tw/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
 <li><a href="/zh-tw/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
 </ol>
@@ -418,7 +177,7 @@
     </a>
     <a class="post-nav-newer" href="/zh-tw/opencode-agent-plus/" rel="next">
       <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 177</span>
-      <span class="post-nav-title">【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話</span>
     </a>
   </nav>
 </article>

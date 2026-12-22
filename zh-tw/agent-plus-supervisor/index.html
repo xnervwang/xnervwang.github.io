@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>【Agent Tower 系列 ⑥】主管：讓一個對話照看其他對話 | XNERV JOURNAL</title>
-<meta name="description" content="Agent Tower 2.0.0 的 Supervisor（主管）：讓一個對話照看其他對話，替你轉話，它們等你時收到通知；四家 agent 都能當主管。">
+<meta name="description" content="講 Agent Tower 的主管：讓一個對話照看其他對話，你主要跟它說話，要你拿主意的事它才轉給你，省掉逐個切過去巡視。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -41,7 +41,7 @@
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
 <meta property="og:title" content="【Agent Tower 系列 ⑥】主管：讓一個對話照看其他對話">
-<meta property="og:description" content="Agent Tower 2.0.0 的 Supervisor（主管）：讓一個對話照看其他對話，替你轉話，它們等你時收到通知；四家 agent 都能當主管。">
+<meta property="og:description" content="講 Agent Tower 的主管：讓一個對話照看其他對話，你主要跟它說話，要你拿主意的事它才轉給你，省掉逐個切過去巡視。">
 <meta property="og:url" content="https://xnerv.wang/zh-tw/agent-plus-supervisor/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_TW">
@@ -100,7 +100,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 6 / 共 10</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 178</p>
   <h1 class="post-title">【Agent Tower 系列 ⑥】主管：讓一個對話照看其他對話</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:06:00-08:00">2026 年 12 月 21 日 10:06:00</time><span>約 21 分鐘</span><span>5,664 字</span><span>438 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:06:00-08:00">2026 年 12 月 21 日 10:06:00</time><span>約 4 分鐘</span><span>986 字</span><span>44 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
@@ -113,443 +113,39 @@
   </div>
   <details class="toc-fold">
     <summary>目錄</summary>
-    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A9%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%AF%9D%E5%BD%93%E4%B8%BB%E7%AE%A1"><span class="toc-text">讓一個對話當主管</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%89%E5%AE%83%E7%AE%A1%E5%93%AA%E4%BA%9B%E5%AF%B9%E8%AF%9D"><span class="toc-text">選它管哪些對話</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9D%A2%E6%9D%BF%E4%B8%8A%E6%AF%8F%E4%B8%80%E8%A1%8C%E5%86%99%E7%9D%80%E4%BB%80%E4%B9%88"><span class="toc-text">面板上每一行寫著什麼</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A9%E4%B8%BB%E7%AE%A1%E6%9B%BF%E4%BD%A0%E5%81%9A%E4%BA%8B"><span class="toc-text">讓主管替你做事</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E7%AE%A1%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E6%94%B6%E5%88%B0%E9%80%9A%E7%9F%A5"><span class="toc-text">主管什麼時候收到通知</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%A0%E4%B8%AA%E4%B8%BB%E7%AE%A1%E7%AE%A1%E5%90%8C%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%AF%9D%EF%BC%9A%E9%A2%86%E5%A4%B4%E4%B8%8E%E6%97%81%E8%A7%82"><span class="toc-text">幾個主管管同一個對話：領頭與旁觀</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B4%E6%89%B9%E7%A7%BB%E4%BA%A4%E7%BB%99%E5%8F%A6%E4%B8%80%E4%B8%AA%E4%B8%BB%E7%AE%A1"><span class="toc-text">整批移交給另一個主管</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E4%B9%8B%E9%97%B4%E7%9A%84%E6%B6%88%E6%81%AF"><span class="toc-text">對話之間的訊息</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B6%88%E6%81%AF%E8%BF%9B%E4%B8%8D%E5%8E%BB%E6%88%96%E8%80%85%E8%A2%AB%E6%89%A3%E4%BD%8F%E7%9A%84%E6%97%B6%E5%80%99"><span class="toc-text">訊息進不去或者被扣住的時候</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%A1%E6%95%B0%E5%92%8C%E9%95%BF%E5%BA%A6%E7%9A%84%E4%B8%8A%E9%99%90"><span class="toc-text">條數和長度的上限</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AA%97%E5%8F%A3%E9%83%BD%E5%85%B3%E4%BA%86%E7%9A%84%E6%97%B6%E5%80%99"><span class="toc-text">視窗都關了的時候</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-Claude-Code-Plus-%E6%8D%A2%E8%BF%87%E6%9D%A5"><span class="toc-text">從 Claude Code Plus 換過來</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A9%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%AF%9D%E5%BD%93%E4%B8%BB%E7%AE%A1"><span class="toc-text">讓一個對話當主管</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E5%B9%B3%E5%B8%B8%E7%9A%84%E8%AF%9D%E4%BA%A4%E4%BB%A3%E5%AE%83"><span class="toc-text">用平常的話交代它</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%83%E9%9D%A0%E9%80%9A%E7%9F%A5%E7%9F%A5%E9%81%93%E8%AF%A5%E5%8E%BB%E7%9C%8B%E8%B0%81"><span class="toc-text">它靠通知知道該去看誰</span></a></li></ol></nav>
   </details>
-  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Supervisor（主管）讓一個對話去照看這臺機器上的其他對話。Claude Code、Codex、Antigravity、OpenCode 四家 agent 的對話，既能當主管，也能交給主管照看。這篇講的是 Agent Tower 2.0.0，系列入口在 <a href="/zh-tw/agent-plus-series/">系列總覽</a>。</p>
-<p>主管能讀到被照看對話的 <a href="/zh-tw/agent-plus-work-plan/">Work plan（工作計劃）</a>和最新回覆，也能替你給這些對話轉話；這些對話需要你時，Agent Tower 會給主管發通知。</p>
-<p>把準備當主管的對話切到前臺（讓 Work plan 檢視顯示它），在 VS Code 底部的 Supervisor 面板裡勾上你要它管的對話。</p>
+<p>AI 程式設計工具的對話隔一會兒就會停下來，問你一個問題，或者等你批准它要做的操作。同時開著好幾個對話時，哪個在等你、哪個已經做完，只能一個個切過去看，費工夫的就是這趟來回，對話一多，還容易漏掉停在那裡沒人理會的那一個。</p>
+<p>Agent Tower 是我做的 VS Code 擴充套件，主管是其中的一項功能：它本身就是一個普通的對話，只是多了一張名單。主管和名單上的對話，各自可以來自 Claude Code、Codex、Antigravity、OpenCode 中的任何一家。<a href="/zh-tw/agent-plus-series/">系列總覽</a>已經講過主管的大意。</p>
+<p>你主要跟主管說話：它能讀到名單上各個對話的最新回覆，也能把你的話轉給它們，只有需要你拿主意的事，它才會來找你。</p>
 <h2 id="让一个对话当主管"><a class="header-anchor" href="#让一个对话当主管"></a>讓一個對話當主管</h2>
-<p>Supervisor 面板在 VS Code 底部的面板區，和 Problems、Output、Terminal 這些標籤並列。面板對著的是前臺對話（Work plan 視圖裡正顯示的那個）：列出可以讓它管的對話，勾上的就在它的名單上。想看另一個對話的名單，用面板頂部的 <code>Supervisor</code> 下拉框切換。</p>
-<p>要讓一個對話當主管，把它切到前臺，在面板裡勾上你要它管的對話。勾上第一個，前臺這個對話就成了主管。</p>
-<p>面板的標題行寫著 <code>Managed by &lt;标题&gt;</code>（<code>&lt;标题&gt;</code> 是前臺這個對話的標題），後面是名單上的對話個數。主管至少管著一個對話時，標題後面有一個金色邊框的字母圖示。</p>
-<p><img src="/assets/agent-plus-supervisor/panel.png" alt="Supervisor 面板：前臺的主管「Expenses  command plan」管著兩個對話，一個在等你回答計劃裡的問題，一個在工作"></p>
-<p>主管的聊天標籤頁，以及它在 Conversations（會話列表）裡的那一行，圖示也帶金色：字母描了金邊，外面的方塊套著一圈金色邊框。四家 agent 都一樣。</p>
-<p>主管不能再被別的主管管。面板裡主管自己的那一行寫著 <code>a supervisor</code>，勾選框是灰的。已經被別的主管管著的對話，在面板裡也勾不成主管：把它切到前臺，面板會說明它歸誰管，勾選框全是灰的。要讓它當主管，先去管著它的那個主管的 Supervisor 面板裡把它取消勾選，或者在那個主管自己的對話裡請它把它管的一批對話移交給準備當主管的這個對話，做法見後面「整批移交給另一個主管」。</p>
-<p>能不能當主管，還有幾個前提。面板只在受信任的工作區裡出現；Restricted Mode 下，這個窗口裡不啟動主管。這臺機器上要有 Python 3.7 或更新版本：主管的工具由 Agent Tower 的工作計劃外掛提供，外掛靠 Python 執行。</p>
-<p>剩下的條件各家不一樣，先看對話的 token 模式（決定 Agent Tower 往對話里加哪些功能的檔位，<code>Interface features</code> 是其中一檔）。</p>
-<table>
-<thead>
-<tr>
-<th>agent</th>
-<th>token 模式</th>
-<th>另外的要求</th>
-<th>在 <code>Interface features</code> 下</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td>不能是 <code>Interface features</code></td>
-<td>無</td>
-<td>當不了主管</td>
-</tr>
-<tr>
-<td>Codex</td>
-<td>不能是 <code>Interface features</code></td>
-<td>工作計劃功能開著</td>
-<td>當不了主管</td>
-</tr>
-<tr>
-<td>Antigravity</td>
-<td>不能是 <code>Interface features</code></td>
-<td>工作計劃功能開著</td>
-<td>當不了主管</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td>不限</td>
-<td>要 OpenCode 2</td>
-<td>能當主管，但拿不到主管工具</td>
-</tr>
-</tbody>
-</table>
-<h2 id="选它管哪些对话"><a class="header-anchor" href="#选它管哪些对话"></a>選它管哪些對話</h2>
-<p>面板裡只列開著的對話，也就是有 VS Code 視窗顯示著的，以及它的 agent 正在 Agent Tower 的後臺程序裡跑一輪、等你、跑後臺工作的。後臺程序由 Agent Tower 自己啟動，替這臺機器上所有視窗跑對話，細節見 <a href="/zh-tw/agent-plus-background-and-alerts/">後臺對話與提醒</a>。後面幾節說的&quot;開著&quot;都是這個意思。</p>
-<p>列出的對話按視窗和 agent 分組。組名旁邊的 <code>1/2</code> 表示組裡共兩行、勾了一行。除了逐行勾和按組勾，面板上還有 <code>Select all</code>、<code>Clear</code> 按鈕和 <code>All, including new ones</code>、<code>New conversations</code> 開關。</p>
-<table>
-<thead>
-<tr>
-<th>操作</th>
-<th>現在列出的對話</th>
-<th>以後新開的對話</th>
-<th>這個開關開著時還能不能逐行改</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>逐行勾、按組勾</td>
-<td>只改你點的那一行；點組名旁的勾選框，則勾上或取消組裡所有不是主管的對話</td>
-<td>不影響</td>
-<td>—</td>
-</tr>
-<tr>
-<td><code>Select all</code></td>
-<td>勾上所有不是主管的對話</td>
-<td>不影響</td>
-<td>—</td>
-</tr>
-<tr>
-<td><code>Clear</code></td>
-<td>全部取消</td>
-<td>不影響</td>
-<td>—</td>
-</tr>
-<tr>
-<td><code>All, including new ones</code></td>
-<td>全部勾上，主管除外</td>
-<td>以後開啟的對話都自動加進名單，開啟的是舊對話也算，主管除外</td>
-<td>不能。各行、各組的勾選框和 <code>Select all</code>、<code>Clear</code> 都變灰</td>
-</tr>
-<tr>
-<td><code>New conversations</code></td>
-<td>現在的勾選不動</td>
-<td>新開的對話自動加進名單（“新”怎麼算見表下），主管除外</td>
-<td>能，可以手動取消某一行</td>
-</tr>
-</tbody>
-</table>
-<p><code>All, including new ones</code> 開著時，一個對話 10 分鐘沒有視窗顯示、它的 agent 也不在後臺程序裡跑，就會從名單裡移出。</p>
-<p><code>New conversations</code> 裡的&quot;新&quot;按 agent 啟動那個對話的時間算，開啟一箇舊對話不算。關掉這個開關，它已經加進來的對話還留在名單上。</p>
-<p>兩個開關都關著時，清空名單，或者取消名單上最後一個對話的勾，標題行 <code>Managed by</code> 後面那個對話就不再是主管。</p>
-<p>一張名單最多 100 個對話。名單滿了再勾一行，面板會取消一個不在使用中、最久沒活動的對話來騰位置。對話開著、在工作、在等你，都算在使用中。計劃里正在問你問題，或者在跑它自己的後臺工作，也算。剛加進名單不到一小時的同樣算。Codex、Antigravity、OpenCode 的對話沒開啟也算在使用中，所以只有 Claude Code 對話會讓出位置。100 個都在用時，新的那一行勾不上。</p>
-<h2 id="面板上每一行写着什么"><a class="header-anchor" href="#面板上每一行写着什么"></a>面板上每一行寫著什麼</h2>
-<p>一行寫著這個對話在做什麼、計劃做到哪、有沒有在等你。行裡還標出當前這個主管對它是領頭還是旁觀（一個對話可以同時由幾個主管管，見「幾個主管管同一個對話：領頭與旁觀」）。可以對著「讓一個對話當主管」那一節的面板截圖看。</p>
-<p>表裡會出現 Lead（領頭）和 Observer（旁觀）。一個對話可以被幾個主管同時管，只有領頭的主管能對它做事，其餘的旁觀，怎麼換領頭見後文「幾個主管管同一個對話」一節。</p>
-<table>
-<thead>
-<tr>
-<th>位置</th>
-<th>顯示什麼</th>
-<th>意思</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>標題前的點</td>
-<td>實心綠點</td>
-<td>在跑一輪</td>
-</tr>
-<tr>
-<td>標題前的點</td>
-<td>綠環</td>
-<td>這一輪結束了，後臺工作還在跑</td>
-</tr>
-<tr>
-<td>標題前的點</td>
-<td>紅點</td>
-<td>在等你</td>
-</tr>
-<tr>
-<td>標題</td>
-<td>點一下</td>
-<td>開啟那個對話</td>
-</tr>
-<tr>
-<td>標題後面</td>
-<td>鈴鐺</td>
-<td>有你還沒讀的回覆，或者你把它標成了 <code>Mark as Unread</code>。和會話列表裡的鈴鐺是同一批對話</td>
-</tr>
-<tr>
-<td>標題後面</td>
-<td>紅色的 <code>N processes</code></td>
-<td>同一個 Claude Code 或 Codex 對話被不止一個程序開啟</td>
-</tr>
-<tr>
-<td>行的最右邊</td>
-<td><code>just now</code>，之後 <code>5m ago</code>、<code>3h ago</code>、<code>2d ago</code></td>
-<td>這個對話上次活動離現在多久：先是 <code>just now</code>，再按分鐘、按小時，過了 48 小時按天</td>
-</tr>
-<tr>
-<td>勾上的行</td>
-<td>計劃裡最多兩行進行中的標題，用 <code>·</code> 連起來</td>
-<td>它現在在做什麼</td>
-</tr>
-<tr>
-<td>勾上的行</td>
-<td><code>working</code>、<code>running background work</code>、<code>waiting for you</code>、<code>finished, not read yet</code> 或 <code>idle</code></td>
-<td>計劃裡沒有進行中的行時，用這幾個狀態詞代替標題</td>
-</tr>
-<tr>
-<td>勾上的行</td>
-<td><code>N questions for you</code></td>
-<td>計劃在等你回答，狀態旁邊多出這一項</td>
-</tr>
-<tr>
-<td>勾上的行</td>
-<td><code>Lead</code> 或 <code>Observer</code></td>
-<td>當前這個主管對它是領頭還是旁觀</td>
-</tr>
-<tr>
-<td>時間後面</td>
-<td>一個眼睛和數字</td>
-<td>還有別的主管也管著它，數字是另外幾個主管的個數。滑鼠停在眼睛上會列出那些主管，領頭的排在最前，點名字就開啟那個主管</td>
-</tr>
-</tbody>
-</table>
-<p>滑鼠停在標題前的點上，能看到對應的文字說明。</p>
-<p><code>N processes</code> 上懸停，能看到每個程序的 ID、啟動時間和執行位置。幾個程序同時開著一個對話時，發給它的東西會落到哪一個程序上不一定。Claude Code 的這種行上有 <code>Stop the old process</code> 按鈕，只停掉舊的那個程序，對話還在。</p>
-<p>同一個對話被兩個程序開啟，其中一個有視窗開著，另一個原來屬於某個 VS Code 視窗，那個視窗已經沒了，程序還在。這個沒了視窗的程序空閒兩分鐘後，Agent Tower 會自己停掉它，並通知領頭主管。</p>
-<h2 id="让主管替你做事"><a class="header-anchor" href="#让主管替你做事"></a>讓主管替你做事</h2>
-<p>要主管做事，就在主管自己的對話裡用平常的話說。一件事主管能不能做，看三樣：是哪家的主管（見後面的表；OpenCode 主管在 <code>Interface features</code> 下拿不到主管工具）、是不是那個對話的領頭、你有沒有親手打過字（這兩條見接下來兩段）。</p>
-<p>給對話發訊息、改名、關閉或重新開啟、換模型、在 Answer 檢視（回答檢視）裡預填答案，只有領頭主管能做。旁觀的主管這麼做會被拒絕，並被告知先問你要不要接手。Answer 檢視是你回答計劃裡提問的地方，怎麼用在 <a href="/zh-tw/agent-plus-work-plan/">工作計劃</a> 那篇講。</p>
-<p>改主管自己的名單、移交對話、換模型、歸檔、按你的要求改名，這幾樣要你在最近 30 分鐘內親手在主管對話裡打過字，而且那裡最新的一條訊息是你打的。Answer 視圖裡發的回答、別的對話或別的主管轉來的訊息、被管對話做完事交回給主管的訊息，都不算你打的。</p>
-<table>
-<thead>
-<tr>
-<th>請求</th>
-<th>哪些主管能做</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>給它當領頭的對話轉話</td>
-<td>四家都能</td>
-</tr>
-<tr>
-<td>給對話改名</td>
-<td>四家都能</td>
-</tr>
-<tr>
-<td>換對話的模型或 effort</td>
-<td>四家都能</td>
-</tr>
-<tr>
-<td>接手或交出領頭（換誰來領頭一個對話）</td>
-<td>四家都能</td>
-</tr>
-<tr>
-<td>改它自己的名單</td>
-<td>四家都能</td>
-</tr>
-<tr>
-<td>開新對話</td>
-<td>只有 Claude Code、Antigravity</td>
-</tr>
-<tr>
-<td>開啟一個沒有視窗顯示的對話</td>
-<td>只有 Claude Code、Antigravity</td>
-</tr>
-<tr>
-<td>關掉對話的標籤頁</td>
-<td>只有 Claude Code、Antigravity</td>
-</tr>
-<tr>
-<td>歸檔對話</td>
-<td>只有 Claude Code、Antigravity</td>
-</tr>
-<tr>
-<td>記下一個要建議給你的標題</td>
-<td>只有 Claude Code、Antigravity</td>
-</tr>
-<tr>
-<td>移交對話（把一批對話挪到另一個主管的名單上）</td>
-<td>只有 Claude Code、Antigravity</td>
-</tr>
-<tr>
-<td>在 Answer 視圖裡預填答案</td>
-<td>只有 Claude Code、Antigravity</td>
-</tr>
-</tbody>
-</table>
-<p>領頭怎麼換、對話怎麼整批移交，後面「幾個主管管同一個對話」那一節講。</p>
-<p>主管替你轉過去的話，在那個對話裡算你發的訊息，第一行是 <code>Sent by the supervisor &quot;&lt;标题&gt;&quot; (&lt;key&gt;) for the user:</code>，其中 <code>&lt;key&gt;</code> 是 <code>&lt;来源&gt;:&lt;会话号&gt;</code>，來源是 <code>claude-code</code>、<code>codex</code> 這樣的 agent 標識，標明是哪個主管對話。你開啟那個對話，這條訊息顯示成你自己的訊息框，左邊帶一條紫色豎條，下面寫著 <code>Sent by &lt;主管&gt;</code>。</p>
-<p><img src="/assets/agent-plus-supervisor/relayed.png" alt="被管對話裡一條主管轉來的訊息：訊息框左邊一條紫色豎條，下面寫著 Sent by 和主管的標題"></p>
-<p>主管給 Claude Code 對話換模型，只改那一個對話，不動 Claude Code 的使用者設定。</p>
-<p>開新對話有個前提：這臺機器上要有一個 VS Code 視窗，它的第一個資料夾就是要開對話的那個資料夾。沒有的話，主管會請你先在 VS Code 裡開啟那個資料夾。Antigravity 主管開的新對話都是 Antigravity 對話，這種對話不能是臨時對話（關掉後過一會兒就自動刪掉的那種）：你要它開臨時對話，它一個都不開。</p>
-<p>主管新開、重開或轉話過去的對話，在窗口裡怎麼出現，看主管加不加選項：</p>
-<ul>
-<li>不加選項（預設）：不開標籤頁，對話在後臺程序裡跑，你從會話列表或連結開啟它時才看到。</li>
-<li>加 <code>--tab</code>：在那個資料夾的窗口裡開一個後臺標籤頁，不改你的焦點；你所在的視窗彈一條通知說開在哪，帶 <code>Show</code> 按鈕。</li>
-<li>加 <code>--show</code>：把標籤頁放到最前，只在你說要去看那個對話時用。</li>
-</ul>
-<p>你要主管歸檔對話時，正在工作、在等你、或者跑著後臺工作的對話會被跳過，主管會被告知每一個跳過的原因，其餘的照常歸檔。</p>
-<h2 id="主管什么时候收到通知"><a class="header-anchor" href="#主管什么时候收到通知"></a>主管什麼時候收到通知</h2>
-<p>Agent Tower 發給主管的通知以 <code>Supervisor notice from Agent Tower, not a message from the user. Conversations you manage changed:</code> 開頭，不算你的訊息。通知發給對話的領頭主管。對話開始等你時馬上發，其餘的變化攢著發。</p>
-<p>攢的規則由 <code>agentTower.supervisors.noticeBatchMinutes</code>（記為 N）決定：主管在過去 N 分鐘內收到過通知，新的變化就等到離上一條通知滿 N 分鐘再一起發，否則馬上發。預設 10 分鐘，可以取 0 到 60，0 表示每個變化都不等。下表裡標著攢著發的情形，都按這條規則走。</p>
-<table>
-<thead>
-<tr>
-<th>情形</th>
-<th>什麼時候算數</th>
-<th>怎麼發出</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>對話在等你</td>
-<td>對話開始等你批准許可權、回答問題、批准計劃，或者處理一條別的對話發來、扣在它輸入框裡等你看過再發的訊息；計劃裡新出現一個問你的問題也算</td>
-<td>馬上發；這類通知領頭主管一分鐘最多收一條</td>
-</tr>
-<tr>
-<td>發訊息後一輪結束</td>
-<td>主管給對話發了訊息，緊接著的那一輪結束時</td>
-<td>攢著發</td>
-</tr>
-<tr>
-<td>停太久</td>
-<td>對話停下 20 分鐘，計劃裡還有進行中的行，而且沒有要問你的問題，也沒有自己定好的提示或鬧鐘會喚醒它</td>
-<td>攢著發；每停一次一條</td>
-</tr>
-<tr>
-<td>後臺工作沒人看</td>
-<td>後臺工作結束 5 分鐘後，對話還沒自己開始一輪去看結果</td>
-<td>攢著發</td>
-</tr>
-<tr>
-<td>等外面的事</td>
-<td>計劃裡有一行在等對話外面的事，比如一次構建或者一個人；對話空閒 30 分鐘，手上沒有在跑或會喚醒它的東西</td>
-<td>攢著發；在第一條之後 1、2、4 小時各再發一次，然後不再發</td>
-</tr>
-</tbody>
-</table>
-<p>等待通知裡寫多少，各家不一樣。Claude Code 對話的等待通知會帶上等你批准的工具和它的命令、檔案或地址，或者它問你的問題，最多 200 個字元。Codex、Antigravity、OpenCode 的等待通知只說要你到那個對話的窗口裡回答，這時主管發給它的訊息也送不進去。</p>
-<p>發訊息後一輪結束時的那條通知，內容是對話寫的簡短狀態；對話沒寫，就取這輪輸出的頭幾行。只通知緊接著主管訊息的那一輪。你自己在那個對話裡打了字，那一輪就不算主管的，也不發通知。</p>
-<p>對話做完領頭主管交代的事，會自己給它發一條訊息，說做了什麼、結果如何，把活交回去。除此之外，被管對話不報進度，要問你的問題寫進它自己的計劃。</p>
-<p>等外面的事時，通知裡會建議起一個後臺命令，那件事結束後命令才退出；等的是一個人的話，就讓計劃裡那一行留著別動。</p>
-<p>在主管的頁面上，每條通知顯示成 Agent Tower 圖示和名字下面的一行；點它展開全文，點右上角的箭頭再收起。</p>
-<p><img src="/assets/agent-plus-supervisor/notice.png" alt="主管自己的頁面上，Agent Tower 發來的一條通知收成一行，說另一個對話在等你批准一條 Bash 命令"></p>
-<p>主管看完通知、沒什麼要告訴你，就只回一個短橫線；連著好幾輪都這樣時，頁面把這幾輪折成一行，寫著 Agent Tower 的標記和 <code>N updates</code>。點開可以逐條看通知，這些只回短橫線的回覆不顯示。</p>
-<h2 id="几个主管管同一个对话：领头与旁观"><a class="header-anchor" href="#几个主管管同一个对话：领头与旁观"></a>幾個主管管同一個對話：領頭與旁觀</h2>
-<p>一個對話可以同時在幾個主管的名單上，但最多隻有一個領頭主管，只有它能對這個對話做事；其他管著它的主管是旁觀者。Supervisor 面板每一行上的 <code>Lead</code> 和 <code>Observer</code> 標的就是這個角色。</p>
-<p>對話沒有領頭時，由開啟它的那個主管領頭，否則由最先開始管它的主管領頭。</p>
-<p>領頭可以由你換，原領頭離開後也會自動換，一共三種情況：</p>
-<table>
-<thead>
-<tr>
-<th>怎麼換領頭</th>
-<th>誰發起</th>
-<th>要你做什麼</th>
-<th>什麼時候生效</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>在面板裡接手</td>
-<td>你</td>
-<td>在旁觀主管的面板裡，對標著 <code>Observer</code> 的那一行點 <code>Lead it from here</code>，在確認框裡選 <code>Take over</code></td>
-<td>原領頭開著時，它先收到交接請求，給這個對話寫一段簡短的交接說明；說明發出就換，最遲等 10 分鐘。交接期間 <code>Lead it from here</code> 是灰的。原領頭沒開著，立即換。換完，原領頭變成旁觀</td>
-</tr>
-<tr>
-<td>請旁觀主管接手</td>
-<td>你</td>
-<td>在旁觀主管的對話裡請它接手，再回答它在自己對話裡問你的話</td>
-<td>你在 30 分鐘內回答了，它才接手</td>
-</tr>
-<tr>
-<td>原領頭離開後自動交接</td>
-<td>Agent Tower</td>
-<td>不用做什麼</td>
-<td>領頭主管 10 分鐘沒開著，就放手它當領頭的對話；歸檔一個領頭主管，它立刻放手</td>
-</tr>
-</tbody>
-</table>
-<p>表裡的「開著」，標準和麵板只列開著的對話時一樣，見前面「選它管哪些對話」那一節。領頭放手之後，對話交給另一個也管著它的主管；沒有別的主管也管著它時，對話先沒有領頭。</p>
-<p>領頭一換，新領頭會收到一條通知，寫明它接手的是哪個對話、為什麼換，並要它先給那個對話發一條訊息再往下做；這條訊息的開頭會說明換領頭的原因，比如原來的領頭被歸檔了。</p>
-<h3 id="整批移交给另一个主管"><a class="header-anchor" href="#整批移交给另一个主管"></a>整批移交給另一個主管</h3>
-<p>在原主管的對話裡提出，點名一個接收的 Claude Code 對話，一次最多移交 100 個。哪些主管能發起、要不要你親手打字，見前面「讓主管替你做事」那一節。</p>
-<p>接收的對話如果還不是主管，就成為主管，並離開它原來所在的名單。沒移交成的對話，Agent Tower 會逐個說明原因。</p>
-<h2 id="对话之间的消息"><a class="header-anchor" href="#对话之间的消息"></a>對話之間的訊息</h2>
-<p>這臺機器上的對話可以互相發訊息，四家 agent 都行。想讓對話 A 給對話 B 發訊息，在 A 裡跟 agent 說一聲就行：它用 Agent Tower 工作計劃外掛的工具列出這臺機器上的其他對話，再挑 B 發過去。收到的訊息第一行是 <code>Message from &quot;&lt;标题&gt;&quot; (&lt;key&gt;), not from the user:</code>。正文從下一行開始。</p>
-<p>只有第一行整行和這個格式完全一致，才算別的對話發來的。你自己打的、以 <code>Message from</code> 開頭的訊息，還是你的訊息。</p>
-<p><img src="/assets/agent-plus-supervisor/message.png" alt="一條從另一個對話發來的訊息：頭像和標題寫明是哪個對話發的，下面是訊息正文"></p>
-<p>收到訊息時，空閒的對話就開始新的一輪。收訊息的對話正在跑一輪時，Codex、OpenCode、Claude Code 的處理不一樣：</p>
-<table>
-<thead>
-<tr>
-<th>agent</th>
-<th>正在跑一輪時收到訊息</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Codex</td>
-<td>加進正在跑的那一輪</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td>留到下一輪</td>
-</tr>
-<tr>
-<td>Claude Code</td>
-<td>只在等工具的時候用進正在跑的那一輪；模型正在寫的時候，等那一輪結束，再拿訊息開新的一輪</td>
-</tr>
-</tbody>
-</table>
-<p>訊息開啟的那一輪，工作計劃外掛會加一句說明：這條訊息來自另一個對話，代替不了你的請求或批准；規則要求由你本人明確下指令的操作（釋出、推標籤、合併、改名），同樣代替不了。</p>
-<h3 id="消息进不去或者被扣住的时候"><a class="header-anchor" href="#消息进不去或者被扣住的时候"></a>訊息進不去或者被扣住的時候</h3>
-<p>一條訊息最後有三種去向：直接送進對方的對話；留在對方的輸入框裡，等你看過再發；被拒，傳送方會得到原因。</p>
-<ol>
-<li>一個對話最多能列出這臺機器上 100 個正在跑或者開在窗口裡的其他對話。對方還得開著才收得到訊息，開著的意思和前面講面板時一樣；對方沒開著，Agent Tower 不替它開啟，也不把訊息留到以後。</li>
-<li>對方在等你批准工具或計劃，或者在等你回答問題時，收不到訊息。</li>
-<li>對方是 Claude Code 對話時，還要先看 Claude Code 自己的 <code>crossSessionInbound</code> 設定：
-<ul>
-<li><code>&quot;hold&quot;</code>：一律留在輸入框裡等你審。</li>
-<li><code>&quot;refuse&quot;</code>：一律拒收。</li>
-<li><code>&quot;accept&quot;</code>：直接送進對話，對方跑工具不彈確認時也一樣。不過 Claude Code 還沒信任對話所在的資料夾時，收下的訊息即使設成 <code>&quot;accept&quot;</code> 也留在輸入框裡。</li>
-</ul>
-</li>
-<li>再看對方跑工具時彈不彈確認：不彈的話，訊息不直接送進去，放在它的輸入框裡等你看過再發，你會收到通知 <code>&quot;&lt;标题&gt;&quot; has a message from another conversation for you to review.</code>。</li>
-</ol>
-<h3 id="条数和长度的上限"><a class="header-anchor" href="#条数和长度的上限"></a>條數和長度的上限</h3>
-<p>兩個對話在任意 10 分鐘裡最多互發 <code>agentTower.messages.maxPerTenMinutes</code> 條訊息，預設 30，兩個方向一起算，設成 0 就不限。到了上限，下一條會被拒絕，傳送方會被告知大約多久以後能再發。哪一方有領頭主管，那位主管會收到通知，同一對對話 10 分鐘裡最多發一條這樣的通知。</p>
-<p>一條訊息的正文最多 19000 個字元。</p>
-<h2 id="窗口都关了的时候"><a class="header-anchor" href="#窗口都关了的时候"></a>視窗都關了的時候</h2>
-<p><code>agentTower.chat.runInBackground</code> 預設開著，Agent Tower 聊天頁裡的對話都跑在後臺程序裡，見 <a href="/zh-tw/agent-plus-background-and-alerts/">後臺對話與提醒</a>。後臺程序也會接手主管提的請求、發給主管的通知和對話之間的訊息，前提是這臺機器上列出的對話全都是聊天頁裡的對話。後臺程序和 VS Code 視窗不會同時處理這些。</p>
-<p>接手之後，Supervisor 面板照樣能用。每個主管的事都交給後臺程序做，所以視窗全關著，定時器到點也能喚醒主管，主管也能給它領頭的那些對話發訊息。後臺程序停了，視窗再接回來。</p>
-<p>你關掉某個對話的標籤頁、它還在後臺跑的時候，主管仍然能給它發訊息，也不會為此給它開標籤頁：關掉標籤頁就是不想再看著它。</p>
-<p>開新對話、關標籤頁、在計劃行上放建議答案、歸檔，還是要有開啟的 VS Code 視窗。開新對話要什麼樣的視窗，見前面「讓主管替你做事」一節。沒有視窗的話，後臺程序會跳過相應的請求，並把原因告訴主管。</p>
-<h2 id="从-Claude-Code-Plus-换过来"><a class="header-anchor" href="#从-Claude-Code-Plus-换过来"></a>從 Claude Code Plus 換過來</h2>
-<p>Claude Code Plus 1.13.0 裡，只有 Claude Code 對話能當主管。OpenCode Agent Plus 的對話能被管，但主管只能給它發普通訊息。Codex 對話既不能當主管，也不能被管。Agent Tower 裡四家都行。舊外掛留下的主管記錄、皇冠標記、對話連結和 <code>claudeCodePlus.supervisorBadgeLanguage</code> 設定，升級後各是什麼情況、要不要你動手，看下錶：</p>
-<table>
-<thead>
-<tr>
-<th>舊項</th>
-<th>升級後怎樣</th>
-<th>你要做什麼</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code Plus 裡主管留下的記錄</td>
-<td>Agent Tower 第一次在一臺機器上啟動時把它們複製過來，複製之前先備份到 <code>~/.agent-tower-migration/&lt;时间&gt;/</code></td>
-<td>不用做什麼</td>
-</tr>
-<tr>
-<td>主管標題後面的皇冠</td>
-<td>換成字母圖示外面的金色邊框</td>
-<td>不用做什麼，以後看金色邊框就行</td>
-</tr>
-<tr>
-<td>舊主管寫下的對話連結 <code>vscode://xnervwang.claude-code-plus/open?session=&lt;会话号&gt;</code>，在 Agent Tower 的聊天頁或計劃的標籤頁裡點</td>
-<td>在 Agent Tower 裡開啟</td>
-<td>不用改</td>
-</tr>
-<tr>
-<td>同樣的連結，在瀏覽器或文件裡點</td>
-<td>地址裡寫的還是舊擴充套件的 ID。VS Code 只把連結交給地址裡寫的那個擴充套件，並問你要不要安裝 Claude Code Plus</td>
-<td>點之前，把地址裡的 <code>xnervwang.claude-code-plus</code> 換成 <code>xnervwang.agent-tower</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.supervisorBadgeLanguage</code></td>
-<td>變成 <code>agentTower.chat.supervisorBadgeLanguage</code>。它管 <code>Sent by</code> 這類標識用中文還是英文，預設 <code>auto</code>，跟著 VS Code 的顯示語言。你在 Claude Code Plus 裡改過的值，Agent Tower 下次啟動時會複製過來，只複製一次，而且只在你還沒自己設過新設定時才複製</td>
-<td>不用做什麼</td>
-</tr>
-</tbody>
-</table>
+<p>主管面板在 VS Code 底部的面板區，和終端、輸出這些標籤並列。先把打算當主管的對話切到前臺，再在面板裡勾上要它照看的對話，勾上第一個，前臺這個對話就成了主管。</p>
+<p>面板上勾上的每個對話佔一行，寫著它是在跑一輪還是在等你，等你時還會標出它的<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>裡有幾個問題沒回答；工作計劃是對話有活要做時自己列的清單，主管讀的也是它。</p>
+<p><img src="/assets/agent-plus-supervisor/panel.png" alt="主管面板"></p>
+<h2 id="用平常的话交代它"><a class="header-anchor" href="#用平常的话交代它"></a>用平常的話交代它</h2>
+<p>轉一句話給某個對話、給對話改名、換一個模型，這些事都直接對主管說，不必切到對方的對話裡去做。</p>
+<p>主管轉過去的話，在那個對話裡算你發的訊息。這條訊息顯示成你自己的訊息框，左邊多一條紫色豎條，下面註明是哪個主管轉的，回頭翻記錄時一看就知道這句話是怎麼來的。</p>
+<p><img src="/assets/agent-plus-supervisor/relayed.png" alt="被照看的對話裡一條主管轉來的訊息"></p>
+<p>反過來，別的對話發來的訊息只算那個對話自己說的話，代替不了你的請求或批准。</p>
+<h2 id="它靠通知知道该去看谁"><a class="header-anchor" href="#它靠通知知道该去看谁"></a>它靠通知知道該去看誰</h2>
+<p>名單上的對話它並不一直盯著，Agent Tower 在有事時給它發通知：對話開始等你批准、等你回答，或者計劃裡多了一個問你的問題，主管馬上收到，再去讀那個對話的工作計劃和最新回覆。等你批准的操作還得你自己到那個對話裡去點。</p>
+<p>對話停下來了、計劃裡卻還有正在做的事，或者它的<a href="/zh-tw/agent-plus-background-and-alerts/">後臺工作</a>做完了卻沒有人去看結果，過一陣主管也會收到通知。</p>
+<p>主管把話轉給一個對話後，這個對話處理這句話的那一輪結束，主管就會收到它寫的幾句進展；等它把主管交代的事做完，它還會自己給主管發一條訊息，說做了什麼、結果如何，把活交回去。</p>
+<p>主管看完通知、沒什麼要告訴你，就只回一個短橫線，主管的對話頁會把這樣的輪次折成一行。空閒的主管每收到一條通知就開一輪，每輪都要調一次模型；某個對話的通知不想要了，就在面板裡取消勾選它。</p>
+<p>命令、設定和各種細節，都寫在 GitHub 上的說明書裡，分別見<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/supervisor.md">主管一章</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.0.0/docs/messages.md">對話之間的訊息一章</a>。</p>
 <p><strong>本系列文章</strong></p>
 <ol>
-<li><a href="/zh-tw/agent-plus-series/">Agent Tower 系列總覽：一個擴充套件跑四家編碼代理</a></li>
-<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話（原 Claude Code Plus）</a></li>
+<li><a href="/zh-tw/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
+<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
 <li><a href="/zh-tw/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話（原 Codex Plus）</a></li>
-<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</a></li>
+<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
+<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
 <li>主管：讓一個對話照看其他對話</li>
 <li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示</a></li>
+<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
 <li><a href="/zh-tw/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
 <li><a href="/zh-tw/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
 </ol>
@@ -559,7 +155,7 @@
   <nav class="post-nav">
     <a class="post-nav-older" href="/zh-tw/opencode-agent-plus/" rel="prev">
       <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 177</span>
-      <span class="post-nav-title">【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話（原 OpenCode Agent Plus）</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話</span>
     </a>
     <a class="post-nav-newer" href="/zh-tw/agent-plus-background-and-alerts/" rel="next">
       <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 179</span>
