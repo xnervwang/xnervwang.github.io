@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[Agent Tower series #10] Work plan: a row for every task, and one place to answer the questions | XNERV JOURNAL</title>
-<meta name="description" content="In Agent Tower 2.0.0, each conversation can keep a work plan with a row and a state per task; the plan bar, the Work plan view and the Answer view show it and gather its questions for you.">
+<meta name="description" content="In Agent Tower 2.11.0, each conversation can keep a work plan with a row and a state per task; the plan bar, the Work plan view and the Answer view show it and gather its questions for you.">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -41,7 +41,7 @@
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
 <meta property="og:title" content="[Agent Tower series #10] Work plan: a row for every task, and one place to answer the questions">
-<meta property="og:description" content="In Agent Tower 2.0.0, each conversation can keep a work plan with a row and a state per task; the plan bar, the Work plan view and the Answer view show it and gather its questions for you.">
+<meta property="og:description" content="In Agent Tower 2.11.0, each conversation can keep a work plan with a row and a state per task; the plan bar, the Work plan view and the Answer view show it and gather its questions for you.">
 <meta property="og:url" content="https://xnerv.wang/en/agent-plus-work-plan/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
@@ -98,10 +98,10 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower series · 10 / 10</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 182</p>
+  <p class="post-kicker"><span class="series-note">Agent Tower series · 10 / 12</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 182</p>
   <h1 class="post-title">[Agent Tower series #10] Work plan: a row for every task, and one place to answer the questions</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:10:00-08:00">Dec 21, 2026 10:10:00</time><span>19 min read</span><span>13 CJK characters</span><span>3,867 words</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:10:00-08:00">Dec 21, 2026 10:10:00</time><span>19 min read</span><span>13 CJK characters</span><span>3,824 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/en/tags/Agent-Plus/">Agent Plus</a></li>
@@ -121,7 +121,7 @@
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 2.0.0 is a VS Code extension that lets each Claude Code, Codex, Antigravity and OpenCode conversation keep a work plan with one row per task showing its state. When a question interrupts a long conversation, the plan keeps the rest of the work in view after you answer, and when several conversations need answers, you can see what each is waiting for in one place.</p>
+<p>Agent Tower 2.11.0 is a VS Code extension that lets each Claude Code, Codex, Antigravity and OpenCode conversation keep a work plan with one row per task showing its state. When a question interrupts a long conversation, the plan keeps the rest of the work in view after you answer, and when several conversations need answers, you can see what each is waiting for in one place.</p>
 <p>The plan stays outside the conversation, so it survives when a summary replaces older turns. At the start of each turn, Agent Tower reminds the agent of the unfinished rows.</p>
 <p>You can see the plan in the Work plan view in the sidebar, in the plan bar just above the message box on Agent Tower's chat page, and in the Conversations tab of the bottom panel. That tab is separate from the sidebar's <a href="/en/agent-plus-session-list/">conversation list</a>. It has two views for the work plan: the Conversations view lists the questions each conversation is waiting for you to answer, and the Answer view is where you write your answers.</p>
 <p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="The Work plan view: a plan nested three levels deep, with a yellow question mark on the rows that wait for your answer"></p>
@@ -130,7 +130,7 @@
 <p>The plan lives in a file outside the conversation. It carries over between turns and survives compaction, when a summary replaces older turns. At the start of each turn, the plugin reminds the agent about any rows still open in the plan (every row except <code>done</code> ones, which are finished, and <code>dropped</code> ones, which you decided against). If those rows have changed since the plugin last showed them, the reminder lists all open rows with their numbers. Otherwise, it's one line with the file's location.</p>
 <p>As compaction approaches in Claude Code, Codex and Antigravity, the plugin asks the agent to write up each row marked <code>doing</code> (in progress). The note gives the agent that continues after compaction the exact next step, what to avoid and anything you said that isn't written down elsewhere.</p>
 <h3 id="What-each-agent-needs"><a class="header-anchor" href="#What-each-agent-needs"></a>What each agent needs</h3>
-<p>All four agents need Python 3.7 or later for the plan. The Work plan view covers what to do if Python is missing. OpenCode needs OpenCode 2 and gets the short instructions that come with the plan each turn.</p>
+<p>The work plan plugin's hooks and scripts use the Node.js runtime bundled with VS Code. Each turn, an OpenCode conversation gets only the short instructions that come with the plan.</p>
 <table>
 <thead>
 <tr>
@@ -223,7 +223,7 @@
 </table>
 <p>A row stays open, even in <code>parked</code>, until it reaches <code>done</code> or <code>dropped</code>. A <code>waiting</code> row with a question for you shows a yellow question mark in place of the clock.</p>
 <p>Once you agree to a task, the agent can move its row to <code>doing</code>, <code>waiting</code> or <code>done</code> on its own as the work goes. If you ask it to look into something, it adds a <code>doing</code> row while it investigates and marks it <code>done</code> once it answers. Any work it proposes as a result starts in <code>discussing</code>. If a task has a prerequisite, the agent adds a row for it beneath the task.</p>
-<p>At the end of a turn, the agent moves each <code>doing</code> row to <code>done</code> or <code>waiting</code> unless work is still running. For any row it keeps in <code>doing</code>, it adds a note saying what's still running. The work plan plugin tells the agent never to delete a row, and its row command, <code>plan-row.py</code>, has no delete option.</p>
+<p>At the end of a turn, the agent moves each <code>doing</code> row to <code>done</code> or <code>waiting</code> unless work is still running. For any row it keeps in <code>doing</code>, it adds a note saying what's still running. The work plan plugin tells the agent never to delete a row, and its row command, <code>plan-row.js</code>, has no delete option.</p>
 <p>The command records the time when it changes a row's state. In Codex, Antigravity and OpenCode, the agent uses the plugin's plan tools, which run the same command. If a description exceeds 12 lines or 900 characters, the command refuses the change and leaves the file as it was.</p>
 <h2 id="The-Work-plan-view"><a class="header-anchor" href="#The-Work-plan-view"></a>The Work plan view</h2>
 <p>Click the Agent Tower icon in the activity bar to open the Work plan view. It shows the plan for the Agent Tower chat you last viewed in an editor tab or in the Agent Tower Chat sidebar. If you switch to a file or another tab that isn't a conversation, you'll still see that chat's plan with the agent's name beside the view's title. The number on the Agent Tower icon counts the <code>to do</code> and <code>discussing</code> rows in that plan.</p>
@@ -241,7 +241,6 @@
 <h3 id="Warnings-in-the-view"><a class="header-anchor" href="#Warnings-in-the-view"></a>Warnings in the view</h3>
 <p>When something is wrong with the plan, a row with an orange warning icon appears at the top of the view.</p>
 <ul>
-<li><code>Work plans need Python 3</code>: On Windows, click the row to download Python from <a href="http://python.org">python.org</a>. Elsewhere, install Python 3.7 or later and click the row to try again. Antigravity shows no such row; without Python, its plan plugin has no hooks, MCP server or skills, so the model doesn't see the plan and can't change it.</li>
 <li><code>Work plans need OpenCode 2</code>: Click the row to open <code>agentTower.chat.opencode.path</code>, the setting that controls which OpenCode to start.</li>
 <li><code>Another work plan plugin is loaded in Codex</code>: Codex has loaded a second copy of the plugin, for example one an old extension left behind. With both copies loaded, each Codex conversation has two plans. Stop one copy; for Agent Tower's, run Agent Tower: Stop Loading the Work Plan Plugin in Codex.</li>
 </ul>
@@ -423,7 +422,7 @@
 <p>When Agent Tower fills in a missing part, it adds the label <code>Put together from the work plan, not written by the conversation.</code></p>
 <p>Briefs are on only in the All features token mode or in Custom with both <code>agentTower.chat.workPlan</code> and <code>agentTower.chat.conversationBrief</code> on. Writing the summary and status costs tokens.</p>
 <h2 id="A-supervisor-s-suggested-answer"><a class="header-anchor" href="#A-supervisor-s-suggested-answer"></a>A supervisor's suggested answer</h2>
-<p>While a VS Code window is open, a lead supervisor can suggest answers to work plan questions in any of the four agents. For each conversation, only the supervisor leading it can do this. The lead supervisor can be a Claude Code or Antigravity conversation.</p>
+<p>While a VS Code window is open, only a conversation's lead supervisor can suggest answers to the questions in that conversation's work plan. Both the lead supervisor and the conversation it leads can use any of the four agents: Claude Code, Codex, Antigravity or OpenCode.</p>
 <p>The Answer view switches to the question and puts the suggestion in the answer box. Above the box, <code>Suggested by supervisor &quot;&lt;title&gt;&quot;.</code> stays visible until you change the text.</p>
 <p><img src="/assets/agent-plus-work-plan/suggested.png" alt="A supervisor's suggested answer: the line above the box names the supervisor, and you can change the text before you send it"></p>
 <p>Read the suggestion and edit it if you like. Nothing is sent until you click Send (or press Ctrl+Enter, Cmd+Enter on macOS).</p>
@@ -613,6 +612,8 @@
 <li><a href="/en/agent-tower-scheduled-tasks/">Scheduled tasks: send a conversation a prompt on a schedule</a></li>
 <li><a href="/en/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
 <li>Work plan: a row for every task, and one place to answer the questions</li>
+<li><a href="/en/agent-tower-agent-map/">The Agent map and the dependency graph: who waits on whom</a></li>
+<li><a href="/en/agent-tower-agent-files/">The Agent Files sidebar: the skills and rules your agents read</a></li>
 </ol>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-work-plan/">https://xnerv.wang/en/agent-plus-work-plan/</a></p>
@@ -621,6 +622,10 @@
     <a class="post-nav-older" href="/en/agent-plus-session-list/" rel="prev">
       <span class="post-nav-label">Previous<span class="sep" aria-hidden="true">·</span>No. 181</span>
       <span class="post-nav-title">[Agent Tower series #9] The Conversations sidebar: all four agents&#39; conversations in one list</span>
+    </a>
+    <a class="post-nav-newer" href="/en/agent-tower-agent-map/" rel="next">
+      <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 183</span>
+      <span class="post-nav-title">[Agent Tower series #11] The Agent map and the dependency graph: who waits on whom</span>
     </a>
   </nav>
 </article>

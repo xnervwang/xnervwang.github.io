@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[Agent Tower series #4] Codex conversations in Agent Tower (formerly Codex Plus) | XNERV JOURNAL</title>
-<meta name="description" content="How Agent Tower 2.0.0 runs Codex conversations: getting codex, signing in, approvals and the sandbox, goals, Codex Settings, and what changes if you used Codex Plus.">
+<meta name="description" content="How Agent Tower 2.11.0 runs Codex conversations: getting codex, signing in, approvals and the sandbox, goals, Codex Settings, and what changes if you used Codex Plus.">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -41,7 +41,7 @@
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
 <meta property="og:title" content="[Agent Tower series #4] Codex conversations in Agent Tower (formerly Codex Plus)">
-<meta property="og:description" content="How Agent Tower 2.0.0 runs Codex conversations: getting codex, signing in, approvals and the sandbox, goals, Codex Settings, and what changes if you used Codex Plus.">
+<meta property="og:description" content="How Agent Tower 2.11.0 runs Codex conversations: getting codex, signing in, approvals and the sandbox, goals, Codex Settings, and what changes if you used Codex Plus.">
 <meta property="og:url" content="https://xnerv.wang/en/codex-plus/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
@@ -95,10 +95,10 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower series · 4 / 10</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 176</p>
+  <p class="post-kicker"><span class="series-note">Agent Tower series · 4 / 12</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 176</p>
   <h1 class="post-title">[Agent Tower series #4] Codex conversations in Agent Tower (formerly Codex Plus)</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:04:00-08:00">Dec 21, 2026 10:04:00</time><span>18 min read</span><span>3,521 words</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:04:00-08:00">Dec 21, 2026 10:04:00</time><span>20 min read</span><span>3,952 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/en/tags/Agent-Plus/">Agent Plus</a></li>
@@ -115,23 +115,33 @@
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 2.0.0 runs Claude Code, Codex, Antigravity, and OpenCode conversations on the same chat page. It uses <code>codex app-server</code> to start <code>codex</code> as a service that runs Codex conversations and reads Codex's own <code>config.toml</code> and <code>AGENTS.md</code>. You only need the <code>codex</code> program for these conversations.</p>
+<p>Agent Tower 2.11.0 runs Claude Code, Codex, Antigravity, and OpenCode conversations on the same chat page. It uses <code>codex app-server</code> to start <code>codex</code> as a service that runs Codex conversations and reads Codex's own <code>config.toml</code> and <code>AGENTS.md</code>. You only need the <code>codex</code> program for these conversations.</p>
 <p>Agent Tower, the Codex extension's own page and <code>codex</code> in the terminal share a <code>CODEX_HOME</code>, Codex's home folder. All three use the same conversations, <code>config.toml</code>, <code>AGENTS.md</code>, skills, and plugins. You can open an existing Codex conversation from the <a href="/en/agent-plus-session-list/">Conversations</a> sidebar. Agent Tower is available from the <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> (<code>xnervwang.agent-tower</code>) and <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a>.</p>
-<p>To start your first conversation, install Agent Tower and <code>codex</code>, run <strong>New Codex Conversation in a Tab</strong>, and sign in on the page if it asks you to. If you're switching from Codex Plus, your <a href="/en/agent-plus-work-plan/">Work plan</a>, most settings, and conversation list carry over. The patch commands are gone. See &quot;Coming from Codex Plus&quot; for details.</p>
+<p>To start your first conversation, install Agent Tower, choose <strong>Codex</strong> on the <strong>New</strong> bar in the Conversations sidebar, and click <strong>New in tab</strong>. If <code>codex</code> is missing, the conversation offers to install it. Sign in on the page if it asks you to. If you're switching from Codex Plus, your <a href="/en/agent-plus-work-plan/">Work plan</a>, most settings, and conversation list carry over. The patch commands are gone. See &quot;Coming from Codex Plus&quot; for details.</p>
 <p><img src="/assets/codex-plus/conversation.png" alt="A Codex conversation in an editor tab, with a bar chart of October spending in the last reply."></p>
 <h2 id="Get-the-codex-program"><a class="header-anchor" href="#Get-the-codex-program"></a>Get the <code>codex</code> program</h2>
-<p>Agent Tower runs the <code>codex</code> program already on your machine. If you don't have <code>codex</code> yet, install OpenAI's Codex extension or run:</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install -g @openai/codex</span><br></pre></td></tr></table></figure>
+<p>Agent Tower looks for <code>codex</code> on the machine where it runs. In a Remote-SSH window, that's the remote machine. If Agent Tower can't find <code>codex</code>, the conversation says Codex isn't installed and shows an <strong>Install Codex</strong> button.</p>
+<p>Click <strong>Install Codex</strong> to run OpenAI's install script for your system in a VS Code terminal named <code>Install Codex</code>. At the end, the script asks <code>Start Codex now? [y/N]</code>. Press Enter in that terminal to answer no. Agent Tower then picks up where you left off. If you need to sign in, the conversation opens the page described under &quot;Sign in&quot; below.</p>
+<p>You can also run <strong>Install an Agent…</strong> from the Command Palette to see all four agents and which ones are installed. Choose Codex to run the same installer.</p>
+<p>To use <code>codex</code> without the <strong>Install Codex</strong> button:</p>
+<ul>
+<li>Install OpenAI's Codex extension, which includes its own <code>codex</code>.</li>
+<li>Install OpenAI's ChatGPT desktop app on macOS or Windows; it comes with a <code>codex</code> too.</li>
+<li>Set <code>program</code> in a channel to the path of an existing <code>codex</code>. See &quot;Add a channel&quot; below.</li>
+<li>Install <code>codex</code> yourself, for example with <code>npm install -g @openai/codex</code>. The <a href="https://github.com/xnervwang/agent-tower/blob/v2.11.0/docs/install-agents.md">manual</a> lists the install commands for each system.</li>
+</ul>
 <p>On Windows, npm installs <code>codex.cmd</code>. Agent Tower finds the <code>codex.exe</code> that the script launches and starts it directly.</p>
-<p>You can keep OpenAI's Codex extension installed alongside Agent Tower. For the differences between the two, see &quot;OpenAI's Codex extension&quot;.</p>
-<p>Agent Tower starts Codex through the channels in <code>agentTower.chat.codex.channels</code>; by default there is one, named <code>Codex</code>. If a channel doesn't specify <code>program</code>, Agent Tower looks for <code>codex</code> in this order:</p>
+<p>You can keep OpenAI's Codex extension installed alongside Agent Tower. For the differences between the two, see &quot;OpenAI's Codex extension&quot; later in this post.</p>
+<p>Agent Tower starts Codex through the channels in <code>agentTower.chat.codex.channels</code>. By default, there's one channel, named <code>Codex</code>. If the channel doesn't specify <code>program</code>, Agent Tower uses the first <code>codex</code> it finds in this order:</p>
 <ol>
 <li>The <code>codex</code> bundled with the Codex extension that VS Code reports for the current window.</li>
 <li>The <code>codex</code> bundled with the newest Codex extension installed under your home directory for VS Code, VS Code Server, VS Code Insiders or Cursor.</li>
 <li>The first <code>codex</code> on <code>PATH</code>.</li>
+<li>The folders Codex's installers use. This step starts in <code>CODEX_INSTALL_DIR</code>, which defaults to <code>~/.local/bin</code> for this search (<code>%LOCALAPPDATA%\Programs\OpenAI\Codex\bin</code> on Windows) if unset. Next are npm's global folder, <code>/opt/homebrew/bin</code> and <code>/usr/local/bin</code>.</li>
+<li>The <code>codex</code> in OpenAI's ChatGPT desktop app on macOS or Windows. On macOS, Agent Tower looks for <code>ChatGPT.app</code> first, then <code>Codex.app</code> (the app's earlier name), searching <code>/Applications</code> before <code>~/Applications</code> for each name. On Windows, each time Agent Tower starts Codex from the app, it runs the <code>codex.exe</code> in the most recently changed folder under <code>%LOCALAPPDATA%\OpenAI\Codex\bin</code>. This picks up the app's updates.</li>
 </ol>
-<p>If you have the Codex extension installed, this search finds the same <code>codex</code> that the extension runs on its own page, unless you've set the extension's <code>chatgpt.cliExecutable</code>. Agent Tower doesn't read that setting.</p>
-<p>If Agent Tower can't find <code>codex</code>, the conversation reports that Codex isn't installed.</p>
+<p>When OpenAI's install script puts <code>codex</code> in one of the folders in step 4, Agent Tower finds it without a VS Code restart. If you have the Codex extension installed, the search finds the same <code>codex</code> it runs on its own page unless you've set <code>chatgpt.cliExecutable</code>. Agent Tower doesn't read that setting.</p>
+<p>Run <strong>Agent Tower: Show Status</strong> to see where Agent Tower found <code>codex</code>. For a copy bundled with the desktop app, the <code>Codex program</code> line reads <code>in the ChatGPT desktop app</code>. When <code>codex</code> is missing, the line lists the installer folders Agent Tower searched.</p>
 <h3 id="Add-a-channel"><a class="header-anchor" href="#Add-a-channel"></a>Add a channel</h3>
 <p>You only need to add a channel if you want to run a different <code>codex</code> or use a different Codex profile, a named set of settings in <code>config.toml</code>. Each channel requires a <code>name</code>. The other fields are optional:</p>
 <ul>
@@ -158,10 +168,10 @@
 <h2 id="Start-a-Codex-conversation"><a class="header-anchor" href="#Start-a-Codex-conversation"></a>Start a Codex conversation</h2>
 <p>You can start a Codex conversation in a tab or in the sidebar:</p>
 <ul>
-<li>Choose <strong>New Codex Conversation in a Tab</strong>.</li>
-<li><strong>New Chat in ChatGPT Sidebar</strong> opens a conversation in the <code>Agent Tower Chat</code> view in the sidebar. The command name comes from the Codex extension. You can also press <code>Ctrl+N</code> (<code>Cmd+N</code> on macOS) in the input box of a Codex tab.</li>
-<li><strong>Open Codex</strong> uses a tab, or the sidebar when <code>agentTower.chat.tabBarButton</code> is <code>sidebar</code>.</li>
-<li><strong>New Conversation</strong> in the <a href="/en/agent-plus-session-list/">Conversations sidebar</a> starts a Codex conversation while its <strong>New</strong> bar is set to Codex.</li>
+<li>On the <strong>New</strong> bar at the top of the <a href="/en/agent-plus-session-list/">Conversations</a> sidebar, click the current agent's logo (tooltip <code>Choose the agent of a new conversation</code>) and choose <strong>Codex</strong>. Click <strong>New in tab</strong> to open a tab or <strong>New in sidebar</strong> to open the conversation in the <code>Agent Tower Chat</code> view.</li>
+<li>While the <strong>New</strong> bar shows Codex, <strong>New Conversation</strong> in the Command Palette starts a Codex conversation in an editor tab.</li>
+<li>Once Agent Tower finds <code>codex</code>, you can use the button with Codex's logo in an editor's title bar. With <code>agentTower.chat.tabBarButton</code> at its default, <code>tab</code>, the button starts a Codex conversation in a tab. It's hidden while the <strong>New</strong> bar shows Codex. With <code>sidebar</code>, the button shows the current Codex conversation in the sidebar or opens a new conversation page there if none is open.</li>
+<li>Press <code>Ctrl+N</code> (<code>Cmd+N</code> on macOS) in the input box of a Codex tab to open a new conversation in the <code>Agent Tower Chat</code> view in the sidebar. The shortcut runs <strong>New Chat in ChatGPT Sidebar</strong>, a command name from the Codex extension.</li>
 <li><strong>Implement with Codex</strong> appears above TODO comments when <code>agentTower.chat.commentCodeLens</code> is set to its default, <code>codex</code>. Clicking it has Codex implement the TODO in a sidebar conversation.</li>
 </ul>
 <p>Before sending the first message in a new conversation, Agent Tower waits for the administrator requirements and permission profiles that Codex returns for the conversation's folder (see &quot;Approvals and the sandbox&quot;). The send button shows a spinner until Codex responds; Agent Tower then sends the message automatically.</p>
@@ -226,7 +236,7 @@
 <p>On Windows, Codex needs its sandbox installed before it can create files or edit code. If the sandbox is missing or needs an update, the <code>Finish Windows setup to continue</code> banner appears above the input box. Click <strong>Continue</strong> to run Codex setup. Until setup finishes, every Codex conversation on that computer runs in Codex's read-only mode, even if you selected <strong>Full access</strong>.</p>
 <h2 id="Goals-and-wake-ups"><a class="header-anchor" href="#Goals-and-wake-ups"></a>Goals and wake-ups</h2>
 <h3 id="Goals"><a class="header-anchor" href="#Goals"></a>Goals</h3>
-<p>Set a goal with <strong>Set Goal...</strong> in the Command Palette or type <code>/goal &lt;goal&gt;</code> in the conversation. Codex keeps working toward the goal on its own.</p>
+<p>To set a goal, type <code>/goal &lt;goal&gt;</code> in the conversation. Codex keeps working toward the goal on its own.</p>
 <p>The bar above the input box shows the goal, its status, the elapsed time and, if a token budget is set, how much of it Codex has used.</p>
 <ul>
 <li><code>Pursuing goal</code>: You can pause the goal.</li>
@@ -235,7 +245,7 @@
 </ul>
 <p>You can edit or clear the goal from the bar. When Codex reaches the goal, the bar disappears and <code>Goal achieved in &lt;time&gt;</code> appears below the reply.</p>
 <p><img src="/assets/codex-plus/goal.png" alt="The Edit goal dialog is open over a Codex conversation, with Pursuing goal and the elapsed time visible in the goal bar below."></p>
-<p><strong>Pause Goal</strong>, <strong>Resume Goal</strong> and <strong>Clear Goal</strong> apply to the current chat tab. You can also run these commands on a specific conversation from its row in the Conversations sidebar. The conversation's <a href="/en/agent-plus-background-and-alerts/">Agent map</a> lists its goal.</p>
+<p>In the Conversations sidebar, right-click the conversation's row and choose <strong>Pause Goal</strong>, <strong>Resume Goal</strong> or <strong>Clear Goal</strong>. The conversation's <a href="/en/agent-tower-agent-map/">Agent map</a> also lists the goal, with <strong>Pause</strong>, <strong>Resume</strong> and <strong>Clear</strong>.</p>
 <h3 id="Wake-ups"><a class="header-anchor" href="#Wake-ups"></a>Wake-ups</h3>
 <p>The model sets a wake-up by giving the <a href="/en/agent-plus-work-plan/">work plan</a> plugin's <code>set_wakeup</code> tool a prompt and an interval in minutes. Once the interval has elapsed, Agent Tower sends the prompt as a message labeled <code>Scheduled wake-up</code> only if the conversation is idle and open in a tab or sidebar in a VS Code window.</p>
 <p>Closing all tabs and windows showing the conversation pauses the wake-up until a window shows the conversation again. If you stop a turn, the wake-up pauses until the next turn starts in that conversation. A wake-up expires seven days after the model sets it. To cancel it, click <strong>Remove</strong> in the conversation's Agent map.</p>
@@ -259,7 +269,7 @@
 </tr>
 <tr>
 <td>Speed</td>
-<td>With a ChatGPT or Amazon Bedrock sign-in: the <strong>Speed</strong> row of the model list, <code>/fast</code>, <code>/ultrafast</code>, or <strong>Cycle Codex Speed</strong>.</td>
+<td>With a ChatGPT or Amazon Bedrock sign-in: the <strong>Speed</strong> row of the model list, <code>/fast</code> or <code>/ultrafast</code>.</td>
 </tr>
 <tr>
 <td>Context window</td>
@@ -275,7 +285,7 @@
 <p><code>agentTower.chat.codex.contextWindow</code> overrides Codex's default context window for individual models without changing <code>config.toml</code>. Values such as <code>1.05M</code>, <code>512K</code> or a plain token count work. Agent Tower reserves up to 128K tokens for output and passes the remaining token count to Codex. The keys are model names, written as in <code>config.toml</code> or the model menu:</p>
 <figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.chat.codex.contextWindow&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;&lt;model&gt;&quot;</span><span class="punctuation">:</span> <span class="string">&quot;512K&quot;</span> <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
 <h2 id="Codex-Settings-and-the-work-plan-plugin"><a class="header-anchor" href="#Codex-Settings-and-the-work-plan-plugin"></a>Codex Settings and the work plan plugin</h2>
-<p>To open Codex Settings in an editor tab, run <strong>Codex Settings</strong>, type <code>/settings</code> in a conversation, or choose <strong>Codex settings</strong> from the title bar's <strong>Settings</strong> menu. Codex saves configuration changes to <code>config.toml</code> or <code>AGENTS.md</code>, so they also apply on Codex's own pages and in the terminal. Only one Codex Settings tab can be open at a time. It shows one channel's settings, and you can switch channels in the tab.</p>
+<p>To open Codex Settings in an editor tab, type <code>/settings</code> in a conversation or choose <strong>Codex settings</strong> from the title bar's <strong>Settings</strong> menu. Codex saves configuration changes to <code>config.toml</code> or <code>AGENTS.md</code>, so they also apply on Codex's own pages and in the terminal. Only one Codex Settings tab can be open at a time. It shows one channel's settings, and you can switch channels in the tab.</p>
 <p><img src="/assets/codex-plus/codex-settings.png" alt="The Codex Settings tab is open to the General section."></p>
 <table>
 <thead>
@@ -319,7 +329,6 @@
 <p>Codex conversations use the <a href="/en/agent-plus-work-plan/"><code>agent-work-plan@agent-tower</code> plugin</a>. Agent Tower installs the plugin in <code>CODEX_HOME</code>. Work plans are stored in <code>$CODEX_HOME/plugins/data/agent-work-plan-agent-tower/</code>.</p>
 <p>Codex only runs hooks you've trusted, including the work plan hooks. Once you trust the hooks, Codex asks again only if the plugin files change, for example after an update.</p>
 <p>Agent Tower asks for trust only when you send a message in a Codex conversation. The message goes through without waiting for your answer. A card above the message box asks <code>Trust work plan hooks?</code> and offers three buttons: <strong>Trust them</strong>, <strong>Show the hooks</strong>, and <strong>Not now</strong>.</p>
-<p>Work plans require Python. On Windows, you can run <strong>Download Python for Work Plans</strong>.</p>
 <h2 id="Coming-from-Codex-Plus"><a class="header-anchor" href="#Coming-from-Codex-Plus"></a>Coming from Codex Plus</h2>
 <p>Codex Plus added features to the Codex extension's page. Agent Tower renders its own chat page and leaves the Codex extension's files alone, so it has no patch commands or <strong>Check for Codex Updates</strong>.</p>
 <p>On first launch, Agent Tower backs up the files it will change to <code>~/.agent-tower-migration/&lt;timestamp&gt;/</code>. In each <code>CODEX_HOME</code>, it then copies work plans for Codex conversations into Agent Tower's plugin data directory. This includes plans in <code>agent-work-plan-plans-&lt;timestamp&gt;</code> directories left behind when you uninstalled Codex Plus.</p>
@@ -404,6 +413,8 @@
 <li><a href="/en/agent-tower-scheduled-tasks/">Scheduled tasks: send a conversation a prompt on a schedule</a></li>
 <li><a href="/en/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
 <li><a href="/en/agent-plus-work-plan/">Work plan: a row for every task, and one place to answer the questions</a></li>
+<li><a href="/en/agent-tower-agent-map/">The Agent map and the dependency graph: who waits on whom</a></li>
+<li><a href="/en/agent-tower-agent-files/">The Agent Files sidebar: the skills and rules your agents read</a></li>
 </ol>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/codex-plus/">https://xnerv.wang/en/codex-plus/</a></p>

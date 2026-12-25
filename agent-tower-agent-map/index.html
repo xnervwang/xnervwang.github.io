@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【Agent Tower 系列 ⑪】Agent map 与依赖图：看清对话之间谁在等谁 | XNERV JOURNAL</title>
+<meta name="description" content="讲 Agent map 和依赖图：一个对话启动了什么、在等谁、和哪些对话改了同一批文件，在图和表里怎么看。">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-CN","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/agent-tower-agent-map/","zh-TW":"/zh-tw/agent-tower-agent-map/","en":"/en/agent-tower-agent-map/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/agent-tower-agent-map/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/agent-tower-agent-map/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/agent-tower-agent-map/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/agent-tower-agent-map/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/agent-tower-agent-map/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【Agent Tower 系列 ⑪】Agent map 与依赖图：看清对话之间谁在等谁">
+<meta property="og:description" content="讲 Agent map 和依赖图：一个对话启动了什么、在等谁、和哪些对话改了同一批文件，在图和表里怎么看。">
+<meta property="og:url" content="https://xnerv.wang/agent-tower-agent-map/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-agent-map/agent-map.png">
+<meta property="article:published_time" content="2026-12-21T10:11:00-08:00">
+<meta property="article:tag" content="Agent Tower">
+<meta property="article:tag" content="Agent Plus">
+<meta property="article:tag" content="Agent map">
+<meta property="article:tag" content="Supervisor">
+<meta property="article:tag" content="Work plan">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="语言"><span class="is-current" lang="zh-Hans" title="简体中文" aria-current="true">简</span><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/agent-tower-agent-map/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><a href="/en/agent-tower-agent-map/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/">首页</a>
+    <a href="/tech/" class="active">技术</a>
+    <a href="/life/">生活</a>
+    <a href="/essays/">随笔</a>
+    <a href="/acg/">ACG</a>
+    <a href="/tags/">标签</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜索" title="搜索">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 11 / 共 12</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 183</p>
+  <h1 class="post-title">【Agent Tower 系列 ⑪】Agent map 与依赖图：看清对话之间谁在等谁</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-12-21T10:11:00-08:00">2026 年 12 月 21 日 10:11:00</time><span>约 8 分钟</span><span>2,235 字</span><span>202 词</span></p>
+    <ul class="post-info-tags" aria-label="标签">
+      <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
+      <li><a href="/tags/Agent-Plus/">Agent Plus</a></li>
+      <li><a href="/tags/Agent-map/">Agent map</a></li>
+      <li><a href="/tags/Supervisor/">Supervisor</a></li>
+      <li><a href="/tags/Work-plan/">Work plan</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目录</summary>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%93%E5%BC%80-Agent-map"><span class="toc-text">打开 Agent map</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E6%A0%8F%E9%87%8C%E5%90%84%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">三栏里各是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8D%A2%E6%88%90%E8%A1%A8%E6%A0%BC"><span class="toc-text">换成表格</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%9D%E8%B5%96%E5%9B%BE"><span class="toc-text">依赖图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%82%B9%E5%BC%80%E5%92%8C%E6%8C%AA%E5%8A%A8%E4%BE%9D%E8%B5%96%E5%9B%BE%E9%87%8C%E7%9A%84%E5%8D%A1%E7%89%87"><span class="toc-text">点开和挪动依赖图里的卡片</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B9%E5%88%B0%E5%90%8C%E4%B8%80%E6%89%B9%E6%96%87%E4%BB%B6%E7%9A%84%E5%AF%B9%E8%AF%9D"><span class="toc-text">改到同一批文件的对话</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><blockquote>
+<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>对话一多，单看一个对话页，看不出它和其他对话的关系。</p>
+<p>2.0.0 的时候，输入框下面那个显示后台计数的按钮点开，只是对话页上方弹出的一张清单，列着这个对话启动、还在跑的子 agent 和后台工作（命令、定时器、另起的会话）。2.1.0 起，同一个按钮打开的是 Agent map（Claude Code、Codex、Antigravity 和 OpenCode 的对话页都有）：它把这个对话和其他对话的关系、它启动的东西画成一张图。</p>
+<p>同一版还加了依赖图，把这台机器上的对话谁在等谁画在一个编辑器标签页里。2.4.0 起，Agent map 也可以换成表格。</p>
+<h2 id="打开-Agent-map"><a class="header-anchor" href="#打开-Agent-map"></a>打开 Agent map</h2>
+<p>点输入框下面那个按钮，对话原来的位置就换成 Agent map，输入框不动，照样能给这个对话发消息。按钮上的数字数的是这个对话启动的子 agent 和后台工作里还在跑的，这一轮正在跑的命令也算。Agent map 开着时，这个按钮看上去是按下去的。</p>
+<p>Agent map 右边缘中间，从上往下是返回箭头（Back to conversation）、Graph 和 Table 两格的切换、Dependencies（打开后面要讲的依赖图）。对话页窄于 480 像素时，它们挪到 Agent map 顶栏的右端。要回到对话，点返回箭头，或者再点一次输入框下面那个按钮；输入框没有焦点时按 Esc 也行。</p>
+<p>每个对话各自记着 Agent map 开没开、用的是 Graph 还是 Table，关掉标签页或重载窗口之后还是原样。</p>
+<p>Claude Code 的对话里，在输入框打 <code>/tasks</code> 或 <code>/workflows</code>，对话页上会弹出一个对话框，列出这个对话和它启动的所有东西，还在跑的每一项后面有个 Stop 按钮。Codex 和 OpenCode 里这两条命令不弹对话框，要看这份清单就点 Table。</p>
+<h2 id="三栏里各是什么"><a class="header-anchor" href="#三栏里各是什么"></a>三栏里各是什么</h2>
+<p>Agent map 的图是小卡片加连线，分左、中、右三栏。</p>
+<p>左栏：</p>
+<ul>
+<li>Supervised by：照看这个对话的主管。</li>
+<li>Waiting on this：其他对话的计划里有行在等这个对话。</li>
+<li>Messages：过去一小时里替你转话给它的主管，加上过去 10 分钟内和它互发过消息的对话。对话本身是主管时，Messages 里列的是它过去一小时转过话的对话。</li>
+</ul>
+<p>中栏是这个对话自己的卡片，下面挂着它正在做和在等的计划行。</p>
+<p>右栏：</p>
+<ul>
+<li>Started here：它启动的子 agent、后台工作和定时提示词或定时器。</li>
+<li>Manages：它照看的对话。</li>
+<li>Waits on：每一行在等的对象，可能是另一个对话，可能是你；行里没写等哪个对话时，画成一个问号。</li>
+</ul>
+<p>macOS 和 Windows 上，对话挂到后台的命令不会出现在 Agent map 里，Agent Tower 在这两个系统上找不到它们。</p>
+<p>一个对话同时属于好几节时，只在排在最前的那一节画一张卡。和这个对话发过不止一条消息的对话，连线上标着条数。每一节都把对象全部画出来。Agent map 比页面大时先缩小，最小缩到原来的四分之三，还放不下就滚动。没有东西的栏不画；页面窄得放不下三栏时，左栏的几节挪到右边。已经结束的工作折成一张卡，点顶上的 Show ended 才展开。</p>
+<p>点另一个对话的卡片会打开那个对话。点子 agent 或一项后台工作，在图旁边看它的详情。点一行计划，它的连线会高亮。顶上有一行写着这个对话里有几个请求在等你回答，点 Answer 跳到第一个。鼠标停在任何一项或栏标题上，都能看到完整的标题和详情。</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="一个 Claude Code 对话的 Agent map。左上是照看它的主管 Release supervisor，左下是一个还没打开、在等它的 Codex 对话。中间是它自己的卡片，上面写着 waits on you 5，卡片下面是它计划里正在做和在等的九行。右边是它在等的对象：你（5 行）、另一个对话 Review: currency rounding（两条红线，两个对话互相在等），还有一个问号。"></p>
+<h2 id="换成表格"><a class="header-anchor" href="#换成表格"></a>换成表格</h2>
+<p>点 Table，Agent map 里的图就换成表格：图上的每张卡片、每一行计划各占一行，行尾带着按钮，打开、停掉、暂停都能直接在表里做。点 Graph 换回来。</p>
+<p>有内容的分区各一张表，顺序是 Supervised by、Waiting on this、Messages、Under way（中栏里那些计划行）、Started here、Manages、Waits on，其中 Started here 按 Subagents、Background tasks、Timers 拆成三张。Show ended 会把已经结束的也加进表里。</p>
+<p>每行有名字、卡片第二行的说明、状态、标记和连线上的数字。Under way 里还多一项，是每行在等什么。子 agent 和后台任务显示已经跑了多久，子 agent 另有 token 数；Background tasks 里有 PID 和开始时间两列。哪一列在所有行里都没有值，就不显示。表里等你回答的那一行，鼠标停在任何一格上，能看到那个对话问你的问题和它从什么时候开始等。</p>
+<p>行尾的按钮：</p>
+<ul>
+<li>别的对话：Open。</li>
+<li>在跑的子 agent：Stop agent。</li>
+<li>在跑的后台任务：Stop。</li>
+<li>Timers 里 Codex 或 OpenCode 对话给自己定的唤醒（wake-up）：Remove。</li>
+<li>Timers 里的定时任务：Pause 或 Resume。Pause 是灰的时候（比如定时任务还在等你批准），鼠标放上去能看到原因。</li>
+<li>任何一行，只要启动它的那次工具调用就在对话里，行尾还有 Show in conversation，点它会关掉 Agent map，跳到那次调用。</li>
+</ul>
+<h2 id="依赖图"><a class="header-anchor" href="#依赖图"></a>依赖图</h2>
+<p>打开它的命令是 Agent Tower: Show Conversation Dependencies，也就是侧栏对话列表标题栏和每个编辑器标题栏里的层级图标，编辑器标题栏里的那个排在 Agent Tower 按钮后面。每个窗口只有一个依赖图标签页，执行命令会把它带到前面。Agent map 里的 Dependencies 也能打开它，并把这个对话的卡片选中、放在中间。</p>
+<p>布局和 Agent map 一样分栏。</p>
+<ul>
+<li>中间：这个窗口里显示着的对话。</li>
+<li>左边：中间这些对话的主管，再往外是在等中间对话的对话。</li>
+<li>右边：靠里是中间对话照看的对话，外面是中间对话在等的对话。</li>
+</ul>
+<p>卡片多的一边会占两栏。</p>
+<p>右栏下面有个 N more 框，里面是这台机器上其余的对话（计划里有正在做或在等的行，或者有别的对话在等它的）的个数。点它或者勾 Show all，就把它们画成卡片放到更右边。</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="依赖图标签页。中间是这个窗口的两个对话，左边是一个在后台跑、在等它们的 Codex 对话和它们的主管「Release supervisor」，右边是它们在等的对话，「Review: currency rounding」和中间其中一个对话之间是两条红线，右栏下面的框写着 4 more · 1 wait on you"></p>
+<p>一个对话的计划里有行在等另一个对话时，就从它画一条线指向它等的那个对话，线上的数字是有几行在等。红线是两个对话互相在等。主管和它照看的对话之间是一条细虚线，Supervisor links 控制显不显示。</p>
+<p>卡片上黄色的 waits on you n 是有几行在等你，?: n 是有几行在等一个没写明的对话。卡片的边框，实线表示对话在这个窗口里，灰色表示在别的窗口里，虚线表示在 Agent Tower 后台进程里跑，点线表示没开着。</p>
+<p>侧栏的对话列表里，每个对话那一行也有这样的数，黄色的是等你的行，→n 是这个对话里等别的对话的行，←n 是别的对话里等它的行。</p>
+<h2 id="点开和挪动依赖图里的卡片"><a class="header-anchor" href="#点开和挪动依赖图里的卡片"></a>点开和挪动依赖图里的卡片</h2>
+<p>点一张卡片，看到的是那个对话最新回复的第一行、它在等什么和它的子 agent，卡片上还有 Open conversation 和 Show agent map 两个按钮；双击卡片直接打开对话。鼠标停在卡片上，显示完整标题、状态和最新一条消息。</p>
+<p>Fit 把整张图放进标签页，拖背景可以平移，滚轮缩放。拖卡片时，靠近别的卡片的边或中线就会对齐，并出现一条参考线；把卡片放在另一张卡片上，拖过去的那张就挪到最近的空位。</p>
+<p>拖过的位置按工作区记住，关掉标签页、重载窗口后还在。图刷新时已有的卡片不动，新卡片放进空位；Reset layout 让所有卡片回到自动排的位置。</p>
+<h2 id="改到同一批文件的对话"><a class="header-anchor" href="#改到同一批文件的对话"></a>改到同一批文件的对话</h2>
+<p>两个对话在同一个 git 仓库里改到相同的文件时，Agent map 和依赖图里它们的卡片右下角都会多一个叠纸标记（2.9.0 起）。叠纸标记是两张叠着的纸加一个数字，数字是有几个别的对话和这个对话改到了一起，只算过去一小时里活动过的。</p>
+<p>鼠标放到叠纸标记上，能看到是哪几个对话、在哪些文件上重叠，以及每个对话是和这个对话共用一个 worktree，还是在另一个分支上。</p>
+<p>主管面板上，改到一起的对话那一行也有同样的叠纸标记。这几个对话各自的主管还会收到通知，见<a href="/agent-plus-supervisor/">主管</a>那篇。</p>
+<p>细节见说明书的 <a href="https://github.com/xnervwang/agent-tower/blob/v2.11.0/docs/chat.md#agent-map">Agent map 一节</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.11.0/docs/conversations.md#see-who-waits-on-whom">依赖图一节</a>。</p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">在 VS Code 里同时照看多个 AI 编程 agent</a></li>
+<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话</a></li>
+<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
+<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话</a></li>
+<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话</a></li>
+<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
+<li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示词</a></li>
+<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
+<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
+<li>Agent map 与依赖图：看清对话之间谁在等谁</li>
+<li><a href="/agent-tower-agent-files/">Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-agent-map/">https://xnerv.wang/agent-tower-agent-map/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/agent-plus-work-plan/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 182</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑩】工作计划：每件事一行带状态，各对话的问题在一处回答</span>
+    </a>
+    <a class="post-nav-newer" href="/agent-tower-agent-files/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 184</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑫】Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驱动<span class="sep" aria-hidden="true">·</span>主题 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜索文章" aria-label="搜索文章">
+      <button type="button" class="search-close" data-search-close>关闭</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"加载中…","empty":"没有找到相关文章","hits":"找到 %s 篇文章","failed":"搜索数据加载失败"},"top":{"label":"回到顶部"},"toc":{"label":"文章目录","close":"关闭"},"zoom":{"close":"关闭"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>
