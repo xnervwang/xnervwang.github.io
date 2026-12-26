@@ -97,7 +97,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 5 / 共 12</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 177</p>
   <h1 class="post-title">【Agent Tower 系列 ⑤】Agent Tower 裡的 OpenCode 對話</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:05:00-08:00">2026 年 12 月 21 日 10:05:00</time><span>約 9 分鐘</span><span>2,443 字</span><span>207 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:05:00-08:00">2026 年 12 月 21 日 10:05:00</time><span>約 10 分鐘</span><span>2,578 字</span><span>217 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
@@ -125,8 +125,10 @@
 <p>Bedrock 在 Agent Tower 裡也能配。OpenCode 預設按 AWS 的憑據查詢順序來；你也可以在 Agent Tower 裡設好 AWS profile 和 Region，再存一個 Bedrock API key，一併交給 OpenCode。key 存在你電腦上 VS Code 的金鑰儲存裡，用 Remote-SSH 時，Agent Tower 從本機讀出來，送到遠端的 OpenCode 那裡。</p>
 <p>改了程式路徑、環境變數或 Bedrock 設定後，Agent Tower 要等所有 OpenCode 對話都跑完當前這一輪，對話留在後臺跑的命令和子 agent 也都結束，才會重啟 OpenCode。</p>
 <h2 id="选模型"><a class="header-anchor" href="#选模型"></a>選模型</h2>
-<p>沒設新對話預設模型的話，第一次發訊息時頁面會讓你選一個，之後的 OpenCode 對話都用它，不再問。模型列表裡先列著你最近在各個 OpenCode 對話裡用過的模型和推理強度的搭配，最多三個。同一個模型要是列在兩家提供商名下，就列成兩行，各標著提供商；推理強度也在這個列表裡設。</p>
-<p>接上 Bedrock 後，列表裡會有整個 Bedrock 模型目錄，包括你的賬號或 Region 調不了的模型，得自己挑一個調得了的。</p>
+<p>我讓新開的 OpenCode 對話預設用你最近一次選的模型，推理強度沿用你上次給這個模型選的那一檔。在對話頁換回以前用過的模型，推理強度也會跟著換回去。</p>
+<p>在對話頁的模型列表裡選模型、在命令面板裡執行 Choose Model for New Conversations，都算選過模型。只有你還沒選過 OpenCode 模型，或者 OpenCode 已經不再列出你上次選的模型，對話頁才會在你第一次發訊息前讓你選模型。</p>
+<p>點輸入框下方的模型按鈕就能開啟模型列表，推理強度也在這裡選。列表裡的 Recent models 排在各個模型前面，列出你最近在 OpenCode 對話裡選過的模型和推理強度組合。點其中一行，當前對話就換成那一組。</p>
+<p>如果兩家模型提供商都有同一個模型，模型列表裡就會有兩行，每行都標著是哪家。接上 Bedrock 後，列表會顯示 OpenCode 收錄的整個 Bedrock 模型目錄，包括你的賬號或 Region 調不了的模型，得自己挑一個能呼叫的。</p>
 <h2 id="改文件前的三种模式和权限规则"><a class="header-anchor" href="#改文件前的三种模式和权限规则"></a>改檔案前的三種模式和許可權規則</h2>
 <p>輸入框下方的模式選單有三項：改檔案前先問、目錄裡的改動直接放行、只做計劃，區別在於哪些操作要停下來等你點頭。改檔案前先問這一檔，改檔案和跑命令都要等你答，在這個專案裡設成一直放行的那類請求除外。</p>
 <p>目錄裡的改動直接放行這一檔，OpenCode 每次要改對話工作目錄裡的檔案，Agent Tower 都替你放行；要跑命令，還是得問。這一檔按對話記著，關掉標籤頁再開啟也不會變。</p>
@@ -153,7 +155,7 @@
 <p>不過命令結束時，對話得有 VS Code 視窗顯示著，或者在後臺程序裡跑（比如關了標籤頁之後），Agent Tower 才會發這種通知。關標籤頁時還有一條通知沒發出去的話，後臺程序接著發。命令結束時錯過的通知，之後開啟對話也不會補發。</p>
 <h2 id="后台关掉过的对话"><a class="header-anchor" href="#后台关掉过的对话"></a>後臺關掉過的對話</h2>
 <p>你把後臺的對話全停掉，或者某個對話連續 30 分鐘沒有視窗顯示、被後臺程序關掉，這樣的對話再開啟時，Agent Tower 是從 OpenCode 把它讀回來的。顯示的細節會少一些：回答過的許可權請求不見了，子 agent 只剩提示詞和結果。</p>
-<p>每個功能對應的命令和設定都寫在 GitHub 上的說明書裡，上面這些內容見 <a href="https://github.com/xnervwang/agent-tower/blob/v2.11.0/docs/opencode.md">OpenCode 說明書</a>，四家共有的對話頁功能見 <a href="https://github.com/xnervwang/agent-tower/blob/v2.11.0/docs/chat.md">對話頁說明書</a>。</p>
+<p>每個功能對應的命令和設定都寫在 GitHub 上的說明書裡，上面這些內容見 <a href="https://github.com/xnervwang/agent-tower/blob/v2.12.0/docs/opencode.md">OpenCode 說明書</a>，四家共有的對話頁功能見 <a href="https://github.com/xnervwang/agent-tower/blob/v2.12.0/docs/chat.md">對話頁說明書</a>。</p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/zh-tw/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
