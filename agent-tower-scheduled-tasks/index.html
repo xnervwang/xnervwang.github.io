@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>【Agent Tower 系列 ⑧】定时任务：按时给对话发提示词 | XNERV JOURNAL</title>
-<meta name="description" content="定时任务到点把写好的提示词发给一个对话，VS Code 关着也能发。这篇讲任务怎么建、对话在忙或错过时间时怎么处理、结果去哪看，以及模型怎么自己申请。">
+<title>【Agent Tower 系列 ⑨】把提示词定在工作日早上发出去 | XNERV JOURNAL</title>
+<meta name="description" content="在 Agent Tower 里把提示词定在工作日早上发给原对话或新对话，按时区核对时间，查看结果和跳过原因。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,8 +40,8 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="【Agent Tower 系列 ⑧】定时任务：按时给对话发提示词">
-<meta property="og:description" content="定时任务到点把写好的提示词发给一个对话，VS Code 关着也能发。这篇讲任务怎么建、对话在忙或错过时间时怎么处理、结果去哪看，以及模型怎么自己申请。">
+<meta property="og:title" content="【Agent Tower 系列 ⑨】把提示词定在工作日早上发出去">
+<meta property="og:description" content="在 Agent Tower 里把提示词定在工作日早上发给原对话或新对话，按时区核对时间，查看结果和跳过原因。">
 <meta property="og:url" content="https://xnerv.wang/agent-tower-scheduled-tasks/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_CN">
@@ -97,10 +97,10 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 8 / 共 12</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 180</p>
-  <h1 class="post-title">【Agent Tower 系列 ⑧】定时任务：按时给对话发提示词</h1>
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 9 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 180</p>
+  <h1 class="post-title">【Agent Tower 系列 ⑨】把提示词定在工作日早上发出去</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:08:00-08:00">2026 年 12 月 21 日 10:08:00</time><span>约 14 分钟</span><span>3,693 字</span><span>298 词</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:08:00-08:00">2026 年 12 月 21 日 10:08:00</time><span>约 11 分钟</span><span>2,811 字</span><span>353 词</span></p>
     <ul class="post-info-tags" aria-label="标签">
       <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/tags/Claude-Code/">Claude Code</a></li>
@@ -113,101 +113,87 @@
   </div>
   <details class="toc-fold">
     <summary>目录</summary>
-    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%BA%E4%B8%80%E4%B8%AA%E4%BB%BB%E5%8A%A1"><span class="toc-text">建一个任务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%B0%E7%82%B9%E6%97%B6%E5%AF%B9%E8%AF%9D%E5%9C%A8%E5%BF%99%E6%88%96%E8%80%85%E5%9C%A8%E7%AD%89%E4%BD%A0"><span class="toc-text">到点时对话在忙或者在等你</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BC%8F%E8%B7%91%E5%92%8C%E8%87%AA%E5%8A%A8%E6%9A%82%E5%81%9C"><span class="toc-text">漏跑和自动暂停</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E6%94%B6%E5%88%B0%E7%9A%84%E6%B6%88%E6%81%AF"><span class="toc-text">对话收到的消息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1%E8%A7%86%E5%9B%BE%E9%87%8C%E7%9A%84%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C"><span class="toc-text">任务视图里的运行结果</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%A8%E9%83%A8%E8%BF%90%E8%A1%8C%E8%AE%B0%E5%BD%95"><span class="toc-text">全部运行记录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E6%AC%A1%E6%80%A7%E4%BB%BB%E5%8A%A1%E7%9A%84%E8%87%AA%E5%8A%A8%E5%88%A0%E9%99%A4"><span class="toc-text">一次性任务的自动删除</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%A6%E9%97%B9%E9%92%9F%E7%9A%84%E5%AF%B9%E8%AF%9D"><span class="toc-text">带闹钟的对话</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E7%9D%80-VS-Code-%E6%97%B6%E7%9A%84%E5%90%8E%E5%8F%B0%E8%BF%9B%E7%A8%8B%E5%92%8C%E5%90%AF%E5%8A%A8%E9%A1%B9"><span class="toc-text">关着 VS Code 时的后台进程和启动项</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Run-While-Closed-%E6%8C%89%E9%92%AE"><span class="toc-text">Run While Closed 按钮</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B2%A1%E6%9C%89%E7%AA%97%E5%8F%A3%E6%97%B6%E7%9A%84%E8%AE%BE%E7%BD%AE%E5%92%8C%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">没有窗口时的设置和环境变量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E8%87%AA%E5%B7%B1%E7%94%B3%E8%AF%B7%E7%9A%84%E4%BB%BB%E5%8A%A1"><span class="toc-text">模型自己申请的任务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%8F%E6%AC%A1%E6%96%B0%E5%BC%80%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%AF%9D"><span class="toc-text">每次新开一个对话</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AF%8F%E6%AC%A1%E6%96%B0%E5%BC%80%E4%B8%80%E4%B8%AA%E4%B8%B4%E6%97%B6%E5%AF%B9%E8%AF%9D"><span class="toc-text">每次新开一个临时对话</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%A0%E6%8E%89%E8%BF%99%E7%A7%8D%E4%BB%BB%E5%8A%A1"><span class="toc-text">删掉这种任务</span></a></li></ol></li></ol></nav>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9A%E5%9C%A8%E5%B7%A5%E4%BD%9C%E6%97%A5%E6%97%A9%E4%B8%8A%E4%B9%9D%E7%82%B9"><span class="toc-text">定在工作日早上九点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%89%E6%97%B6%E9%97%B4%E5%92%8C%E6%97%B6%E5%8C%BA"><span class="toc-text">选时间和时区</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E7%9D%80%E5%8E%9F%E6%9D%A5%E7%9A%84%E5%AF%B9%E8%AF%9D%E5%81%9A"><span class="toc-text">接着原来的对话做</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%8F%E6%AC%A1%E4%BB%8E%E6%96%B0%E5%AF%B9%E8%AF%9D%E5%BC%80%E5%A7%8B"><span class="toc-text">每次从新对话开始</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%B0%E7%82%B9%E6%97%B6%E7%9A%84%E5%87%A0%E7%A7%8D%E6%83%85%E5%86%B5"><span class="toc-text">到点时的几种情况</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B1%95%E5%BC%80%E4%BB%BB%E5%8A%A1%E7%9C%8B%E7%BB%93%E6%9E%9C"><span class="toc-text">展开任务看结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1%E8%A1%8C%E4%B8%8A%E7%9A%84%E6%8C%89%E9%92%AE"><span class="toc-text">任务行上的按钮</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E5%85%A8%E9%83%A8%E8%BF%90%E8%A1%8C%E8%AE%B0%E5%BD%95"><span class="toc-text">查全部运行记录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%94%99%E8%BF%87%E6%97%B6%E9%97%B4%E6%80%8E%E4%B9%88%E8%A1%A5"><span class="toc-text">错过时间怎么补</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%93%AA%E4%BA%9B%E4%BB%BB%E5%8A%A1%E4%BC%9A%E8%87%AA%E5%8A%A8%E6%9A%82%E5%81%9C"><span class="toc-text">哪些任务会自动暂停</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E7%9D%80-VS-Code-%E4%B9%9F%E8%BF%90%E8%A1%8C"><span class="toc-text">关着 VS Code 也运行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E7%94%B3%E8%AF%B7%E7%9A%84%E4%BB%BB%E5%8A%A1%E8%A6%81%E5%85%88%E6%89%B9%E5%87%86"><span class="toc-text">模型申请的任务要先批准</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>你写好一段提示词、定一个时间，到点 Agent Tower 就把提示词发给你指定的那个对话，agent 收到后照着做。发提示词的是 Agent Tower 自己的<a href="/agent-plus-background-and-alerts/">后台进程</a>，它管着的对话本来就跑在里面，所以你把任务设成关着 VS Code 也跑、又允许它在系统里加一个启动项以后，VS Code 关着也发得出去。</p>
-<p>提示词要写到 agent 不用再问你就能做完。到点时对话要是正忙，Agent Tower 不会打断它，对话在等你回答的问题，它也不会替你回答。模型自己申请的任务，你批准了才会跑。</p>
-<h2 id="建一个任务"><a class="header-anchor" href="#建一个任务"></a>建一个任务</h2>
-<p>任务从底部面板里定时任务自己的标签页新建，也可以从对话页的 <a href="/agent-tower-agent-map/">Agent map</a> 新建，那样对话已经替你选好。表单里给任务起个名字，挑一个对话来收提示词，写好提示词，再定时间和时区。对话可以选这台机器上的，已归档的和会自动删除的<a href="/agent-plus-session-list/">临时对话</a>除外。</p>
-<p>提示词每次原样发出，所以要写清做什么、在哪里做、做完报告什么，写到 agent 不用再问你。提示词到点才发出去，那时你不一定在电脑前，agent 一问，对话就只能停在那里等。</p>
-<p>时间可以选每天、工作日、每周某一天，也可以只跑一次或写一行 cron，按你选的时区算，不受机器所在时区影响。会重复的任务，表单下方会列出接下来三次运行的时间，改哪一项都跟着变。</p>
-<p><img src="/assets/agent-tower-scheduled-tasks/form.png" alt="新建任务的表单"></p>
-<h2 id="到点时对话在忙或者在等你"><a class="header-anchor" href="#到点时对话在忙或者在等你"></a>到点时对话在忙或者在等你</h2>
-<p>到点时对话正在跑一轮，Agent Tower 就等这轮结束再发。对话停下来等你批准或回答时，这次不发，记为跳过。</p>
-<p>同一个任务上一次还没跑完，或者排队半小时还没轮到，这一次就算了；对话正开在终端里直接跑的 Claude Code 里，也不发。没发出去的不会补，会重复的任务等下一个预定时间。</p>
-<p>提示词发出去之后，后台进程碰巧自己停了，Agent Tower 不会再发一遍，这次的结果记为不明，得去对话里看当时发生了什么。Agent Tower 每次运行最多等两小时，过了就不再等、记为超时，对话里那一轮本身照样接着跑。</p>
-<h2 id="漏跑和自动暂停"><a class="header-anchor" href="#漏跑和自动暂停"></a>漏跑和自动暂停</h2>
-<p>机器关着或者后台进程停着，任务就会漏跑。后台进程再起来时，只要开着补跑、最近漏掉的那次又在 7 天以内，就补跑一次，之前漏掉的也就不再补。条件不满足就记为没跑，一次性任务到此为止。只在预定时间才有意义的提示词，比如早上的汇总，该把补跑关掉。</p>
-<p>发提示词之前，要是对话没了，它的工作文件夹挪了或者不再受信任，或者对话被切到了比建任务时更宽的权限模式（比如跳过所有权限确认），Agent Tower 就先把任务暂停，在任务列表那一行用红字写出原因，等你看过之后自己恢复。失败（同一个原因）、超时、因对话在等你批准或回答而被跳过，其中任一种连着出现三次，Agent Tower 也会暂停任务。</p>
-<h2 id="对话收到的消息"><a class="header-anchor" href="#对话收到的消息"></a>对话收到的消息</h2>
-<p>消息第一行写着它是哪个定时任务发来的，agent 由此知道它不是你刚说的话，也不是对它先前提问的回答；你写的提示词从第二行开始。</p>
-<p>这一轮是定时消息开的，不是你开的，所以结束时 VS Code 不会为它响一声或弹一条通知。</p>
-<p>要是你让另一个对话当<a href="/agent-plus-supervisor/">主管</a>照看它，它停下来、<a href="/agent-plus-work-plan/">工作计划</a>里却还有一行标着正在做，主管本来会被叫来。可它要是还有一个任务稍后会来唤醒它，这一次就不叫，它停下只是在等下一次到点。</p>
-<h2 id="任务视图里的运行结果"><a class="header-anchor" href="#任务视图里的运行结果"></a>任务视图里的运行结果</h2>
-<p>那个标签页列出这台机器上所有项目的任务，一行一个，看得到发给哪个对话、下次几点、上次的结果和原因。鼠标停在一行上，可以手动跑一次、暂停，或者删掉它。删掉后任务不再跑，收提示词的那个已有对话原样留着；每次新开对话的任务删掉时，它开过的对话怎么处理，见后面「每次新开一个对话」一节。</p>
-<p>任务视图里每个任务都标着它多久跑一次。中文界面下这行是中文，像 <code>每天 09:00 · 0 9 * * *</code>；英文界面下是 <code>Every day at 09:00 · 0 9 * * *</code>、<code>Weekdays at 09:00 · 0 9 * * 1-5</code>、<code>Once · Dec 22, 14:17</code>。cron 要是没有简短的说法，就只显示 cron 本身，像 <code>0 9 1-7 * 1</code>。鼠标停上去能看到完整的 cron 和时区：<code>Cron: 0 9 * * * · Time zone: America/Los_Angeles</code>。Agent map 的任务卡片上，名字下面也写着它多久跑一次。</p>
-<p>展开一行能看到最近几次运行的结果，有回复的显示第一段，看着像密钥、token、密码的内容会被遮掉。有一次运行失败了你还没看，或者任务被 Agent Tower 自己暂停了，那一行左边会多一条警示色的竖条。</p>
-<p>对话页的 Agent map 里也有一节列着发给这个对话的任务。你关着 VS Code 时出的状况，下次打开窗口会汇总成一条通知告诉你。</p>
-<h3 id="全部运行记录"><a class="header-anchor" href="#全部运行记录"></a>全部运行记录</h3>
-<p>任务行上有个时钟按钮 Show All Runs，点它会在编辑器区打开一个标签页，标题是 <code>Runs of &quot;&lt;任务名&gt;&quot;</code>，列的是这个任务的全部运行。每页 50 条，新的在前。列表上方是 First、Previous、Next、Last 四个翻页按钮，旁边写着当前在第几页，像 <code>Page 1 of 41 · 2,034 runs</code>。新的一次运行一开始就出现在第一页最上面，跑完后结果补进同一条。每一条显示的内容和展开任务行时看到的一样。</p>
-<p>后台进程把每一次运行都留着，历史不设上限：最近 200 次每次一个文件，跑完而且已经不在这 200 次里的，按结束那个月（UTC）合成一个文件，放在 <code>~/.agent-tower/schedules/tasks/&lt;任务 ID&gt;.history/</code> 下（以任务的 12 位 ID 命名）。每 5 分钟跑一次的任务，一年攒下大约 40 MB；每天跑一次的大约 140 KB。删掉任务，这些记录都一起删掉。</p>
-<h3 id="一次性任务的自动删除"><a class="header-anchor" href="#一次性任务的自动删除"></a>一次性任务的自动删除</h3>
-<p>一次性任务跑完或者错过之后 3 天，后台进程会把它连同运行历史一起删掉，VS Code 没开着也删。删之前任务行上会倒数，剩 3 天时写 <code>Removed automatically in 3 days</code>，不到一天改按小时，不到一小时改按分钟。默认 3 天，要改就改 <code>agentTower.chat.scheduledTasksRemoveOneTimeAfterDays</code>，设成 <code>0</code> 就不自动删，留到你自己删。自动删除时，任务原来发提示词的那个已有对话也不动；任务新开的对话怎么处理，见「每次新开一个对话」一节。</p>
-<p>这几种状态的一次性任务不会被自动删：</p>
+<h2 id="定在工作日早上九点"><a class="header-anchor" href="#定在工作日早上九点"></a>定在工作日早上九点</h2>
+<p>在 Agent Tower 的 Scheduled tasks 里写好提示词，选一个对话，定在每周一到周五早上九点发出去。默认就能在 VS Code 底部面板里找到 Scheduled tasks，简体中文界面里叫定时任务。</p>
+<p>点视图顶上的 New Task，在编辑器区打开 New Scheduled Task 表单。从对话页的 <a href="/agent-tower-agent-map/">Agent map</a> 打开也行，收提示词的对话已经选好了。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/form.png" alt="表单的 Name 里填着示例任务名 Morning triage，Prompt 里是要发给对话的提示词。"></p>
+<p>Conversation 默认是眼前这个对话。可以换成这台机器上 Claude Code、Codex、Antigravity 或 OpenCode 的对话，包括别的 VS Code 窗口里的。</p>
+<p>每次发出去的都是 Prompt 里的原文。提示词要写到 agent 不用再问就能照着做完：到哪里做什么，做完要报告什么。</p>
+<h2 id="选时间和时区"><a class="header-anchor" href="#选时间和时区"></a>选时间和时区</h2>
+<p>When 可以选 Every hour、Every day、Weekdays、Every week、Once 或 Custom (cron)，默认是 Weekdays，时间是任务时区的 09:00。</p>
+<p>Time zone 填 IANA 时区名，比如图里的 <code>America/Los_Angeles</code>。表单默认填所在时区，识别不出来就填 <code>UTC</code>。任务按选好的时区运行，不受机器所在时区影响。</p>
+<p>改表单时，Next runs 会按任务时区重新列出接下来三次运行的时间；换算成本地时间有差别时，In your time zone 下面还会再列一遍。</p>
+<p>保存前可以对着日期核一遍：上面那张表单图里 <code>America/Los_Angeles</code> 的第一次是 <code>Mon, Dec 28, 09:00 PST</code>，上海已经是 <code>Tue, Dec 29, 01:00 GMT+8</code>。Catch up on a missed time 和 Run while VS Code is closed 默认都勾着。需要开着窗口的 agent（Antigravity），后一项关着，也不能勾。</p>
+<p>点 Create 后表单关闭，任务出现在 Scheduled tasks 里。</p>
+<h2 id="接着原来的对话做"><a class="header-anchor" href="#接着原来的对话做"></a>接着原来的对话做</h2>
+<p>需要沿用前面的讨论，就把提示词发给原来的对话。只要还有任务定时往这里发消息，Conversations 侧栏里的对话标题前就有个闹钟。</p>
+<p>在侧栏筛选菜单里勾上 Scheduled，就只看这些对话。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/alarm-filter.png" alt="Conversations 侧栏勾上 Scheduled 后，列表里只剩标题前带闹钟的 Expense tracker upkeep。"></p>
+<p>对话收到的消息第一行是 <code>[Scheduled task &quot;&lt;name&gt;&quot;: sent by its schedule, not by the user, and not an answer to anything waiting for one.]</code>，下一行才是提示词。Codex、Antigravity 和 OpenCode 的对话页把消息折成一行，露出 Scheduled task 和提示词开头几个词；Claude Code 放在单独的框里，标题是 <code>Scheduled task &quot;&lt;name&gt;&quot;</code>。</p>
+<p>由定时消息开始的一轮，结束时不响提示音，也不为回复发通知。只要还有任务会叫醒这个对话，即使对话停下时计划里还有进行中的一项，负责这个对话的<a href="/agent-plus-supervisor/">主管</a>也不会为此收到通知。</p>
+<h2 id="每次从新对话开始"><a class="header-anchor" href="#每次从新对话开始"></a>每次从新对话开始</h2>
+<p>每次都想从头做，就在 Conversation 列表末尾的 Each time 下选 Start a new conversation 或 Start a new temporary conversation。选好后，在多出来的字段里指定文件夹和 agent。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/form-new.png" alt="新对话的设置里，模型、推理强度和模式都留着 Codex 的默认值。"></p>
+<p>Folder 得是 VS Code 信任的文件夹才能保存；这个窗口的排在前面，后面是这台机器上别的窗口信任的文件夹。</p>
+<p>开普通对话时，Agent 可以选四家中的任意一家；开临时对话只能选 Claude Code、Codex 或 OpenCode，Antigravity 不支持。Model、Effort、Mode 留空就用所选 agent 开新对话的默认值。</p>
+<p>Mode 选了跑任何工具都不问的模式，比如 Claude Code 的 Bypass permissions 或 Codex 的 Full access，点 Create 或 Save 时还要确认，选 Create Anyway 才保存。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/unasked.png" alt="Morning triage 的工具权限确认框。"></p>
+<p>到点后，<a href="/agent-plus-background-and-alerts/">后台进程</a>在指定文件夹里开新对话，不开标签页。这一轮结束后，对话以任务名加运行日期命名，比如 <code>Morning triage 2026-12-21</code>。在开着这个文件夹的窗口里可以从 Conversations 找到普通对话，也可以在 Scheduled tasks 里展开任务，点那次运行下面的 Open Conversation。</p>
+<p>上次开的对话如果还在跑一轮，这次就跳过，记为 Skipped；对话停在工具批准请求或问题上，或者还有后台工作没跑完，也一样。普通对话只留这个任务最近 20 次开的，到了上限再开，最早的那个就归档，在 Archived 下面还能找到。</p>
+<p>只想看运行结果，可以选临时对话，它不进 Conversations 列表。没从运行记录里打开过的临时对话默认在这一轮结束 10 分钟后删除，保留多久由 <code>agentTower.temporaryConversations.deleteAfterMinutes</code> 设置。对话删掉后，在 Scheduled tasks 里还能看到运行结果和摘要。</p>
+<h2 id="到点时的几种情况"><a class="header-anchor" href="#到点时的几种情况"></a>到点时的几种情况</h2>
+<p>为了错开定在同一分钟的任务，每个任务到点后会先等几秒，这段延迟最多 45 秒，等对话和排队的时间另算。所有任务同时最多跑三次，每个对话同时只跑一个。</p>
 <ul>
-<li>还没到运行时间</li>
-<li>在等你批准</li>
-<li>暂停着</li>
-<li>已过期</li>
-<li>被你拒了</li>
+<li>发给原对话时，对话正在跑一轮，就等这一轮结束，再过 10 秒发提示词。</li>
+<li>对话在等批准工具调用或回答问题，这次不发，记为 Skipped，原因是 <code>the conversation was waiting for you to approve or answer something</code>。</li>
+<li>同时已经跑着三次，或者同一个对话里别的任务正在跑，就排队。等了 30 分钟还没轮到，这次跳过。</li>
+<li>这个任务上一次还在等或还没跑完，这次跳过。别的程序正开着这个对话，比如终端里的 <code>claude</code> 或 Claude Code 扩展自己的面板，也跳过。</li>
+<li>一轮出错是 Failed；跑了两小时还没完是 Timed out，Agent Tower 不再等结果，这一轮本身还会往下跑。</li>
+<li>提示词发出后后台进程停了，记为 Result unknown，不再发第二遍。要知道做到了哪里，打开对话看。</li>
 </ul>
-<p>对一次性任务点 Run now，用掉的就是它唯一的那一次，自动删除的倒数从这次跑完开始算。</p>
-<h2 id="带闹钟的对话"><a class="header-anchor" href="#带闹钟的对话"></a>带闹钟的对话</h2>
-<p>只要有定时任务会把提示词发给某个对话，这个对话就带闹钟：侧栏的对话列表里在标题前，标签页标题开头和底部面板 Conversations 视图那一行末尾是 ⏰。几个任务发给同一个对话，也只有一个。Claude Code、Codex、Antigravity、OpenCode 的对话都一样。鼠标停在侧栏的闹钟上，显示 <code>A scheduled task sends its prompt to this conversation</code>。</p>
-<p>这些任务不给对话加闹钟：</p>
-<ul>
-<li>暂停了的，不论是你暂停的还是 Agent Tower 自动暂停的</li>
-<li>模型建了或改了、还在等你批准的，和你拒了的</li>
-<li>一次性任务跑完、错过或过期的，以及点过 Run now、已经没有下一次的</li>
-<li>每次新开一个对话的任务，因为它没有固定的对话</li>
-</ul>
-<p>增删任务、暂停恢复、批准拒绝，闹钟都马上跟着变；在别的窗口里改的、模型改的也一样，不用重开标签页或窗口。在 <a href="/agent-plus-session-list/">Conversations 侧栏</a>的筛选菜单里勾上 Scheduled，列表就只留下带闹钟的对话。闹钟不是标题的一部分，改名时的输入框里看不到它。</p>
-<h2 id="关着-VS-Code-时的后台进程和启动项"><a class="header-anchor" href="#关着-VS-Code-时的后台进程和启动项"></a>关着 VS Code 时的后台进程和启动项</h2>
-<p>只要还有启用的、设成关着 VS Code 也跑的任务，关掉最后一个窗口后后台进程就留着不走。没有这样的任务，它闲下来过一阵就自己退出。</p>
-<p>进程停了总得有人拉起来，所以第一次有这样的任务时，Agent Tower 会问你能不能在系统里加一个启动项（Linux 上是 crontab 里的两行，macOS 和 Windows 上是系统自己的启动机制），它隔一段时间看一眼，后台进程停了就把它重新启动。</p>
-<p>不同意也照样建任务，只是任务只在 VS Code 开着时跑；发给 Antigravity 对话的任务不论加没加启动项，都要开着 VS Code。有启动项时，Linux 机器一开机就能跑，macOS 和 Windows 要等登录之后。</p>
-<h3 id="Run-While-Closed-按钮"><a class="header-anchor" href="#Run-While-Closed-按钮"></a>Run While Closed 按钮</h3>
-<p>定时任务视图顶上一排是 New Task、Pause All 和 Run While Closed 按钮。VS Code 显示语言是简体中文时，Run While Closed 写作「关闭时也运行」。你允许系统启动后台进程时它是按下的；当初弹出的询问被你直接关掉，它就是没按下的。点一下加上启动项，和问你时选 Allow 一样；再点一下去掉，和选 Only While VS Code Is Open 一样。鼠标停在按钮上，能看到它开没开，以及你的系统用什么启动后台进程。</p>
-<p>红字和 Try Again 按钮只在有任务需要启动项、启动项又不管用时才出现，在顶上那一排下面。启动项写不进去，红字写原因，处理后点 Try Again。你在 macOS 的登录项或 Windows 的任务计划程序里关了它，红字写的是关的哪一项，Agent Tower 不会替你打开，得回那里打开，再点 Try Again。</p>
-<h3 id="没有窗口时的设置和环境变量"><a class="header-anchor" href="#没有窗口时的设置和环境变量"></a>没有窗口时的设置和环境变量</h3>
-<p>没有窗口时，后台进程用最近一个窗口留下的设置副本，Linux 和 macOS 上还会跑一遍登录 shell 的启动文件来读环境变量。密钥、token、密码这一类变量不会存进副本。agent 要是正好要用其中一个，启动文件里又没设，这一次就跑不成，Agent Tower 会写明缺的是哪一个。在 Linux 和 macOS 上可以把它写进登录 shell 的启动文件，或者干脆留一个窗口开着。</p>
-<h2 id="模型自己申请的任务"><a class="header-anchor" href="#模型自己申请的任务"></a>模型自己申请的任务</h2>
-<p>默认设置下，Claude Code、Codex、OpenCode 的模型有申请定时任务的工具，Antigravity 的没有。只有后台进程里跑着的对话能申请，终端里跑的 Claude Code 不行。</p>
-<p>模型建的任务只能发给它自己的对话，最多每 5 分钟跑一次，默认 7 天后过期。它要删任务时，任务只是被暂停，由你决定恢复还是删掉。</p>
-<p>模型每建一个任务、每改一次提示词或运行时间，都得等你批准，批之前任务不跑；你批的也只是你看到的那一版。</p>
-<p><img src="/assets/agent-tower-scheduled-tasks/approve-card.png" alt="模型申请定时任务时的批准卡片"></p>
-<p>批准卡片在对话页输入框上方，样子像权限请求，完整的提示词和运行时间都摆在上面。</p>
-<h2 id="每次新开一个对话"><a class="header-anchor" href="#每次新开一个对话"></a>每次新开一个对话</h2>
-<p>用不着前几次对话记录的活，可以让任务每次都在你选的文件夹里新开一个对话，agent、模型、推理强度和权限模式都在任务里定好。模型申请不了这种任务。</p>
-<p>新对话不单独开标签页，去开着那个文件夹的窗口，在对话列表里能找到它；这一轮跑完，它就以任务名加日期命名。每个任务只留最近 20 次开出来的对话，更早的自动归档。</p>
-<p>权限模式选了跑任何工具都不问的那种，保存时要你再确认一次，每次运行前还会核对新对话实际的模式，比你确认过的宽，就不发提示词、暂停任务。</p>
-<h3 id="每次新开一个临时对话"><a class="header-anchor" href="#每次新开一个临时对话"></a>每次新开一个临时对话</h3>
-<p>表单里 Conversation 列表末尾的 Each time 下面，除了 Start a new conversation，还有 Start a new temporary conversation，选它每次开出来的就是临时对话。Claude Code、Codex、OpenCode 能选；Antigravity 开不了临时对话，选了表单存不了。只想在定时任务视图里看结果时，选它就行。</p>
-<p>这样开出来的对话不进任何窗口的对话列表，也不算进各处的计数。这一轮结束后开始倒数，过 <code>agentTower.temporaryConversations.deleteAfterMinutes</code> 分钟就删掉，默认 10，和你自己开的临时对话是同一个设置，VS Code 没开着也删。这一轮没结束就不倒数，也不删；还在跑，或者停着等你批准、回答，都算没结束。</p>
-<p>倒数开始时不弹通知，对话列表顶上也没有提示。要看还剩多久，在任务视图里展开这个任务，那次运行的 Open Conversation 旁边写着 <code>Temporary conversation: deleted in &lt;n&gt; minutes</code>。删掉之后，那次运行的结果和摘要还留在任务视图和 Show All Runs 的标签页里，Open Conversation 换成 <code>The temporary conversation was deleted</code>。</p>
-<p>点 Open Conversation 打开它，倒数就取消，之后它按临时对话的规矩来：关掉最后一个显示它的标签页时开始倒数，并弹出通知，在通知里选 Keep 就变成普通对话，出现在对话列表里没分组的那一块，任务也不再管它。前面说的每个任务只留最近 20 次开出来的对话，对临时对话不适用。</p>
-<h3 id="删掉这种任务"><a class="header-anchor" href="#删掉这种任务"></a>删掉这种任务</h3>
-<p>删每次新开普通对话的任务，确认框会说它开过的对话要归档：哪个对话里没东西在跑了，就把它归档，在对话列表的已归档那一块找得到。临时对话那种，确认框写的是开过的临时对话马上删，正在跑一轮的，等这一轮结束再删；从某次运行里打开过的，按临时对话的规矩，关掉后才删，选了 Keep 的除外。一次性任务到期被自动删掉时，它开过的普通对话原样留着，临时对话照样删。</p>
-<p>命令和设置都写在 GitHub 上的<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/scheduled-tasks.md">说明书</a>里。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 里同时照看多个 AI 编程 agent</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
-<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
-<li>定时任务：按时给对话发提示词</li>
-<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 与依赖图：看清对话之间谁在等谁</a></li>
-<li><a href="/agent-tower-agent-files/">Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</a></li>
-</ol>
+<p>跳过的运行不重试。</p>
+<h2 id="展开任务看结果"><a class="header-anchor" href="#展开任务看结果"></a>展开任务看结果</h2>
+<p>Scheduled tasks 列出这台机器上所有项目的任务，按文件夹分组，这个窗口的文件夹排在前面。点任务左边的箭头能看最近五次运行，展开后这几条就算看过了。图里 Morning triage 有四次 Done，12 月 23 日那次是 Skipped，对话当时停在 Bash 的批准请求上。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/view.png" alt="Morning triage 展开后列出五次运行，下面的 Weekly dependency check 已暂停。"></p>
+<p>展开后的每条记录都有时间和结果。有回复就显示第一段；看着像密钥、token 或密码的内容换成 <code>[redacted]</code>。没成功的看原因。</p>
+<p>正在跑的记录显示蓝色的 Running，跑成功是绿色的 Done；没跑的用黄色标出，跳过是 Skipped，错过后没补跑是 Not run；看到红字就看具体结果是 Failed、Timed out 还是 Result unknown。有哪次运行没成功，结果又还没看过，任务行左边就会多一条警示色竖条；任务自动暂停时也有这条竖条，暂停的条件见「哪些任务会自动暂停」。Scheduled tasks 标签上的数字，是还没看过的运行结果有几条。</p>
+<h2 id="任务行上的按钮"><a class="header-anchor" href="#任务行上的按钮"></a>任务行上的按钮</h2>
+<p>上面那张图里，Morning triage 那一行右端是 Run now、Pause、Show All Runs、Edit、Delete。鼠标停在那一行，或者把焦点移过去，这些按钮才会出现。按钮是灰的，鼠标停上去能看原因。</p>
+<p>发给原对话的任务，点任务名下面的对话标题就能打开它。点顶上的 Pause All 会直接暂停所有生效中的任务，不先问，停完会报数量。</p>
+<p>点 Run now 会直接排队，不等平时那几秒；会重复的任务只是额外跑一次，下次预定时间不变，选了 Once 的任务手动跑过就不会到点再跑。</p>
+<h2 id="查全部运行记录"><a class="header-anchor" href="#查全部运行记录"></a>查全部运行记录</h2>
+<p>点任务行里时钟形的 Show All Runs，在编辑器区打开 <code>Runs of &quot;&lt;task name&gt;&quot;</code>。每页放 50 条，图里 Morning triage 的 105 条记录占了三页。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/all-runs.png" alt="Morning triage 的运行记录里，Done 后面是回复摘要，Skipped 后面是跳过原因。"></p>
+<p>每条记录和展开任务时看到的内容一样。新运行一开始就出现在第一页最上面，跑完后结果补在原来那条上。</p>
+<p>只要任务还在，每一次运行的记录都能查到，没有条数上限，直到删任务时才一起删掉。</p>
+<h2 id="错过时间怎么补"><a class="header-anchor" href="#错过时间怎么补"></a>错过时间怎么补</h2>
+<p>机器关机、睡眠或后台进程停着，都可能错过预定时间。后台进程再起来时，只看这个任务最近错过的那一次。如果勾了 Catch up on a missed time，而且离那次预定时间已经超过 2 分钟、还没超过 7 天，就补跑一次。记录里会标上 caught up。</p>
+<p>像早间汇总这样只在预定时间有用的提示词，就别勾这一项。</p>
+<h2 id="哪些任务会自动暂停"><a class="header-anchor" href="#哪些任务会自动暂停"></a>哪些任务会自动暂停</h2>
+<p>运行结果连着三次都是 Timed out，任务会自动暂停。Failed 也要连着三次，且失败原因相同；Skipped 则只算到点时对话在等批准或回答的情形，也要连着三次才暂停。中间换了结果或原因就从一重新数，Done 清零。</p>
+<p>发提示词前，如果对话已归档、已删除，或临时对话已进入删除倒计时，任务就会暂停。文件夹不在原路径、原路径指向了别的文件夹，或 VS Code 不再信任这个文件夹，或者对话的权限模式比建任务时更宽，任务也会暂停。任务行用红字写着 <code>Paused:</code> 和原因，看过后点 Resume 恢复。</p>
+<h2 id="关着-VS-Code-也运行"><a class="header-anchor" href="#关着-VS-Code-也运行"></a>关着 VS Code 也运行</h2>
+<p>定时任务由后台进程运行，<code>agentTower.chat.runInBackground</code> 得开着，默认就是开的。任务跑不起来，先看 Scheduled tasks 顶上的提示。要停用整个功能，把用户设置 <code>agentTower.chat.scheduledTasks</code> 设成 <code>false</code>，标签页会藏起来，所有任务都停跑，直到再打开。</p>
+<p>关掉最后一个窗口后，只要还有任务需要运行，后台进程就会留下来。这里只算已经批准并生效的任务（要批准的是模型申请的任务，见最后一节），还得勾着 Run while VS Code is closed；没有这样的任务，后台进程空闲 10 分钟就退出。第一次出现这种任务时，Agent Tower 会问可不可以加系统启动条目，图里是 Linux 上的那条通知。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/ask.png" alt="Linux 上的 Agent Tower 通知询问是否允许添加系统启动条目。"></p>
+<p>Linux 在 crontab 里加两行，开机后任务就能跑。其他两个系统得等登录后才跑，用的是 macOS 的 LaunchAgent 或 Windows 的计划任务。</p>
+<p>要加启动条目就选 Allow，不加就选 Only While VS Code Is Open。任务照常保存，Agent Tower 会记住回答，不再询问。以后可以点 Run While Closed 改，前面 Scheduled tasks 截图右上角的按钮是按下的，表示已允许。</p>
+<p>没有窗口时，后台进程用最近一个窗口留下的设置副本；Linux 和 macOS 还会跑一遍登录 shell 读环境变量。名字里带 <code>KEY</code>、<code>TOKEN</code>、<code>SECRET</code>、<code>PASSWORD</code>、<code>CREDENTIAL</code>、<code>AUTH</code> 的变量不存进副本。</p>
+<p>agent 要用的这类变量在后台进程读到的环境里也没有，这次就失败，报错会写明缺哪一个。在 Linux 和 macOS 上可以写进登录 shell 的启动文件，重启后台进程后生效，也可以留一个窗口开着。</p>
+<p>关着窗口时有哪次运行没成功，或有哪个任务自动暂停了，再开窗口时都会收到通知。</p>
+<h2 id="模型申请的任务要先批准"><a class="header-anchor" href="#模型申请的任务要先批准"></a>模型申请的任务要先批准</h2>
+<p>在 Claude Code、Codex 或 OpenCode 对话里说“明早再查一次”，模型可以申请把提示词定时发回自己的对话。模型建的任务要等批准才跑，等着的时候任务行写着 Waiting for your approval；以后模型每改一次提示词或运行时间，都得重新批准才能跑。对话页的输入框上方会出现一张卡片，批准前可以核对提示词全文，看清什么时候发、发给哪个对话。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/approve-card.png" alt="OpenCode 对话的输入框上方有一张申请卡片，等着批准复查导入测试的定时任务。"></p>
+<p>默认的 <a href="/agent-tower-token-modes/">token 模式</a> All features 提供申请工具，但对话得由 Agent Tower 的后台进程运行，才能申请任务。终端里的 <code>claude</code> 不行。Antigravity 的模型不能申请。</p>
+<p>模型建的每个任务最多每 5 分钟跑一次，每个对话同时最多 5 个，生效、暂停和等批准的都算。默认从申请起 7 天过期。每次新开普通对话或临时对话的任务，模型申请不了。</p>
+<p>模型要求删除任务，只会暂停，任务行写着 <code>Paused: its conversation asked to stop it</code>，之后可以手动恢复或删除。卡片上的 Approve 只批准眼前这一版；点 Reject 后任务记为 Cancelled，申请它的对话不会收到通知。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/scheduled-tasks-models.md">模型申请的任务</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-scheduled-tasks/">https://xnerv.wang/agent-tower-scheduled-tasks/</a></p>
 </div>
