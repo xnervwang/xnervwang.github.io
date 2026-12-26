@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Agent Tower series #7] Background conversations and alerts: close the tab, the turn keeps running | XNERV JOURNAL</title>
-<meta name="description" content="How Agent Tower 2.13.0 keeps a turn running after you close its tab, and how the icons, the Agent map, the status bar and notifications show which conversation runs and which waits for you.">
+<title>[Agent Tower series #8] Which conversations keep running after you close the tab | XNERV JOURNAL</title>
+<meta name="description" content="Close chat tabs and leave ordinary Agent Tower conversations running in the background, return when a notification asks for input, and use temporary conversations for work you don&#39;t need to keep.">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,16 +40,14 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="[Agent Tower series #7] Background conversations and alerts: close the tab, the turn keeps running">
-<meta property="og:description" content="How Agent Tower 2.13.0 keeps a turn running after you close its tab, and how the icons, the Agent map, the status bar and notifications show which conversation runs and which waits for you.">
+<meta property="og:title" content="[Agent Tower series #8] Which conversations keep running after you close the tab">
+<meta property="og:description" content="Close chat tabs and leave ordinary Agent Tower conversations running in the background, return when a notification asks for input, and use temporary conversations for work you don&#39;t need to keep.">
 <meta property="og:url" content="https://xnerv.wang/en/agent-plus-background-and-alerts/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
-<meta property="og:image" content="https://xnerv.wang/assets/agent-plus-background-and-alerts/closed-tab.png">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-plus-background-and-alerts/closed-working.png">
 <meta property="article:published_time" content="2026-12-21T10:07:00-08:00">
 <meta property="article:tag" content="Agent Tower">
-<meta property="article:tag" content="Agent Plus">
-<meta property="article:tag" content="Agent map">
 <meta property="article:tag" content="Claude Code">
 <meta property="article:tag" content="Codex">
 <meta property="article:tag" content="Antigravity">
@@ -97,14 +95,12 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower series · 7 / 12</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 179</p>
-  <h1 class="post-title">[Agent Tower series #7] Background conversations and alerts: close the tab, the turn keeps running</h1>
+  <p class="post-kicker"><span class="series-note">Agent Tower series · 8 / 11</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 179</p>
+  <h1 class="post-title">[Agent Tower series #8] Which conversations keep running after you close the tab</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:07:00-08:00">Dec 21, 2026 10:07:00</time><span>16 min read</span><span>3,104 words</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:07:00-08:00">Dec 21, 2026 10:07:00</time><span>10 min read</span><span>1,924 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
-      <li><a href="/en/tags/Agent-Plus/">Agent Plus</a></li>
-      <li><a href="/en/tags/Agent-map/">Agent map</a></li>
       <li><a href="/en/tags/Claude-Code/">Claude Code</a></li>
       <li><a href="/en/tags/Codex/">Codex</a></li>
       <li><a href="/en/tags/Antigravity/">Antigravity</a></li>
@@ -113,423 +109,92 @@
   </div>
   <details class="toc-fold">
     <summary>Contents</summary>
-    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Close-the-tab-and-the-turn-keeps-running"><span class="toc-text">Close the tab, and the turn keeps running</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Stop-restart-update-and-crash"><span class="toc-text">Stop, restart, update and crash</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#While-a-conversation-opens"><span class="toc-text">While a conversation opens</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#See-what-each-conversation-is-doing"><span class="toc-text">See what each conversation is doing</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-Agent-map-what-runs-in-the-background"><span class="toc-text">The Agent map: what runs in the background</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-status-bar-how-many-conversations-wait-for-you"><span class="toc-text">The status bar: how many conversations wait for you</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Notifications-when-and-in-which-window"><span class="toc-text">Notifications: when and in which window</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Which-turns-end-with-a-notification"><span class="toc-text">Which turns end with a notification</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Which-window-shows-it"><span class="toc-text">Which window shows it</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Notification-settings"><span class="toc-text">Notification settings</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Coming-from-the-old-extensions"><span class="toc-text">Coming from the old extensions</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Close-the-chat-tab-while-a-turn-is-running"><span class="toc-text">Close the chat tab while a turn is running</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Come-back-to-a-conversation"><span class="toc-text">Come back to a conversation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-status-bar-count"><span class="toc-text">The status bar count</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#When-a-notification-appears"><span class="toc-text">When a notification appears</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Turn-notifications-off"><span class="toc-text">Turn notifications off</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Start-a-temporary-conversation"><span class="toc-text">Start a temporary conversation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#After-you-close-a-temporary-conversation"><span class="toc-text">After you close a temporary conversation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Stop-or-restart-the-background-process"><span class="toc-text">Stop or restart the background process</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#After-you-update-Agent-Tower"><span class="toc-text">After you update Agent Tower</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Run-conversations-in-the-window-instead"><span class="toc-text">Run conversations in the window instead</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>In Agent Tower 2.13.0, closing a conversation's VS Code tab leaves its current turn running by default. If you have several conversations going at once, notifications can tell you which ones need your attention.</p>
-<p>When a running conversation needs your input, the green dot on its icon turns red. You'll see a bell after the tab title if there's a reply you haven't read. The status bar counts the conversations waiting for you. Hover over the count to see which ones.</p>
-<p>The other posts in this series are listed in the <a href="/en/agent-plus-series/">series overview</a>.</p>
-<h2 id="Close-the-tab-and-the-turn-keeps-running"><a class="header-anchor" href="#Close-the-tab-and-the-turn-keeps-running"></a>Close the tab, and the turn keeps running</h2>
-<p>By default, Agent Tower runs Claude Code, Codex, Antigravity and OpenCode conversations in its own background process, shared by all VS Code windows on that machine. The <code>agentTower.chat.runInBackground</code> setting controls where conversations run. Set it to <code>false</code> to run conversations in the window. A change to the setting takes effect after you reload the window.</p>
-<table>
-<thead>
-<tr>
-<th>What happened</th>
-<th>What happens to the turn</th>
-<th>What you do</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Background on: you close a chat tab</td>
-<td>The turn keeps running.</td>
-<td>Nothing.</td>
-</tr>
-<tr>
-<td>Background on: you close or reload the window, or quit VS Code</td>
-<td>The turn keeps running. Permission requests and questions wait for you.</td>
-<td>Reopen the conversation or return to its tab when VS Code restores it. You can see what happened and answer there.</td>
-</tr>
-<tr>
-<td>Background on: you lose the Remote-SSH connection</td>
-<td>The turn keeps running. Permission requests and questions wait for you.</td>
-<td>Reconnect and return to the conversation to see what happened and answer.</td>
-</tr>
-<tr>
-<td>Background on: you close a new conversation's tab before sending the first message</td>
-<td>The background process stops the conversation at once. It doesn't appear in the Conversations list or the Supervisor panel (see <a href="/en/agent-plus-supervisor/">Supervisor</a>).</td>
-<td>Nothing.</td>
-</tr>
-<tr>
-<td>Background off: you close a chat tab</td>
-<td>The turn stops for all four agents.</td>
-<td>Nothing.</td>
-</tr>
-<tr>
-<td>Background off: you close or reload the window</td>
-<td>A Claude Code turn finishes. Codex, Antigravity and OpenCode turns stop.</td>
-<td>Nothing.</td>
-</tr>
-</tbody>
-</table>
-<p>If you close a tab during a turn while conversations run in the background, the Conversations sidebar still shows the conversation as working. The sidebar counts the conversation as open while its agent is running, even if no window has a tab for it. Its row starts with a stripe outlined in muted blue. When the turn ends, the sidebar marks the conversation as unread.</p>
-<p><img src="/assets/agent-plus-background-and-alerts/closed-tab.png" alt="The Conversations sidebar: &quot;Importer category assignment&quot;, whose tab is closed, still works in the background, with a muted blue outlined stripe at the start of its row and a green dot on its icon"></p>
-<h3 id="Stop-restart-update-and-crash"><a class="header-anchor" href="#Stop-restart-update-and-crash"></a>Stop, restart, update and crash</h3>
-<p>Turns end when you run <code>Agent Tower: Stop Background Conversations</code> or update Agent Tower and reload the window; they keep running if the background process restarts, crashes or is killed.</p>
-<table>
-<thead>
-<tr>
-<th>What happened</th>
-<th>What happens to a running turn</th>
-<th>What you do</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>You run <code>Agent Tower: Stop Background Conversations</code></td>
-<td>Once you confirm, the command stops all background conversations and the process.</td>
-<td>Check which conversations the command shows as busy before you confirm. On Windows, run it before you update VS Code.</td>
-</tr>
-<tr>
-<td>You run <code>Agent Tower: Restart Background Process</code></td>
-<td>The process restarts at once. Turns for all four agents keep running, and open chat tabs reconnect within seconds.</td>
-<td>The command asks you to confirm only if the restart would stop work in progress, such as a message queued behind an OpenCode turn.</td>
-</tr>
-<tr>
-<td>You update Agent Tower and reload the window or restart VS Code</td>
-<td>The turn stops, and any pending permission request or question gets a denial. Any command or subagent the conversation left running in the background stops too.</td>
-<td>There's nothing to click. To continue the stopped work, send the conversation a new message.</td>
-</tr>
-<tr>
-<td>The background process crashes or is killed</td>
-<td>The next window that needs the process starts a replacement. It takes over the agent programs still running, and their turns continue.</td>
-<td>If a message hadn't reached the agent when the process stopped, it's lost. Send it again. The background process log is at <code>~/.agent-tower/run/&lt;machine name&gt;/host.log</code>.</td>
-</tr>
-</tbody>
-</table>
-<p>After you update Agent Tower, reload the window or restart VS Code. Your windows connect to the new version's background process, where new conversations run. As soon as the new process starts, it tells the earlier process to stop all the conversations it runs, and the earlier process then exits.</p>
-<p>The new process reopens each conversation from its saved transcript, and its tab reloads with the full conversation. Codex conversations may take up to a minute to reopen, because Codex locks a conversation for about that long after the conversation closes. Once a conversation reopens, the new process sends any messages you queued behind the stopped turn, and each message you send during the switch reaches the conversation exactly once. If you reload the window without an update, turns keep running in the background process.</p>
-<h3 id="While-a-conversation-opens"><a class="header-anchor" href="#While-a-conversation-opens"></a>While a conversation opens</h3>
-<p>When you open a chat tab, the agent's logo appears in the middle of the page. Below it are the agent's name and the conversation's title, with <code>Opening…</code> on the next line. After 3 seconds, another line tells you what the tab is waiting for, such as <code>Waiting for its history</code>.</p>
-<p>If the conversation still hasn't opened after 10 seconds, <code>Try again</code> appears below that line. You can also try again if the conversation fails to open. In either case, the button reads <code>Retry</code> on Codex tabs. Clicking it does the same thing as choosing the conversation again from a list.</p>
-<p>The tab also tries again on its own when Agent Tower's background process comes back, or when another VS Code window that had the conversation open closes it.</p>
-<h2 id="See-what-each-conversation-is-doing"><a class="header-anchor" href="#See-what-each-conversation-is-doing"></a>See what each conversation is doing</h2>
-<p>A chat tab and its row in the Conversations sidebar show the same icon: a large letter on a rounded square. On a filled square, the letter is white.</p>
-<table>
-<thead>
-<tr>
-<th>Agent</th>
-<th>Letter</th>
-<th>Colour</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td><code>C</code></td>
-<td>Orange</td>
-</tr>
-<tr>
-<td>Codex</td>
-<td><code>X</code></td>
-<td>Green</td>
-</tr>
-<tr>
-<td>Antigravity</td>
-<td><code>A</code></td>
-<td>Magenta</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td><code>O</code></td>
-<td>Blue</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>Mark</th>
-<th>Where</th>
-<th>What it means</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Filled square</td>
-<td>Tab and sidebar row</td>
-<td>The conversation is open in a tab in this or another window, or it's still running in the background.</td>
-</tr>
-<tr>
-<td>Outline only</td>
-<td>Tab and sidebar row</td>
-<td>The conversation isn't started. The letter is the agent's colour.</td>
-</tr>
-<tr>
-<td>Green dot</td>
-<td>Top right of the square</td>
-<td>A turn is running, or background work the conversation started is still running after the turn ended.</td>
-</tr>
-<tr>
-<td>Red dot</td>
-<td>Top right of the square</td>
-<td>The conversation is waiting for you to do something, such as grant permission or answer a question. The dot is also red when no turn is running and the conversation's <a href="/en/agent-plus-work-plan/">work plan</a> has a question asked after your last message.</td>
-</tr>
-<tr>
-<td>No dot</td>
-<td>Top right of the square</td>
-<td>No turn or background work is running, and the conversation isn't waiting for you.</td>
-</tr>
-<tr>
-<td>Gold crown</td>
-<td>In place of the letter, on the tab and the sidebar row</td>
-<td>This is a supervisor. The square and the dots work as on any other icon.</td>
-</tr>
-<tr>
-<td>Bell</td>
-<td>After the tab title and before the time on the sidebar row</td>
-<td>You have an unread reply. The icon itself doesn't change.</td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/agent-plus-background-and-alerts/tabs.png" alt="Three chat tabs: the Claude Code C with a red dot waiting for you, the Codex X with no dot, and the OpenCode O with a green dot running a turn"></p>
-<p>When a conversation is waiting for you, <code>Needs input</code> replaces the time on its sidebar row unless the conversation is in front. Agent Tower marks it as read once its tab has been active in a focused window for 1.5 seconds.</p>
-<p>A chat tab chimes when the agent finishes a turn, pauses for permission, or waits for your answer. The musical note button in the message box's toolbar turns the chime on or off. In settings, turn off <code>agentTower.chat.chime</code> to mute the chime or <code>agentTower.chat.chimeButton</code> to hide the button. Both are on by default.</p>
-<h2 id="The-Agent-map-what-runs-in-the-background"><a class="header-anchor" href="#The-Agent-map-what-runs-in-the-background"></a>The Agent map: what runs in the background</h2>
-<p>The pill under the message box counts the subagents and other background work the conversation still has running. The conversation starts a subagent to handle a specific task. The count also includes commands running in the current turn. The dot on the pill changes colour:</p>
+<h2 id="Close-the-chat-tab-while-a-turn-is-running"><a class="header-anchor" href="#Close-the-chat-tab-while-a-turn-is-running"></a>Close the chat tab while a turn is running</h2>
+<p>By default, you can close a chat tab or the VS Code window and leave a turn running. Agent Tower runs ordinary Claude Code, Codex, Antigravity and OpenCode conversations in its own background process, controlled by <code>agentTower.chat.runInBackground</code>. Closing a temporary conversation, covered later in this post, stops its turn.</p>
+<p>A turn also keeps running when you reload the window, quit VS Code or lose your Remote-SSH connection, unless you reload or restart after an Agent Tower update. As long as the turn keeps running, permission requests and questions wait for you. When you reopen the conversation or VS Code restores its chat tab, you can see what happened and answer them.</p>
+<p>With Remote-SSH, Agent Tower runs on the remote machine and starts the agent programs there. The same background process serves all VS Code windows connected to that machine.</p>
+<p>In the Conversations sidebar, Importer category assignment is an OpenCode conversation whose chat tab was closed during a turn. The green dot stays on during the turn and after it ends if any background commands or subagents it started are still running. Hover over the small icon at the end of the row to see <code>Open in the Agent Tower background process</code>.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/closed-working.png" alt="Importer category assignment has a green dot and a background process icon before the time in the Conversations sidebar."></p>
+<p>A conversation the background process still holds counts as open, so it stays out of Recently closed. Click its row to reopen it in this window. If you close a new chat tab before sending the first message, the background process stops the conversation at once, and it doesn't appear in any list.</p>
+<h2 id="Come-back-to-a-conversation"><a class="header-anchor" href="#Come-back-to-a-conversation"></a>Come back to a conversation</h2>
+<p>When a turn ends while its chat tab is closed, the Conversations sidebar marks the reply as unread. On the Importer category assignment row, a bell appears before the time.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/closed-unread.png" alt="The Conversations sidebar a little later, with a bell on one row."></p>
+<p>In the first picture of the post, Expenses <code>top</code> command plan has a red dot on its icon and <code>Needs input</code> in place of the time, the marks you see when a conversation outside your current view needs approval or an answer. Reopen it to answer the question it asked.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/reopen-question.png" alt="The reopened chat page with the unanswered question card."></p>
+<p><a href="/en/agent-plus-session-list/">Start your first conversation in VS Code</a> explains the other marks on a row. When you reopen a window, Agent Tower brings back any chat tabs VS Code didn't restore, without taking focus.</p>
+<h2 id="The-status-bar-count"><a class="header-anchor" href="#The-status-bar-count"></a>The status bar count</h2>
+<p>The speech bubble on the right of the status bar counts conversations that need you across all projects and VS Code windows connected to this machine. Hover over it to see which conversations are waiting and what they need.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/status.png" alt="The status bar counts three conversations: two with one work plan question each and Expenses  command plan with a question."></p>
+<p>The count includes conversations waiting for you to approve a tool call, answer a question, make a choice or review a plan. A work plan question asked after your last message counts right away. A Claude Code conversation also counts if it holds a message from another conversation for you to review.</p>
+<p>The count excludes temporary conversations and conversations with only an unread reply. Click the status bar entry to open the Conversations view in the bottom panel, where you can <a href="/en/agent-plus-work-plan/">answer questions in plans without opening each conversation</a>.</p>
+<h2 id="When-a-notification-appears"><a class="header-anchor" href="#When-a-notification-appears"></a>When a notification appears</h2>
+<p>You get a notification when a conversation starts waiting for you. An unread reply can also trigger a notification if the conversation stays idle for 5 seconds after the turn ends. Choose Open in the notification at the lower right. If another VS Code window shows the conversation, that window brings it into view and comes to the front. Otherwise, the conversation opens in its project's window.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/notification.png" alt="A notification about a question in an OpenCode conversation, with Open and Dismiss."></p>
+<p>Notifications cover all projects in all VS Code windows connected to this machine. Only the window with focus shows them. You don't get a notification for the conversation in front of you or for any conversation open in that window's chat tabs or Agent Tower Chat sidebar. The conversation still counts in the status bar if it needs you, and its chat tab icon shows what it's doing.</p>
+<p>When you close the chat tab of a conversation that's waiting for you, you get a notification a few seconds later if its agent keeps running in the background. If no VS Code window has focus, Agent Tower holds the notification and shows it once, in the first window to get focus. There's no system notification outside VS Code.</p>
+<p>For a question in a work plan, the notification comes at the end of the turn and includes the question's text. You get only one notification for the same question.</p>
+<p>You don't get an unread-reply notification for a turn you didn't start with a message of your own. The exception is a Claude Code turn that continues work you asked for after a background task ends or a subagent returns its report.</p>
+<p>Agent Tower skips the unread-reply notification, <code>&quot;&lt;title&gt;&quot; finished.</code>, if any of these conditions apply:</p>
 <ul>
-<li>Red: the conversation is waiting for you.</li>
-<li>Green: something the conversation started is still running.</li>
-<li>Orange: all that's left is a pending Codex wake-up or a Claude Code scheduled prompt due to be sent, which starts a new turn when it comes due.</li>
-<li>Grey: all that's left is a paused wake-up, a Codex goal or work that has ended.</li>
+<li>No VS Code window on this machine shows the conversation in a chat tab or the Agent Tower Chat sidebar.</li>
+<li>A <a href="/en/agent-plus-supervisor/">supervisor</a> manages the conversation.</li>
+<li>It's a temporary conversation.</li>
+<li>A supervisor's message started the turn, and you didn't write anything before it ended.</li>
 </ul>
-<p>Click the pill under the message box to replace the conversation with the Agent map. While the map is open, the pill looks pressed and you can still write to the conversation in the message box below it. To return, click the pill again or click <code>Back to conversation</code>, the arrow halfway down the map's right edge. You can also press <code>Esc</code> when the message box doesn't have focus.</p>
-<p>The map connects cards with lines across three columns. On the left are conversations that supervise this one, have work plan rows waiting on it, or exchanged messages with it. In the middle, this conversation's card sits above its work plan rows that are in progress or waiting.</p>
-<p>On the right are the subagents, background work, scheduled prompts and timers it started, and the conversations it supervises. Follow the line from a waiting work plan row to <code>Waits on</code> in the right column to see who can unblock it: another conversation or you. A <code>?</code> means the row doesn't name the conversation it needs. See <a href="/en/agent-tower-agent-map/">The Agent map and the dependency graph</a>.</p>
-<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="The Agent map in place of a Claude Code conversation, with the message box below it: the supervisor and a conversation waiting on this one on the left, this conversation and its work plan rows in the middle, and what those rows wait on on the right"></p>
-<p>In a Claude Code conversation, type <code>/tasks</code> or <code>/workflows</code> in the message box to open a dialog over the page. It lists the conversation and what it started. In Codex and OpenCode conversations, neither command opens a dialog.</p>
-<p>The first row shows the conversation's title, <code>Main agent</code>, the model and the number of tokens in context. When nothing is running in the background, this is the only row. Subagent rows come next. If there are background tasks, a line shows how many, such as <code>1 background task</code>, with the tasks listed below it. Each running item has a <code>Stop</code> button that's greyed out and says why if the page can't stop the item. Clicking a row opens its details, where you can return to the list with <code>Esc</code> or the back button.</p>
-<p>An empty cell means the agent's map doesn't list that kind of work. The three maps compared here, Claude Code, Codex and OpenCode, all list background commands, but the other entries differ by agent.</p>
-<table>
-<thead>
-<tr>
-<th>Kind of work</th>
-<th>Claude Code</th>
-<th>Codex</th>
-<th>OpenCode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Background commands</td>
-<td>Background commands and Monitors</td>
-<td>Background terminals</td>
-<td>Commands OpenCode moved to the background</td>
-</tr>
-<tr>
-<td>Detached commands (omitted on macOS and Windows)</td>
-<td>Commands that left Claude Code</td>
-<td>Commands Codex detached</td>
-<td>Commands that left OpenCode</td>
-</tr>
-<tr>
-<td>Background subagents</td>
-<td>Background subagents</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>claude -p</code> workers</td>
-<td><code>claude -p</code> workers</td>
-<td><code>claude -p</code> workers</td>
-<td></td>
-</tr>
-<tr>
-<td><code>claude --bg</code> sessions</td>
-<td><code>claude --bg</code> sessions</td>
-<td><code>claude --bg</code> sessions</td>
-<td></td>
-</tr>
-<tr>
-<td>One-off runs</td>
-<td></td>
-<td><code>codex exec</code></td>
-<td><code>opencode run</code></td>
-</tr>
-<tr>
-<td>Scheduled prompts or wake-ups</td>
-<td>Scheduled prompts</td>
-<td>Wake-up</td>
-<td>Wake-up</td>
-</tr>
-<tr>
-<td>Goals</td>
-<td></td>
-<td>Goal</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>When scheduled tasks are on, the Agent map also has a Scheduled tasks section. It lists the tasks that send prompts to this conversation; see <a href="/en/agent-tower-scheduled-tasks/">Scheduled tasks</a>.</p>
-<h2 id="The-status-bar-how-many-conversations-wait-for-you"><a class="header-anchor" href="#The-status-bar-how-many-conversations-wait-for-you"></a>The status bar: how many conversations wait for you</h2>
-<p>Each conversation waiting for you, including the one in front of you, counts once in the speech bubble on the right of the status bar. When none needs you, the entry uses the status bar's own colours and switches to a count of running conversations.</p>
-<table>
-<thead>
-<tr>
-<th>Which count</th>
-<th>What it counts</th>
-<th>Which projects</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>1 conversation needs you</code> or <code>N conversations need you</code></td>
-<td>Conversations waiting for you</td>
-<td>All projects on this machine</td>
-</tr>
-<tr>
-<td><code>Conversations M</code> when none needs you</td>
-<td>Running conversations</td>
-<td>This workspace</td>
-</tr>
-<tr>
-<td>Badge on the bottom panel's Conversations tab</td>
-<td>Conversations waiting for you</td>
-<td>All projects on this machine</td>
-</tr>
-<tr>
-<td>Badge on the sidebar's Conversations icon</td>
-<td>Conversations waiting for you</td>
-<td>This window's project</td>
-</tr>
-</tbody>
-</table>
-<p>Hover over the entry to see which conversations need you. The hover lists them under <code>Waiting for your answer to a question in their plan:</code> and <code>Waiting for you to approve something or answer:</code>. In the second group, the action appears after each title in parentheses, such as <code>(approve Bash: npm test)</code>. Each group lists up to 10 conversations. If a group has more than 10 conversations, it ends with a line such as <code>and 3 more</code>.</p>
-<p><img src="/assets/agent-plus-background-and-alerts/status.png" alt="The hover of the status bar entry &quot;3 conversations need you&quot;: two conversations waiting for answers to questions in their plan, and one waiting for an answer to a question"></p>
-<p>Click the entry to focus the Conversations view in the bottom panel. If the entry is hard to read on your theme's blue status bar, change its colour with <code>agentTower.statusBar.attentionForeground</code> in <code>workbench.colorCustomizations</code>, for example:</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">&quot;workbench.colorCustomizations&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;agentTower.statusBar.attentionForeground&quot;</span><span class="punctuation">:</span> <span class="string">&quot;#ffffff&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p>A conversation counts while you have a tool call to approve, a question to answer, a choice to make or a plan to review. In Claude Code, a card above the message box can hold a message from another conversation. Until you choose <code>Deliver</code> to send it into the conversation or <code>Deny</code> to drop it, the conversation counts. An unread reply alone doesn't count.</p>
-<p>A conversation that asks a question in its plan after your last message counts right away, even mid-turn. It stays in the count after the turn ends and the conversation stops. If no window or terminal has the stopped conversation open, it counts until 14 days after it was last active.</p>
-<p>Temporary conversations, which Agent Tower deletes a while after you close them, don't count. With <code>agentTower.sessions.hideBackground</code> on, the default, Agent Tower also leaves out background runs, subagents and empty conversations.</p>
-<p>Windows share counts and notifications through <code>~/.agent-work-plan</code> on the machine where the extension runs. With Remote-SSH, the extension runs on the remote machine, so only windows connected to that machine share them.</p>
-<h2 id="Notifications-when-and-in-which-window"><a class="header-anchor" href="#Notifications-when-and-in-which-window"></a>Notifications: when and in which window</h2>
-<p>Like the waiting count in the status bar, notifications cover conversations in any project in any VS Code window on this machine.</p>
-<table>
-<thead>
-<tr>
-<th>Event</th>
-<th>Counted in the status bar?</th>
-<th>When does the notification appear?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A conversation starts waiting for you (a plan question is the next row)</td>
-<td>Yes</td>
-<td>Once, when the wait starts.</td>
-</tr>
-<tr>
-<td>A conversation asks a question in its plan</td>
-<td>Yes</td>
-<td>Once per question, at the end of the turn, if the question is less than an hour old then.</td>
-</tr>
-<tr>
-<td>A conversation stops with an unread reply</td>
-<td>No</td>
-<td>After the conversation has stayed stopped for 5 seconds.</td>
-</tr>
-</tbody>
-</table>
-<p>Notifications are always in English. Each starts with the time in your time zone, such as <code>[14:05]</code>, followed by the agent's name and message, such as <code>Codex: &quot;&lt;title&gt;&quot; finished.</code> An approval request can read <code>&quot;&lt;title&gt;&quot; is waiting for you to approve Bash: npm test.</code> The notification shows up to 120 characters of a plan question or a tool call's description.</p>
-<p><img src="/assets/agent-plus-background-and-alerts/notification.png" alt="A notification: at 12:52 an OpenCode conversation has a question for you, with Open and Dismiss buttons"></p>
-<h3 id="Which-turns-end-with-a-notification"><a class="header-anchor" href="#Which-turns-end-with-a-notification"></a>Which turns end with a notification</h3>
-<p>You get a finished notification only for a turn that counts as yours. A turn that starts when a background task ends or a subagent returns its report counts because it continues work you asked for. Turns started by a scheduled prompt, a Codex wake-up, a message from another conversation or an outside event don't count.</p>
-<p>A finished notification also requires at least one window on this machine to show the conversation in a tab or in the Agent Tower Chat sidebar. Agent Tower skips the notification for temporary conversations and for conversations a supervisor manages. If a supervisor's message starts the turn, you won't get a finished notification unless you write something during that turn. In each case, the reply still counts as unread and the conversation's row in the Conversations sidebar keeps its bell.</p>
-<h3 id="Which-window-shows-it"><a class="header-anchor" href="#Which-window-shows-it"></a>Which window shows it</h3>
-<p>If the focused VS Code window has the conversation open, it shows no notification for that conversation. This applies whether the conversation is in front of you, in another tab in that window or in its Agent Tower Chat sidebar. A conversation waiting for you still counts in the status bar, and its tab icon shows what it's doing.</p>
-<p>If the focused window doesn't have the conversation open, the notification appears there. You get a notification when an agent running in the background starts waiting for you, even with its tab closed. If it was already waiting when you closed the tab, the notification appears a few seconds later. Click <code>Open</code> to bring the conversation to the front. If another window shows it, that window comes forward; otherwise the conversation opens in its project's window.</p>
-<p>If no VS Code window has focus, Agent Tower holds the notification. It appears once, in the first window to get focus, if the conversation is still waiting or the reply is still unread. There's no system notification outside VS Code.</p>
-<h3 id="Notification-settings"><a class="header-anchor" href="#Notification-settings"></a>Notification settings</h3>
-<p>All three notification settings are on by default. Set <code>agentTower.notifications.enabled</code> to <code>false</code> to turn off all notifications. To turn off only one kind, set <code>agentTower.notifications.waiting</code> to <code>false</code> for conversations waiting for you (including questions in a plan and messages from another conversation held for you to review) or <code>agentTower.notifications.finished</code> to <code>false</code> for unread replies.</p>
-<p>These settings don't change the status bar count. Agent Tower drops notifications that arrive while their setting is off, so they don't appear when you turn it back on.</p>
-<h2 id="Coming-from-the-old-extensions"><a class="header-anchor" href="#Coming-from-the-old-extensions"></a>Coming from the old extensions</h2>
-<p>A few marks and buttons from Claude Code Plus, Codex Plus and OpenCode Agent Plus look different or sit somewhere else now:</p>
-<table>
-<thead>
-<tr>
-<th>Old extension</th>
-<th>Old mark or button</th>
-<th>What it is now</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All three</td>
-<td>Status dot on the tab icon</td>
-<td>Green or red dot on the tab icon</td>
-</tr>
-<tr>
-<td>All three</td>
-<td>Envelope for an unread reply (after the title in Claude Code Plus)</td>
-<td>Bell after the tab title</td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td><code>Agents</code> button in the Claude Code panel's footer</td>
-<td>Click the background pill under the message box to open the Agent map.</td>
-</tr>
-</tbody>
-</table>
-<p>Each old setting carries over once unless you've already set the new one yourself. If several extensions set the same setting, Agent Tower takes the first value it finds. It checks Claude Code Plus first, then Codex Plus, then OpenCode Agent Plus.</p>
-<table>
-<thead>
-<tr>
-<th>Old extension</th>
-<th>Old setting</th>
-<th>New setting</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Agent Plus</td>
-<td>Any <code>agentPlus.*</code> setting, e.g. <code>agentPlus.notifications.enabled</code></td>
-<td>Same name under <code>agentTower</code>, e.g. <code>agentTower.notifications.enabled</code></td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td><code>claudeCodePlus.show.chime</code></td>
-<td><code>agentTower.chat.chime</code></td>
-</tr>
-<tr>
-<td>Claude Code Plus</td>
-<td><code>claudeCodePlus.show.footerMute</code> (footer mute button)</td>
-<td><code>agentTower.chat.chimeButton</code></td>
-</tr>
-<tr>
-<td>Codex Plus</td>
-<td><code>codexPlus.chime</code></td>
-<td><code>agentTower.chat.chime</code></td>
-</tr>
-<tr>
-<td>Codex Plus</td>
-<td><code>codexPlus.chimeButton</code></td>
-<td><code>agentTower.chat.chimeButton</code></td>
-</tr>
-<tr>
-<td>OpenCode Agent Plus</td>
-<td>Any <code>opencodeAgentPlus.*</code> setting</td>
-<td>Same name under <code>agentTower.chat</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/en/agent-plus-series/">Agent Tower series overview: one extension for four coding agents</a></li>
-<li><a href="/en/claude-code-plus/">Claude Code conversations in Agent Tower (formerly Claude Code Plus)</a></li>
-<li><a href="/en/agent-tower-antigravity/">Antigravity conversations in Agent Tower</a></li>
-<li><a href="/en/codex-plus/">Codex conversations in Agent Tower (formerly Codex Plus)</a></li>
-<li><a href="/en/opencode-agent-plus/">OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</a></li>
-<li><a href="/en/agent-plus-supervisor/">Supervisor: one conversation that looks after the others</a></li>
-<li>Background conversations and alerts: close the tab, the turn keeps running</li>
-<li><a href="/en/agent-tower-scheduled-tasks/">Scheduled tasks: send a conversation a prompt on a schedule</a></li>
-<li><a href="/en/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
-<li><a href="/en/agent-plus-work-plan/">Work plan: a row for every task, and one place to answer the questions</a></li>
-<li><a href="/en/agent-tower-agent-map/">The Agent map and the dependency graph: who waits on whom</a></li>
-<li><a href="/en/agent-tower-agent-files/">The Agent Files sidebar: the skills and rules your agents read</a></li>
-</ol>
+<p>The reply still counts as unread. If the conversation has a row in the Conversations sidebar, the row keeps its bell.</p>
+<h2 id="Turn-notifications-off"><a class="header-anchor" href="#Turn-notifications-off"></a>Turn notifications off</h2>
+<p>Set <code>agentTower.notifications.enabled</code> to <code>false</code> for no notifications. To disable just one kind, set <code>agentTower.notifications.waiting</code> to <code>false</code> for conversations that start waiting for you, or <code>agentTower.notifications.finished</code> to <code>false</code> for conversations that stop with an unread reply.</p>
+<p>These settings don't change the status bar count. Turning a setting back on doesn't bring back notifications skipped while it was off.</p>
+<h2 id="Start-a-temporary-conversation"><a class="header-anchor" href="#Start-a-temporary-conversation"></a>Start a temporary conversation</h2>
+<p>Use a temporary conversation in Claude Code, Codex or OpenCode for work you don't need to keep. By default, Agent Tower deletes it 10 minutes after you close it.</p>
+<p>At the top of the Conversations sidebar, turn on the hourglass button on the right of the New bar, then start a conversation.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/temp-button.png" alt="The New bar with OpenCode selected and the hourglass turned on."></p>
+<p>The hourglass applies wherever you start the next conversation in this window. That conversation is temporary, and the hourglass turns off. You can also run Agent Tower: New Temporary Conversation from the Command Palette.</p>
+<p>A temporary conversation's chat tab title starts with ⏳. Look for it at the start of Find out why test/sum.test.js fails in the next picture.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/temp-tab.png" alt="The temporary OpenCode chat tab has an hourglass in its title while the conversation waits for permission to edit sum.js."></p>
+<p>A temporary conversation stays out of every section of the Conversations list. A Claude Code temporary conversation opens in a chat tab even if you start it from the Agent Tower Chat sidebar. With Codex and OpenCode, you can also choose New in sidebar.</p>
+<p>To make an open ordinary conversation temporary, choose Make Temporary... from its row menu in the Conversations sidebar, then confirm with Make Temporary in the dialog.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/make-temp.png" alt="The Make Temporary confirmation dialog for Importer category assignment."></p>
+<p>The conversation leaves the list at once and stays open.</p>
+<h2 id="After-you-close-a-temporary-conversation"><a class="header-anchor" href="#After-you-close-a-temporary-conversation"></a>After you close a temporary conversation</h2>
+<p>When no chat tab or sidebar in a window shows the temporary conversation anymore, Agent Tower stops its turn, even if it's waiting for permission or an answer. If you close it before sending a message, Agent Tower deletes it at once without a notification.</p>
+<p>If you sent a message, closing the temporary conversation shows a notification with the number of minutes left before deletion.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/temp-closed.png" alt="The notification says Find out why test/sum.test.js fails will be deleted in 10 minutes and offers Keep, Delete Now and Open."></p>
+<p>The countdown starts only after the conversation is closed in any other VS Code window, terminal or program where it's still open. Background commands and subagents the conversation left running don't delay the countdown.</p>
+<ul>
+<li>Keep returns the conversation to the list as an ordinary conversation without starting a turn or sending a message. Any background commands it left running keep going. To continue the conversation, open it from the list and send a message.</li>
+<li>Delete Now removes the conversation immediately.</li>
+<li>Open takes you back to the temporary conversation and cancels the countdown. Closing it again starts a new countdown.</li>
+</ul>
+<p>After the notification moves to the notification center, or after you reload the window, the same three choices stay on a line below the New bar, above the sections of the Conversations list.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/temp-line.png" alt="A line below the New bar shows the 10 minutes left and the choices Keep, Delete Now and Open, while the temporary conversation stays out of the list."></p>
+<p>During the countdown, the conversation refuses messages from a supervisor, a scheduled wake-up or another conversation. Agent Tower stops any turn the conversation starts on its own, including a turn started by a Claude Code wake-up. After you choose Keep, the conversation accepts messages again.</p>
+<p>Set <code>agentTower.temporaryConversations.deleteAfterMinutes</code> to a value from 1 to 1440 minutes. A change applies to conversations you close afterward.</p>
+<p>Deletion removes the conversation's own records, its subagents' records, its work plan and its scratch folder. Of the items the conversation registered, Agent Tower removes those checked by default in the deletion list for registered files. Background commands and subagents it left running stop. Your other repository files and worktrees stay in place.</p>
+<p>If the deletion time passes while VS Code is closed, Agent Tower deletes the conversation the next time you open the same project in a trusted VS Code window. If you close VS Code with the temporary conversation still open, its chat tab comes back when you reopen the project. The conversation still counts as open, and the countdown starts only when you close its chat tab.</p>
+<h2 id="Stop-or-restart-the-background-process"><a class="header-anchor" href="#Stop-or-restart-the-background-process"></a>Stop or restart the background process</h2>
+<p>Run Agent Tower: Stop Background Conversations to see which conversations are busy: working, waiting for you or running something in the background. Confirm with Stop to end all background conversations, including turns in progress, and the background process itself.</p>
+<p><img src="/assets/agent-plus-background-and-alerts/stop-background.png" alt="The Stop Background Conversations dialog with two busy conversations, Cancel and Stop."></p>
+<p>Each conversation comes back from its saved record when you open it again.</p>
+<p>On Windows, run this command before you update VS Code. It also stops <a href="/en/agent-tower-scheduled-tasks/">scheduled tasks</a>. To resume them, open a conversation so the background process starts again.</p>
+<p>For an immediate restart, run Agent Tower: Restart Background Process. It asks for confirmation only if restarting would stop work in progress, such as a message queued behind an OpenCode turn. Open chat tabs reconnect within seconds, and turns keep running for all four agents.</p>
+<p>If the background process crashes or is killed, the next VS Code window that needs it starts a replacement. The replacement takes over any agent programs still running. If a message hadn't reached the agent when the background process stopped, it's lost. Send it again.</p>
+<h2 id="After-you-update-Agent-Tower"><a class="header-anchor" href="#After-you-update-Agent-Tower"></a>After you update Agent Tower</h2>
+<p>Once the update is installed, reload the window or restart VS Code. Your windows connect to the new version's background process, and conversations you start from then on run there.</p>
+<p>As soon as the new background process starts, it tells the earlier one to stop all its conversations. The turn in progress stops, and a permission request or question still waiting for your answer gets a denial. Background commands and subagents the conversation left running stop too.</p>
+<p>The new process reopens each stopped conversation from its saved record. A Codex conversation can take up to a minute to reopen while Codex holds its lock after closing.</p>
+<p>Agent Tower sends any messages you queued behind the stopped turn. That turn won't resume on its own; send the conversation a new message to continue its work.</p>
+<h2 id="Run-conversations-in-the-window-instead"><a class="header-anchor" href="#Run-conversations-in-the-window-instead"></a>Run conversations in the window instead</h2>
+<p>Set <code>agentTower.chat.runInBackground</code> to <code>false</code>, then choose Reload Window in the notification that says <code>Reload the window to change where conversations run.</code></p>
+<p><img src="/assets/agent-plus-background-and-alerts/reload-window.png" alt="The notification with its Reload Window button."></p>
+<p>With the setting off, closing a chat tab stops its turn for all four agents. Closing or reloading the VS Code window also stops turns in Codex, Antigravity and OpenCode. With Claude Code, the turn still finishes, and you see its reply when you reopen the conversation. Scheduled tasks don't run at all.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/background.md">Background conversations</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/notifications.md">Notifications and the status bar</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/temporary-conversations.md">Temporary conversations</a></p>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-background-and-alerts/">https://xnerv.wang/en/agent-plus-background-and-alerts/</a></p>
 </div>

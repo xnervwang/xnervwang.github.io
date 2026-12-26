@@ -447,68 +447,82 @@
 ]]></content>
   </entry>
   <entry>
-    <title>【Agent Tower 系列 ⑦】後臺對話與提醒：關掉標籤頁，這一輪照跑</title>
+    <title>【Agent Tower 系列 ⑧】關掉標籤頁以後，哪些對話繼續跑</title>
     <url>/zh-tw/agent-plus-background-and-alerts/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>對話跑在後臺程序裡、關掉標籤頁也不停，<a href="/agent-plus-series/">總覽</a>已經講過。標籤頁一關，你就得靠別的地方知道哪個對話還在跑、哪個停下來等你，等你的時候也得有東西把你叫回去。</p>
-<p>單個對話的狀態看它的標籤頁圖示或對話列表裡那一行，有幾個對話在等你看狀態列，輪到你時 VS Code 裡還會彈通知。</p>
-<h2 id="对话不随标签页停下"><a class="header-anchor" href="#对话不随标签页停下"></a>對話不隨標籤頁停下</h2>
-<p>Claude Code、Codex、Antigravity、OpenCode 的對話預設都跑在 Agent Tower 自己的後臺程序裡，同一臺機器上的所有視窗共用一個。Remote-SSH 窗口裡它跑在遠端機器上，那邊另有一個。</p>
-<p>關標籤頁、過載視窗、退出 VS Code、Remote-SSH 斷線，正在跑的這輪都接著跑。中途要你批准或回答的就停在那裡，你回來時能看到這段時間發生了什麼，再作答。</p>
-<p>關標籤頁時這一輪還在跑，側欄的<a href="/agent-plus-session-list/">對話列表</a>裡它照樣標著在工作，跑完了就標成有沒讀的回覆。哪個視窗都不顯示它、agent 還在後臺跑著的時候，那一行開頭的豎條是淺藍描邊，點這一行就在當前視窗重新開啟。</p>
-<p><img src="/assets/agent-plus-background-and-alerts/closed-tab.png" alt="對話列表，第二行的對話關了標籤頁、還在後臺跑"></p>
-<p>一條訊息都還沒發的對話，關掉標籤頁就停了，也不會出現在列表裡。後臺執行可以關掉，讓對話改回在窗口裡跑，那樣關標籤頁就停這一輪，Agent Tower 的<a href="/agent-tower-scheduled-tasks/">定時任務</a>（到點給對話發提示詞）也就不跑了。</p>
-<h2 id="停掉、重启、更新和崩溃"><a class="header-anchor" href="#停掉、重启、更新和崩溃"></a>停掉、重啟、更新和崩潰</h2>
-<p>一次停掉全部後臺對話時，會先列出哪些對話還在忙，你確認後連後臺程序一起停，正在跑的這輪也就停了。Windows 上更新 VS Code 之前要先這樣停一次。</p>
-<p>只重啟後臺程序不影響正在跑的這一輪，開著的標籤頁幾秒內就連回來；重啟要是會打斷還沒做完的事，比如一條排著隊的訊息，Agent Tower 會先問你一聲。</p>
-<p>更新 Agent Tower 後重載視窗，更新後的後臺程序會讓舊程序停掉所有對話：正在跑的這一輪停下，對話留在後臺的命令和子 agent 也跟著停；還沒答覆的批准請求和問題，就算你拒絕了。新程序從儲存的記錄裡把對話重新開啟，排隊的訊息照發，只是被停掉的那一輪不會自己接上，你得再發一條訊息它才動。</p>
-<p>後臺程序崩了或被殺，下一個用得到它的視窗會另起一個，把還在跑的 agent 程式接過去，這一輪不受影響；真正會丟的，是程序倒下那一刻還沒送到 agent 的那條訊息，得重發。</p>
-<h3 id="对话打开的时候"><a class="header-anchor" href="#对话打开的时候"></a>對話開啟的時候</h3>
-<p>標籤頁一開啟，頁中間寫著 Opening…。3 秒後對話還沒開啟，下面多一行說在等什麼，比如 Waiting for its history；10 秒後仍沒開啟，就再出現 Try again 按鈕，對話沒能開啟的標籤頁上也有。Codex 頁上它叫 Retry。點它和從列表裡再選一次這個對話效果一樣。</p>
-<p>後臺程序回來時，標籤頁會自己再試一次，比如換後臺程序那會兒沒開啟成功的，新程序一答話就重試；這個對話開在別的 VS Code 窗口裡的，那邊關掉它以後也一樣。</p>
-<h2 id="标签页和列表上的标记"><a class="header-anchor" href="#标签页和列表上的标记"></a>標籤頁和列表上的標記</h2>
-<p>標籤頁上的圖示是帶底色的方塊，上面一個白色字母，四家各不相同，對話列表裡每一行用同一個圖示。對話一旦啟動，方塊就是實心的，哪怕沒有哪個標籤頁開著它、只剩後臺程序在跑；還沒啟動的只畫個輪廓。</p>
-<p>方塊右上角的點是綠的，說明對話還在幹活，哪怕只剩它啟動的後臺工作還沒完。點變紅是它在等你批准或回答。你發完最後一條訊息以後，它又在<a href="/agent-plus-work-plan/">工作計劃</a>（對話自己列的待辦）裡給你留了問題，就算這時沒在跑，點也是紅的。</p>
-<p>有一種對話叫<a href="/agent-plus-supervisor/">主管</a>，專門替你照看別的對話，它的圖示方塊上畫的是一頂金色王冠，沒有字母，標籤頁和對話列表裡那一行都是這樣。</p>
-<p>有沒讀的回覆時圖示不變，多出來的是一個鈴鐺，標籤頁標題後面有，列表裡那一行也有。把對話切到前面看過以後才算讀過。對話列表裡在等你的那一行不顯示時間，換成一個標籤。</p>
-<h2 id="Agent-map-里列出的后台工作"><a class="header-anchor" href="#Agent-map-里列出的后台工作"></a>Agent map 裡列出的後臺工作</h2>
-<p>一輪結束，對話啟動的東西不一定都停了。輸入框下面那個小按鈕上的數字告訴你還有多少子 agent 和後臺工作在跑，這一輪正在跑的命令也算。點的紅綠和標籤頁圖示一個意思。只剩 agent 自己定的提醒還沒到時候，點是橙的，Codex 定好的下一次喚醒、Claude Code 設的定時器都算這種提醒。連這些也暫停了，或者活已經幹完，點就變灰。</p>
-<p>點開這個按鈕，原來顯示對話的位置換成 Agent map，輸入框還在下面，可以接著發訊息。再點一次按鈕，或者點 Agent map 右邊中間的 Back to conversation（一個返回箭頭），就回到對話；輸入框沒有焦點時按 Esc 也行。</p>
-<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="Agent map 取代了一個 Claude Code 對話，輸入框留在下面：左邊是照看它的主管和一個在等它的對話，中間是這個對話和它計劃裡的行，右邊是這些行在等誰"></p>
-<p>Agent map 用卡片和連線分三欄畫：左邊是照看這個對話的主管和跟它有往來的對話，中間是它自己和計劃里正在做或在等的行，右邊是它啟動的子 agent、後臺工作、定時提示詞，它管著的對話，以及計劃裡在等的行各在等誰。開著定時任務時，Agent map 裡另有一節，列出哪些任務到點會給這個對話發提示詞，見<a href="/agent-tower-scheduled-tasks/">定時任務</a>。其餘用法在 <a href="/agent-tower-agent-map/">Agent map 與依賴圖</a> 裡。</p>
-<p>Claude Code 的對話裡，在輸入框打 <code>/tasks</code> 或 <code>/workflows</code>，頁上會彈出一個對話方塊，列出這個對話本身和它啟動的東西，每個還在跑的都帶 Stop 按鈕。後臺什麼都沒在跑時也能開啟，那時只有一行，就是這個對話。</p>
-<p>Linux 的 /proc 目錄裡記著每個程序的資訊，掛到後臺的命令和對話另起的那幾種程序，Agent Tower 就是從那裡找出來的。macOS 和 Windows 沒有 /proc，那兩個系統上 Agent map 列不出這些程序，按鈕上的數字也不算它們，要停只能自己去終端。Claude Code 的後臺任務這類 agent 自己留在後臺的工作不受這個限制，在哪個系統上都能在 Agent map 裡看到、停掉。</p>
+<h2 id="关掉标签页，这一轮照跑"><a class="header-anchor" href="#关掉标签页，这一轮照跑"></a>關掉標籤頁，這一輪照跑</h2>
+<p>關掉普通對話（臨時對話除外，後面講）的標籤頁，Claude Code、Codex、Antigravity 和 OpenCode 正在跑的這一輪不會停下。Agent Tower 預設開著 <code>agentTower.chat.runInBackground</code>，這四種 AI 程式設計工具的對話都在 Agent Tower 自己的後臺程序裡跑。</p>
+<p>關掉或重新載入視窗、退出 VS Code、Remote-SSH 斷線，也不會打斷這一輪；更新 Agent Tower 後的那次重新載入或重啟例外，見後文「更新 Agent Tower 之後」。碰到許可權請求或問題，對話會停在那裡等你；下次開啟對話，或者 VS Code 恢復標籤頁時，就能看到中間的進展，接著回答。</p>
+<p>用 Remote-SSH 時，Agent Tower 裝在遠端機器上，agent 也在遠端啟動。連到同一臺機器的視窗共用一個後臺程序。</p>
+<p>圖裡的 Importer category assignment 跑到一半就關掉了標籤頁，它圖示上的綠點表示這一輪還在跑，或者這一輪已經結束、只剩它啟動的後臺命令或子 agent 還在跑。滑鼠停在行末的小圖示上，會看到 <code>Open in the Agent Tower background process</code>。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/closed-working.png" alt="側欄 Conversations 列表裡，Importer category assignment 帶著綠點，上一行的對話帶著紅點，正在等回答。"></p>
+<p>後臺程序還拿著的對話算開著，不進 Recently closed，點側欄裡那一行就在當前視窗重新開啟。行上其他標記見<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>。</p>
+<p>新對話一條訊息都沒發就關掉標籤頁，後臺程序會馬上停掉它，哪個列表裡都看不到它。</p>
+<h2 id="回来以后接着看、接着答"><a class="header-anchor" href="#回来以后接着看、接着答"></a>回來以後接著看、接著答</h2>
+<p>關著標籤頁的那一輪跑完後，側欄 Conversations 列表會標出沒讀的回覆。再看 Importer category assignment 那一行，時間前面多了一個鈴鐺。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/closed-unread.png" alt="側欄 Conversations 列表，四個對話裡有一個帶著沒讀回覆的鈴鐺。"></p>
+<p>等你批准或回答的對話，側欄圖示上有紅點；除了正在看的那個對話，行末的時間都會換成 <code>Needs input</code>，比如第一張圖裡的 Expenses <code>top</code> command plan。重新開啟它，標籤頁關著時問的那個問題還在對話頁裡，接著回答就行。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/reopen-question.png" alt="對話頁裡還沒回答的問題卡片，下面是輸入框。"></p>
+<p>重開視窗時，VS Code 沒恢復的對話頁標籤由 Agent Tower 重新開啟，不搶焦點。</p>
 <h2 id="状态栏上的数字"><a class="header-anchor" href="#状态栏上的数字"></a>狀態列上的數字</h2>
-<p>狀態列右邊的數字是有幾個對話在等你，這臺機器上所有視窗、所有專案的都算，眼前這個也算。一個都不剩時，這個數字換成這個工作區里正在跑的對話數。滑鼠移上去能看到是哪幾個、各在等什麼。</p>
-<p>在等你，指的是它要你批准一次工具呼叫、回答問題、做選擇或看一份計劃。Claude Code 的對話裡，輸入框上方會出現一張卡片，攔下別的對話發來的訊息，等你選 Deliver（送進對話）或 Deny（丟掉）。這時這個對話也算在等你。光有一條沒讀的回覆不在其中，所以鈴鐺和這個數是兩回事。</p>
-<p>關了標籤頁、還在後臺等你的普通對話照樣算。工作計劃裡給你留的問題，一齣現就算進去，這一輪結束、對話停了也還在。不算的有<a href="/agent-plus-session-list/">臨時對話</a>（關掉後過幾分鐘就自動刪掉的那種），以及預設藏起來的子 agent 和空對話。</p>
-<h2 id="通知和窗口焦点"><a class="header-anchor" href="#通知和窗口焦点"></a>通知和視窗焦點</h2>
-<p>通知在兩種時候彈，一是對話開始等你，二是一輪答完、留著你沒讀的回覆又停滿了 5 秒；彈不彈到你眼前，還要看你在用哪個視窗，以及這一輪是怎麼開始的。</p>
-<p>這臺機器上哪個視窗、哪個專案的對話都會提醒，可提醒只出現在你正在用、有焦點的那個窗口裡。對話就在你眼前，或者已經開在這個視窗的標籤頁或側欄裡，就不彈，它的點和鈴鐺已經擺在那裡。所以對話在等你時把它的標籤頁關掉，幾秒後反倒會收到通知。</p>
-<p>你要是在別的程式裡、沒有哪個視窗有焦點，通知就先攢著，你回到哪個視窗，它就在哪個視窗彈一次。VS Code 外面沒有系統通知。從通知上開啟對話，會把它所在的視窗帶到前面。</p>
-<h2 id="两种通知各自的条件"><a class="header-anchor" href="#两种通知各自的条件"></a>兩種通知各自的條件</h2>
-<p>等你的那種，關了標籤頁、agent 還在後臺跑的對話照樣彈。計劃裡提給你的問題，要等那一輪結束才彈一條帶著問題原文的通知，之後不再重複。</p>
-<p>不是你開的那一輪，跑完不叫你，比如定時任務、agent 自己的定時器、別的對話發來的訊息開出來的。後臺任務結束、子 agent 交回報告之後接著跑的那一輪，做的還是你交代的事，答完會通知你。</p>
-<p>完成通知要彈到你正在用的視窗，所以對話得開在另一個視窗的標籤頁或側欄裡；標籤頁全關了，它答完就沒有通知，回覆還算未讀，列表裡留著鈴鐺，要自己去看。主管管著的對話和臨時對話不彈完成通知，由主管發訊息開出來、你一直沒插話的那一輪也不彈。</p>
-<p>通知能只關一種也能全關，狀態列上的數字照舊；關掉期間該彈的通知不會攢著，等你重新開啟時也不補。</p>
-<p>命令和設定都寫在 GitHub 上的說明書裡，見<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/background.md">後臺對話</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/notifications.md">通知與狀態列</a>兩章。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li>後臺對話與提醒：關掉標籤頁，這一輪照跑</li>
-<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 與依賴圖：看清對話之間誰在等誰</a></li>
-<li><a href="/agent-tower-agent-files/">Agent Files 側欄：四家 agent 讀的 skill 和規則放在一處</a></li>
-</ol>
+<p>狀態列右邊的對話氣泡顯示有幾個對話在等你。連到這臺機器的所有 VS Code 視窗、所有專案都算。滑鼠移上去就能看見是哪幾個。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/status.png" alt="狀態列顯示 ，其中兩個對話在計劃裡問了問題，另一個在等回答。"></p>
+<p>對話需要你批准工具呼叫、回答問題、做選擇或看計劃時，狀態列就把它算進去。Claude Code 攔下別的對話發來的訊息等你看，也算；光有一條沒讀的回覆不算，臨時對話也不算。計劃裡的問題只要出現在你最後一條訊息之後，當場就算進去。</p>
+<p>點狀態列這一項會開啟底部面板的 Conversations 檢視，用法見<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>。</p>
+<h2 id="什么时候弹通知"><a class="header-anchor" href="#什么时候弹通知"></a>什麼時候彈通知</h2>
+<p>對話開始等你時會彈通知；如果一輪跑完留著沒讀的回覆，一直停著滿 5 秒也會彈通知。點 Open 時，如果另一個 VS Code 視窗正顯示這個對話，那個視窗會被帶到前面；沒有視窗顯示它，就在它所屬專案的窗口裡開啟。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/notification.png" alt="右下角的通知說 OpenCode 對話有個問題在等回答。"></p>
+<p>通知可以來自連到這臺機器的任何視窗和專案，但只彈在有焦點的 VS Code 窗口裡。眼前的對話，以及已經開在這個視窗的標籤頁或 Agent Tower Chat 側欄裡的對話，不彈通知；等你的對話照樣算進狀態列，標籤頁圖示也照樣顯示它在做什麼。</p>
+<p>對話已經在等你時關掉標籤頁，只要 agent 還在後臺跑，幾秒後就會收到通知。沒有 VS Code 視窗有焦點時，通知先留著；第一個拿到焦點的視窗只顯示一次。VS Code 外面沒有系統通知。</p>
+<p>計劃裡的問題不會一問出來就彈通知，要等那一輪結束。通知裡帶著問題原文，同一個問題只彈一次。</p>
+<p>不是手動發訊息開始的一輪，跑完不彈沒讀回覆的通知。後臺任務結束或子 agent 交回報告後，Claude Code 接著跑的那一輪例外，它做的還是原來交代的事。</p>
+<p>這臺機器上沒有 VS Code 視窗在標籤頁或 Agent Tower Chat 側欄裡顯示這個對話時，跑完不彈 <code>&quot;&lt;title&gt;&quot; finished.</code> 通知。由<a href="/agent-plus-supervisor/">主管</a>管著的對話和臨時對話也不彈。如果這一輪是主管發訊息開的，到結束前都沒手動輸入過文字，也不彈。回覆仍算沒讀；側欄 Conversations 列表裡有這個對話的話，那一行仍帶著鈴鐺。</p>
+<h2 id="关掉通知"><a class="header-anchor" href="#关掉通知"></a>關掉通知</h2>
+<p><code>agentTower.notifications.enabled</code> 是通知總開關。只想少收一種通知，可以關掉 <code>agentTower.notifications.waiting</code>（對話開始等你）或 <code>agentTower.notifications.finished</code>（對話結束時留著沒讀的回覆）。狀態列照常計數，關掉期間的通知直接丟掉，重新開啟也不補。</p>
+<h2 id="开一个临时对话"><a class="header-anchor" href="#开一个临时对话"></a>開一個臨時對話</h2>
+<p>不打算留下記錄的活，可以用 Claude Code、Codex 或 OpenCode 開一個臨時對話，預設關掉 10 分鐘後刪除。點亮側欄 Conversations 列表頂部 New 欄右邊的沙漏，再開一個對話就行，開完沙漏就滅了。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/temp-button.png" alt="New 欄選中了 OpenCode，最右邊的沙漏按鈕已經點亮。"></p>
+<p>沙漏點亮後，這個窗口裡的下一個新對話不論從哪裡開，都是臨時對話。也可以在命令面板裡執行 Agent Tower: New Temporary Conversation。</p>
+<p>臨時對話的標籤頁標題以 ⏳ 開頭，見圖裡的 <code>Find out why test/sum.test.js fails</code> 標籤頁。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/temp-tab.png" alt="一個臨時 OpenCode 對話，這一輪停在一個許可權請求上。"></p>
+<p>臨時對話不出現在側欄 Conversations 列表的任何一塊裡。Claude Code 的臨時對話只開在標籤頁裡，從 Agent Tower Chat 側欄開也一樣；Codex 和 OpenCode 還可以選 New in sidebar。</p>
+<p>已經開著的普通對話也能改：在側欄 Conversations 列表裡開啟那一行的選單，選 Make Temporary...，再點 Make Temporary 確認。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/make-temp.png" alt="把 Importer category assignment 改成臨時對話之前彈出的確認框。"></p>
+<p>對話馬上離開列表，對話頁還開著。</p>
+<h2 id="关掉临时对话之后"><a class="header-anchor" href="#关掉临时对话之后"></a>關掉臨時對話之後</h2>
+<p>最後一個顯示臨時對話的標籤頁或側欄關掉時，Agent Tower 會停掉正在跑的這一輪，等批准或等回答的一輪也會停。一條訊息都沒發過的臨時對話馬上刪除，不彈通知。</p>
+<p>關掉髮過訊息的臨時對話時，會彈一條通知，寫著幾分鐘後刪除。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/temp-closed.png" alt="關掉臨時對話後，通知說會在 10 分鐘後刪除，並給出 Keep、Delete Now 和 Open 三個按鈕。"></p>
+<p>別的 VS Code 視窗、終端或其他程式還開著它，就等到這些地方都不再顯示它才開始倒計時。留在後臺的命令和子 agent 不推遲倒計時。</p>
+<ul>
+<li>Keep 把臨時對話變回普通對話，但不發訊息，也不開新的一輪，後臺命令照跑；要接著做，從列表開啟對話再發訊息。</li>
+<li>Delete Now 馬上刪除對話。</li>
+<li>Open 重新開啟對話並取消倒計時。對話仍是臨時的，再關掉時重新倒計時。</li>
+</ul>
+<p>通知收進通知中心，或者視窗重新載入後，還能在側欄 New 欄下面、各塊之前找到倒計時和同樣的三個按鈕。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/temp-line.png" alt="New 欄下面單獨列著待刪的臨時對話、剩餘時間和三個按鈕，下面的分組裡沒有這個對話。"></p>
+<p>倒計時期間，臨時對話拒收主管、定時喚醒和別的對話發來的訊息，這個對話自己開的一輪（比如 Claude Code 自己定的喚醒開的）也會馬上停下。選 Keep 後才能再收訊息。</p>
+<p><code>agentTower.temporaryConversations.deleteAfterMinutes</code> 可以設成 1 到 1440 分鐘。改了隻影響之後關掉的臨時對話。</p>
+<p>刪除臨時對話時，會刪掉這個對話和子 agent 的記錄、工作計劃和草稿資料夾。對話登記過的東西里，預設會刪的也一起刪，見《給並行改程式碼的對話各開一個 worktree》。留在後臺的命令和子 agent 一起停掉，倉庫裡的其他檔案和 worktree 不動。</p>
+<p>倒計時到了但 VS Code 沒開，下次用受信任的 VS Code 視窗開啟同一個專案時才刪。如果退出 VS Code 時臨時對話還開著，重開專案後標籤頁會回來，對話仍算開著，關掉標籤頁才開始倒計時。</p>
+<h2 id="停掉、重启后台进程"><a class="header-anchor" href="#停掉、重启后台进程"></a>停掉、重啟後臺程序</h2>
+<p>執行 Agent Tower: Stop Background Conversations。點 Stop 會停掉全部後臺對話和後臺程序，正在跑的這一輪也會中斷。以後再開啟這些對話，可以從儲存的記錄裡接著聊。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/stop-background.png" alt="Stop Background Conversations 的確認框列出兩個在忙的對話，下面是 Cancel 和 Stop。"></p>
+<p>Windows 上更新 VS Code 之前，先執行一次這個命令。它也會停掉<a href="/agent-tower-scheduled-tasks/">定時任務</a>；要恢復定時任務，開啟一個對話，讓後臺程序重新起來。</p>
+<p>Agent Tower: Restart Background Process 會馬上重啟後臺程序，只有重啟會打斷手頭的工作時才會先問你。比如 OpenCode 有條訊息排在當前這一輪後面，重啟會停掉這條排著的訊息。開著的對話頁幾秒內會連回來，四家 agent 正在跑的這一輪都不受影響。</p>
+<p>後臺程序崩了或被殺，下一個需要它的 VS Code 視窗會另起一個後臺程序，接過還在跑的 agent 程式。舊程序停下前還沒送到 agent 的訊息會丟，要重發。</p>
+<h2 id="更新-Agent-Tower-之后"><a class="header-anchor" href="#更新-Agent-Tower-之后"></a>更新 Agent Tower 之後</h2>
+<p>更新 Agent Tower 後，重新載入視窗或重啟 VS Code，視窗就會連到新版本的後臺程序，之後開的對話都在新程序裡跑。</p>
+<p>新程序一啟動就讓舊程序停掉所有對話。正在跑的這一輪會停下來，裡面還等著回答的許可權請求或問題，舊程序都按拒絕回覆。對話留在後臺的命令和子 agent 也會停。</p>
+<p>新程序會從儲存的記錄裡重新開啟這些對話。Codex 關掉一個對話後還會鎖住它約 1 分鐘，重新開啟可能要等這麼久。</p>
+<p>排在被停那一輪後面的訊息會接著發。那一輪不會自己接上，要接著做，給對話發一條新訊息。</p>
+<h2 id="不让对话在后台跑"><a class="header-anchor" href="#不让对话在后台跑"></a>不讓對話在後臺跑</h2>
+<p>把 <code>agentTower.chat.runInBackground</code> 設成 <code>false</code>，再在右下角的通知裡點 Reload Window，對話就改在窗口裡跑。</p>
+<p><img src="/assets/agent-plus-background-and-alerts/reload-window.png" alt="關掉後臺執行後彈出的通知，按鈕是 Reload Window。"></p>
+<p>這時關掉對話的標籤頁會打斷當前這一輪，哪家 agent 都一樣。關掉或重新載入 VS Code 視窗時，Codex、Antigravity 和 OpenCode 也會停下來；Claude Code 會接著跑完，重新開啟對話就能看到回覆。關掉後臺執行，所有定時任務都會停跑。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/background.md">後臺對話</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/notifications.md">通知與狀態列</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/temporary-conversations.md">臨時對話</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-background-and-alerts/">https://xnerv.wang/agent-plus-background-and-alerts/</a></p>
 ]]></content>
