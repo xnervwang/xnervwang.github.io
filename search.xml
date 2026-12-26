@@ -1775,41 +1775,6 @@ There exist two distinct solutions to the 4-queens puzzle:</p>
       </tags>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 86. Partition List</title>
-    <url>/leetcode-partition-list/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/partition-list/">https://leetcode.com/problems/partition-list/</a><br>
-题目类型：Linked List, Two Pointers<br>
-难度评价：Medium</p>
-<blockquote>
-<p>Given a linked list and a value <em>x</em>, partition it such that all nodes less than <em>x</em> come before nodes greater than or equal to <em>x</em>.</p>
-<p>You should preserve the original relative order of the nodes in each of the two partitions.</p>
-<p>For example,<br>
-Given <code>1-&gt;4-&gt;3-&gt;2-&gt;5-&gt;2</code> and <em>x</em> = 3,<br>
-return <code>1-&gt;2-&gt;2-&gt;4-&gt;3-&gt;5</code>.</p>
-</blockquote>
-<span id="more"></span>
-<hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>我的做法是把排在第一个大于等于x的节点后面的小于x的节点逐个摘下来，插到开头那段小于x的节点后面。先在头前面接一个哑节点new_head，这样第一个节点本身就大于等于x时（比如4-&gt;1，x=3，输出1-&gt;4），不用单独处理头指针。<br>
-先跳过开头连续小于x的节点，它们本来就在正确位置，l_pos停在这段的最后一个节点上。再往后扫，parent始终是cur的前一个节点。<br>
-往后扫到小于x的节点，就摘下来接在l_pos后面，然后l_pos挪到刚接上的这个节点，下一个小于x的节点就接在它后面；大于等于x的节点原地不动，所以两部分各自的顺序都没变。每个节点只经过常数次，时间是O(n)；只改next指针、除了哑节点没新建过节点，所以额外空间是O(1)。</p>
-<hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param head, a ListNode</span></span><br><span class="line">    <span class="comment"># @param x, an integer</span></span><br><span class="line">    <span class="comment"># @return a ListNode</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">partition</span>(<span class="params">self, head, x</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == head <span class="keyword">or</span> <span class="literal">None</span> == head.<span class="built_in">next</span>:</span><br><span class="line">            <span class="keyword">return</span> head</span><br><span class="line">        new_head = ListNode(-<span class="number">1</span>)</span><br><span class="line">        new_head.<span class="built_in">next</span> = head</span><br><span class="line">        tail = head</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != tail.<span class="built_in">next</span>:</span><br><span class="line">            tail = tail.<span class="built_in">next</span></span><br><span class="line">        cur = head</span><br><span class="line">        parent = new_head</span><br><span class="line">        l_pos = new_head</span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> tail != parent <span class="keyword">and</span> <span class="literal">None</span> != cur:</span><br><span class="line">            <span class="keyword">if</span> cur.val &gt;= x:</span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line">            parent = parent.<span class="built_in">next</span></span><br><span class="line">            cur =  cur.<span class="built_in">next</span></span><br><span class="line">            l_pos = l_pos.<span class="built_in">next</span></span><br><span class="line">        parent =  parent.<span class="built_in">next</span></span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> != cur:</span><br><span class="line">            cur = cur.<span class="built_in">next</span></span><br><span class="line">        <span class="comment">#l_pos = l_pos.next</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> tail != parent <span class="keyword">and</span> <span class="literal">None</span> != cur:</span><br><span class="line">            <span class="keyword">if</span> cur.val &lt; x:</span><br><span class="line">                parent.<span class="built_in">next</span> = cur.<span class="built_in">next</span></span><br><span class="line">                cur.<span class="built_in">next</span> = l_pos.<span class="built_in">next</span></span><br><span class="line">                l_pos.<span class="built_in">next</span> = cur</span><br><span class="line">                l_pos = l_pos.<span class="built_in">next</span></span><br><span class="line">                cur = parent.<span class="built_in">next</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                parent = parent.<span class="built_in">next</span></span><br><span class="line">                cur =  cur.<span class="built_in">next</span></span><br><span class="line">        <span class="keyword">return</span> new_head.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-partition-list/">https://xnerv.wang/leetcode-partition-list/</a></p>
-]]></content>
-      <categories>
-        <category>LeetCode</category>
-      </categories>
-      <tags>
-        <tag>Medium Problems</tag>
-        <tag>Linked List</tag>
-        <tag>Two Pointers</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>【LeetCode with Python】 9. Palindrome Number</title>
     <url>/leetcode-palindrome-number/</url>
     <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
@@ -1842,6 +1807,41 @@ return <code>1-&gt;2-&gt;2-&gt;4-&gt;3-&gt;5</code>.</p>
       <tags>
         <tag>Easy Problems</tag>
         <tag>Math</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>【LeetCode with Python】 86. Partition List</title>
+    <url>/leetcode-partition-list/</url>
+    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/partition-list/">https://leetcode.com/problems/partition-list/</a><br>
+题目类型：Linked List, Two Pointers<br>
+难度评价：Medium</p>
+<blockquote>
+<p>Given a linked list and a value <em>x</em>, partition it such that all nodes less than <em>x</em> come before nodes greater than or equal to <em>x</em>.</p>
+<p>You should preserve the original relative order of the nodes in each of the two partitions.</p>
+<p>For example,<br>
+Given <code>1-&gt;4-&gt;3-&gt;2-&gt;5-&gt;2</code> and <em>x</em> = 3,<br>
+return <code>1-&gt;2-&gt;2-&gt;4-&gt;3-&gt;5</code>.</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<p>我的做法是把排在第一个大于等于x的节点后面的小于x的节点逐个摘下来，插到开头那段小于x的节点后面。先在头前面接一个哑节点new_head，这样第一个节点本身就大于等于x时（比如4-&gt;1，x=3，输出1-&gt;4），不用单独处理头指针。<br>
+先跳过开头连续小于x的节点，它们本来就在正确位置，l_pos停在这段的最后一个节点上。再往后扫，parent始终是cur的前一个节点。<br>
+往后扫到小于x的节点，就摘下来接在l_pos后面，然后l_pos挪到刚接上的这个节点，下一个小于x的节点就接在它后面；大于等于x的节点原地不动，所以两部分各自的顺序都没变。每个节点只经过常数次，时间是O(n)；只改next指针、除了哑节点没新建过节点，所以额外空间是O(1)。</p>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param head, a ListNode</span></span><br><span class="line">    <span class="comment"># @param x, an integer</span></span><br><span class="line">    <span class="comment"># @return a ListNode</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">partition</span>(<span class="params">self, head, x</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == head <span class="keyword">or</span> <span class="literal">None</span> == head.<span class="built_in">next</span>:</span><br><span class="line">            <span class="keyword">return</span> head</span><br><span class="line">        new_head = ListNode(-<span class="number">1</span>)</span><br><span class="line">        new_head.<span class="built_in">next</span> = head</span><br><span class="line">        tail = head</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != tail.<span class="built_in">next</span>:</span><br><span class="line">            tail = tail.<span class="built_in">next</span></span><br><span class="line">        cur = head</span><br><span class="line">        parent = new_head</span><br><span class="line">        l_pos = new_head</span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> tail != parent <span class="keyword">and</span> <span class="literal">None</span> != cur:</span><br><span class="line">            <span class="keyword">if</span> cur.val &gt;= x:</span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line">            parent = parent.<span class="built_in">next</span></span><br><span class="line">            cur =  cur.<span class="built_in">next</span></span><br><span class="line">            l_pos = l_pos.<span class="built_in">next</span></span><br><span class="line">        parent =  parent.<span class="built_in">next</span></span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> != cur:</span><br><span class="line">            cur = cur.<span class="built_in">next</span></span><br><span class="line">        <span class="comment">#l_pos = l_pos.next</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> tail != parent <span class="keyword">and</span> <span class="literal">None</span> != cur:</span><br><span class="line">            <span class="keyword">if</span> cur.val &lt; x:</span><br><span class="line">                parent.<span class="built_in">next</span> = cur.<span class="built_in">next</span></span><br><span class="line">                cur.<span class="built_in">next</span> = l_pos.<span class="built_in">next</span></span><br><span class="line">                l_pos.<span class="built_in">next</span> = cur</span><br><span class="line">                l_pos = l_pos.<span class="built_in">next</span></span><br><span class="line">                cur = parent.<span class="built_in">next</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                parent = parent.<span class="built_in">next</span></span><br><span class="line">                cur =  cur.<span class="built_in">next</span></span><br><span class="line">        <span class="keyword">return</span> new_head.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-partition-list/">https://xnerv.wang/leetcode-partition-list/</a></p>
+]]></content>
+      <categories>
+        <category>LeetCode</category>
+      </categories>
+      <tags>
+        <tag>Medium Problems</tag>
+        <tag>Linked List</tag>
+        <tag>Two Pointers</tag>
       </tags>
   </entry>
   <entry>
@@ -4634,66 +4634,20 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       </tags>
   </entry>
   <entry>
-    <title>【Agent Tower 系列 ③】Agent Tower 里的 Antigravity 对话</title>
+    <title>Agent Tower 里的 Antigravity 对话</title>
     <url>/agent-tower-antigravity/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Antigravity 是 Google 出的 AI 编程工具，它的命令行程序 Antigravity CLI 叫 agy。在 Agent Tower 这个 VS Code 扩展里，Antigravity 和 Claude Code、Codex、OpenCode 共用同一种对话页，侧栏的对话列表里，四家的对话也都在一处。</p>
-<p>agent 还在跑的时候，你发的新消息在 Claude Code 和 OpenCode 对话里要排队，在 Antigravity 对话里则马上并进正在跑的这一轮；Antigravity 对话还少几样功能（见后面的「限制」），这些限制多半在 agy 那一边。</p>
-<p><img src="/assets/agent-tower-antigravity/antigravity-chat.png" alt="一个 Antigravity 对话：两条消息各让它跑一个命令，下面是跑命令的工具调用和输出，输入框上方的计划栏显示工作计划里有 1 件事等你定"></p>
-<h2 id="装-agy"><a class="header-anchor" href="#装-agy"></a>装 agy</h2>
-<p>Agent Tower 和 agy 自带的一个服务通过 Agent Client Protocol（ACP）通信。新开或打开一个 Antigravity 对话时找不到 agy，对话里就会显示一条说没装 agy 的消息，下面有个 Install Antigravity CLI 按钮。点它会在一个 VS Code 终端里跑 Google 的安装脚本，装完 Agent Tower 接着运行它的登录命令 Sign In to an Agent，让你登录 Antigravity。自己装的话，macOS 和 Linux 用 Google 的安装脚本，Windows 用安装程序。</p>
-<p>装了 Google 的 Antigravity VS Code 扩展的话，扩展会自己下载一份 agy，就不一定还要装。用 Remote-SSH 时 Agent Tower 在远端机器上运行，agy 的安装和登录都落在那台机器上。Agent Tower 每次启动 agy 都会重新找一遍它装在哪，装好后不用重载窗口。</p>
-<h2 id="登录"><a class="header-anchor" href="#登录"></a>登录</h2>
-<p>没登录的话，Antigravity 对话列不出来，也开不了，要你先登录。用个人 Google 账号登录，从 VS Code 的命令面板里运行 Sign In to an Agent，选 Antigravity，Agent Tower 会先查 agy 登录了没有。已经登录的话不开终端，只弹一条通知，说 Antigravity 已经登录。点通知上的 Sign In Again 按钮才会开登录用的终端，比如要换一个账号登录时。</p>
-<p>没登录才开一个终端让 agy 登录：你在自己电脑的浏览器里打开 agy 打印出的地址，再把浏览器给的码贴回终端，贴浏览器最后停在的那个页面的完整地址也可以。</p>
-<p>Google Workspace、Gemini Enterprise、Google Cloud 的账号要先自己在终端里运行一次 agy，在那里完成登录，之后 Agent Tower 直接用 agy 存下的登录信息。已经用 gcloud 设好 Google Cloud 凭据的，也可以用这份凭据。登录用的 token Agent Tower 看不到。</p>
-<h3 id="用-Gemini-API-key-登录"><a class="header-anchor" href="#用-Gemini-API-key-登录"></a>用 Gemini API key 登录</h3>
-<p>用 Gemini API key 要多绕一步。Agent Tower 启动 agy 靠的是启动配置，每份配置有名字，可以指定程序、参数和环境变量，Antigravity 对话用列表里排第一的那份。要用 API key，就把 key 写进某份启动配置的环境变量，再把它挪到最前面，agy 启动时就会带着这个 key；启动配置的列表在 VS Code 的用户设置里，用 Remote-SSH 时在远端机器的设置里。</p>
-<p>光给 key 不起作用，还得在 Antigravity CLI 自己的设置文件里把模型提供商设成 Gemini，<a href="https://antigravity.google/docs/install/">Google 的说明页</a>的 Authenticate 一节也这么写。</p>
-<p>登录好后，在侧栏对话列表顶上新建对话的地方选 Antigravity，就会开出一个对话，它在标签页和对话列表里的图标是品红色方块上的白色字母 A。</p>
-<h2 id="agy-的启动和停止"><a class="header-anchor" href="#agy-的启动和停止"></a>agy 的启动和停止</h2>
-<p>默认情况下，Agent Tower 在自己的后台进程里跑一个 agy 服务，这台机器上所有的 VS Code 窗口共用它，用的是排第一的那份启动配置；关掉标签页不会打断正在跑的一轮，它照样跑完。</p>
-<p>agy 要到你第一次用它时才启动，比如打开或新开一个 Antigravity 对话。关掉最后一个 Antigravity 标签页以后，只要没有一轮还在跑，大约 40 分钟 agy 就会停掉；对话列表每分钟左右刷新一次，这不会让它一直跑着。</p>
-<p>有 Antigravity 对话开着时 agy 意外退出，Agent Tower 会自动把它重启，接连退出的话等得越来越久，每次最多等 5 分钟。agy 停着的时候，<a href="/agent-plus-session-list/">对话列表</a>照样列出上次刷新时的 Antigravity 对话，从列表里打开一个就会重新启动 agy，你在终端里用 agy 开的对话也会出现在列表里。</p>
-<h2 id="模型和权限模式"><a class="header-anchor" href="#模型和权限模式"></a>模型和权限模式</h2>
-<p>能选哪些模型取决于你登录 agy 用的 Google 账号或 API key；输入框下面的模型按钮上能看到当前的模型和它的思考强度，点开可以换这两样。</p>
-<p>权限模式是 agy 自己提供的四种，菜单里每种名字下面带一行说明，见下图。模型和模式在一轮跑着的时候也能换，从你的下一条消息起生效。</p>
-<p><img src="/assets/agent-tower-antigravity/antigravity-mode-menu.png" alt="Antigravity 的权限模式菜单"></p>
-<h2 id="一轮中途发的消息"><a class="header-anchor" href="#一轮中途发的消息"></a>一轮中途发的消息</h2>
-<p>在 Claude Code 和 OpenCode 对话（见 <a href="/claude-code-plus/">Claude Code 对话</a>、<a href="/opencode-agent-plus/">OpenCode 对话</a>）里，一轮没跑完时发的消息要排队，等跑完才处理。Antigravity 对话不排队，消息直接交给 agy，并进还在跑的那一轮，页上也同时显示出来；agy 要把收进来的每条消息都答完，一轮才算结束。</p>
-<p>你停下一轮之后，agy 有 10 秒收尾，这期间发的消息会开始下一轮；收尾超过 10 秒，Agent Tower 就替 agy 结束当前的一轮，再往后发的消息要等 Agent Tower 把 agy 重启以后才处理。重启要等别的 Antigravity 对话都没有一轮在跑，因为 agy 是所有对话共用的，重启会打断它们。</p>
-<h2 id="工作计划和主管靠一个插件"><a class="header-anchor" href="#工作计划和主管靠一个插件"></a>工作计划和主管靠一个插件</h2>
-<p>对话有活要做时会自己列一份<a href="/agent-plus-work-plan/">工作计划</a>，一件事一行，每行标着状态；也可以让一个对话当<a href="/agent-plus-supervisor/">主管</a>去照看别的对话，要你拿主意的事才带给你，被照看的对话四家里哪一家的都行。</p>
-<p>Antigravity 对话里两样都靠 Agent Tower 的工作计划插件，Agent Tower 把插件复制到 agy 找插件的文件夹里，agy 不用登记就能加载。Agent Tower 在受信任的工作区里打开窗口时复制这个插件，已经装过就更新。</p>
-<p>模型每一轮开头都看得到这个对话的计划；改计划用的是插件带的一个 MCP 服务。插件可以在 agy 里关掉，插件的文件不用删，关掉后 agy 不加载它，Antigravity 对话就没有工作计划，也不能当主管。</p>
-<p>插件之外，当主管还要求工作区受信任、Agent Tower 里的工作计划功能开着。条件都满足时，Antigravity 对话能做的事和 Claude Code 当主管时一样，包括开新对话、关标签页、归档对话、替你拟好对问题的回答；它开出的新对话默认是 Antigravity 对话，你点名要别家的，它也能开。</p>
-<p>主管在沙箱里跑时发出的请求会失败（原因见「沙箱和授权」一节）；被照看的 Antigravity 对话在等你批准时，主管收到的通知只说要你自己到那个对话的窗口里回答，主管发过去的消息也送不进去。</p>
-<h2 id="限制"><a class="header-anchor" href="#限制"></a>限制</h2>
-<p>agy 通过 ACP 不让 Agent Tower 对 Antigravity 对话做三件事：改名、删除、回退到之前的某条消息。Antigravity 对话也不能是临时对话，就是关掉后自动删除的那种；侧栏的账号与用量里没有 Antigravity 那一块，因为 Antigravity 不报用量。对话列表里的 Antigravity 对话只有 Antigravity CLI 自己存的那些，Antigravity 应用和 Antigravity IDE 里的对话存在别处。</p>
-<p>Antigravity 对话的<a href="/agent-tower-scheduled-tasks/">定时任务</a>由你来排，模型自己申请定时任务，在 Antigravity 对话里任何时候都不行。VS Code 全关后 Agent Tower 开不了 Antigravity 对话，所以任务只在窗口开着时才跑。</p>
-<h2 id="沙箱和授权"><a class="header-anchor" href="#沙箱和授权"></a>沙箱和授权</h2>
-<p>在启动配置的参数里让 agy 用沙箱，或者选了上面模式菜单里“改文件和安全的命令不问就批，不可逆的操作之前才问”的那个模式，agy 就会把模型的命令放进它的终端沙箱里跑。</p>
-<p>沙箱里跑的命令包括插件里给别的对话发消息、转达主管请求的命令，还有改计划的命令（MCP 服务用不了时，模型就改用它）。</p>
-<p>Windows 上这些命令会失败，因为沙箱不让写 Agent Tower 在窗口之间传消息用的文件夹，也不让写 agy 自己的配置文件夹。macOS 上这些命令在沙箱里根本起不来，报 <code>operation not permitted</code>；在上一段说的那个模式下，agy 会把同一条命令放到沙箱外重跑，给别的对话发消息、转达主管请求之前先问你。</p>
-<p>对一个 MCP 工具选了在这个项目里一直允许，agy 也记不住，下一轮用到它还会再问，改计划用的工具也是这样。</p>
-<p>GitHub 上的<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/antigravity.md">说明书</a>讲了每个功能怎么用，命令和设置也都在那里。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 里同时照看多个 AI 编程 agent</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话</a></li>
-<li>Agent Tower 里的 Antigravity 对话</li>
-<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示词</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 与依赖图：看清对话之间谁在等谁</a></li>
-<li><a href="/agent-tower-agent-files/">Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</a></li>
-</ol>
+<p>Agent Tower 系列改写成 11 篇后，这页不再单独编号；安装 Google 的命令行程序 agy 看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 里开第一个对话</a>，用个人 Google 账号、Workspace、Gemini API key 或 gcloud 登录，以及 agy 怎么启动，看说明书<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/antigravity-setup.md">Antigravity CLI 的安装与登录</a>。</p>
+<p>权限模式和模型选择见第 3 篇<a href="/claude-code-plus/">把编辑器里的代码交给 agent，在 diff 里审改动</a>。第 4 篇<a href="/agent-plus-work-plan/">不打开每个对话，也能回答计划里的问题</a>讲工作计划，第 5 篇<a href="/agent-plus-supervisor/">让一个主管给不同的 agent 分工</a>讲主管，两者都用到 Agent Tower 装进 Antigravity 插件目录的<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/antigravity-work-plan.md">工作计划插件</a>。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/antigravity.md">说明书的 Antigravity 一章</a>还讲了这些：</p>
+<ul>
+<li>agy 什么时候启动，以及连续 10 分钟没有 Antigravity 对话开着时会自动停止。</li>
+<li>一轮还没结束时发出的消息怎么处理。</li>
+<li>Antigravity 对话不能改名、删除或回退到更早的消息，也不能用作临时对话。</li>
+<li>Antigravity 的定时任务只在 VS Code 开着时运行。</li>
+</ul>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-antigravity/">https://xnerv.wang/agent-tower-antigravity/</a></p>
 ]]></content>
@@ -4703,9 +4657,6 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       <tags>
         <tag>Agent Tower</tag>
         <tag>Antigravity</tag>
-        <tag>Supervisor</tag>
-        <tag>Work plan</tag>
-        <tag>Agent Plus</tag>
       </tags>
   </entry>
   <entry>
@@ -4897,6 +4848,33 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       </tags>
   </entry>
   <entry>
+    <title>Agent Tower 里的 Codex 对话</title>
+    <url>/codex-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Agent Tower 系列改写成 11 篇后，这页不再单独编号；安装 codex 和登录看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 里开第一个对话</a>。审批方式、改文件的请求、计划模式，以及怎么选模型和推理强度，见第 3 篇<a href="/claude-code-plus/">把编辑器里的代码交给 agent，在 diff 里审改动</a>。</p>
+<p>工作计划见第 4 篇<a href="/agent-plus-work-plan/">不打开每个对话，也能回答计划里的问题</a>，主管分工见第 5 篇<a href="/agent-plus-supervisor/">让一个主管给不同的 agent 分工</a>；Codex 对话页输入框下的后台按钮和 Agent map 见第 6 篇<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a>。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/codex.md">说明书的 Codex 一章</a>还讲了这些：</p>
+<ul>
+<li>Automatic review、Windows 沙箱和 Safety stops。</li>
+<li>Goals 和 Wake-ups 的用法。</li>
+<li>怎么用 Review changes 审改动，怎么撤回一轮的改动。</li>
+<li>速度、上下文窗口，以及模型被隐藏或退役后会怎样。</li>
+<li>Codex Settings 标签页。</li>
+</ul>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
+]]></content>
+      <categories>
+        <category>VS Code 插件</category>
+      </categories>
+      <tags>
+        <tag>Agent Tower</tag>
+        <tag>Codex</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>【Agent Tower 系列 ③】把编辑器里的代码交给 agent，在 diff 里审改动</title>
     <url>/claude-code-plus/</url>
     <content><![CDATA[<blockquote>
@@ -5011,145 +4989,21 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       </tags>
   </entry>
   <entry>
-    <title>【Agent Tower 系列 ④】Agent Tower 里的 Codex 对话</title>
-    <url>/codex-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>AI 编程工具的对话隔一会儿就会停下来，问你一个问题，或者等你批准它要做的操作；开着好几个对话时，想知道哪个在等你，就得一个个切过去看。Agent Tower 是我做的 VS Code 扩展（概况见<a href="/agent-plus-series/">总览</a>），有对话在等你时，状态栏上会显示个数，鼠标移上去能看到是哪几个，照看其他对话的<a href="/agent-plus-supervisor/">主管</a>也会收到通知。</p>
-<p>Claude Code、Codex、Antigravity、OpenCode 四家共用一种对话页，所以 Codex 对话同样有<a href="/agent-plus-work-plan/">工作计划</a>，由对话自己记待办，这个对话也可以交给主管照看。</p>
-<p>Agent Tower 不会为对话另起一套 Codex：它把你机器上已有的 codex 程序起成一个服务，Codex 对话都经这个服务跑，用的是 Codex 自己的配置文件和 <a href="http://AGENTS.md">AGENTS.md</a>（写给 agent 的指令）。如果你靠 Copilot 套餐用 Codex，这个套餐在 Agent Tower 里用不了。</p>
-<h2 id="审批"><a class="header-anchor" href="#审批"></a>审批</h2>
-<p>输入框下方的审批模式有三档，决定 Codex 动手前问不问你：选每次都问，Codex 改外部文件或上网之前总要先问你；选交给自动审查，只有 Codex 判断某个动作可能不安全时才问你，其余的审批请求由 Codex 的自动审查替你回答；选完全放开，Codex 能上网，也能动电脑上任何文件，不再问你。Windows 上不管选哪一档，都要先装好 Codex 的沙箱才能改文件。</p>
-<p>以后不管在哪个 VS Code 窗口里新开 Codex 对话，默认都用你最后选的那一档。切到完全放开之前，你得先确认一次，确认框里会列出这一档下 Codex 能做什么；管理员也可以限制你能选哪几档。</p>
-<p>交给自动审查时，停下来等你的次数比每次都问少；代价是可能多用额度，而且哪些操作算不安全，由 Codex 判，不由你判。</p>
-<p>好在事后能查：自动审查在一轮里拒了动作，这一轮显示用时的那一行会写着拒了几个，点开能看这轮批了哪些、拒了哪些、各是什么原因。被拒的操作可以挑一个出来，允许 Codex 再试一次，重试照样要过自动审查。一轮里被拒的请求太多时，Codex 会结束这轮。</p>
-<p><img src="/assets/codex-plus/approve-nudge.png" alt="同一个对话里第三次手动批准时出现的卡片"></p>
-<p>审批模式选每次都问时，你在同一个对话里手动批到第三次，输入框就会换成一张卡片，问你以后要不要少弹几次审批提示。卡片上有 Codex 自己的说明：可以在干活时自动批准符合条件的操作，这样可能多用额度。卡片给两个选择：让 Codex 替你批，这个对话就改成交给自动审查；继续手动批，以后所有对话都不再问这个问题。</p>
-<h2 id="看改动、撤回改动和审查"><a class="header-anchor" href="#看改动、撤回改动和审查"></a>看改动、撤回改动和审查</h2>
-<p>每轮结束时会出一张卡片，列出这轮改过哪些文件、增删了多少行；想看具体改了什么，可以打开 VS Code 的多文件 diff。整轮的文件改动可以一下撤回，不再确认，撤回之后还能恢复，所以点错了也有退路。</p>
-<p>要撤回，对话的工作目录得在 git 仓库里，改过的文件也不能在仓库外；改动太大，同样没法撤回。</p>
-<p>还可以请 Codex 审查还没提交的改动，或者以你选的一个分支为基准来审。默认在当前对话里审，也可以设成每次另开一个对话。</p>
-<h2 id="计划模式、目标和唤醒"><a class="header-anchor" href="#计划模式、目标和唤醒"></a>计划模式、目标和唤醒</h2>
-<p>用计划模式时，Codex 动手前先提一份计划，计划在对话里占一行，点开就能在单独的标签页里读。接着 Codex 会问你要不要照这份做，不想照做，就直接说你想怎么做。这份计划和 Agent Tower 给对话记的工作计划是两回事。</p>
-<p>在对话里给它定一个目标，Codex 会自己一直做下去。输入框上方有目标栏，显示目标、状态和已经花的时间；设了 token 预算的话，还显示预算用掉了多少。目标达成之后目标栏消失，回复下面写着用了多久。</p>
-<p>唤醒由模型自己用工作计划带的一个工具设置：写一段提示词，定一个间隔，之后每隔这么多分钟就触发一次。到点时，只有对话正闲着，而且还在某个 VS Code 窗口里开着，Agent Tower 才会往对话里发那段提示词，并在消息上注明是定时唤醒发的。</p>
-<p>把显示这个对话的标签页和窗口都关掉，唤醒就暂停，等对话重新出现在某个窗口里再恢复。唤醒设好七天后过期，随时可以取消。要是关了 VS Code 也想按时间表发提示词，得用另一个功能：<a href="/agent-tower-scheduled-tasks/">定时任务</a>。</p>
-<h2 id="模型和配置沿用-Codex-自己的"><a class="header-anchor" href="#模型和配置沿用-Codex-自己的"></a>模型和配置沿用 Codex 自己的</h2>
-<p>模型列表用的是 Codex 自己的叫法，每个模型都能选推理强度，实验性的模型单列一组；如果你是用 ChatGPT 或 Amazon Bedrock 登录的，还能选速度。选的模型和推理强度跟着这个对话走；换模型时，Agent Tower 也把这两样存进 Codex 的配置文件，给以后的对话用，这和 Codex 扩展的做法一样。</p>
-<p>用的模型不在 Codex 的列表里时，例如在配置文件里自己配了模型提供商，输入框下方显示的是这个模型的名字和推理强度。上下文窗口的大小可以按模型改，这是 Agent Tower 自己的一项设置，不写进 Codex 的配置文件，所以终端里的 codex 不会跟着变。</p>
-<p>Codex 的设置在一个编辑器标签页里打开，在这里改的配置写进 Codex 的配置文件或 <a href="http://AGENTS.md">AGENTS.md</a>，所以在 Codex 扩展自己的页面和终端里的 codex 同样生效。</p>
-<p>标签页里能编辑 <a href="http://AGENTS.md">AGENTS.md</a>，管理 Codex 的记忆功能（memories）和 MCP 服务器，hook 和插件这些也在这里管。要用另一个 codex 程序，或者同一个程序带另一套配置，可以多配一种启动方式。</p>
-<h2 id="和-Codex-扩展面板的不同，以及两处限制"><a class="header-anchor" href="#和-Codex-扩展面板的不同，以及两处限制"></a>和 Codex 扩展面板的不同，以及两处限制</h2>
-<p>和 Codex 扩展面板最实在的一处差别是 Copilot：Codex 扩展通过 VS Code 的一个接口连上 Copilot，而 VS Code 只向 Codex 扩展开放这个接口，所以 GitHub Copilot 登录只能在 Codex 扩展自己的面板里用，Agent Tower 里的 Codex 对话用不了你的 Copilot 套餐。</p>
-<p>文件拖进页面或粘贴进输入框，什么类型都能当附件，Codex 扩展那边只能加图片。提交反馈时，发给 OpenAI 之前 VS Code 会再问你一次。</p>
-<p>不过 Agent Tower 没有语音输入，也不能选界面语言，对话只在本机跑；在 Agent Tower 里开的 Codex 对话，也不会出现在 VS Code 自带的 Chat 视图里。</p>
-<p>同一个 Codex 对话一次只能在一个程序里接着聊。如果对话已经在 Codex 扩展自己的页面里或终端里的 codex 这类程序里开着，Agent Tower 里就只能看聊天记录，想接着聊得先去那边关掉对话。</p>
-<p>还有一处限制只在 macOS 和 Windows 上：如果 agent 起的命令挂到了后台、脱离 Codex 继续跑，Agent Tower 不会去找这条命令，你在对话页上看不到它，也没法把它停掉，命令跑完也收不到通知，只能自己到系统里管。</p>
-<h2 id="上手"><a class="header-anchor" href="#上手"></a>上手</h2>
-<p>先装 Agent Tower，VS Code 的扩展市场或 Open VSX 里都有。在侧栏的<a href="/agent-plus-session-list/">对话列表</a>里选 Codex，开一个新对话。</p>
-<p>机器上还得有 codex 程序。找不到时，对话里会提示没装，带一个 Install Codex 按钮，点它会在 VS Code 的终端里跑 OpenAI 的安装脚本。脚本最后问 <code>Start Codex now? [y/N]</code>，问的是要不要马上在终端里启动 Codex，按回车答 No，Agent Tower 就接着做你原来要做的事。</p>
-<p>不点按钮的话，可以自己装 Codex 扩展（装了它，Agent Tower 默认用扩展自己跑的那个 codex），或者用 npm 等方式装 codex。macOS 和 Windows 上装 OpenAI 的 ChatGPT 桌面版也行。</p>
-<p>Windows 上 Codex 要先装好沙箱才能建文件、改代码。沙箱没装好之前，不管你选的是哪一档审批模式，这台电脑上的每个 Codex 对话都是只读的。输入框上方会出现一条横幅，点横幅让 Codex 去装沙箱。</p>
-<p>你可以在编辑器标签页里开 Codex 对话，也可以在侧栏里开，用的是 Agent Tower 的对话页，不是 VS Code 自带的 Chat 视图。代码里 TODO 注释上方有一个链接，点开会在侧栏开一个 Codex 对话，去做注释里写的事。</p>
-<p><img src="/assets/codex-plus/conversation.png" alt="Codex 对话开在编辑器标签页里，最后一条回复是一张按类别排的柱状图"></p>
-<p>图里用户请 Codex 画一张 10 月各类支出的图，不要改代码，它回的柱状图直接显示在回复里，agent 给出本机图片的绝对路径时都是这样。</p>
-<p>新开对话时，如果 Codex 没有凭据，而模型提供商又要求登录 OpenAI，你会先看到登录页：在浏览器里用 ChatGPT 账号登录、粘贴 OpenAI 的 API key，或者用设备码（把页面给的代码粘到它给的地址上，适合远程机器和没有界面的机器）。账号由 Codex 自己存着，Agent Tower 看不到登录用的 token。</p>
-<p>工作计划靠 Agent Tower 装进 Codex 的一个插件，插件里带着 hook，而 Codex 只跑你信任过的 hook，所以第一次发消息时，页面会问你信不信任它们。你信任过一次，Codex 就不会再问，除非插件的文件变了，比如更新之后。在你信任之前，消息照常发出，只是 Codex 跳过工作计划的 hook。</p>
-<p>每个功能的命令和设置都写在 GitHub 上的 <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/codex.md">Codex 说明书</a>里，四家共有的对话页功能在<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/chat.md">对话页的说明</a>里。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 里同时照看多个 AI 编程 agent</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
-<li>Agent Tower 里的 Codex 对话</li>
-<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示词</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 与依赖图：看清对话之间谁在等谁</a></li>
-<li><a href="/agent-tower-agent-files/">Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
-]]></content>
-      <categories>
-        <category>VS Code 插件</category>
-      </categories>
-      <tags>
-        <tag>Agent Tower</tag>
-        <tag>Codex</tag>
-        <tag>Work plan</tag>
-        <tag>Agent Plus</tag>
-        <tag>Codex Settings</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>【Agent Tower 系列 ⑤】Agent Tower 里的 OpenCode 对话</title>
+    <title>Agent Tower 里的 OpenCode 对话</title>
     <url>/opencode-agent-plus/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 是我做的一个 VS Code 扩展（概况见<a href="/agent-plus-series/">总览</a>），它把 OpenCode 的对话开在自己的对话页上，也就是编辑器里的一个标签页。<a href="/claude-code-plus/">Claude Code</a>、<a href="/codex-plus/">Codex</a>、<a href="/agent-tower-antigravity/">Antigravity</a> 的对话用的是同一种页面。</p>
-<p>OpenCode 页面上的控件怎么摆、每一行怎么排，都照 Claude Code 自己的面板来；权限规则、MCP 服务器、skill 和说明文件的位置，则和 Agent Tower 里的 Claude Code 对话页一样，几家换着用，不用重新认界面。模型提供商随你给 OpenCode 接。</p>
-<p>OpenCode 对话也有<a href="/agent-plus-work-plan/">工作计划</a>，能和别的对话互相发消息，对方用哪家 agent 都行。它还能当<a href="/agent-plus-supervisor/">主管</a>照看其他对话，别的主管也能照看它。主管读得到这些对话的工作计划和最新回复，不用翻全部记录就知道做到哪了，需要你拿主意的事才带给你。这几样要 OpenCode 2，OpenCode 1 的对话能聊但用不了。</p>
-<h2 id="装-OpenCode"><a class="header-anchor" href="#装-OpenCode"></a>装 OpenCode</h2>
-<p>先装 Agent Tower（VS Code 扩展市场和 Open VSX 都有），再装 OpenCode 2：Linux 和 macOS 用 OpenCode 的安装脚本，Windows 用 npm，也可以让 Agent Tower 从 GitHub 下载。</p>
-<p>Agent Tower 会在 PATH 和安装脚本常用的几个目录里找 opencode，装在别处就自己指定路径。找不到时，每个窗口里对话第一次失败会弹一条通知，上面的 Download OpenCode 按钮会从 GitHub 下载 OpenCode。在这个窗口里新开一个 OpenCode 对话，或者打开一个已有的，之后侧栏的对话列表上方也会出现一条提示，说没找到 OpenCode，带 Download OpenCode 和 Show Logs 两个按钮。</p>
-<h2 id="接上模型提供商"><a class="header-anchor" href="#接上模型提供商"></a>接上模型提供商</h2>
-<p>在侧栏的<a href="/agent-plus-session-list/">对话列表</a>里选 OpenCode，开一个对话，点输入框下方的模型按钮，列表顶上就有接入提供商的入口。选了它，Agent Tower 会在 VS Code 的终端里替你调出 OpenCode 自带的登录界面，提供商和凭据都在那个终端里选、填。Remote-SSH 窗口里这个终端跑在远端机器上，凭据也存在远端。</p>
-<p>关掉终端后，Agent Tower 会等这个窗口里正在跑的轮次结束，再重启 OpenCode，各个标签页重新读一遍模型列表，就能选到新提供商的模型。没接别的提供商时，列表里有 OpenCode 自己的免费模型，它们跑在 <a href="http://opencode.ai">opencode.ai</a> 上。</p>
-<p>Bedrock 在 Agent Tower 里也能配。OpenCode 默认按 AWS 的凭据查找顺序来；你也可以在 Agent Tower 里设好 AWS profile 和 Region，再存一个 Bedrock API key，一并交给 OpenCode。key 存在你电脑上 VS Code 的密钥存储里，用 Remote-SSH 时，Agent Tower 从本机读出来，送到远端的 OpenCode 那里。</p>
-<p>改了程序路径、环境变量或 Bedrock 设置后，Agent Tower 要等所有 OpenCode 对话都跑完当前这一轮，对话留在后台跑的命令和子 agent 也都结束，才会重启 OpenCode。</p>
-<h2 id="选模型"><a class="header-anchor" href="#选模型"></a>选模型</h2>
-<p>我让新开的 OpenCode 对话默认用你最近一次选的模型，推理强度沿用你上次给这个模型选的那一档。在对话页换回以前用过的模型，推理强度也会跟着换回去。</p>
-<p>在对话页的模型列表里选模型、在命令面板里运行 Choose Model for New Conversations，都算选过模型。只有你还没选过 OpenCode 模型，或者 OpenCode 已经不再列出你上次选的模型，对话页才会在你第一次发消息前让你选模型。</p>
-<p>点输入框下方的模型按钮就能打开模型列表，推理强度也在这里选。列表里的 Recent models 排在各个模型前面，列出你最近在 OpenCode 对话里选过的模型和推理强度组合。点其中一行，当前对话就换成那一组。</p>
-<p>如果两家模型提供商都有同一个模型，模型列表里就会有两行，每行都标着是哪家。接上 Bedrock 后，列表会显示 OpenCode 收录的整个 Bedrock 模型目录，包括你的账号或 Region 调不了的模型，得自己挑一个能调用的。</p>
-<h2 id="改文件前的三种模式和权限规则"><a class="header-anchor" href="#改文件前的三种模式和权限规则"></a>改文件前的三种模式和权限规则</h2>
-<p>输入框下方的模式菜单有三项：改文件前先问、目录里的改动直接放行、只做计划，区别在于哪些操作要停下来等你点头。改文件前先问这一档，改文件和跑命令都要等你答，在这个项目里设成一直放行的那类请求除外。</p>
-<p>目录里的改动直接放行这一档，OpenCode 每次要改对话工作目录里的文件，Agent Tower 都替你放行；要跑命令，还是得问。这一档按对话记着，关掉标签页再打开也不会变。</p>
-<p><img src="/assets/opencode-agent-plus/mode-menu.png" alt="模式菜单，三项各带一句说明，当前选的是改文件前先问"></p>
-<p>只做计划那一档只读代码、做计划，什么都不改。OpenCode 正常答完一轮，输入框上方会出现提示，问你要不要照计划做。答应了，Agent Tower 把对话切回做计划前用的模式，再替你发一条消息，请 OpenCode 照计划做；不答应，这条提示就关掉。要是你中途叫停，或者 OpenCode 答到一半出错停了，就不会出现这条提示。</p>
-<p><img src="/assets/opencode-agent-plus/conversation.png" alt="OpenCode 对话开在编辑器标签页里，它刚把一件事记进工作计划，还没动手"></p>
-<p>图里的对话用的是改文件前先问那一档，记下的那件事进的是 Agent Tower 的工作计划，和只做计划那一档是两回事。</p>
-<p>权限请求的卡片上有三种答法：只放行这一次；在这个项目里一直放行，相当于 OpenCode 自己的总是放行，以后同类请求不再问；拒绝。在卡片的输入框里写字就是拒绝，Agent Tower 会替你把这段话当作下一条消息发给 OpenCode。</p>
-<p>OpenCode 要改文件、跑命令、抓网页或读写项目外的文件，Agent Tower 默认都会先问你，不按你在 OpenCode 配置里给这些操作定的权限规则来。在 Agent Tower 的设置里把这一项关掉，改文件前先问和目录里的改动直接放行会合成一档，按 OpenCode 自己的权限规则来。</p>
-<p>你用一直放行存下的规则，能在页面上列出来、逐条删掉。删掉之后，OpenCode 再碰到同类动作会重新问你，已经开着的对话也一样。</p>
-<h2 id="看改动，退回或分叉"><a class="header-anchor" href="#看改动，退回或分叉"></a>看改动，退回或分叉</h2>
-<p>第一轮结束后，点标签页标题栏右上角的第一个按钮，就能看这个对话改了什么：它会打开一个多文件 diff，每个文件在这个对话第一次改它之前是什么内容、现在是什么内容，都能对照着看，按钮上也随后显示增删了多少行。</p>
-<p>OpenCode 干活时每一步前后都会给对话的工作目录拍快照，按钮显示的改动就来自这些快照，所以 shell 命令改的文件也算在里面，工作目录之外的文件不算。</p>
-<p>要用这个按钮，对话的工作目录得在 Git 仓库里，OpenCode 的快照也不能关掉。Agent Tower 只在你点按钮时才向 OpenCode 要改动；后面又跑完一轮，按钮上的数字会变淡，表示这是新一轮之前数的，再点一次才重新数。</p>
-<p>对话也能回退到某条消息之前，连同改过的文件一起退回去，或者从那条消息分叉出一个新对话。回退用的是 OpenCode 标成实验性的接口，更新之后可能用不了。</p>
-<h2 id="权限规则、MCP-服务器、skill-和说明文件"><a class="header-anchor" href="#权限规则、MCP-服务器、skill-和说明文件"></a>权限规则、MCP 服务器、skill 和说明文件</h2>
-<p>在对话里就能看到 OpenCode 此刻为这个目录存了什么，不用去翻配置文件。前面说的一直放行规则、MCP 服务器（连同定义它的配置文件）和 skill 都列得出来。说明文件有这个目录的 <a href="http://AGENTS.md">AGENTS.md</a>，也有上层目录里的和全局的那一份。MCP 服务器、skill、说明文件选一项，就会打开对应的文件。</p>
-<p>MCP 服务器那一处不显示连没连上，因为每个对话自己连服务器。加 MCP 服务器也能在这里做，Agent Tower 问清名字和存进哪份配置，再替你跑 OpenCode 自带的添加命令。</p>
-<h2 id="没有窗口显示对话的时候"><a class="header-anchor" href="#没有窗口显示对话的时候"></a>没有窗口显示对话的时候</h2>
-<p>Agent Tower 的<a href="/agent-plus-background-and-alerts/">后台进程</a>由这台机器上所有 VS Code 窗口共用，OpenCode 默认就跑在里面，重载窗口不会让后台进程重启。对话没有窗口显示时，OpenCode 照样在后台跑，这样过了 30 分钟，后台进程才会关掉这个对话。</p>
-<p>模型可以用工作计划里的工具设定时唤醒：写一段提示词，设好每隔多少分钟唤醒一次；到了时间，如果对话正空闲，又有 VS Code 窗口显示着它，Agent Tower 就把提示词当消息发出去，并注明是定时唤醒发的。</p>
-<p>到点时要是没有窗口显示它，唤醒先攒着，窗口回来后把错过的几次合成一条发。唤醒设好七天后过期，对话里能看到下一次什么时候到，也能取消。</p>
-<p>Linux 上，对话可以把命令挂到后台，脱离 OpenCode 接着跑；等命令结束，Agent Tower 会另开一轮，在对话里说清楚哪条命令结束了、是什么时候发现的。Agent Tower 读不到退出码，结果要模型自己去看命令的输出。</p>
-<p>不过命令结束时，对话得有 VS Code 窗口显示着，或者在后台进程里跑（比如关了标签页之后），Agent Tower 才会发这种通知。关标签页时还有一条通知没发出去的话，后台进程接着发。命令结束时错过的通知，之后打开对话也不会补发。</p>
-<h2 id="后台关掉过的对话"><a class="header-anchor" href="#后台关掉过的对话"></a>后台关掉过的对话</h2>
-<p>你把后台的对话全停掉，或者某个对话连续 30 分钟没有窗口显示、被后台进程关掉，这样的对话再打开时，Agent Tower 是从 OpenCode 把它读回来的。显示的细节会少一些：回答过的权限请求不见了，子 agent 只剩提示词和结果。</p>
-<p>每个功能对应的命令和设置都写在 GitHub 上的说明书里，上面这些内容见 <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/opencode.md">OpenCode 说明书</a>，四家共有的对话页功能见 <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/chat.md">对话页说明书</a>。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 里同时照看多个 AI 编程 agent</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
-<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话</a></li>
-<li>Agent Tower 里的 OpenCode 对话</li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示词</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 与依赖图：看清对话之间谁在等谁</a></li>
-<li><a href="/agent-tower-agent-files/">Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</a></li>
-</ol>
+<p>Agent Tower 系列改写成 11 篇后，这页不再单独编号；安装 opencode 看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 里开第一个对话</a>，版本要用 1.19.6 或更新。改文件的请求、权限模式、计划模式和模型选择见第 3 篇<a href="/claude-code-plus/">把编辑器里的代码交给 agent，在 diff 里审改动</a>。</p>
+<p>后台对话和临时对话见第 8 篇<a href="/agent-plus-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a>。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/opencode.md">说明书的 OpenCode 一章</a>还讲了这些：</p>
+<ul>
+<li>怎么接模型提供商（包括 Amazon Bedrock）、检查连接和重启 OpenCode。</li>
+<li>怎么唤醒对话。</li>
+<li>挂到后台的命令结束时会收到什么通知。</li>
+<li>权限规则、MCP 服务器、skills 和说明文件怎么配。</li>
+<li>OpenCode 1 和 2 的差别，以及在 Windows、Remote-SSH 上的限制。</li>
+</ul>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/opencode-agent-plus/">https://xnerv.wang/opencode-agent-plus/</a></p>
 ]]></content>
@@ -5159,8 +5013,6 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       <tags>
         <tag>Agent Tower</tag>
         <tag>OpenCode</tag>
-        <tag>Work plan</tag>
-        <tag>Agent Plus</tag>
       </tags>
   </entry>
   <entry>
@@ -5929,32 +5781,6 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
-    <title>由梦见把笔吞了而想到的</title>
-    <url>/blog-20091125/</url>
-    <content><![CDATA[<style type="text/css">
-#textbody p{
-text-indent: 2em; /*首行缩进*/
-}
-</style>
-<div id="textbody">
-<p>昨夜楼外拆迁工地上的卡车是忙了一宿，可怜我等天生听觉超常感觉灵敏的可怜虫聆听着引擎富有节奏的轰鸣声躺在两米高的床上望着结满蜘蛛丝的天花板一直发呆到凌晨四点然后伴着终于迟来的卡车远去声姗姗入眠。正所谓生前何必久睡死后自会长眠等等之类完全不相干的名言，睡前经历了如果轰轰烈烈的狂风暴雨，也就注定了梦中必定会遇到种种离奇夸张奇妙乱套不可思议无法想象的场景。于是，预言变成了现实，梦中的我好似模仿思想者站在一支笔前石化了若干个小时，然后临近每天早上寝室那位仁兄准时吵醒我的时刻，我终于以迅雷不及掩耳盗铃之势将那支长啥样我等现在已经忘了的笔给吞了下去。嘈杂声，走路声，咆哮声，我醒了。</p>
-<p>洗脸，刷牙，桌下找书，照例空腹以亚音速奔赴教室。一路上我小心翼翼地确认着笔还躺在右边口袋里，谆谆告诫自己再穷不能穷教育，再饿不能吞钢笔。坐在教室靠窗那排倒数第二个位置上，心里始终对吞笔一事念念不忘。台上的老师依然是一副菩萨模样苦口婆心地弘扬佛法，台下的芸芸众生早已七零八散东倒西歪欲会周公。唯独我努力瞪着双眼盯着屏幕一动不动。老师估计是很少见这么认真的学生心里正在感叹时运不济命途多舛踏破铁鞋终于寻得一良才正用饱含孺子可教也的眼神普照着我，当然我也不好意思破坏她的意境老实告诉她我正在思考钢笔与油条的相同点与不同点。课间虚心请教了一下盘坐在旁边正在与诸佛祖进行心灵沟通的黄大仙，幸得大仙升仙前给了我一道神谕：“笔者，所以言论抒情沟通也。吞笔，实为苍天有意告之君，知音难觅，知君者已远行，君宜封笔！”。顿时有如醍醐灌顶茅塞顿开，正所谓，听君一席话，胜烧十柱香；有友如大仙者，更夫复何求！</p>
-<p>这是一个礼尚往来的世界...最近好像对这个成语情有独钟，饭前饭后课中课余念念不忘的总是这个词。认识的人向我打招呼，我客气地向他回了一个招呼，这是礼尚往来；不认识的人对我露出微笑，我礼貌地向她表示礼节性的微笑，这还是礼尚往来.聊天是一种礼尚往来，谈心是一种礼尚往来，交往是一种礼尚往来。正如原子构成了这个世界的基本物质一样，礼尚往来支配着这个社会的基本规律。同学之间的礼尚往来，朋友之间的礼尚往来，恋人之间的礼尚往来，一切的一切，不都无一例外地源自礼尚往来，归于礼尚往来么？</p>
-<p>说到这不得不想起寝室某位友人长挂嘴边的那句常常可在我等寝室闻耳的“最爱你的人是我...“。古人云：每逢佳节倍思亲；鄙人云：每逢此时我就疑。可能是被高考数学逼得染上了对没有证明过的命题一律质疑的怪癖，每次听到这首歌我就忧心忡忡，何为最爱？又如何证得自己是”最爱你“的那个人？...看似无解，实则仍无解。故我等建议，诸君之后若有心仪者欲表白，应摒弃“我爱你到永远”等等无法证明的NP完全问题，宜改为“我尽量久地爱你”。天长地久有时尽，海枯石烂未可信，面对此情此景，我唯有高歌一曲：“天冷加衣!”。</p>
-<p>最近突然发现一条生活的经验，听情歌应在离别时。牵手之前，少年不知愁滋味，为赋新词强说愁，实在有大材小用之嫌；分手之后，而今尝尽愁滋味，却道天凉好个秋，此时听伤心曲调实属天时地利人和。所以，为了听到更多的好歌，或者说为了更好地听更多的歌，让我们抓紧时间失恋吧。当然，失恋之前先找个人好好恋爱吧<sub>_</sub></p>
-<p>萝卜白菜，唯我所爱。据说富士山下是最适宜种大白菜的地方，是么？若果真如此，那后半生有望矣。忘得有日能在上下购得一栖息小地，茅屋一间，薄土一块，撒得大小白菜种子若干，每日浇水施肥，细心呵护，待得白菜成熟日，亦是我等乘风时。所有悲伤，所有快乐，所有过去，所有未来，化作四声大笑，回荡于山腰之侧，神隐于天地之间。</p>
-</div>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091125/">https://xnerv.wang/blog-20091125/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>白色相簿</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>犹怀念雨的印记</title>
     <url>/blog-20091205/</url>
     <content><![CDATA[<style type="text/css">
@@ -5986,6 +5812,32 @@ text-indent: 2em; /*首行缩进*/
 </div>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091205/">https://xnerv.wang/blog-20091205/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>白色相簿</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>由梦见把笔吞了而想到的</title>
+    <url>/blog-20091125/</url>
+    <content><![CDATA[<style type="text/css">
+#textbody p{
+text-indent: 2em; /*首行缩进*/
+}
+</style>
+<div id="textbody">
+<p>昨夜楼外拆迁工地上的卡车是忙了一宿，可怜我等天生听觉超常感觉灵敏的可怜虫聆听着引擎富有节奏的轰鸣声躺在两米高的床上望着结满蜘蛛丝的天花板一直发呆到凌晨四点然后伴着终于迟来的卡车远去声姗姗入眠。正所谓生前何必久睡死后自会长眠等等之类完全不相干的名言，睡前经历了如果轰轰烈烈的狂风暴雨，也就注定了梦中必定会遇到种种离奇夸张奇妙乱套不可思议无法想象的场景。于是，预言变成了现实，梦中的我好似模仿思想者站在一支笔前石化了若干个小时，然后临近每天早上寝室那位仁兄准时吵醒我的时刻，我终于以迅雷不及掩耳盗铃之势将那支长啥样我等现在已经忘了的笔给吞了下去。嘈杂声，走路声，咆哮声，我醒了。</p>
+<p>洗脸，刷牙，桌下找书，照例空腹以亚音速奔赴教室。一路上我小心翼翼地确认着笔还躺在右边口袋里，谆谆告诫自己再穷不能穷教育，再饿不能吞钢笔。坐在教室靠窗那排倒数第二个位置上，心里始终对吞笔一事念念不忘。台上的老师依然是一副菩萨模样苦口婆心地弘扬佛法，台下的芸芸众生早已七零八散东倒西歪欲会周公。唯独我努力瞪着双眼盯着屏幕一动不动。老师估计是很少见这么认真的学生心里正在感叹时运不济命途多舛踏破铁鞋终于寻得一良才正用饱含孺子可教也的眼神普照着我，当然我也不好意思破坏她的意境老实告诉她我正在思考钢笔与油条的相同点与不同点。课间虚心请教了一下盘坐在旁边正在与诸佛祖进行心灵沟通的黄大仙，幸得大仙升仙前给了我一道神谕：“笔者，所以言论抒情沟通也。吞笔，实为苍天有意告之君，知音难觅，知君者已远行，君宜封笔！”。顿时有如醍醐灌顶茅塞顿开，正所谓，听君一席话，胜烧十柱香；有友如大仙者，更夫复何求！</p>
+<p>这是一个礼尚往来的世界...最近好像对这个成语情有独钟，饭前饭后课中课余念念不忘的总是这个词。认识的人向我打招呼，我客气地向他回了一个招呼，这是礼尚往来；不认识的人对我露出微笑，我礼貌地向她表示礼节性的微笑，这还是礼尚往来.聊天是一种礼尚往来，谈心是一种礼尚往来，交往是一种礼尚往来。正如原子构成了这个世界的基本物质一样，礼尚往来支配着这个社会的基本规律。同学之间的礼尚往来，朋友之间的礼尚往来，恋人之间的礼尚往来，一切的一切，不都无一例外地源自礼尚往来，归于礼尚往来么？</p>
+<p>说到这不得不想起寝室某位友人长挂嘴边的那句常常可在我等寝室闻耳的“最爱你的人是我...“。古人云：每逢佳节倍思亲；鄙人云：每逢此时我就疑。可能是被高考数学逼得染上了对没有证明过的命题一律质疑的怪癖，每次听到这首歌我就忧心忡忡，何为最爱？又如何证得自己是”最爱你“的那个人？...看似无解，实则仍无解。故我等建议，诸君之后若有心仪者欲表白，应摒弃“我爱你到永远”等等无法证明的NP完全问题，宜改为“我尽量久地爱你”。天长地久有时尽，海枯石烂未可信，面对此情此景，我唯有高歌一曲：“天冷加衣!”。</p>
+<p>最近突然发现一条生活的经验，听情歌应在离别时。牵手之前，少年不知愁滋味，为赋新词强说愁，实在有大材小用之嫌；分手之后，而今尝尽愁滋味，却道天凉好个秋，此时听伤心曲调实属天时地利人和。所以，为了听到更多的好歌，或者说为了更好地听更多的歌，让我们抓紧时间失恋吧。当然，失恋之前先找个人好好恋爱吧<sub>_</sub></p>
+<p>萝卜白菜，唯我所爱。据说富士山下是最适宜种大白菜的地方，是么？若果真如此，那后半生有望矣。忘得有日能在上下购得一栖息小地，茅屋一间，薄土一块，撒得大小白菜种子若干，每日浇水施肥，细心呵护，待得白菜成熟日，亦是我等乘风时。所有悲伤，所有快乐，所有过去，所有未来，化作四声大笑，回荡于山腰之侧，神隐于天地之间。</p>
+</div>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091125/">https://xnerv.wang/blog-20091125/</a></p>
 ]]></content>
       <categories>
         <category>散文随笔</category>
