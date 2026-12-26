@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>【Agent Tower 系列 ⑨】Conversations 側欄：四家 agent 的對話放在一個列表裡 | XNERV JOURNAL</title>
-<meta name="description" content="介紹 Agent Tower 側欄的對話列表：哪些對話會進來、一行上的標記各表示什麼，以及歸檔、自動刪除和清理對話所建檔案的規則。">
+<title>【Agent Tower 系列 ②】在 VS Code 裡開第一個對話 | XNERV JOURNAL</title>
+<meta name="description" content="裝好 Agent Tower 和 agent，在側欄開第一個對話，看懂列表每行的標記，手動歸檔或設定自動歸檔和刪除期限。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,19 +40,18 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="【Agent Tower 系列 ⑨】Conversations 側欄：四家 agent 的對話放在一個列表裡">
-<meta property="og:description" content="介紹 Agent Tower 側欄的對話列表：哪些對話會進來、一行上的標記各表示什麼，以及歸檔、自動刪除和清理對話所建檔案的規則。">
+<meta property="og:title" content="【Agent Tower 系列 ②】在 VS Code 裡開第一個對話">
+<meta property="og:description" content="裝好 Agent Tower 和 agent，在側欄開第一個對話，看懂列表每行的標記，手動歸檔或設定自動歸檔和刪除期限。">
 <meta property="og:url" content="https://xnerv.wang/zh-tw/agent-plus-session-list/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:image" content="https://xnerv.wang/assets/agent-plus-session-list/list.png">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-plus-session-list/install-agent.png">
 <meta property="article:published_time" content="2026-12-21T10:09:00-08:00">
 <meta property="article:tag" content="Agent Tower">
 <meta property="article:tag" content="Claude Code">
 <meta property="article:tag" content="Codex">
 <meta property="article:tag" content="Antigravity">
 <meta property="article:tag" content="OpenCode">
-<meta property="article:tag" content="Agent Plus">
 <meta property="article:tag" content="Conversations">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
@@ -97,108 +96,89 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 9 / 共 12</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 181</p>
-  <h1 class="post-title">【Agent Tower 系列 ⑨】Conversations 側欄：四家 agent 的對話放在一個列表裡</h1>
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 2 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 181</p>
+  <h1 class="post-title">【Agent Tower 系列 ②】在 VS Code 裡開第一個對話</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:09:00-08:00">2026 年 12 月 21 日 10:09:00</time><span>約 13 分鐘</span><span>3,496 字</span><span>188 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:09:00-08:00">2026 年 12 月 21 日 10:09:00</time><span>約 8 分鐘</span><span>1,896 字</span><span>246 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Claude-Code/">Claude Code</a></li>
       <li><a href="/zh-tw/tags/Codex/">Codex</a></li>
       <li><a href="/zh-tw/tags/Antigravity/">Antigravity</a></li>
       <li><a href="/zh-tw/tags/OpenCode/">OpenCode</a></li>
-      <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
       <li><a href="/zh-tw/tags/Conversations/">Conversations</a></li>
     </ul>
   </div>
   <details class="toc-fold">
     <summary>目錄</summary>
-    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E5%88%97%E8%A1%A8%E7%9A%84%E5%AF%B9%E8%AF%9D%E5%92%8C%E5%AE%83%E4%BB%AC%E7%9A%84%E9%A1%BA%E5%BA%8F"><span class="toc-text">進列表的對話和它們的順序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%89%E5%93%AA%E5%87%A0%E5%AE%B6-agent-%E5%8F%AF%E4%BB%A5%E6%96%B0%E5%BC%80%E5%AF%B9%E8%AF%9D"><span class="toc-text">選哪幾家 agent 可以新開對話</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E8%A1%8C%E4%B8%8A%E7%9A%84%E6%A0%87%E8%AE%B0"><span class="toc-text">一行上的標記</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%BE%E5%88%B0%E8%A6%81%E7%9A%84%E9%82%A3%E4%B8%AA%E5%AF%B9%E8%AF%9D"><span class="toc-text">找到要的那個對話</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%AE%E9%A1%B6%E3%80%81%E6%94%B9%E5%90%8D%E3%80%81%E9%A2%9C%E8%89%B2%E5%92%8C%E5%88%86%E7%BB%84"><span class="toc-text">置頂、改名、顏色和分組</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E5%BD%92%E6%A1%A3%E5%92%8C%E8%87%AA%E5%8A%A8%E5%88%A0%E9%99%A4"><span class="toc-text">自動歸檔和自動刪除</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%A0%E5%AF%B9%E8%AF%9D%E6%97%B6%E8%BF%9E%E5%AE%83%E5%BB%BA%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%80%E8%B5%B7%E6%B8%85"><span class="toc-text">刪對話時連它建的檔案一起清</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E7%99%BB%E8%AE%B0%E7%9A%84%E6%96%87%E4%BB%B6%E5%92%8C-Resources-%E8%A7%86%E5%9B%BE"><span class="toc-text">對話登記的檔案和 Resources 檢視</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%B4%E6%97%B6%E5%AF%B9%E8%AF%9D"><span class="toc-text">臨時對話</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="目錄"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Agent-Tower"><span class="toc-text">安裝 Agent Tower</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A3%85%E4%B8%8A%E8%A6%81%E7%94%A8%E7%9A%84-agent"><span class="toc-text">裝上要用的 agent</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%A1%E4%BB%BB%E5%B7%A5%E4%BD%9C%E5%8C%BA%E5%90%8E%E5%86%8D%E5%BC%80%E5%AF%B9%E8%AF%9D"><span class="toc-text">信任工作區後再開對話</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8-New-%E6%A0%8F%E5%BC%80%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%AF%9D"><span class="toc-text">在 New 欄開第一個對話</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9C%8B%E6%87%82%E5%AF%B9%E8%AF%9D%E5%88%97%E8%A1%A8%E9%87%8C%E7%9A%84%E4%B8%80%E8%A1%8C"><span class="toc-text">看懂對話列表裡的一行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E9%A2%98%E3%80%81%E5%9B%BE%E9%92%89%E3%80%81%E9%93%83%E9%93%9B%E5%92%8C%E8%A1%8C%E5%8F%B3%E8%BE%B9%E7%9A%84%E6%95%B0"><span class="toc-text">標題、圖釘、鈴鐺和行右邊的數</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E5%AF%B9%E8%AF%9D%E5%BD%92%E6%A1%A3%EF%BC%8C%E5%86%8D%E7%A7%BB%E5%9B%9E%E5%88%97%E8%A1%A8"><span class="toc-text">把對話歸檔，再移回列表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E5%BD%92%E6%A1%A3%E5%92%8C%E5%88%A0%E9%99%A4%E7%9A%84%E6%9C%9F%E9%99%90"><span class="toc-text">自動歸檔和刪除的期限</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%A0%E9%99%A4%E4%B9%8B%E5%89%8D"><span class="toc-text">刪除之前</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>對話開多了以後，舊的那個不好找，也看不出一個對話是在跑還是在等你，用完的還越堆越多。Agent Tower 把當前工作區裡 Claude Code、Codex、Antigravity、OpenCode 四家的對話放進側欄的同一個列表，在這裡選一家 agent 就能新開對話（<a href="/zh-tw/agent-plus-series/">總覽</a>裡提過）。</p>
-<p>歸檔是把對話挪到列表裡單獨一塊，它不會因此停下，也不會被刪。真要刪，可以自己動手，也可以讓列表在歸檔放夠了日子以後自動刪；刪的時候，它為自己的工作建的那些臨時檔案可以一起清掉。</p>
-<h2 id="进列表的对话和它们的顺序"><a class="header-anchor" href="#进列表的对话和它们的顺序"></a>進列表的對話和它們的順序</h2>
-<p>一個對話進不進列表，看它的工作資料夾：在當前視窗的工作區資料夾裡，或者在同一個 Git 倉庫的另一個 worktree 裡，就會列出來。別的專案的對話，只要這個窗口裡開著它的頁面，也會列出來，標題後面帶著專案名。</p>
-<p>子 agent 和還沒發過訊息的空對話預設藏起來。對話自己在命令列裡另起的一次 agent 執行也一樣，顯示出來以後，它們都縮排排在開出它們的那個對話下面。用完即棄的臨時對話從不進列表。</p>
-<p>分組、歸檔、置頂、標題顏色和已讀標記按專案記著。同一臺機器上開著同一個專案的幾個視窗共用這些記錄，一個窗口裡改了，別的視窗馬上看到。</p>
-<p>列表從上到下分幾塊：賬號與用量、最近關閉的、你的各個分組、沒分組的、已歸檔的。</p>
-<p>每個分組和沒分組的那一塊裡，開在當前視窗的對話排在最上面，其次是開在別處的，剩下哪裡都沒開的放在最後，每一檔裡都按最後一條訊息從新到舊排。滑鼠停在列表上時行不挪動，要點的那一行不會被新訊息頂走。</p>
-<h2 id="选哪几家-agent-可以新开对话"><a class="header-anchor" href="#选哪几家-agent-可以新开对话"></a>選哪幾家 agent 可以新開對話</h2>
-<p>列表最上面有一欄用來新開對話，左邊是當前選中的 agent 的字母圖示，點圖示彈出選 agent 的選單。選單裡列哪幾家，由設定 <code>agentTower.sessions.newConversationAgents</code> 決定，每家 agent 一個勾，預設四家都勾著。取消勾選的 agent 不再出現在這一欄的 agent 選單、分組選單裡的 New Conversation in This Group，以及「每次新開一個對話」的定時任務的 Agent 列表裡。找不到程式的 agent，不論勾沒勾，這三處也都不列。</p>
-<p>這一欄當前的 agent 被取消勾選或者沒裝，就換成第一個勾著又裝了的；等它重新勾上或裝好，再換回來。新裝的 agent 不用重新載入視窗就會出現，因為 Agent Tower 會重新查裝了哪些：你回到 VS Code 視窗時查，VS Code 的擴充套件有變化時查，開啟這幾個列表時也查。</p>
-<p>裝了的 agent 一個都沒勾時，這三處只列這一欄當前的 agent。一家都沒裝時，這一欄留著當前的 agent，圖示是灰底白字，用它開對話會彈出安裝對話方塊。</p>
-<p>找不到某一家的程式時，對話列表上方會有一條提示，按鈕隨那一家而不同：</p>
-<ul>
-<li>Codex：Install Codex</li>
-<li>Antigravity 的命令列程式 agy：Install Antigravity CLI</li>
-<li>OpenCode：Download OpenCode</li>
-</ul>
-<p>這條提示只在你用到那一家時才出現，比如在這個視窗試著新開它的對話，或者點開它已有的某個對話。Claude Code 沒有這條提示：找不到 Claude Code 的命令列程式 <code>claude</code> 時，新開 Claude Code 對話會彈出一個對話方塊，提出替你安裝。怎麼替你裝 agent，<a href="/zh-tw/agent-plus-series/">總覽</a>裡講過。</p>
-<h2 id="一行上的标记"><a class="header-anchor" href="#一行上的标记"></a>一行上的標記</h2>
-<p>最左邊的豎條告訴你對話開在哪。實心藍表示開在當前視窗的標籤頁或側欄裡，藍色描邊表示開在別處（另一個 VS Code 視窗、終端或別的程式）；沒有標籤頁或視窗顯示的對話沒有豎條，agent 還在後臺跑著的對話也沒有，但算開著，不進最近關閉那一塊。</p>
-<p>圖示和標籤頁上的字母圖示一樣。實心表示對話自己的程式在跑，agent 在後臺跑著這個對話時也算；只畫輪廓表示什麼都沒在跑，哪怕標籤頁還開著。替你照看別的對話的<a href="/zh-tw/agent-plus-supervisor/">主管</a>，圖示裡的字母換成一頂金色王冠。</p>
-<p>綠點表示一輪正在跑，紅點表示在等你：對話方塊要你批准或回答，Claude Code 有時會用一張卡片攔下別的對話發來的訊息，等你選 Deliver（送達）或 Deny（拒絕），或者對話在自己列的待辦，也就是<a href="/zh-tw/agent-plus-work-plan/">工作計劃</a>裡，在你最後一條訊息之後向你提了問題。</p>
-<p>標題的顏色和紫色圖釘是你自己加的標記，圖釘表示置頂。時間前的鈴鐺說明有沒讀的回覆，眼前那個對話的標題則加粗。</p>
-<p>標題前的鬧鐘表示有<a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務</a>會把提示詞發給這個對話。行的右邊有幾個數，都來自各對話的工作計劃：</p>
-<ul>
-<li>黃色的數：這個對話的計劃裡等你的行。</li>
-<li><code>→n</code>：這個對話的計劃裡等別的對話的行。</li>
-<li><code>←n</code>：別的對話的計劃裡等這個對話的行。</li>
-</ul>
-<p>滑鼠停在一行上，提示裡每個數各佔一行。黃色數字那一行會寫明：對話在你上次寫字之前問過的，也算在裡面。對話之間誰在等誰，依賴圖裡能看到全貌：<a href="/zh-tw/agent-tower-agent-map/">Agent map 與依賴圖</a>。</p>
-<p><img src="/assets/agent-plus-session-list/list.png" alt="對話列表裡最近關閉、分組、沒分組和已歸檔幾塊"></p>
-<p>列表介面只有英文，不隨 VS Code 的顯示語言變。</p>
-<h2 id="找到要的那个对话"><a class="header-anchor" href="#找到要的那个对话"></a>找到要的那個對話</h2>
-<p>列表按狀態篩，選項有在等你的、在幹活的、開在當前視窗的、置頂的幾種，還有一個 Scheduled，勾上它只留下標題前帶鬧鐘的對話；另有一個選項只留下在等你的、在幹活的、有你沒讀的回覆的，以及眼前那一個，其餘空閒的對話都會被篩掉。</p>
-<p>搜尋按標題或 Git 分支匹配，不分大小寫。按標題或 ID 直接跳到一個對話則不受篩選影響，歸檔的也找得到。</p>
-<p>點列表裡的一行就開啟那個對話；它要是開在這臺機器的另一個 VS Code 窗口裡，就由那個視窗顯示它，並把那個視窗帶到前面。剛關掉的對話在最近關閉那一塊，預設列 10 個；所有視窗讀同一份記錄，所以在一個 worktree 裡關掉的，在同一倉庫另一個 worktree 的窗口裡也看得到。</p>
-<h2 id="置顶、改名、颜色和分组"><a class="header-anchor" href="#置顶、改名、颜色和分组"></a>置頂、改名、顏色和分組</h2>
-<p>置頂不只是個記號：置頂的對話不會被自動歸檔或刪除，手動刪也不行，得先取消置頂；歸檔則會把置頂去掉。</p>
-<p>改名支援 Claude Code、Codex 和 OpenCode 2 的對話，<a href="/zh-tw/agent-tower-antigravity/">Antigravity</a> 的不能改。正在終端或別的程式裡跑著的對話也不能在列表裡改，因為那邊會把舊標題寫回去。</p>
-<p>標題的顏色有八種可選，深淺跟著主題走；對話讀過沒讀過也能手動改標記，這兩樣都是留給你自己看的記號。</p>
-<p>分組是你自己建的，四家的對話放在一起也行，一個對話只在一個組裡，也可以直接在某個組裡開新對話。組裡看得見的對話能一次歸檔，刪掉一個組，裡面的對話回到沒分組那一塊。</p>
-<h2 id="自动归档和自动删除"><a class="header-anchor" href="#自动归档和自动删除"></a>自動歸檔和自動刪除</h2>
-<p>歸檔只在 Agent Tower 的列表裡算數，不動 agent 自己應用裡的歸檔。正在跑的對話也能歸檔，歸檔時它會被移出分組、去掉置頂。開啟一個已歸檔的對話，它還待在已歸檔裡；要等你給它發一條訊息，它才回到沒分組那一塊。</p>
-<p>預設 14 天沒有新訊息的對話自動歸檔，歸檔後再過 90 天自動刪除；歸檔以後要是又來了訊息，這 90 天就從最後一條訊息重新算。天數可以改，不想要的話，自動歸檔和自動刪除也都能關掉。已歸檔那一塊的行尾寫著還剩多久。</p>
-<p>自動歸檔和自動刪除會跳過置頂的對話，也跳過還開著、正在跑、或者有對話方塊等你批准或回答的對話，開在哪個視窗、終端或程式裡都一樣。分組裡的對話不會被自動歸檔，有沒讀回覆、或者工作計劃裡還有問題等你答的也不會；可要是已經歸檔了（比如你自己歸的），到期照樣刪。</p>
-<p>Claude Code 自己會清掉預設 30 天沒改過的對話記錄。Agent Tower 會在它動手之前，把列表還要留著的那些記錄的修改時間往後挪，內容不動；前提是期限到之前開過裝著 Agent Tower 的 VS Code 視窗。</p>
-<h2 id="删对话时连它建的文件一起清"><a class="header-anchor" href="#删对话时连它建的文件一起清"></a>刪對話時連它建的檔案一起清</h2>
-<p>手動刪除走那一行的選單。刪掉的對話從這臺電腦上消失，不能撤銷，agent 在你專案裡改過的檔案不受影響；Antigravity 的對話手動、自動都刪不了。選中的對話只要有一個還開著、在跑或在等你，就一個都不刪，並告訴你是哪個、為什麼。</p>
-<h3 id="对话登记的文件和-Resources-视图"><a class="header-anchor" href="#对话登记的文件和-Resources-视图"></a>對話登記的檔案和 Resources 檢視</h3>
-<p>除了 Antigravity，對話都能登記它建的檔案、資料夾和 git worktree。登記是 agent 自己做的，Agent Tower 給它的說明裡寫著：凡是隻為這個對話的工作建出來的，比如臨時資料夾裡的測試資料、構建輸出，建好就登記。你的專案檔案和你讓它替你做的東西不登記，對話自己的草稿資料夾也不登記。</p>
-<p>對話登記過的東西，在底部面板 Conversations 標籤的 Resources 視圖裡能看到，每項寫著型別和大小，例如 <code>dir · 34 MB</code>。Resources 列哪個對話的，看旁邊 Conversations 視圖裡選中了什麼：選中一個對話，或者它下面的某個問題、某個正在做的計劃行，就列這個對話登記的；什麼都沒選，列眼前那個對話的。在 Conversations 視圖裡按 Esc 可以清掉選擇。</p>
-<p>每項都帶 Remove Now 和 Unregister：Remove Now 當場刪掉它；Unregister 只取消登記，東西留在磁碟上。它們只對 Resources 正列著的那個對話起作用。還沒有任何對話登記過東西時，這個檢視是藏起來的。</p>
-<p>刪一個有草稿資料夾或登記過東西的對話時，確認框列成可勾選的清單，先刪對話，再刪你勾著的，不想刪的取消勾選就留下了。預設只勾比較穩妥的：東西是在這臺機器上建的，登記時的路徑現在還指著同一個檔案或資料夾，也沒有別的對話登記著它；工作區資料夾，以及包含工作區資料夾的目錄，不會被勾上。</p>
-<p><img src="/assets/agent-plus-session-list/delete-list.png" alt="刪除對話時的清單"></p>
-<p>圖裡這幾項都預設勾著，每項後面寫著它是什麼、多大、來歷如何。</p>
-<p>清單裡，登記過的 worktree 下面多一項 <code>branch &lt;名字&gt;</code>，是那個 worktree 檢出的本地分支。預設分支、預設分支跟蹤的上游分支或 <code>origin/&lt;默认分支&gt;</code> 裡已經有這個分支最新的提交，就算合併過。這個分支從分叉以來增改的每個檔案，在其中任何一個上面內容都一樣，刪掉的檔案在那裡也都不在，同樣算合併過；squash 合併和 cherry-pick 的分支就是這樣認出來的。worktree 預設勾著時，合併過的分支也跟著預設勾上。</p>
-<p>沒合併的不勾，後面寫著原因，例如 <code>2 files differ from main</code>，你可以自己勾上。刪的時候先刪 worktree，再刪分支；worktree 沒勾，或者 git 不肯刪它，分支就留著。遠端的分支一律不刪。</p>
-<p>worktree 交給 git 去刪，不加強制，裡面有改動或沒跟蹤的檔案時 git 不肯刪，Agent Tower 就留著並告訴你原因；檔案和資料夾挪進系統回收站。自動刪除時不彈清單，只刪預設勾上的；worktree 的本地分支只在 worktree 刪掉了、分支又算合併過時才刪。</p>
-<h2 id="临时对话"><a class="header-anchor" href="#临时对话"></a>臨時對話</h2>
-<p>用完就扔的活可以開臨時對話：點亮列表頂上的開關再新開對話，或者把開著的對話改成臨時的，確認後它馬上離開列表。Claude Code 的臨時對話只能開在標籤頁裡。</p>
-<p>臨時對話開著時，標籤頁標題前有個沙漏；這種對話不進列表，也不算進各處的計數。還沒發過訊息就關掉的，馬上刪掉，不通知；發過訊息的，預設關掉 10 分鐘後才刪，這個時間可以改。Antigravity 的對話不能開成臨時的。</p>
-<p>倒數時彈出的通知可以選保留、馬上刪或者重新開啟，保留會讓它變回普通對話。倒數期間它拒收主管、定時喚醒和別的對話發來的訊息，發的一方會被告知它已關掉、等著被刪。</p>
-<p>到點刪掉的是它自己的東西：對話記錄、子 agent 的記錄、工作計劃和草稿資料夾，再加上它登記過、預設勾著的那些；它留在後臺跑的命令和子 agent 也一起停掉。</p>
-<p>命令和設定都在 <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/conversations.md">GitHub 上的說明書</a>的對話列表一章裡，整理、歸檔、臨時對話這些從那裡都鏈得到。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/zh-tw/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
-<li><a href="/zh-tw/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
-<li><a href="/zh-tw/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/zh-tw/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
-<li><a href="/zh-tw/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
-<li><a href="/zh-tw/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/zh-tw/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/zh-tw/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
-<li>Conversations 側欄：四家 agent 的對話放在一個列表裡</li>
-<li><a href="/zh-tw/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-<li><a href="/zh-tw/agent-tower-agent-map/">Agent map 與依賴圖：看清對話之間誰在等誰</a></li>
-<li><a href="/zh-tw/agent-tower-agent-files/">Agent Files 側欄：四家 agent 讀的 skill 和規則放在一處</a></li>
-</ol>
+<h2 id="安装-Agent-Tower"><a class="header-anchor" href="#安装-Agent-Tower"></a>安裝 Agent Tower</h2>
+<p>在 Visual Studio Marketplace 或 Open VSX 搜尋 Agent Tower 安裝，也可以在命令列執行 <code>code --install-extension xnervwang.agent-tower</code>。Agent Tower 需要 Linux、macOS 或 Windows 上的 VS Code 1.96 或更新版本。</p>
+<p>用 Remote-SSH 時，把 Agent Tower 裝在遠端機器上，AI 程式設計工具（agent）也在那臺機器上跑。裝好後在 Command Palette 裡執行 Agent Tower: Show Status，就能核對它找到了哪些程式。OpenCode 要換成執行 Agent Tower: Test OpenCode Connection。</p>
+<h2 id="装上要用的-agent"><a class="header-anchor" href="#装上要用的-agent"></a>裝上要用的 agent</h2>
+<p>Agent Tower 不自帶 agent，開對話時用的是各家自己的程式。Claude Code 和 Codex 的程式名分別是 <code>claude</code> 和 <code>codex</code>。Antigravity 用的是 Google 的命令列程式 <code>agy</code>；開 OpenCode 對話需要 1.19.6 或更新版本的 <code>opencode</code>。</p>
+<p>在 Command Palette 裡執行 Agent Tower: Install an Agent…，看每家名字後面的 <code>Installed</code> 或 <code>Not installed</code>，選要裝的那一家。</p>
+<p><img src="/assets/agent-plus-session-list/install-agent.png" alt="Install an Agent 列表裡，Claude Code、Codex 和 OpenCode 已安裝，Antigravity 未安裝。"></p>
+<p>一家都沒裝時，Agent Tower 側欄頂部 New 旁邊用來選 agent 的字母圖示是灰的，這時點 New in tab 或 New in sidebar 開對話，會彈出 <code>&lt;Agent&gt; is not installed.</code> 對話方塊。</p>
+<p><img src="/assets/agent-plus-session-list/not-installed.png" alt="Antigravity 沒裝時彈出的對話方塊。"></p>
+<p>點 Install Antigravity CLI，命令會在一個 VS Code 終端裡執行，結束後 Agent Tower 找到程式就會接著開剛才那個對話。其他幾家也有對應的安裝按鈕，OpenCode 的叫 Download OpenCode。</p>
+<p>也可以點 Copy Install Command 複製命令，自己裝完再點 Installed, Check Again。每次開新對話前也會再查一次，不用重新載入視窗。</p>
+<p>Claude Code、Codex 和 Antigravity 還可以裝各家自己的 VS Code 擴充套件，Agent Tower 能用擴充套件自帶的程式。Claude Code 和 Codex 都可以在第一個對話裡登入；Claude Code 要是已經在終端或它自己的 VS Code 面板裡登入過，就直接用那次登入。</p>
+<p>在這個窗口裡新建或開啟過 Antigravity 對話、而找不到 <code>agy</code> 時，對話列表上方會給出 Install Antigravity CLI 和 Open Settings。</p>
+<p><img src="/assets/agent-plus-session-list/missing-note.png" alt="對話列表上方那條找不到 agy 的提示。"></p>
+<h2 id="信任工作区后再开对话"><a class="header-anchor" href="#信任工作区后再开对话"></a>信任工作區後再開對話</h2>
+<p>工作區處在受限模式（Restricted Mode）時，Agent Tower 的對話頁不會啟動。點列表上方提示旁邊的 Manage Workspace Trust，信任這個工作區。</p>
+<p><img src="/assets/agent-plus-session-list/restricted.png" alt="受限模式下的對話列表。"></p>
+<p>沒信任之前，列表不顯示 Claude Code、Codex、Antigravity 和 OpenCode 的對話，後面講的自動歸檔和自動刪除也不會執行。</p>
+<h2 id="在-New-栏开第一个对话"><a class="header-anchor" href="#在-New-栏开第一个对话"></a>在 New 欄開第一個對話</h2>
+<p>在活動欄點圖裡的 Agent Tower - Conversations 圖示開啟對話列表，圖示上的數字表示當前專案裡有幾個對話在等你。</p>
+<p><img src="/assets/agent-plus-session-list/activity-bar.png" alt="活動欄上 Agent Tower - Conversations 的圖示和它的提示。"></p>
+<p>點側欄頂部 New 旁邊的字母圖示，選新對話要用的 agent。</p>
+<p><img src="/assets/agent-plus-session-list/new-bar.png" alt="側欄頂部的 New 欄，agent 選單展開著。"></p>
+<p>菜單隻列 Agent Tower 所在機器上已經裝好、而且在 <code>agentTower.sessions.newConversationAgents</code> 裡勾選的 agent；預設四家都勾著。在選單裡選的 agent 對所有 VS Code 視窗都生效。</p>
+<p>點 New in tab 會在新的編輯器標籤頁裡開對話，想在 Agent Tower Chat 視圖裡聊就點 New in sidebar。</p>
+<p>在新對話頁底部的輸入框裡打字，按 Enter 發出第一條訊息。</p>
+<p><img src="/assets/agent-plus-session-list/new-page.png" alt="新開的 Claude Code 對話頁。"></p>
+<p>新對話頁上的 Recent sessions 裡列著當前資料夾最近的三個對話，點一行就換成那個對話。</p>
+<p>agent 標誌和名字下面那一行是當天的小提示，每天介紹一個功能。點提示末尾的 Learn more，會在瀏覽器裡開啟裝著的這一版 Agent Tower 英文說明書裡講這個功能的那一節；不想看小提示，可以關掉 <code>agentTower.chat.dailyTip</code>。</p>
+<p><img src="/assets/agent-plus-session-list/daily-tip.png" alt="當天的小提示和它末尾的 Learn more。"></p>
+<h2 id="看懂对话列表里的一行"><a class="header-anchor" href="#看懂对话列表里的一行"></a>看懂對話列表裡的一行</h2>
+<p>列表裡是這四家 agent 的對話，工作資料夾得在當前視窗的工作區資料夾裡，或在同一個 Git 倉庫的另一個 worktree 裡。列表介面只有英文，不隨 VS Code 的顯示語言切換。</p>
+<p>列表最左邊的豎條表示對話開在哪裡，旁邊的字母圖標表示用的是哪家 agent、程式還在不在跑。圖裡前兩行的藍豎條都是實心的，這兩個對話都開在當前視窗的標籤頁或側欄裡；旁邊的字母圖示也都是實心的，說明程式還在跑。</p>
+<p><img src="/assets/agent-plus-session-list/marks.png" alt="列表裡四個對話的豎條、字母圖示和右上角的圓點各不相同，行末是時間或 Needs input。"></p>
+<p>豎條是藍色描邊的，對話開在別處，比如另一個 VS Code 視窗、終端或其他程式；沒有豎條，就是沒有標籤頁或視窗顯示它。字母圖示只剩輪廓時，程式就沒在跑，即使標籤頁還開著也是如此。</p>
+<p>圖示右上角的紅點表示對話在等你：有對話方塊要批准或回答，有其他對話發來的訊息要看過再放行，或是在你最後一條訊息之後，它的工作計劃裡又有了要你回答的問題。綠點表示一輪正在跑，或只剩後臺工作在跑。</p>
+<h2 id="标题、图钉、铃铛和行右边的数"><a class="header-anchor" href="#标题、图钉、铃铛和行右边的数"></a>標題、圖釘、鈴鐺和行右邊的數</h2>
+<p>當前顯示的對話標題加粗，整行帶底色。右鍵點對話所在的行，在 Title Color 裡選標題顏色。</p>
+<p><img src="/assets/agent-plus-session-list/row-menu.png" alt="對話行的右鍵選單裡展開了 Title Color，Green 旁邊打著勾。"></p>
+<p>滑鼠停在行上時點行末的圖釘按鈕，或右鍵選 Pin，就能置頂。置頂後，行末會顯示紫色圖釘，自動歸檔和自動刪除都會跳過這個對話。</p>
+<p>時間前面的鈴鐺表示有未讀回覆，也可以右鍵選 Mark as Unread 或 Mark as Read 手動改。</p>
+<p>行右邊的黃色數字表示這個對話的工作計劃裡有多少行在等你，<code>→n</code> 表示同一份計劃裡有多少行在等別的對話，<code>←n</code> 表示別的對話的計劃裡有多少行在等這個對話。回答計劃裡的問題，見<a href="/zh-tw/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>；要看誰在等誰，見<a href="/zh-tw/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
+<p>行末的時間是距最後一條訊息過了多久。對話在等你時，這裡會換成 <code>Needs input</code>，當前顯示的對話除外。</p>
+<p>滑鼠停在一行上，彈出的詳情裡寫著那個圓點是什麼意思、對話開在哪裡，行末也會換成 Pin、Rename、Archive 三個按鈕。用方向鍵選中一行也會出現這三個按鈕。</p>
+<p><img src="/assets/agent-plus-session-list/hover.png" alt="滑鼠停在一行上時彈出的詳情和行末的三個按鈕。"></p>
+<h2 id="把对话归档，再移回列表"><a class="header-anchor" href="#把对话归档，再移回列表"></a>把對話歸檔，再移回列表</h2>
+<p>點行末的 Archive，或右鍵選 Archive，就能把對話移進 Archived sessions。點標題展開預設折起的這一塊，最近歸檔的在最上面，點進去照樣能開啟。</p>
+<p><img src="/assets/agent-plus-session-list/archived.png" alt="歸檔後的 Expenses 對話在展開的 ARCHIVED SESSIONS 裡，行末的 90d left 是離自動刪除還剩的天數。"></p>
+<p>歸檔會把對話移出它所在的分組、去掉置頂，而且只在 Agent Tower 的列表裡算數，agent 自己的應用裡不會跟著歸檔。</p>
+<p>歸檔不會關掉對話或停下程式，開著的、正在跑的對話照樣能歸檔。</p>
+<p>開啟已歸檔的對話，它還留在 Archived sessions。在受信任的工作區裡給它發一條訊息，它就回到 Ungrouped，也就是沒分組的那一塊；不打算發訊息，點行末的 Unarchive 也能移回來。</p>
+<h2 id="自动归档和删除的期限"><a class="header-anchor" href="#自动归档和删除的期限"></a>自動歸檔和刪除的期限</h2>
+<p>預設 14 天沒有新訊息，對話就會自動歸檔。天數在 <code>agentTower.sessions.archiveAfterDays</code> 裡改，設為 0 就不自動歸檔。取消歸檔，或發訊息讓對話回到列表後，自動歸檔的天數從頭算。</p>
+<p>已歸檔的對話預設 90 天后自動從存著記錄的那臺機器上刪掉，從歸檔那天和最後一條訊息裡較晚的那個算起。要關掉自動刪除，就關 <code>agentTower.sessions.deleteArchived</code>；天數在 <code>agentTower.sessions.deleteAfterDays</code> 裡。</p>
+<p>開在任何視窗、終端或其他程式裡的，正在跑的，或者有對話方塊等你批准或回答的，都不會被自動歸檔或自動刪除。</p>
+<p>分組裡的對話不會被自動歸檔。有未讀回覆或計劃裡有問題等著回答，也不會自動歸檔，不過已經歸檔的（比如手動歸檔的）到期照樣刪除。Agent Tower 能刪除 Claude Code、Codex 和 OpenCode 對話，刪不了 Antigravity 對話。</p>
+<p>自動歸檔和刪除都不發通知。要核對清理結果，看 Output 面板的 Agent Tower 通道，裡面有 <code>session list: archived 3 conversations inactive for 14 days or more</code> 這樣的記錄。</p>
+<h2 id="删除之前"><a class="header-anchor" href="#删除之前"></a>刪除之前</h2>
+<p>Archived sessions 的行末寫著離刪除還剩多久，比如 <code>23d left</code>。滑鼠停在行上，詳情裡會給出刪除日期和計算依據。</p>
+<p><img src="/assets/agent-plus-session-list/archived-hover.png" alt="已歸檔對話的詳情框裡寫著刪除日期。"></p>
+<p>Claude Code 預設會刪掉 30 天沒改過的對話記錄。列表裡還要留著的記錄，Agent Tower 會幫忙保住，內容不動。前提是在 Claude Code 刪除之前的 14 天裡，存放記錄的機器上開過裝有 Agent Tower 的 VS Code 視窗。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/getting-started.md">開始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/install-agents.md">安裝 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/conversations.md">對話列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/archive-and-delete.md">歸檔和刪除</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/agent-plus-session-list/">https://xnerv.wang/zh-tw/agent-plus-session-list/</a></p>
 </div>
