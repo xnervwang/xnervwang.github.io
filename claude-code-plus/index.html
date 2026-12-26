@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>【Agent Tower 系列 ②】Agent Tower 里的 Claude Code 对话 | XNERV JOURNAL</title>
-<meta name="description" content="Agent Tower 对话页上的 Claude Code 和扩展面板共用什么、多了什么、少了什么，以及程序从哪来、怎么登录。">
+<title>【Agent Tower 系列 ③】把编辑器里的代码交给 agent，在 diff 里审改动 | XNERV JOURNAL</title>
+<meta name="description" content="用 Agent Tower 把代码和报错带进对话，设定哪些操作要先问，在 diff 里逐处审改动。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,18 +40,18 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="【Agent Tower 系列 ②】Agent Tower 里的 Claude Code 对话">
-<meta property="og:description" content="Agent Tower 对话页上的 Claude Code 和扩展面板共用什么、多了什么、少了什么，以及程序从哪来、怎么登录。">
+<meta property="og:title" content="【Agent Tower 系列 ③】把编辑器里的代码交给 agent，在 diff 里审改动">
+<meta property="og:description" content="用 Agent Tower 把代码和报错带进对话，设定哪些操作要先问，在 diff 里逐处审改动。">
 <meta property="og:url" content="https://xnerv.wang/claude-code-plus/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://xnerv.wang/assets/claude-code-plus/claude-chat-page.png">
+<meta property="og:image" content="https://xnerv.wang/assets/claude-code-plus/editor-add-menu.png">
 <meta property="article:published_time" content="2026-12-21T10:02:00-08:00">
 <meta property="article:tag" content="Agent Tower">
 <meta property="article:tag" content="Claude Code">
-<meta property="article:tag" content="Agent Plus">
-<meta property="article:tag" content="Agent map">
-<meta property="article:tag" content="Focus view">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,86 +95,120 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 2 / 共 12</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 174</p>
-  <h1 class="post-title">【Agent Tower 系列 ②】Agent Tower 里的 Claude Code 对话</h1>
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 3 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 174</p>
+  <h1 class="post-title">【Agent Tower 系列 ③】把编辑器里的代码交给 agent，在 diff 里审改动</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:02:00-08:00">2026 年 12 月 21 日 10:02:00</time><span>约 10 分钟</span><span>2,561 字</span><span>220 词</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:02:00-08:00">2026 年 12 月 21 日 10:02:00</time><span>约 12 分钟</span><span>2,876 字</span><span>443 词</span></p>
     <ul class="post-info-tags" aria-label="标签">
       <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/tags/Claude-Code/">Claude Code</a></li>
-      <li><a href="/tags/Agent-Plus/">Agent Plus</a></li>
-      <li><a href="/tags/Agent-map/">Agent map</a></li>
-      <li><a href="/tags/Focus-view/">Focus view</a></li>
+      <li><a href="/tags/Codex/">Codex</a></li>
+      <li><a href="/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/tags/OpenCode/">OpenCode</a></li>
     </ul>
   </div>
   <details class="toc-fold">
     <summary>目录</summary>
-    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%92%8C%E9%9D%A2%E6%9D%BF%E4%B8%80%E6%A0%B7%E7%9A%84%E5%9C%B0%E6%96%B9"><span class="toc-text">和面板一样的地方</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9D%83%E9%99%90%E6%A8%A1%E5%BC%8F"><span class="toc-text">权限模式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9D%A2%E6%9D%BF%E6%9C%89%E3%80%81%E5%AF%B9%E8%AF%9D%E9%A1%B5%E6%B2%A1%E6%9C%89%E7%9A%84"><span class="toc-text">面板有、对话页没有的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E6%A0%8F%E3%80%81%E8%8A%B1%E8%B4%B9%E5%92%8C%E6%94%B9%E5%8A%A8"><span class="toc-text">计划栏、花费和改动</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%BB%E5%9B%9E%E5%A4%8D"><span class="toc-text">读回复</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9C%8B%E5%90%8E%E5%8F%B0%E5%B7%A5%E4%BD%9C"><span class="toc-text">看后台工作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Claude-Code-%E7%A8%8B%E5%BA%8F"><span class="toc-text">Claude Code 程序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%92%8C%E8%BF%9B%E7%A8%8B"><span class="toc-text">启动配置和进程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%99%BB%E5%BD%95%E5%92%8C%E5%BC%80%E5%AF%B9%E8%AF%9D"><span class="toc-text">登录和开对话</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E7%BC%96%E8%BE%91%E5%99%A8%E9%87%8C%E7%9A%84%E4%BB%A3%E7%A0%81%E5%92%8C%E6%96%87%E4%BB%B6%E6%94%BE%E8%BF%9B%E8%BE%93%E5%85%A5%E6%A1%86"><span class="toc-text">把编辑器里的代码和文件放进输入框</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E6%8A%A5%E9%94%99%E5%92%8C%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%B5%8B%E8%AF%95%E4%BA%A4%E7%BB%99-agent"><span class="toc-text">把报错和失败的测试交给 agent</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8-diff-%E9%87%8C%E9%80%90%E5%A4%84%E5%AE%A1-Claude-Code-%E7%9A%84%E6%94%B9%E5%8A%A8"><span class="toc-text">在 diff 里逐处审 Claude Code 的改动</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#OpenCode-%E5%92%8C-Codex-%E7%9A%84%E6%94%B9%E6%96%87%E4%BB%B6%E8%AF%B7%E6%B1%82"><span class="toc-text">OpenCode 和 Codex 的改文件请求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9E%E5%A4%B4%E7%9C%8B%E5%AF%B9%E8%AF%9D%E6%94%B9%E4%BA%86%E4%BB%80%E4%B9%88"><span class="toc-text">回头看对话改了什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E5%AE%9A-Claude-Code-%E5%93%AA%E4%BA%9B%E5%8A%A8%E4%BD%9C%E8%A6%81%E5%85%88%E9%97%AE"><span class="toc-text">设定 Claude Code 哪些动作要先问</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E5%AE%9A-Codex-%E7%9A%84%E5%AE%A1%E6%89%B9%E6%96%B9%E5%BC%8F"><span class="toc-text">设定 Codex 的审批方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E5%AE%9A-OpenCode-%E5%92%8C-Antigravity-%E7%9A%84%E6%9D%83%E9%99%90%E6%A8%A1%E5%BC%8F"><span class="toc-text">设定 OpenCode 和 Antigravity 的权限模式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E8%AE%A9-agent-%E6%8B%BF%E5%87%BA%E8%AE%A1%E5%88%92"><span class="toc-text">先让 agent 拿出计划</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%89%E6%A8%A1%E5%9E%8B%E5%92%8C%E6%8E%A8%E7%90%86%E5%BC%BA%E5%BA%A6"><span class="toc-text">选模型和推理强度</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 里的 Claude Code 对话默认跑的是 Claude Code 扩展面板用的那个程序，所以你给 Claude Code 配好的东西，到对话页上照样生效。Agent Tower 启动的是 Anthropic 的 Claude Code 命令行程序，你和它的对话、它发来的权限请求和提问，都在 Agent Tower 自己的对话页上处理，对话页可以开在编辑器标签页里，也可以放进侧栏。</p>
-<p>对话默认<a href="/agent-plus-background-and-alerts/">跑在后台进程里</a>，关掉标签页也接着跑。对话有活要做时，会自己列一份<a href="/agent-plus-work-plan/">工作计划</a>，一件事一行，各标着状态。<a href="/agent-plus-supervisor/">主管</a>让一个对话去照看别的对话，你主要跟主管说话，只有要你拿主意的事它才会转给你。工作计划和主管怎么用，<a href="/agent-plus-series/">总览</a>讲过。</p>
-<p>对话页还能把一个对话改过的文件汇成一个 diff，一次看完它改了什么。面板里的终端模式、云端对话、远程控制和语音通话，对话页上没有。</p>
-<h2 id="和面板一样的地方"><a class="header-anchor" href="#和面板一样的地方"></a>和面板一样的地方</h2>
-<p>对话页和面板默认跑同一个程序，读的是同一套设置、说明文件、hooks、skills、插件和 MCP 服务，写对话记录的地方也是同一个。界面上，工具调用行、卡片和对话框沿用面板里的样子，查状态、管 MCP 服务和插件这类事弹出的，也是 Claude Code 自己的对话框。</p>
-<p>我让对话页跟面板一样，把你在模型列表里选的模型存进 Claude Code 的用户设置，新对话就用它。同一份用户设置也会记下你选的推理强度，作为用这个模型开新对话时的默认值。最高的推理强度 Max 是个例外。</p>
-<p>重新打开一个对话时，默认还用它原来的模型和推理强度。后来在别的对话里改过也不影响。在 VS Code 里 Agent Tower 的设置里可以关掉。</p>
-<p>权限请求和提问显示在输入框正上方的卡片上。遇到改文件的请求，也可以在 VS Code 的 diff 里处理：每处改动可以单独接受或拒绝，拒绝一部分以后再同意这次请求，应用的只有剩下的改动。</p>
-<p>计划模式下 Claude 先读代码、摸清情况，拿出计划再动手。要你批准计划时，计划开在对话旁边单独的标签页里，你在里面选中文字加评论，评论会列在请求卡片上。计划模式里的计划是 Claude Code 动手前交给你批准的方案，和 Agent Tower 里对话自己列的工作计划是两回事。</p>
-<h2 id="权限模式"><a class="header-anchor" href="#权限模式"></a>权限模式</h2>
-<p>对话页上权限模式的种类和菜单里每种模式的说明，都跟面板对得上。Mode 菜单里有一项红字的 Bypass permissions，一直都在，选它连危险命令也不问就跑。</p>
-<p>Bypass permissions 模式下，每个对话第一次切过去时，会先弹一个警告：这个对话之后会不问就跑每个命令，也会照办别的对话发来的请求，这些命令能改文件、删文件、跑脚本、上网。确认了才切过去。第一次切过去之前，按 Shift+Tab 切模式会跳过它。</p>
-<p>这个对话切过一次以后，再切就不弹警告。一开始就在这个模式里的对话也算切过。Agent Tower 会记住每个对话的权限模式，重新打开时页面马上显示它，Claude Code 也按它启动，你之后改了 Claude Code 的默认模式也不影响。</p>
-<h2 id="面板有、对话页没有的"><a class="header-anchor" href="#面板有、对话页没有的"></a>面板有、对话页没有的</h2>
-<p>面板里把 Claude Code 改在终端里跑的终端模式，对话页上没有；面板对话列表里本地和云端两个标签页（包括从网页版接过来的对话）、远程控制和语音通话，也都没有。这些功能要么依赖 <a href="http://claude.ai">claude.ai</a> 的服务，要么依赖 Claude Code 扩展和 Claude Code 程序之间的一些请求，而 Claude Code 没有公开这些请求。终端模式想要的话，可以自己在终端里跑 Claude Code。</p>
-<h2 id="计划栏、花费和改动"><a class="header-anchor" href="#计划栏、花费和改动"></a>计划栏、花费和改动</h2>
-<p>输入框上方是计划栏，按状态数这个对话的工作计划各有几行，也显示有几个问题在等你回答；点等你定的那一格，会直接打开第一个问题。</p>
-<p>下面的截图里是一个 Claude Code 对话：回复里说它把一个问题记进了计划，等你回答。</p>
-<p><img src="/assets/claude-code-plus/claude-chat-page.png" alt="Agent Tower 里的一个 Claude Code 对话页"></p>
-<p>消息和回复的每一块上面都标着时间，一轮的最后一条回复旁边则写着这轮用了多久、花了多少，以及用的模型和上下文窗口已经用掉的比例。</p>
-<p>侧栏的账号与用量里有一块是 Claude Code 的，写着你现在是怎么登录的，以及当前对话的估算花费、调用 API 的耗时、总用时和增删的行数；Claude Code 报了套餐用量以后，里面还有 5 小时额度和每周额度的进度条。</p>
-<p>输入框旁边显示这个对话增删了多少行，只算用文件工具改的，靠 shell 命令改出来的不算在内。点开是一个多文件 diff，每个文件都和对话第一次改它之前的版本比，所以看到的是整个对话改了什么，不只是最后一轮。</p>
-<p><img src="/assets/claude-code-plus/claude-session-changes.png" alt="左边是对话页，右边的多文件 diff 列着这个对话新建的五个文件"></p>
-<h2 id="读回复"><a class="header-anchor" href="#读回复"></a>读回复</h2>
-<p>用绝对路径或 file:// 地址指到的本地图片，会直接显示在回复里，每张不超过 8 MB。回复里写出的另一个对话的标题或对话 ID 会变成指向那个对话的链接，不论它是哪家 agent 的。</p>
-<p>对话还可以折起来读：只留下你的消息、每条回复和发进对话的通知，夹在中间的工具调用和思考各折成一行，行上写着这段做了什么，读了两个文件、跑了一个命令之类，点开能看全。折不折，每个对话各记各的。</p>
-<h2 id="看后台工作"><a class="header-anchor" href="#看后台工作"></a>看后台工作</h2>
-<p>输入框下面有个计数，显示这个对话启动、现在还在跑的子 agent 和后台工作一共有几个，这一轮正在跑的命令也算在内。点这个计数，对话原来的位置会换成 <a href="/agent-tower-agent-map/">Agent map</a>，画出这个对话连着哪些对话、启动了什么；输入框留在下面，照样能写消息。再点一次计数，或者点 Back to conversation，就回到对话。</p>
-<p>在 Claude Code 对话里打 <code>/tasks</code> 或 <code>/workflows</code>，页面上会打开一个对话框，列出当前对话、它启动的子 agent 和后台任务，以及这轮之后还留着的工作：挂到后台的命令、定时提示词、这个对话在命令行里另起的 Claude Code 会话。还在跑的每一项都有 Stop 按钮。挂到后台的命令只在 Linux 上找得到。</p>
-<p>这个对话挂到后台的命令跑完了，或者它在命令行里另起的 Claude Code 会话结束、停下来等回答，Agent Tower 会在单独的一轮里告诉这个对话。前提是那时这个对话在跑，开着标签页或者在 Agent Tower 的后台进程里跑都行。</p>
-<p>对话没在跑时发生的变化不发通知，之后打开对话也不补发；在你打开之前已经结束的会话和命令，Agent map 里仍看得到。</p>
-<h2 id="Claude-Code-程序"><a class="header-anchor" href="#Claude-Code-程序"></a>Claude Code 程序</h2>
-<p>找不到 Claude Code 时，开对话会弹出一个对话框，点 Install Claude Code，Agent Tower 就在 VS Code 的终端里跑 Anthropic 的安装脚本。脚本跑完，Agent Tower 再找一次程序，找到了就接着做你原来要做的事；还没登录的话，对话里会打开登录页。</p>
-<p>命令面板里的 Agent Tower: Install an Agent… 列出四家 agent 和各自装没装，也可以从这里装。想自己装的话，安装命令在<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/install-agents.md">安装说明书</a>里。机器上的 Claude Code 太旧时，Agent Tower 会请你更新，因为对话页有些部分可能用不了。</p>
-<h2 id="启动配置和进程"><a class="header-anchor" href="#启动配置和进程"></a>启动配置和进程</h2>
-<p>Claude Code 怎么启动，由启动配置决定。要换一个程序来启动 Claude Code、给它加参数或环境变量，都写在启动配置里，新对话用列表里排第一的那份。走 Amazon Bedrock、Google Vertex AI 或 Microsoft Foundry，靠的是启动配置环境变量里对应的开关。</p>
-<p>配了不止一份启动配置时，输入框里显示当前用的是哪个，两轮之间可以换，换的时候 Agent Tower 自己重启程序，对话还是原来那个。</p>
-<p>Python 扩展给对话所在的文件夹选了虚拟环境或 Conda 环境时，Agent Tower 默认会在那个环境里启动 Claude Code，和面板一样。</p>
-<p>如果一个对话已经五分钟没在任何窗口里显示，进程也没有事可做，Agent Tower 就把进程停掉，你发下一条消息时再重新启动，接上原来的对话。</p>
-<h2 id="登录和开对话"><a class="header-anchor" href="#登录和开对话"></a>登录和开对话</h2>
-<p>你在 Claude Code 里已经登录过的话，Agent Tower 照 Claude Code 自己的规矩认出你的登录方式，key 或账号是否还能用，它不检查。</p>
-<p>判断不出来时，新对话里显示登录页，问你用 <a href="http://claude.ai">claude.ai</a> 订阅、Anthropic Console，还是 Bedrock、Foundry、Vertex 这几家云服务，不登录也能先看对话。</p>
-<p>选 <a href="http://claude.ai">claude.ai</a> 订阅或 Anthropic Console，走的是 Claude Code 自己的登录：Agent Tower 在 VS Code 的终端里启动登录流程，你关掉终端后，Agent Tower 再查一次，已经登录了就回到对话。选云服务时，Agent Tower 打开 Claude Code 给这几家写的设置指南；这几家云服务靠环境变量登录，变量要配在前面说的启动配置里。账号信息存在 Claude Code 平常存的地方，登录用的 token 不经过 Agent Tower。</p>
-<p>登录好以后开对话有两个入口，一个是侧栏对话列表顶部新建对话的地方，在那里选 Claude Code，另一个是命令面板里的 New Conversation。</p>
-<p>功能的用法、命令和设置都写在 GitHub 上的 <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/claude.md">Claude Code 说明书</a>里，所有 agent 共有的对话页功能另见<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/chat.md">对话页说明书</a>。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 里同时照看多个 AI 编程 agent</a></li>
-<li>Agent Tower 里的 Claude Code 对话</li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
-<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示词</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 与依赖图：看清对话之间谁在等谁</a></li>
-<li><a href="/agent-tower-agent-files/">Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</a></li>
-</ol>
+<h2 id="把编辑器里的代码和文件放进输入框"><a class="header-anchor" href="#把编辑器里的代码和文件放进输入框"></a>把编辑器里的代码和文件放进输入框</h2>
+<p>在 VS Code 编辑器里选中要讨论的几行代码，右键选 Add to Conversation，就能把文件和行号一起放进最近用过的那个对话页的输入框。</p>
+<p><img src="/assets/claude-code-plus/editor-add-menu.png" alt="在 expenses/report.py 里选中 format_table 的第 24 到 30 行后，右键菜单里有 Add to Conversation。"></p>
+<p>上图右键菜单上的 Add to Conversation 会随最近用过的对话页变化：如果是 Codex 对话，这里显示的就是 Add to Codex Chat。选中的代码会按 Codex 自己的方式加进对话，显示成一张卡片。</p>
+<p>按 Alt+K（命令 Insert @-Mention Reference）也一样，引用不会直接发送。下图里的 Claude Code 输入框多了 <code>@expenses/report.py#24-30</code>，用的是文件相对工作区的路径，下面的 7 lines 对应编辑器里还选着的七行。</p>
+<p><img src="/assets/claude-code-plus/editor-add-box.png" alt="Claude Code 输入框里放进了 report.py 第 24 到 30 行的引用。"></p>
+<p>一个对话页都没开时，这两个命令会新开一个标签页，用 Conversations 侧栏顶部 New 那里显示的 agent 开对话。</p>
+<p>要讨论整个文件，在 Explorer 或 Source Control 里右键选 Add to Conversation。</p>
+<p><img src="/assets/claude-code-plus/editor-explorer-menu.png" alt="资源管理器里 report.py 的右键菜单。"></p>
+<p>Explorer 里可以一次选几个文件，选文件夹得到的引用是 <code>@&lt;文件夹&gt;/</code>。</p>
+<p><code>agentTower.chat.attachSelection</code> 和 <code>agentTower.chat.attachOpenFile</code> 默认都开着，每条消息会带上编辑器里的选区，以及当前编辑器里打开的那个文件的引用。想自己决定哪条消息带选区，可以关掉前一个设置，需要时点输入框下方的选区标签，或按 Alt+K。</p>
+<p>发消息或批准请求前会先保存改过的文件，agent 读到的就是编辑器里的内容。这个设置叫 <code>agentTower.chat.autosave</code>，默认开着。</p>
+<h2 id="把报错和失败的测试交给-agent"><a class="header-anchor" href="#把报错和失败的测试交给-agent"></a>把报错和失败的测试交给 agent</h2>
+<p>在编辑器的错误或警告上打开快速修复（Quick Fix）菜单，选 Fix with Agent Tower。下图里的 <code>expenses/rules.json</code> 第 7 行末尾少了逗号，报错位置在第 8 行。</p>
+<p><img src="/assets/claude-code-plus/editor-fix-menu.png" alt="rules.json 报错处弹出的 Quick Fix 菜单。"></p>
+<p>输入框里会填好 <code>Fix this problem in @expenses/rules.json#L8</code>，上方的卡片写着报错 <code>Problem: Expected comma</code>。</p>
+<p><img src="/assets/claude-code-plus/editor-fix-draft.png" alt="修复请求和报错卡片都放进了输入框。"></p>
+<p>消息还没发出，可以改完再发；输入框里原先有字，就接在已有文字后面。</p>
+<p>测试失败时，编辑器里那个测试下面会展开失败详情，右边有 Fix with Agent Tower 按钮。</p>
+<p><img src="/assets/claude-code-plus/editor-test-fix.png" alt="test_report.py 里 test_empty_table 没通过，下面展开了详情。"></p>
+<p>测试的修复请求以 <code>Fix this test failure in</code> 开头，下图里放失败详情的卡片叫 <code>Failed test: test_empty_table</code>。</p>
+<p><img src="/assets/claude-code-plus/editor-test-draft.png" alt="输入框顶部是 Failed test 卡片。"></p>
+<p>关掉默认开启的 <code>agentTower.chat.showFixActions</code>，快速修复和失败详情里就不再显示 Fix with Agent Tower。</p>
+<h2 id="在-diff-里逐处审-Claude-Code-的改动"><a class="header-anchor" href="#在-diff-里逐处审-Claude-Code-的改动"></a>在 diff 里逐处审 Claude Code 的改动</h2>
+<p>Claude Code 请求改文件时，改动会在 VS Code 的 diff 里打开，可以一处一处决定留不留。权限请求和提问都显示在输入框正上方的卡片里。卡片上写着 <code>Make this edit to &lt;文件&gt;?</code>（覆盖写入则是 <code>Allow write to &lt;文件&gt;?</code>），回答前就能看到文件在哪个文件夹、增删了多少行、具体改了什么。</p>
+<p>下图是演示用的 Python 记账工具 <code>expense-tracker</code>，对话里请 Claude Code 把退款排除在分类合计和月度合计之外。它请求改 <code>expenses/report.py</code>，右边自动打开的 diff 里有两处改动。</p>
+<p><img src="/assets/claude-code-plus/claude-edit-request.png" alt="Claude Code 请求改 report.py：左边是请求卡片，右边是自动打开的 diff。"></p>
+<p>上图 diff 标题栏右边的对勾和撤销图标，是 Accept Proposed Changes 和 Reject Proposed Changes，分别对应卡片上的 Yes 和 No。每处改动下面的横栏上也有这两个图标（Accept this change 和 Reject this change），只管这一处改动。点第一处的撤销图标，<code>category_totals</code> 就变回原样；这时在卡片上选 Yes，只会把剩下的两行加进 <code>monthly_totals</code>。</p>
+<p><img src="/assets/claude-code-plus/claude-edit-rejected.png" alt="拒掉第一处改动之后的请求卡片和 diff。"></p>
+<p>拒掉一部分后，点卡片上的 Show Claude’s version 还能看原来的提议。逐处接受的改动左边有绿色竖线，行号栏里有绿色对勾。</p>
+<p>diff 只在对话页可见时自动打开，开在对话所在编辑器组以外的组里，标签页名形如 <code>report.py · Claude Code</code>。几个请求一起等着时，答完一个才打开下一个；想看指定的请求，点它的 View diff 就能打开 diff 或切到已打开的标签页。</p>
+<p>重新加载窗口后，第一个还在等的请求要手动点 View diff。已经回答过的请求也能点 View diff 查看，但没有回答按钮。</p>
+<h2 id="OpenCode-和-Codex-的改文件请求"><a class="header-anchor" href="#OpenCode-和-Codex-的改文件请求"></a>OpenCode 和 Codex 的改文件请求</h2>
+<p>OpenCode 和 Codex 请求改文件时，diff 标题栏里有 Allow Once、Allow in This Project 和 Deny，跟请求卡片上的按钮一样。</p>
+<p>卡片上的 Allow in this project 就是 OpenCode 自己的 Always allow，以后在这个项目里遇到同类请求就不再问。</p>
+<p>想让 OpenCode 换个改法，在 Tell OpenCode what to do instead 里写具体要求。当前请求会被拒绝，写下的内容作为下一条消息发给 OpenCode；Codex 卡片上也有这样一个框，叫 Tell Codex what to do instead。Codex 的 diff 开在对话旁边。</p>
+<h2 id="回头看对话改了什么"><a class="header-anchor" href="#回头看对话改了什么"></a>回头看对话改了什么</h2>
+<p>Claude Code 或 OpenCode 成功改完文件后，点对话里那条改文件的工具调用记录上的 Open diff，就能在 VS Code 里看具体改了什么。</p>
+<p>点 Claude Code 对话页标题右边的 <code>+N −M</code>（这个对话用文件工具增删的行数），会打开 <code>Changes: &lt;标题&gt;</code> 多文件 diff。</p>
+<p><img src="/assets/claude-code-plus/claude-session-changes.png" alt="Claude Code 对话旁边打开的多文件 diff。"></p>
+<p>每个文件都拿现在的内容和这个对话第一次改它之前的内容比。标题旁的行数只算 Claude Code 用文件工具改的，只用 shell 命令改的不算。文件后来又变了，可以点 <code>Changes:</code> 标签页标题栏里的 Show Latest Changes 重新打开。</p>
+<p>OpenCode 对话跑完第一轮后，标签页标题栏右上角第一个按钮是 Review changes，点开也是 <code>Changes: &lt;标题&gt;</code>。OpenCode 的 diff 只看对话文件夹里的改动，用 shell 命令改的文件也会列出来。对话文件夹要在 Git 仓库里，OpenCode 给文件夹拍快照用的 <code>snapshot</code> 设置不能是 <code>false</code>。</p>
+<p>Codex 每轮结束后的卡片上有文件名和增删行数，点 View changes 看这一轮的多文件 diff。</p>
+<p><img src="/assets/claude-code-plus/codex-undo.png" alt="Codex 一轮结束后的改动卡片。"></p>
+<p>Undo 会撤回这一轮的所有文件改动，没有第二次确认。页面顶部显示 Changes reverted 后，Undo 会换成 Reapply，可以再恢复回来。对话文件夹不在 Git 仓库里、改过的文件在仓库外，或改动太大时，Undo 都是灰的。</p>
+<h2 id="设定-Claude-Code-哪些动作要先问"><a class="header-anchor" href="#设定-Claude-Code-哪些动作要先问"></a>设定 Claude Code 哪些动作要先问</h2>
+<p>点 Claude Code 输入框下方的模式按钮，在 Mode 菜单里选当前对话的权限模式，也可以在输入框里按 Shift+Tab 换到下一项。</p>
+<p><img src="/assets/claude-code-plus/claude-mode-menu.png" alt="Claude Code 的 Mode 菜单，当前是 Manual。"></p>
+<ul>
+<li>Manual：改文件和运行大多数命令前先问。</li>
+<li>Accept edits：修改和删除项目文件不用问。</li>
+<li>Plan：先读代码、给出计划，再动手改，见后面「先让 agent 拿出计划」一节。</li>
+<li>Auto：运行它判断风险较低的动作，拦下其余动作，很少提问。Claude Code 列出至少一个支持 Auto 的模型时，菜单里才有这一项。</li>
+<li>Bypass permissions：危险命令也不用问。</li>
+<li>Don’t ask：需要批准的动作直接拒绝；菜单只列当前对话能选的模式，图里就没有这一项。</li>
+</ul>
+<p>每个对话第一次切到 Bypass permissions 时，都会先弹出 Enter Bypass permissions? 这个警告。切过去后，改文件、删文件、跑脚本、上网都不会再问，别的对话发给这个对话的请求也会不问就照办；选 Enter 才会切换。</p>
+<p><img src="/assets/claude-code-plus/claude-bypass-warning.png" alt="切到 Bypass permissions 之前弹出的警告框。"></p>
+<p>Shift+Tab 会跳过当前对话还没用过的 Bypass permissions，手动切进去一次，以后这个对话再切就不弹警告了。</p>
+<p>要指定新对话从哪个模式开始，可以设 <code>agentTower.chat.claude.initialPermissionMode</code>。按默认设置，新对话会沿用上次选的模式（Plan 和 Bypass permissions 不算）；从没选过模式就用 Claude Code 自己的默认值，一般是 Auto。</p>
+<p>已有对话记着自己的模式。关标签页或重新加载窗口后再打开，页面马上显示上次的模式，Claude Code 也按它启动，不受后来更改的默认设置影响。</p>
+<p><code>/permissions</code> 打开 Claude Code 自己的 Permission rules，按设置文件列出 Allow、Ask、Deny 规则，可以在这里加、删。</p>
+<h2 id="设定-Codex-的审批方式"><a class="header-anchor" href="#设定-Codex-的审批方式"></a>设定 Codex 的审批方式</h2>
+<p>点 Codex 输入框下方的审批模式按钮选审批方式，也可以按 Shift+Tab 切换。</p>
+<p><img src="/assets/claude-code-plus/codex-permissions.png" alt="Codex 的审批模式菜单，当前是 Approve for me。"></p>
+<p>上次选的模式会成为新 Codex 对话的默认值，换个 VS Code 窗口也一样。选 Approve for me 就把审批交给 Codex 自动审查，只有它判断可能不安全的动作才会问你。Full access 可以访问网络和电脑上的任何文件，切换前会弹出 Turn on Full Access?，选 Confirm 才生效。</p>
+<p>在 Ask for approval 下，同一对话里手动批准到第三次，输入框的位置会出现 Want fewer approval prompts? 卡片。</p>
+<p><img src="/assets/claude-code-plus/codex-approve-nudge.png" alt="输入框位置上的这张卡片和它的两个按钮。"></p>
+<p>点 Approve for me 可以把当前对话改成自动审查。想继续手动批准就点 Keep manual approvals，以后所有对话都不会再弹这张卡片。</p>
+<h2 id="设定-OpenCode-和-Antigravity-的权限模式"><a class="header-anchor" href="#设定-OpenCode-和-Antigravity-的权限模式"></a>设定 OpenCode 和 Antigravity 的权限模式</h2>
+<p>在 OpenCode 输入框下方的 Mode 菜单里选 Ask before edits 时，用 Allow in this project 放行过的同类改动不用再批准，其余改文件的请求都要等你回答。切到 Edit automatically 后，改文件夹里的文件不再问，跑命令仍要问。</p>
+<p><img src="/assets/claude-code-plus/opencode-mode-menu.png" alt="OpenCode 的 Mode 菜单，当前是 Ask before edits。"></p>
+<p><code>agentTower.chat.opencode.askPermissions</code> 默认开着，OpenCode 改文件、跑命令、抓网页或读写项目外文件前要不要问，由 Agent Tower 按选中的模式决定。关掉后就用 OpenCode 自己配置里的权限规则，菜单里的 Ask before edits 和 Edit automatically 会换成 Bypass permissions。</p>
+<p>输入 <code>/permissions</code> 可以按项目查看用 Allow in this project 存下的规则（要 OpenCode 2.0.29 或更新版本）。删掉一条规则后，OpenCode 做同类动作前会重新问，已经开着的对话也一样。</p>
+<p>Antigravity 发送按钮旁的模式选择器列着它的命令行程序 agy 提供的 Default、Accept edits、Auto 和 Plan，Shift+Tab 换到下一项。一轮还在跑时切换模式，要等下一条消息才生效。</p>
+<h2 id="先让-agent-拿出计划"><a class="header-anchor" href="#先让-agent-拿出计划"></a>先让 agent 拿出计划</h2>
+<p>在 Claude Code 对话里输入 <code>/plan</code> 进入 Plan 模式。需要批准时，计划会在对话旁边的标签页里打开，不抢焦点。对计划哪一段有意见，可以选中那段文字写评论，写好的评论都列在请求卡片上。计划一经批准，标签页就会关掉。</p>
+<p>Codex 对话里，在 <code>/</code> 菜单里选 Turn plan mode on。计划在对话里显示为一行 Codex’s plan，点标题可以单独打开读。输入框换成 Implement this plan? 卡片后，按 1 就照计划做，有别的要求就写在第二项的框里。</p>
+<p><img src="/assets/claude-code-plus/codex-plan.png" alt="Codex 提出的计划：对话里的计划行和回答卡片，旁边标签页里是计划全文。"></p>
+<p>在 OpenCode 的 Mode 菜单里选了 Plan 以后，一轮正常结束时输入框上方会问 Implement this plan?：不打算照计划做，点 No 关掉问题就行；点 Yes 则会切回进入 Plan 前的模式，再发一条 <code>Please implement the plan.</code>。一轮中途停下或出错时不会弹出这个问题。</p>
+<h2 id="选模型和推理强度"><a class="header-anchor" href="#选模型和推理强度"></a>选模型和推理强度</h2>
+<p>在 Claude Code 对话里可以输入 <code>/model</code> 换模型、输入 <code>/effort</code> 调推理强度，也可以点输入框下方显示模型和推理强度的按钮。推理强度在 Model 列表底部的 Effort 一行里选，点 <code>Effort (&lt;档位&gt;)</code> 就换到下一档。</p>
+<p><img src="/assets/claude-code-plus/claude-model-menu.png" alt="Claude Code 的 Model 列表，下面是推理强度滑块。"></p>
+<p>这里选的模型会存进 Claude Code 的用户设置，新对话就用它，和 Claude Code 自己的面板一样。除最高一档 Max 外，推理强度也会存成这个模型开新对话的默认值。</p>
+<p>重新打开已有对话时，默认还用那次对话自己的模型和推理强度，不受其他对话影响。对应的两个设置是 <code>agentTower.chat.rememberModelPerConversation</code> 和 <code>agentTower.chat.rememberEffortPerConversation</code>，默认都开着。</p>
+<p>Codex 对话里，点模型按钮或按 Ctrl+Shift+M 打开 Model 列表，名称沿用 Codex 自己的叫法，实验模型列在 Experiments 下。Effort 一行列出当前模型支持的推理强度；用 ChatGPT 或 Amazon Bedrock 登录时，还可以在 Speed 一行选速度，或输入 <code>/fast</code>、<code>/ultrafast</code>。</p>
+<p><img src="/assets/claude-code-plus/codex-model-list.png" alt="Codex 的 Model 列表。"></p>
+<p>Codex 的模型和推理强度跟着对话走。在 Agent Tower 里换模型，模型和推理强度都会写进 Codex 的 <code>config.toml</code> 给以后的对话用，跟在 Codex 扩展里换模型一样。</p>
+<p>OpenCode 模型列表最上面是 Connect a provider… 和 Reload the model list，没接别的模型提供商时，下面列的是 OpenCode 自己的免费模型。</p>
+<p><img src="/assets/claude-code-plus/opencode-model-menu.png" alt="OpenCode 的 Model 列表，还没接别的模型提供商。"></p>
+<p>在 OpenCode 对话里选过模型以后，列表里会多出 Recent models，保留最近选过的最多三组模型和推理强度，点一行就能在当前对话里用那一组。两家模型提供商都有同一个模型时会分两行列出，各自标着提供商。</p>
+<p>Antigravity 能选的模型取决于登录 agy 时用的 Google 账号或 API key。模型按钮上并排显示模型名和当前推理强度，点开可以换模型，也可以换推理强度。</p>
+<p>命令面板里的 Choose Model for New Conversations 把四家的模型列在一起。从列表里选一个，<code>agentTower.chat.model</code> 就会记下它，以后用那家 agent 开新对话就用这个模型。如果选的不是 New 当前显示的那家 agent 的模型，Conversations 侧栏顶部的 New 也会换成所选模型的那家 agent。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/chat.md">对话页</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/antigravity.md">Antigravity</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/claude-code-plus/">https://xnerv.wang/claude-code-plus/</a></p>
 </div>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Agent Tower series #11] The Agent map and the dependency graph: who waits on whom | XNERV JOURNAL</title>
-<meta name="description" content="The Agent map in Agent Tower 2.13.0 shows a conversation&#39;s subagents, background tasks and connections; the dependency graph shows who waits on whom, and both views flag overlapping file changes.">
+<title>[Agent Tower series #6] Start from one conversation and see who waits on whom | XNERV JOURNAL</title>
+<meta name="description" content="Use the Agent map and Conversation dependencies to see what work a conversation started, who is waiting on whom, and which conversations&#39; changes overlap.">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,17 +40,17 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="[Agent Tower series #11] The Agent map and the dependency graph: who waits on whom">
-<meta property="og:description" content="The Agent map in Agent Tower 2.13.0 shows a conversation&#39;s subagents, background tasks and connections; the dependency graph shows who waits on whom, and both views flag overlapping file changes.">
+<meta property="og:title" content="[Agent Tower series #6] Start from one conversation and see who waits on whom">
+<meta property="og:description" content="Use the Agent map and Conversation dependencies to see what work a conversation started, who is waiting on whom, and which conversations&#39; changes overlap.">
 <meta property="og:url" content="https://xnerv.wang/en/agent-tower-agent-map/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
-<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-agent-map/agent-map.png">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-agent-map/pill.png">
 <meta property="article:published_time" content="2026-12-21T10:11:00-08:00">
 <meta property="article:tag" content="Agent Tower">
-<meta property="article:tag" content="Supervisor">
-<meta property="article:tag" content="Agent Plus">
-<meta property="article:tag" content="Work plan">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="OpenCode">
 <meta property="article:tag" content="Agent map">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
@@ -95,219 +95,70 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower series · 11 / 12</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 183</p>
-  <h1 class="post-title">[Agent Tower series #11] The Agent map and the dependency graph: who waits on whom</h1>
+  <p class="post-kicker"><span class="series-note">Agent Tower series · 6 / 11</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 183</p>
+  <h1 class="post-title">[Agent Tower series #6] Start from one conversation and see who waits on whom</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:11:00-08:00">Dec 21, 2026 10:11:00</time><span>9 min read</span><span>1,775 words</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:11:00-08:00">Dec 21, 2026 10:11:00</time><span>6 min read</span><span>1,226 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
-      <li><a href="/en/tags/Supervisor/">Supervisor</a></li>
-      <li><a href="/en/tags/Agent-Plus/">Agent Plus</a></li>
-      <li><a href="/en/tags/Work-plan/">Work plan</a></li>
+      <li><a href="/en/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/en/tags/Codex/">Codex</a></li>
+      <li><a href="/en/tags/OpenCode/">OpenCode</a></li>
       <li><a href="/en/tags/Agent-map/">Agent map</a></li>
     </ul>
   </div>
   <details class="toc-fold">
     <summary>Contents</summary>
-    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Open-the-Agent-map"><span class="toc-text">Open the Agent map</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#What-the-three-columns-show"><span class="toc-text">What the three columns show</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-Table-view"><span class="toc-text">The Table view</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-dependency-graph"><span class="toc-text">The dependency graph</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conversations-whose-changes-overlap"><span class="toc-text">Conversations whose changes overlap</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Open-the-Agent-map-from-the-message-box"><span class="toc-text">Open the Agent map from the message box</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-three-columns"><span class="toc-text">The three columns</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#View-each-item-in-a-table"><span class="toc-text">View each item in a table</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#See-dependencies-across-the-window"><span class="toc-text">See dependencies across the window</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Inspect-and-move-cards"><span class="toc-text">Inspect and move cards</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Find-conversations-whose-changes-overlap"><span class="toc-text">Find conversations whose changes overlap</span></a></li></ol></nav>
   </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>In Agent Tower 2.0.0, clicking the background pill (the count under the message box) opened a list near the top of the chat page. You could see what the conversation had started and what was still running: subagents and background work such as commands, timers and separate sessions.</p>
-<p>Since Agent Tower 2.1.0, the pill opens the Agent map. On Claude Code, Codex, Antigravity and OpenCode chat pages, the map draws the conversation's connections to other conversations and the work it started. The same release added the dependency graph. Use it to see which conversations on your machine are waiting on which others in one editor tab. Since 2.4.0, you can view the Agent map as tables.</p>
-<h2 id="Open-the-Agent-map"><a class="header-anchor" href="#Open-the-Agent-map"></a>Open the Agent map</h2>
-<p>When the conversation starts a subagent or background task, the background pill under the message box counts it for as long as it runs. Commands running in the current turn count too. Click the pill to open the Agent map in place of the conversation; it stays pressed for as long as you have the map open. You can still send messages from the message box below the map.</p>
-<p>Halfway down the map's right edge, the switch has Graph above Table, with Back to conversation (the back arrow) above the switch and Dependencies, which opens the dependency graph, below it. On pages narrower than 480 pixels, these controls move to the right end of the map's top bar.</p>
-<p>To go back, click Back to conversation or click the pill again. You can also press Esc when the message box doesn't have focus. Each conversation remembers whether its map is open and whether you last used Graph or Table, even after you close its tab or reload the window.</p>
-<p>In a Claude Code conversation, type <code>/tasks</code> or <code>/workflows</code> in the message box to open a dialog over the page. It lists the conversation and everything it started. Each running item has a Stop button. In Codex and OpenCode, these commands don't open a dialog. Use Table instead.</p>
-<h2 id="What-the-three-columns-show"><a class="header-anchor" href="#What-the-three-columns-show"></a>What the three columns show</h2>
-<p>Graph draws small cards in three columns and connects them with lines.</p>
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>Section</th>
-<th>What it shows</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Left</td>
-<td>Supervised by</td>
-<td>Conversations that supervise this one.</td>
-</tr>
-<tr>
-<td>Left</td>
-<td>Waiting on this</td>
-<td>Conversations with work plan rows that wait on this conversation.</td>
-</tr>
-<tr>
-<td>Left</td>
-<td>Messages</td>
-<td>For messages passed on your behalf in the last hour, you see the supervisor that passed one to this conversation or, if this conversation is the supervisor, the conversations it passed them to. You also see conversations that sent this one a message or received one from it in the last 10 minutes.</td>
-</tr>
-<tr>
-<td>Middle</td>
-<td>This conversation</td>
-<td>The conversation whose map you're looking at.</td>
-</tr>
-<tr>
-<td>Middle</td>
-<td>Under way</td>
-<td>Its work plan rows that are in progress or waiting, below its card.</td>
-</tr>
-<tr>
-<td>Right</td>
-<td>Started here</td>
-<td>This conversation's subagents, background work, and scheduled prompts or timers.</td>
-</tr>
-<tr>
-<td>Right</td>
-<td>Manages</td>
-<td>Conversations this one supervises.</td>
-</tr>
-<tr>
-<td>Right</td>
-<td>Waits on</td>
-<td>Who each waiting row waits for: another conversation, you, or <code>?</code> if the row doesn't name a conversation.</td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="Map of a Claude Code conversation. On the left, Release supervisor manages the Claude Code conversation, and a Codex conversation that isn't open waits on it. The middle card says &quot;waits on you 5&quot; above nine work plan rows in progress or waiting. On the right, five rows wait on you. Two red lines show that this conversation and Review: currency rounding wait on each other. A question mark means the row doesn't name the conversation it waits on."></p>
-<p>Each conversation has one card, in the first section where it belongs. If it sent or received more than one message, its line shows the count. The map groups work that has ended into one card by default; click Show ended at the top to see the individual items.</p>
-<p>Each section shows all its items. If the map is larger than the page, it shrinks to fit, down to three quarters of its size. If it still doesn't fit, you can scroll.</p>
-<p>Graph leaves out empty columns. When the page is too narrow for three columns, the left column's sections move to the right.</p>
-<p>Click another conversation's card to open it. Click a subagent or a piece of background work to see its details beside the map. Click a work plan row to highlight its lines.</p>
-<p>A line at the top shows how many requests in this conversation are waiting for your answer. Click Answer to open the conversation at the first request. Hover over any item or column heading to see its full title and details.</p>
-<h2 id="The-Table-view"><a class="header-anchor" href="#The-Table-view"></a>The Table view</h2>
-<p>Click Table to replace the drawing with tables. The sections appear in this order: Supervised by, Waiting on this, Messages, Under way, Started here, Manages and Waits on. Under Started here, Subagents, Background tasks and Timers each get a table; the other sections have one table apiece. Only tables with items appear. Click Graph to return to the drawing.</p>
-<p>Each card or plan row in the drawing gets a table row with the same name and second-line details, plus columns for its state, badges and the count on its connecting line. A column appears only if at least one row has a value for it.</p>
-<p>Under way lists the plan rows from below the conversation's card and shows what each row waits on. If a row is waiting for your answer, hover over any cell in that row to see the conversation's question and when the wait began.</p>
-<p>Subagents and Background tasks show how long each item has run. Subagents also shows the token count. In Background tasks, look under PID for the process ID and under Started for the start time, with the date included if the task started on another day. On macOS and Windows, Agent Tower can't find commands the conversation left running detached, so they don't appear on the map.</p>
-<p>The buttons at the right end of a row depend on the item:</p>
-<table>
-<thead>
-<tr>
-<th>Row</th>
-<th>Button</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Another conversation</td>
-<td>Open</td>
-<td></td>
-</tr>
-<tr>
-<td>Running subagent</td>
-<td>Stop agent</td>
-<td></td>
-</tr>
-<tr>
-<td>Running background work</td>
-<td>Stop</td>
-<td></td>
-</tr>
-<tr>
-<td>Wake-up in Timers (a prompt a Codex or OpenCode conversation set for itself on a timer)</td>
-<td>Remove</td>
-<td></td>
-</tr>
-<tr>
-<td>Scheduled task in Timers</td>
-<td>Pause or Resume</td>
-<td>If Pause is grayed out, hover over it to see why, for example when the task needs your approval.</td>
-</tr>
-<tr>
-<td>Item started by a tool call in this conversation</td>
-<td>Show in conversation</td>
-<td>Closes the map and goes to that call.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="The-dependency-graph"><a class="header-anchor" href="#The-dependency-graph"></a>The dependency graph</h2>
-<p>The dependency graph shows which conversations on this machine wait on each other. To open it, click the hierarchy icon (Agent Tower: Show Conversation Dependencies) in the title bar of the Conversations sidebar or any editor. Each window has one graph tab. If it's already open, the command brings it to the front. You can also click Dependencies on an Agent map to open the graph with that conversation's card selected in the middle.</p>
-<p>As on the Agent map, you read the graph by column.</p>
-<ul>
-<li>Middle: the conversations open in this window.</li>
-<li>Left: their supervisors, then the conversations waiting on a conversation in the middle.</li>
-<li>Right: the conversations managed by those in the middle, then the ones the middle conversations wait on.</li>
-</ul>
-<p>When either side has many cards, it uses two columns. The second starts half a row lower so lines can pass between cards in the first.</p>
-<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="Two conversations in this window are in the middle. On the left, Release supervisor manages both middle conversations, and a background Codex conversation waits on one of them. On the right are the conversations they wait on. Two red lines connect Review: currency rounding to one middle card. The box below reads &quot;4 more · 1 wait on you&quot;."></p>
-<p>The <code>N more</code> box below the right column counts other conversations on this machine that have work plan rows in progress or waiting, or that another conversation waits on. Click the box or tick Show all to see their cards farther to the right.</p>
-<table>
-<thead>
-<tr>
-<th>Mark</th>
-<th>What it means</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Numbered arrow</td>
-<td>The arrow points from the conversation with waiting rows to the one they wait on. The number counts those rows.</td>
-</tr>
-<tr>
-<td>Red line</td>
-<td>The two conversations wait on each other.</td>
-</tr>
-<tr>
-<td>Thin dashed line</td>
-<td>A supervisor manages the conversation at the other end. Use Supervisor links to show or hide these lines.</td>
-</tr>
-<tr>
-<td>Yellow <code>waits on you n</code> badge</td>
-<td><code>n</code> rows are waiting on you.</td>
-</tr>
-<tr>
-<td><code>?: n</code> badge</td>
-<td><code>n</code> rows are waiting on a conversation they don't name.</td>
-</tr>
-<tr>
-<td>Solid card border</td>
-<td>The conversation is open in this window.</td>
-</tr>
-<tr>
-<td>Gray card border</td>
-<td>The conversation is open in another window.</td>
-</tr>
-<tr>
-<td>Dashed card border</td>
-<td>The conversation runs in Agent Tower's background process.</td>
-</tr>
-<tr>
-<td>Dotted card border</td>
-<td>The conversation isn't open.</td>
-</tr>
-</tbody>
-</table>
-<p>You can also see waiting row counts in the Conversations sidebar. A yellow number shows how many rows are waiting on you. With <code>→n</code>, <code>n</code> of this conversation's rows are waiting on other conversations; with <code>←n</code>, <code>n</code> rows in other conversations are waiting on this one.</p>
-<p>Hover over a card to see the conversation's full title, state and latest message. Click it to see the first line of its latest reply, what it waits on and its subagents. From there, you can click Open conversation or Show agent map. Double-clicking the card opens the conversation.</p>
-<p>Click Fit to bring the whole graph into view. Drag the background to move the graph or scroll to zoom. When you drag a card, it snaps to an 8-pixel grid. A guide line appears when the card lines up with the edge or middle of a nearby card. If you drop it on another card, it moves to the nearest free spot.</p>
-<p>Cards you move keep their places in the workspace after you close the tab or reload the window. When the graph refreshes, existing cards stay put and new ones take free spots. Click Reset layout to return all cards to their default positions.</p>
-<h2 id="Conversations-whose-changes-overlap"><a class="header-anchor" href="#Conversations-whose-changes-overlap"></a>Conversations whose changes overlap</h2>
-<p>When conversations change some of the same files in the same Git repository, Agent Tower 2.9.0 and later show a badge on each conversation's card. You see it at the bottom right of the card in both the Agent map and the dependency graph. The badge shows two stacked sheets and the number of other conversations with overlapping changes. Only conversations active in the past hour count.</p>
-<p>Hover over the badge to see the other conversations. For each one, you see which files have overlapping changes and whether it shares this conversation's working tree or works on another branch.</p>
-<p>Each conversation's supervisor gets a notice about the overlapping changes. You also see the badge on the conversation's row in the <a href="/en/agent-plus-supervisor/">Supervisor</a> panel.</p>
-<p>See the manual sections on the <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/chat.md#agent-map">Agent map</a> and the <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/conversations.md#see-who-waits-on-whom">dependency graph</a>.</p>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/en/agent-plus-series/">Agent Tower series overview: one extension for four coding agents</a></li>
-<li><a href="/en/claude-code-plus/">Claude Code conversations in Agent Tower (formerly Claude Code Plus)</a></li>
-<li><a href="/en/agent-tower-antigravity/">Antigravity conversations in Agent Tower</a></li>
-<li><a href="/en/codex-plus/">Codex conversations in Agent Tower (formerly Codex Plus)</a></li>
-<li><a href="/en/opencode-agent-plus/">OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</a></li>
-<li><a href="/en/agent-plus-supervisor/">Supervisor: one conversation that looks after the others</a></li>
-<li><a href="/en/agent-plus-background-and-alerts/">Background conversations and alerts: close the tab, the turn keeps running</a></li>
-<li><a href="/en/agent-tower-scheduled-tasks/">Scheduled tasks: send a conversation a prompt on a schedule</a></li>
-<li><a href="/en/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
-<li><a href="/en/agent-plus-work-plan/">Work plan: a row for every task, and one place to answer the questions</a></li>
-<li>The Agent map and the dependency graph: who waits on whom</li>
-<li><a href="/en/agent-tower-agent-files/">The Agent Files sidebar: the skills and rules your agents read</a></li>
-</ol>
+<h2 id="Open-the-Agent-map-from-the-message-box"><a class="header-anchor" href="#Open-the-Agent-map-from-the-message-box"></a>Open the Agent map from the message box</h2>
+<p>The Agent map shows how one conversation connects to others and what work it started. On Claude Code, Codex and OpenCode chat pages, click the background pill under the message box to open the map.</p>
+<p>Of the subagents and background work the conversation started, the pill counts those still running. Commands in progress in the current turn count too. The dot is red when the conversation waits for you and green while anything it started is still running. In the picture below, the green dot sits beside <code>2 agents · 1 task</code>.</p>
+<p><img src="/assets/agent-tower-agent-map/pill.png" alt="The pill under Ask Claude shows a green dot and counts two agents and one task."></p>
+<p>The map takes the conversation's place, and the pill looks pressed. The message box stays below the map, so you can still send messages to the conversation.</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="The Agent map shows three columns of connected cards, with the view controls on the right edge and the message box below."></p>
+<p>To return, click Back to conversation, the top button on the map's right edge, or click the pill again. Esc also closes the map when the message box does not have focus. Each conversation remembers whether its map is open and whether you last used Graph or Table, even after you close its tab or reload the window.</p>
+<h2 id="The-three-columns"><a class="header-anchor" href="#The-three-columns"></a>The three columns</h2>
+<p>Start at the conversation's own card in the middle and follow its lines.</p>
+<p>On the left, Supervised by shows this conversation's <a href="/en/agent-plus-supervisor/">supervisors</a>. Under Waiting on this, you can see which other conversations have work plan rows that need something from the conversation in the middle. Messages includes the supervisor that passed a message to this conversation on your behalf in the last hour. It also includes conversations that sent this one a message or received one from it in the last 10 minutes. If a conversation sent or received more than one message, its line shows the count.</p>
+<p>The conversation's <a href="/en/agent-plus-work-plan/">work plan rows</a> that are in progress or waiting are listed in Under way, below the middle card. Click a row to highlight its lines. For a waiting row, follow its line to Waits on: it leads to another conversation, to you, or to <code>?</code> if the row does not name the conversation.</p>
+<p>Look under Started here on the right for subagents, background work and timers, including scheduled prompts, wake-ups and scheduled tasks. Look under Manages for conversations supervised by the one in the middle. The map groups work that has ended into one card. Click Show ended at the top to see the items. On macOS and Windows, the map leaves out commands detached with <code>nohup</code> or <code>setsid</code>.</p>
+<p>Clicking another conversation's card opens that conversation; clicking a subagent or a piece of background work opens its details beside the map.</p>
+<h2 id="View-each-item-in-a-table"><a class="header-anchor" href="#View-each-item-in-a-table"></a>View each item in a table</h2>
+<p>Click Table and each section that has items becomes a table. Started here splits into Subagents, Background tasks and Timers. In Under way, look beside State for the extra Waits on column.</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map-table.png" alt="The Table view shows what each Under way row waits on and has separate tables for subagents and background tasks."></p>
+<p>The tables have one entry for each work plan row and one for each card in the drawing except the conversation's own. If a row waits for your answer, hover over any cell in it to see the question and when the wait began.</p>
+<p>Subagents and Background tasks show how long each item has run, and the background task table also has PID and Started columns.</p>
+<p>At the right end of a row, Open takes you to another conversation. To stop a running subagent, click Stop agent. For running background work, click Stop. In Timers, use Remove for a wake-up and Pause or Resume for a scheduled task.</p>
+<p>If the conversation contains the call that started an item, click Show in conversation to close the map and go to that call.</p>
+<h2 id="See-dependencies-across-the-window"><a class="header-anchor" href="#See-dependencies-across-the-window"></a>See dependencies across the window</h2>
+<p>Click Dependencies on the map's right edge to open the Conversation dependencies tab with this conversation's card selected in the middle. You can also run Agent Tower: Show Conversation Dependencies or click the hierarchy icon in the title bar of the Conversations sidebar or any editor. Each window has one graph tab; running the command brings it to the front.</p>
+<p>The middle column holds this window's conversations. For each of them, look left for its supervisors and right for the conversations it manages.</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="The dependency graph places this window's two conversations in the middle, with their supervisor on the left and two red lines to the Review: currency rounding conversation on the right."></p>
+<p>An arrow points from a conversation with waiting work plan rows to the conversation they wait on. Its number counts those rows. Red lines mean two conversations wait on each other. A thin dashed line joins a supervisor to a conversation it manages; use Supervisor links to show or hide those lines.</p>
+<p>The number on the yellow <code>waits on you n</code> badge tells you how many rows need your input. <code>?: n</code> counts rows waiting on a conversation they do not name.</p>
+<p>Conversations open in a window have solid borders: blue in this window and grey in another window. Cards have dashed borders for conversations running in Agent Tower's background process and dotted borders for conversations that are not open.</p>
+<p>The <code>N more</code> box under the right column counts other conversations on this machine with work plan rows in progress or waiting. A conversation also counts if another conversation waits on it. Click the box or select Show all to see their cards in columns farther right.</p>
+<p>The Conversations sidebar shows the same counts of waiting rows. In the picture below, the first conversation has five rows waiting on you (yellow <code>5</code>) and three waiting on other conversations (<code>→3</code>). Three rows in other conversations wait on this one (<code>←3</code>).</p>
+<p><img src="/assets/agent-tower-agent-map/list-counts.png" alt="The first conversation in the sidebar shows a yellow 5, →3 and ←3, and two other conversations show →1."></p>
+<h2 id="Inspect-and-move-cards"><a class="header-anchor" href="#Inspect-and-move-cards"></a>Inspect and move cards</h2>
+<p>Click a card in the dependency graph to see the first line of the conversation's latest reply, what it waits on and how many subagents are running. Below those details, you can choose Open conversation or Show agent map.</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies-card.png" alt="The selected Claude Code card shows five rows waiting on you, two on Review: currency rounding and one on an unnamed conversation, with Open conversation and Show agent map below."></p>
+<p>Hover over a card for its full title, current state and latest message. Double-click it to open the conversation.</p>
+<p>Drag the background to move the graph, or scroll to zoom. Click Fit to bring the whole graph into view.</p>
+<p>Cards you drag keep their places in the workspace when you close the tab or reload the window. When the graph refreshes, existing cards stay in place and new cards take free spots. Reset layout returns all cards to the automatic layout.</p>
+<h2 id="Find-conversations-whose-changes-overlap"><a class="header-anchor" href="#Find-conversations-whose-changes-overlap"></a>Find conversations whose changes overlap</h2>
+<p>When a conversation's changes overlap other conversations' changes in the same Git repository, a badge with two stacked sheets appears at the bottom right of the card in both the Agent map and the dependency graph. The number tells you how many other conversations active in the past hour have changes that overlap this conversation's changes.</p>
+<p>Hover over the badge to see which conversations changed which files and whether each shares this conversation's working tree or works on another branch.</p>
+<p><img src="/assets/agent-tower-agent-map/overlap.png" alt="The badge lists two conversations with overlapping changes, one in the same working tree and one on the fix-flaky-dates branch."></p>
+<p>Expenses <code>top</code> command plan shares this conversation's working tree, and both changed <code>expenses/report.py</code>. Their edits mix in that tree, so either conversation can commit the other's changes, even if they work from different subfolders.</p>
+<p>Fix flaky date test uses a separate worktree for its branch, <code>fix-flaky-dates</code>. When you merge the two branches, you bring together the changes that Fix flaky date test and this conversation made to <code>expenses/models.py</code>.</p>
+<p>Each conversation's supervisor gets a notice listing the overlapping files. The notice does not block or delay edits. Post 7 covers these notices in worktrees for conversations that edit code in parallel.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/conversations.md#see-who-waits-on-whom">Dependency graph</a></p>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-agent-map/">https://xnerv.wang/en/agent-tower-agent-map/</a></p>
 </div>
@@ -318,7 +169,7 @@
     </a>
     <a class="post-nav-newer" href="/en/agent-tower-agent-files/" rel="next">
       <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 184</span>
-      <span class="post-nav-title">[Agent Tower series #12] The Agent Files sidebar: the skills and rules your agents read</span>
+      <span class="post-nav-title">[Agent Tower series #10] See which agents use a skill with Agent Files</span>
     </a>
   </nav>
 </article>

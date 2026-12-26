@@ -1,173 +1,209 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
-    <title>【Agent Tower 系列 ⑫】Agent Files 側欄：四家 agent 讀的 skill 和規則放在一處</title>
+    <title>【Agent Tower 系列 ⑪】怎麼選 Agent Tower 裡哪些功能可以用 token</title>
+    <url>/zh-tw/agent-tower-token-modes/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="哪些地方花-token"><a class="header-anchor" href="#哪些地方花-token"></a>哪些地方花 token</h2>
+<p>我把只在 VS Code 裡顯示的資訊和要送進模型上下文的文字分開了。Agent Tower 的對話頁、計劃欄、對話連結和提示音都不往模型發東西，選哪種模式都能用。工作計劃外掛加進上下文的文字才花 token，具體加哪些，主要看 token 模式。</p>
+<p>對話頁會給 Claude Code、Codex、Antigravity 和 OpenCode 裝好工作計劃外掛。前三家都把外掛放在自己的配置裡，所以在終端裡用同一份配置啟動 <code>claude</code>、<code>codex</code> 或 <code>agy</code>，也會載入外掛。</p>
+<p>訊息裡一旦帶上了外掛寫的文字，以後每次請求都會把這段文字隨上下文再發給模型，直到上下文壓縮時換成摘要。比如開著工作計劃但計劃一直沒變，每條訊息還是會帶上同一行約 350 字元的文字。發 100 條訊息，光這一行累積下來就在上下文裡佔了約 35k 字元（按一個 token 約四個英文字元算，接近 9k token）。</p>
+<h2 id="在状态栏选-token-模式"><a class="header-anchor" href="#在状态栏选-token-模式"></a>在狀態列選 token 模式</h2>
+<p>點狀態列右邊 Conversations 旁的儀表盤圖示，就能選模式。圖示旁顯示當前模式的簡稱：<code>Interface</code>、<code>Essential</code>、<code>All</code> 或 <code>Custom</code>。列表裡每個名字下面都寫了會往上下文里加什麼。</p>
+<p><img src="/assets/agent-tower-token-modes/token-mode.png" alt="Token mode 列表裡的四種模式，當前是 All features。"></p>
+<p>不想切換，只想看當前開了什麼，把滑鼠停在狀態列的模式簡稱上就行。<code>Adds to the agent's context:</code> 後面是會往上下文里加文字的功能，關掉的功能在 <code>Left out:</code> 那一行。</p>
+<p><img src="/assets/agent-tower-token-modes/token-mode-hover.png" alt="滑鼠停在狀態列 All 上時出現的懸停說明。"></p>
+<p>所有工作區共用使用者設定 <code>agentTower.tokenMode</code>，預設值是 <code>all</code>。</p>
+<h2 id="第一次发消息时怎么选"><a class="header-anchor" href="#第一次发消息时怎么选"></a>第一次發訊息時怎麼選</h2>
+<p>第一次在 Agent Tower 的對話頁裡發訊息，訊息會立刻發出去，不用先選模式。使用者設定裡還沒有 <code>agentTower.tokenMode</code> 時，輸入框上方才會出現一張 <code>Choose which Agent Tower features run</code> 卡片。</p>
+<p><img src="/assets/agent-tower-token-modes/token-ask.png" alt="OpenCode 對話頁輸入框上方的卡片。"></p>
+<p>同一窗口裡，編輯器標籤頁和側欄裡開著的 Claude Code、Codex、Antigravity、OpenCode 對話頁都會顯示這張卡片。沒回答之前，新開的對話頁也會顯示。某個對話頁需要批准命令或檔案改動、回答 agent 的問題，或決定是否接受計劃時，那一頁的卡片會先藏起來，等請求都處理完再出現。</p>
+<ul>
+<li>Learn More：在瀏覽器裡開啟 GitHub 上說明書裡講 token 開銷的那一篇，卡片留著。</li>
+<li>Not now：關掉卡片，保留 All features。</li>
+<li>Choose a Mode...：開啟模式列表。選 Custom 還會開啟逐項設定；直接關掉列表，卡片還在。</li>
+</ul>
+<p>選好模式或點 Not now，當前視窗所有對話頁的卡片都會關掉，以後不再出現。別的視窗如果還顯示著卡片，切過去時就會關掉。</p>
+<p>從狀態列選模式或直接在使用者設定裡寫 <code>agentTower.tokenMode</code>，效果也一樣。</p>
+<h2 id="Interface-features：只用界面"><a class="header-anchor" href="#Interface-features：只用界面"></a>Interface features：只用介面</h2>
+<p>選 Interface features 後，工作計劃外掛不往上下文里加任何文字。後面幾節講到的圖片說明、主管說明和 skill search，這裡都沒有。</p>
+<p>切換後新開的 Claude Code 和 Codex 對話不再載入工作計劃外掛。這兩家已經開著的對話，從下一條訊息起不再加文字。OpenCode 裡外掛還載入著，只是不給模型任何工具。</p>
+<p>要用 Claude Code、Codex 或 Antigravity 對話當主管，就不能選 Interface features；OpenCode 對話不受這個限制。</p>
+<h2 id="Essential-features：工作计划和几条说明"><a class="header-anchor" href="#Essential-features：工作计划和几条说明"></a>Essential features：工作計劃和幾條說明</h2>
+<p>選 Essential features，agent 就能記工作計劃，也能配合主管幹活。</p>
+<p>每條訊息都帶工作計劃，但只有第一條訊息和上下文壓縮後的第一條會帶上所有未關閉計劃行的全文。後面的訊息裡，計劃行有變化時帶的文字會短一些，沒變就只帶一行提示。</p>
+<p>外掛也會在一輪中間和結束時提醒 agent 更新計劃，並提供計劃用的工具和 skill。</p>
+<ul>
+<li>時區說明只在本地時區和跑 agent 的機器不同時加，約 300 字元。</li>
+<li>圖片說明按 <code>agentTower.chat.replyImages</code> 的設定，告訴 agent 把圖存在哪裡，對話頁才能在回覆裡顯示它。</li>
+<li>用著主管時，外掛會告訴主管它負責哪些對話、這些對話有什麼變化。每個歸它管的對話也會收到說明，知道負責自己的是哪一個。</li>
+<li>收到別的對話發來的訊息時，會附上約 450 字元的說明，寫明是誰發的、不是使用者本人的要求。只有帶著那條訊息的一輪才加。</li>
+</ul>
+<h2 id="All-features：再加上简报、定时唤醒和资源登记"><a class="header-anchor" href="#All-features：再加上简报、定时唤醒和资源登记"></a>All features：再加上簡報、定時喚醒和資源登記</h2>
+<p>預設的 All features 保留 Essential features 的全部功能。要看對話簡報，在底部 Conversations 面板點一個對話，右邊的 Answer 檢視就會換成 Brief。</p>
+<p><img src="/assets/agent-tower-token-modes/brief.png" alt="Conversations 面板左邊選中了一個 OpenCode 對話，右邊的 Brief 顯示工作摘要和進展。"></p>
+<p>簡報最多 640 字元，會跟著計劃一起發，外掛也會請 agent 更新摘要和進展。這段請求每條訊息 80 到 500 字元，不含簡報本身；該更新簡報的那一輪，輪末另加 600 到 1,200 字元。</p>
+<p>Codex 和 OpenCode 的模型可以給自己的對話設定喚醒時間，預先寫好最多 4,000 字元的提示詞；到點時只要有 VS Code 視窗顯示著這個對話，提示詞就會發到對話裡。</p>
+<p>Agent Tower 還有自己的定時任務（Scheduled tasks），有自己的開關，預設開著。模型可以用定時任務工具請求建一個任務，安排以後發給當前對話的提示詞。點 Approve 後任務才生效。具體用法見<a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a>。</p>
+<p>Claude Code、Codex 和 OpenCode 對話掛到後臺的命令停下時，原來的對話會收到一條短通知；OpenCode 只在 Linux 上支援這個功能。Claude Code 和 Codex 對話用 <code>claude --bg</code> 另起的 Claude Code 會話結束時，也會提醒原來的對話。</p>
+<p>資源登記用 <code>resources</code> 工具記下對話建的檔案、資料夾和 git worktree。刪對話時，Agent Tower 會問要不要把它們一起刪掉。</p>
+<h2 id="Custom：逐项决定哪些功能能用-token"><a class="header-anchor" href="#Custom：逐项决定哪些功能能用-token"></a>Custom：逐項決定哪些功能能用 token</h2>
+<p>選 Custom 會直接開啟設定編輯器，列出逐項設定，一共 13 項。</p>
+<p><img src="/assets/agent-tower-token-modes/custom-settings.png" alt="設定編輯器裡，每項設定都打著勾。"></p>
+<p>這些設定預設都開著，不用哪項就關哪項。</p>
+<p>想保留工作計劃、只關簡報，就關掉 <code>agentTower.chat.conversationBrief</code>；資源登記有自己的開關 <code>agentTower.chat.resources</code>。簡報依賴工作計劃，關掉 <code>agentTower.chat.workPlan</code> 會把兩者一起關掉。</p>
+<p>在 Custom 下，外掛照常交代主管和對話之間誰負責誰，也會在別的對話發來訊息時註明來源，這兩項都沒有單獨的開關。即使把逐項設定全關掉，工作計劃外掛也仍然載入。</p>
+<p>逐項設定的值切換模式後會保留，但只在 Custom 下起作用。<code>agentTower.chat.replyImages</code> 和 <code>agentTower.chat.scheduledTasks</code> 不在這 13 項裡，在別的模式下也管用。在別的模式下改其中一項，要讓剛改的值生效，可以點右下角彈出的提示裡的 Switch to Custom。</p>
+<p><img src="/assets/agent-tower-token-modes/outside-custom.png" alt="改了  之後彈出的通知，右邊是 Switch to Custom。"></p>
+<h2 id="什么时候开-skill-search"><a class="header-anchor" href="#什么时候开-skill-search"></a>什麼時候開 skill search</h2>
+<p>skill search 讓模型按關鍵詞查已安裝的 skill，再載入合用的那一個。裝的 skill 多了，agent 給模型的 skill 列表有時會漏掉 skill，或只給名字、把描述截短。Antigravity 對話沒有 skill search。</p>
+<p>除了 Interface features，其他模式都按 <code>agentTower.skillSearch</code> 的設定來。預設值 <code>auto</code> 只在列表漏了 skill、只給名字或把描述截短時開啟。</p>
+<p>Codex 預設只給模型每個 skill 的名字和路徑，所以預設會開；OpenCode 會列出每個 skill 的完整描述，要用搜索得設成 <code>on</code>。</p>
+<p>開著時，每個對話會收到一次約 420 字元的搜尋命令說明，上下文壓縮後再收一次。每次搜尋最多返回 5 條，每條描述最多 300 字元。</p>
+<h2 id="切换模式之后"><a class="header-anchor" href="#切换模式之后"></a>切換模式之後</h2>
+<p>已經載入工作計劃外掛的對話，從下一條訊息起就按新模式帶上或省去計劃行和提醒，對話簡報以及時區、skill search 的說明也從那時起跟著變。Claude Code 和 Codex 要不要載入外掛，只在切換後新開的對話裡按新模式決定。下次到了喚醒時間，或掛到後臺的命令停下時，發不發喚醒訊息或通知都按新模式來。</p>
+<p>切換模式後，已經發過的文字會留在上下文裡，直到下一次上下文壓縮。手動壓縮也會開一次模型呼叫：</p>
+<ul>
+<li>Codex：等到沒有一輪在跑時，點輸入框下面的上下文環（顯示上下文用了多少的那個圓環），就會立即壓縮。</li>
+<li>Claude Code、OpenCode：點上下文環，在 Context usage 裡選 Compact。</li>
+</ul>
+<p><img src="/assets/agent-tower-token-modes/context-usage.png" alt="點上下文環彈出的 Context usage 對話方塊。"></p>
+<h2 id="token-模式管不到的事"><a class="header-anchor" href="#token-模式管不到的事"></a>token 模式管不到的事</h2>
+<p>主管的通知和交接在每種模式下都會發，空閒的主管收到後會開一輪。在 Supervisor 面板裡取消勾選某個對話，主管就不再收到跟那個對話有關的通知和交接。</p>
+<p><img src="/assets/agent-tower-token-modes/supervisor.png" alt="Supervisor 面板裡勾著這個主管管的兩個對話。"></p>
+<p>要讓 Claude Code 在任何模式下都不載入工作計劃外掛，執行 Agent Tower: Stop Loading the Work Plan Plugin in Claude Code，在確認框裡選 Stop loading it。</p>
+<p><img src="/assets/agent-tower-token-modes/stop-loading.png" alt="停用外掛前彈出的確認框。"></p>
+<p>Codex 對應的命令是 Agent Tower: Stop Loading the Work Plan Plugin in Codex。用這兩個命令停掉的外掛，切換 token 模式不會裝回來；要恢復，執行 Agent Tower: Install the Work Plan Plugin into Claude Code 或 Agent Tower: Install the Work Plan Plugin into Codex。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/token-costs.md">token 開銷</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/work-plan.md">工作計劃</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/conversations-panel.md">對話面板與簡報</a></p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-token-modes/">https://xnerv.wang/agent-tower-token-modes/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>【Agent Tower 系列 ⑩】在 Agent Files 裡看一份 skill 到底給誰用</title>
     <url>/zh-tw/agent-tower-agent-files/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>skill、規則、自定義 agent 的定義檔案、命令和提示檔案，散在家目錄、工作區資料夾和裝給各家 agent 的外掛裡，Claude Code、Codex、Antigravity、OpenCode 這四家讀的資料夾又各不相同。OpenCode 同時讀 <code>~/.claude/skills</code> 和 <code>~/.agents/skills</code>，前者 Claude Code 也讀，後者 Codex 和 Antigravity 也讀；工作區根目錄的 <code>AGENTS.md</code> 四家都讀。</p>
-<p>Agent Tower 2.11.0 新加了 Agent Files 側欄，把這些檔案按位置列在一起，每個資料夾那一行寫著哪幾家讀它。檔案可以直接開啟、複製路徑、在系統的檔案管理器裡顯示，新建 skill 也在側欄裡做；改名和刪到回收站只對不是外掛裝的 skill 和檔案開放。規則只能建在 Claude Code 或 Antigravity 的規則資料夾裡。</p>
-<h2 id="打开和刷新"><a class="header-anchor" href="#打开和刷新"></a>開啟和重新整理</h2>
-<p>活動欄裡那個一排書的圖示就是入口，點開就是 Agent Tower - Agent Files 側欄。點一個檔案就在編輯器裡開啟它，點一個 skill 開啟它的 <code>SKILL.md</code>。</p>
-<p>側欄每次顯示出來，或者點標題欄裡的 Refresh，都會把這些資料夾讀一遍。它不監視資料夾，在別處改了檔案得點 Refresh 才看得到；在側欄裡做的改動馬上顯示。</p>
-<p>Remote-SSH、dev container、WSL 窗口裡，側欄列的和改的都是遠端機器上的檔案。</p>
-<p>列出來的都是真有的資料夾和檔案。什麼都沒找到時，側欄裡寫著 <code>No skills, rules, agents, commands or prompts of Claude Code, Codex, Antigravity or OpenCode were found.</code></p>
-<h2 id="列出来的有哪些"><a class="header-anchor" href="#列出来的有哪些"></a>列出來的有哪些</h2>
-<p>側欄裡的檔案按 User、Workspace、Plugins 分組，空的組不顯示；每個資料夾那一行都寫著哪幾家 agent 會讀這裡。</p>
-<ul>
-<li>User 是家目錄，路徑從 <code>~</code> 寫起。</li>
-<li>Workspace 是每個工作區資料夾一組，路徑從它寫起；有多個時，組的說明裡寫著資料夾名。</li>
-<li>Plugins 下面每個裝了的外掛佔一行，寫著外掛名和它裝給哪一家。</li>
-</ul>
-<p>每一項都掛在它所在的資料夾那一行下面。</p>
-<p><img src="/assets/agent-tower-agent-files/agent-files.png" alt="Agent Files 側欄：User、Workspace、Plugins 三組，資料夾後面寫著讀它的 agent"></p>
-<p>資料夾那一行寫成 <code>Claude Code, OpenCode</code> 這樣。資料夾是軟連結的話，後面有箭頭指向目標。滑鼠放在資料夾上，能看到完整路徑和每一家在這裡讀什麼，比如 <code>Read by Claude Code (skills), OpenCode (skills)</code>。兩條路徑通過連結指到同一個資料夾時，只列一次。</p>
-<p>帶 <code>SKILL.md</code> 的 skill 資料夾前面是一個書本圖示。skills 資料夾下面再深一層的也列，比如 <code>skills/team/review/SKILL.md</code> 顯示成 <code>team/review</code>；以 <code>.</code> 開頭的資料夾跳過。滑鼠放在一項上，能看到路徑，以及檔案開頭 YAML 裡的 <code>description</code>，skill 看的是它的 <code>SKILL.md</code>。</p>
-<p><code>~/.claude</code> 看 <code>CLAUDE_CONFIG_DIR</code>，<code>~/.codex</code> 看 <code>CODEX_HOME</code>，<code>~/.config/opencode</code> 看 <code>OPENCODE_CONFIG_DIR</code>（沒設時用 <code>$XDG_CONFIG_HOME/opencode</code>）；變數指到別處時，就按變數指的位置讀。</p>
-<p>家目錄裡常見的位置：</p>
-<ul>
-<li><code>~/.claude/skills/&lt;名字&gt;/SKILL.md</code>：skill，Claude Code 和 OpenCode 讀</li>
-<li><code>~/.agents/skills/&lt;名字&gt;/SKILL.md</code>：skill，Codex、Antigravity 和 OpenCode 讀</li>
-<li><code>~/.claude/CLAUDE.md</code>：規則，Claude Code 和 OpenCode 讀</li>
-<li><code>~/.claude/rules/**/*.md</code>：規則，Claude Code 讀</li>
-<li><code>~/.codex/AGENTS.md</code>：規則，Codex 讀</li>
-<li><code>~/.gemini/GEMINI.md</code>：規則，Antigravity 讀</li>
-<li><code>~/.config/opencode/AGENTS.md</code>：規則，OpenCode 讀</li>
-</ul>
-<p>工作區裡：</p>
-<ul>
-<li><code>CLAUDE.md</code>：Claude Code 和 OpenCode 讀</li>
-<li><code>.claude/skills/&lt;名字&gt;/SKILL.md</code>：Claude Code 和 OpenCode 讀</li>
-</ul>
-<p>側欄把 Codex 的 <code>.rules</code> 檔案列作命令規則，它們管的是 Codex 哪些命令不問就跑，不是給模型的說明。Antigravity 已經不推薦 workflows，改用 skill；側欄把已有的 workflows 列在命令裡。</p>
-<p>有些東西不列：</p>
-<ul>
-<li>工作區資料夾以上的目錄，有幾家會一直往上找到倉庫根</li>
-<li>工作區子資料夾裡的 <code>CLAUDE.md</code>、<code>AGENTS.md</code>，比如 <code>src/CLAUDE.md</code></li>
-<li>管理員管的系統級目錄</li>
-<li>agent 設定檔案裡另外寫的位置</li>
-<li>agent 內建的 skill，以及 MCP 服務提供的 skill</li>
-</ul>
-<p>外掛開沒開，側欄也不顯示。OpenCode 的外掛是執行時載入的程式碼，它們加的 skill 和命令只在 OpenCode 跑著時才有，沒有檔案可列。</p>
-<h2 id="新建-skill-和规则"><a class="header-anchor" href="#新建-skill-和规则"></a>新建 skill 和規則</h2>
-<p>Agent Files 標題欄裡有兩個帶加號的按鈕，資料夾那個是 New Skill，檔案那個是 New Rule。</p>
-<p>點 New Skill，先選一個 skills 資料夾。可選的有家目錄和每個工作區資料夾裡四家的 skills 資料夾，每項寫著哪幾家讀它；資料夾還不存在的，那一行寫著 <code>Not there yet: it will be made</code>，建 skill 時會連這個資料夾一起建出來。名字最長 64 個字元，只能用小寫字母、數字和連字元，不能和選中的資料夾裡已有的重名；接著填描述，上限 1024 個字元，寫這個 skill 做什麼、agent 什麼時候該用它。</p>
-<p>建完後選好的資料夾下會多一個 <code>&lt;名字&gt;/SKILL.md</code>，開頭的 YAML 裡已經寫好 <code>name</code> 和 <code>description</code>，並且直接開啟這個檔案。在 Agent Files 裡某個 skills 資料夾那一行上點 New Skill，就直接建在那個資料夾裡，不用再選。</p>
-<p>New Rule 在 Claude Code 或 Antigravity 的規則資料夾裡建一個 Markdown 檔案。從標題欄點它，會先問建在哪個規則資料夾；在 Agent Files 裡某個規則資料夾那一行上點，就直接建在那裡。Claude Code 的規則資料夾是 <code>~/.claude/rules</code> 和工作區的 <code>.claude/rules</code>，Antigravity 的是 <code>~/.gemini/config/rules</code> 和工作區的 <code>.agents/rules</code>。輸入檔名，不寫 <code>.md</code> 會自動加上，建好就開啟。Claude Code 的規則檔案建出來是空的；Antigravity 的開頭已經寫好 <code>trigger: always_on</code>，因為 Antigravity 不讀沒有 <code>trigger</code> 的規則檔案。</p>
-<p>命令面板裡也有對應的命令，叫 Agent Tower: New Skill 和 Agent Tower: New Rule。</p>
-<h2 id="改名和删除"><a class="header-anchor" href="#改名和删除"></a>改名和刪除</h2>
-<p>右鍵選 Rename... 改名。檔案改名時不寫副檔名，就沿用原來的副檔名。skill 的新名字要守新建時的規矩。Agent Tower 會同時改它的資料夾名，和 <code>SKILL.md</code> 開頭那段 YAML 裡的 <code>name</code>。<code>name</code> 的引號照原樣保留；<code>SKILL.md</code> 裡本來沒有 <code>name</code> 的，不會給它加上。</p>
-<p>右鍵選 Delete 會先彈確認框，框裡問 <code>Delete the skill &lt;name&gt;?</code>（刪檔案時問的是 <code>Delete &lt;file&gt;?</code>），寫出路徑，說明會挪到回收站，點 Move to Trash 才會刪。本機窗口裡挪進系統的回收站。要找回來，macOS 上選 Put Back，Windows 的回收站或 Linux 的檔案管理器裡選 Restore，再到側欄點 Refresh。</p>
-<p>Remote-SSH、dev container、WSL 這幾種遠端窗口裡沒有回收站，Delete 把 skill 或檔案挪進 Agent Tower 自己的回收站資料夾，刪完彈出的通知裡寫著這個資料夾在哪，每一項挪進去 7 天后刪掉。沒有恢復命令，原路徑記在 Output 面板裡 Agent Tower 那一欄，要找回就自己挪回去，再點 Refresh。</p>
-<h2 id="插件装的文件、复制路径和受限模式"><a class="header-anchor" href="#插件装的文件、复制路径和受限模式"></a>外掛裝的檔案、複製路徑和受限模式</h2>
-<p>開啟外掛裝的 skill 或檔案時會提示 <code>&lt;name&gt; was installed by the plugin &lt;plugin&gt;: a plugin update overwrites it.</code>，外掛一更新就會被覆蓋。</p>
-<p>Copy Path 對 skill 複製的是它的 <code>SKILL.md</code>，對資料夾和外掛複製的是資料夾本身。Reveal in Folder 在系統的檔案管理器裡開啟那個位置，WSL 以外的遠端窗口裡沒有。</p>
-<p>工作區沒被信任、VS Code 處在受限模式（Restricted Mode）時，New Skill、New Rule、Delete 和 Rename... 都不能用，只能列出、開啟、複製路徑。</p>
-<p>每家 agent 在家目錄和工作區裡讀哪些路徑，<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/agent-files.md">說明書</a>裡有完整的表。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 與依賴圖：看清對話之間誰在等誰</a></li>
-<li>Agent Files 側欄：四家 agent 讀的 skill 和規則放在一處</li>
-</ol>
+<h2 id="从活动栏打开-Agent-Files"><a class="header-anchor" href="#从活动栏打开-Agent-Files"></a>從活動欄開啟 Agent Files</h2>
+<p>Agent Files 把家目錄、工作區和給各家 agent 裝的外掛裡的 skill 和規則列在一處，資料夾那一行就寫著哪些 AI 程式設計工具會讀它。點活動欄裡那排書形狀的圖示，開啟 Agent Tower - Agent Files。</p>
+<p><img src="/assets/agent-tower-agent-files/activity-icon.png" alt="活動欄裡 Agent Files 的圖示和它的懸停提示。"></p>
+<p>側欄也列出 Claude Code、Codex、Antigravity 和 OpenCode 的自定義 agent、命令和提示詞檔案。</p>
+<p><img src="/assets/agent-tower-agent-files/agent-files.png" alt="Agent Files 側欄展開了家目錄、工作區和 release-notes 外掛裡的 skills 資料夾。"></p>
+<p>側欄按位置分成 User、Workspace、Plugins 幾組，每個工作區資料夾各佔一個 Workspace 組；有幾個工作區資料夾時，看組旁邊寫的資料夾名。</p>
+<p>側欄每次顯示時都重新讀一遍，不監視磁碟上的改動。在側欄裡新建或改名，馬上就能看到；側欄開著時從別處改了檔案，點標題欄裡的 Refresh，也就是上面側欄圖裡標題欄右邊從左數第三個圖示。</p>
+<h2 id="哪几家-agent-读这个文件夹"><a class="header-anchor" href="#哪几家-agent-读这个文件夹"></a>哪幾家 agent 讀這個資料夾</h2>
+<p>Claude Code 和 OpenCode 共用 <code>~/.claude/skills</code>。把 skill 放在 <code>~/.agents/skills</code> 裡，Codex、Antigravity 和 OpenCode 都能讀到。滑鼠停在資料夾那一行上，可以看完整路徑，以及每一家來這裡讀什麼。</p>
+<p><img src="/assets/agent-tower-agent-files/folder-hover.png" alt="滑鼠停在 ~/.agents/skills 那一行上彈出的懸停框。"></p>
+<p>工作區裡的 <code>.claude/skills</code> 和 <code>.agents/skills</code> 也分別由這兩組 agent 讀。放在工作區根目錄的 <code>AGENTS.md</code> 四家都讀。文末連結的 Agent Files 說明書裡有每家讀哪些路徑的完整表。</p>
+<p>在跑擴充套件的那個 VS Code 程序（擴充套件宿主）的環境裡設了 <code>CLAUDE_CONFIG_DIR</code>，側欄就去它指的資料夾找 Claude Code 的檔案，代替 <code>~/.claude</code>。OpenCode 不看 <code>CLAUDE_CONFIG_DIR</code>，仍然讀 <code>~/.claude/CLAUDE.md</code> 和 <code>~/.claude/skills</code>。</p>
+<h2 id="哪些文件会出现在侧栏里"><a class="header-anchor" href="#哪些文件会出现在侧栏里"></a>哪些檔案會出現在側欄裡</h2>
+<p>側欄只列磁碟上找到的檔案和資料夾，空組不顯示。有些資料夾裡，agent 只找幾個固定的檔案，比如 <code>~/.claude</code> 裡的 <code>CLAUDE.md</code>。至少找到其中一個，側欄才會顯示這個資料夾，裡面的其他檔案不列。</p>
+<p>含有 <code>SKILL.md</code> 的資料夾前面是一個書本圖示。skills 資料夾下深一層的也列，<code>skills/team/review/SKILL.md</code> 顯示成 <code>team/review</code>。</p>
+<p>Codex 的 <code>.rules</code> 檔案列作命令規則，管的是哪些命令不用詢問就能跑，不是寫給模型的說明。Antigravity 已有的 workflow 在側欄裡歸到命令。</p>
+<p>有些 agent 會從工作區資料夾一路往上找到倉庫根目錄，側欄不列這些上級資料夾。除了工作區根目錄和 <code>.claude</code> 這類固定位置，子資料夾裡的 <code>CLAUDE.md</code> 和 <code>AGENTS.md</code> 也不會列出來，比如 <code>src/CLAUDE.md</code>。側欄裡看不到 agent 內建的 skill 和 MCP 服務提供的 skill，也不列管理員管的系統級資料夾或 agent 設定裡另外指定的位置。</p>
+<p>Plugins 下只有已裝的 Claude Code、Codex 和 Antigravity 外掛，看不出外掛開沒開。OpenCode 外掛是執行時載入的程式碼，加的 skill、命令和 agent 只在 OpenCode 跑著時才有，沒有檔案可列。</p>
+<h2 id="看描述，打开-skill"><a class="header-anchor" href="#看描述，打开-skill"></a>看描述，開啟 skill</h2>
+<p>點一個檔案就在編輯器裡開啟它，點 skill 開啟的是它的 <code>SKILL.md</code>。只想知道它做什麼，把滑鼠放在名字上就能看到檔案開頭那段 YAML（front matter）裡的 <code>description</code> 和檔案的完整路徑。</p>
+<p><img src="/assets/agent-tower-agent-files/skill-hover.png" alt="滑鼠停在 write-tests 上彈出的懸停框。"></p>
+<p>外掛裝的檔案也能開啟，但不能在側欄裡改名或刪除。點開 <code>release-notes</code> 外掛裡的 <code>draft-release-notes</code>，會收到通知，提醒外掛更新會覆蓋這個檔案。</p>
+<p><img src="/assets/agent-tower-agent-files/plugin-notice.png" alt="開啟 draft-release-notes 時彈出的通知。"></p>
+<h2 id="新建-skill-时先选给谁用"><a class="header-anchor" href="#新建-skill-时先选给谁用"></a>新建 skill 時先選給誰用</h2>
+<p>點標題欄裡的 New Skill，或在命令面板裡執行 Agent Tower: New Skill，先選一個 skills 資料夾。列表裡有家目錄和各個工作區資料夾裡的位置，每項都標著哪些 agent 會讀；標有 <code>Not there yet: it will be made</code> 的資料夾會在新建時一併建好。</p>
+<p><img src="/assets/agent-tower-agent-files/new-skill-folder.png" alt="點 New Skill 後彈出的 skills 資料夾列表。"></p>
+<p>點 skills 資料夾那一行行尾的 New Skill，就不用再選位置。</p>
+<p><img src="/assets/agent-tower-agent-files/skill-row.png" alt="選中的 ~/.agents/skills 那一行。"></p>
+<p>這個例子在列表裡選的是 <code>~/.agents/skills</code>，接著填名字 <code>explain-test-failures</code>。名字最長 64 個字元，只能用小寫字母、數字和連字元，不能和所選資料夾裡已有的 skill 重名。</p>
+<p><img src="/assets/agent-tower-agent-files/new-skill-name.png" alt="填名字的輸入框。"></p>
+<p>寫清 skill 做什麼、什麼時候該用，描述最長 1,024 個字元。</p>
+<p><img src="/assets/agent-tower-agent-files/new-skill-description.png" alt="填描述的輸入框。"></p>
+<p>建好後，<code>~/.agents/skills</code> 下面多出 <code>explain-test-failures</code> 資料夾，編輯器開啟裡面的 <code>SKILL.md</code>。剛填的名字和描述已經寫進 front matter 的 <code>name</code> 和 <code>description</code>，可以接著寫正文。</p>
+<p><img src="/assets/agent-tower-agent-files/new-skill-made.png" alt="建好之後的側欄和開啟的 SKILL.md。"></p>
+<h2 id="新建规则"><a class="header-anchor" href="#新建规则"></a>新建規則</h2>
+<p>New Rule 用來在 Claude Code 或 Antigravity 的規則資料夾裡建 Markdown 檔案。點標題欄裡的 New Rule，或在命令面板裡執行 Agent Tower: New Rule，再選位置：Claude Code 用 <code>~/.claude/rules</code> 或工作區的 <code>.claude/rules</code>，Antigravity 用 <code>~/.gemini/config/rules</code> 或工作區的 <code>.agents/rules</code>。</p>
+<p><img src="/assets/agent-tower-agent-files/new-rule-folder.png" alt="點 New Rule 後彈出的規則資料夾列表。"></p>
+<p>從規則資料夾那一行行尾點 New Rule，可以直接填檔名。</p>
+<p><img src="/assets/agent-tower-agent-files/rule-row.png" alt="選中的 ~/.claude/rules 那一行。"></p>
+<p>不寫 <code>.md</code> 會自動補上，建好就開啟。Claude Code 的新規則檔案是空的；Antigravity 會忽略沒有 <code>trigger</code> 的規則，所以新檔案的 front matter 裡已經寫了 <code>trigger: always_on</code>。</p>
+<h2 id="右键菜单里的复制路径、改名和删除"><a class="header-anchor" href="#右键菜单里的复制路径、改名和删除"></a>右鍵選單裡的複製路徑、改名和刪除</h2>
+<p>右鍵一個不是外掛裝的 skill 或檔案，選單裡有 Rename... 和 Delete。</p>
+<p><img src="/assets/agent-tower-agent-files/context-menu.png" alt="在 write-tests 上點右鍵彈出的選單。"></p>
+<p>右鍵選 Copy Path，skill 那一行復制的是它的 <code>SKILL.md</code> 的路徑，資料夾或外掛那一行復制的是資料夾本身的路徑。</p>
+<p>Reveal in Folder 會在系統檔案管理器裡顯示那個位置。遠端窗口裡只有 WSL 有這個選單項，本機的檔案管理器顯示不了其他遠端窗口裡的檔案。</p>
+<p>普通檔案改名時不填副檔名，就保留原副檔名。skill 的新名字要符合新建時的命名規則；Agent Tower 會同時改資料夾名和 <code>SKILL.md</code> front matter 裡的 <code>name</code>。</p>
+<p>刪除確認框會寫出路徑，點 Move to Trash 才會挪走；刪 skill 時，整個資料夾和裡面的內容一起挪。</p>
+<p><img src="/assets/agent-tower-agent-files/delete-confirm.png" alt="刪除 write-tests 前的確認框。"></p>
+<p>本機視窗用系統回收站。要放回原處，在 macOS 上選 Put Back，在 Windows 的回收站或 Linux 的檔案管理器裡選 Restore，再點側欄裡的 Refresh。挪不進回收站時不會刪除，側欄會顯示 <code>Couldn’t move &lt;name&gt; to a trash, so it was not deleted: &lt;reason&gt;</code>。</p>
+<p>在 Remote - SSH、dev container 或 WSL 窗口裡，Agent Tower 跑在遠端，列出和修改的都是遠端的檔案。</p>
+<p>VS Code 沒有遠端回收站，Delete 會把檔案挪進同一個檔案系統上 Agent Tower 自己的回收站。挪完彈出的通知會寫明回收站在哪個資料夾，每一項從挪進去起保留 7 天。</p>
+<p>這個回收站沒有恢復命令。要找回檔案，到 Output 面板的 Agent Tower 一欄查原路徑，在那臺機器上用 <code>mv</code> 挪回原處，再點 Refresh。</p>
+<h2 id="受限模式"><a class="header-anchor" href="#受限模式"></a>受限模式</h2>
+<p>工作區未受信任、VS Code 處在 Restricted Mode 時，New Skill、New Rule、Rename... 和 Delete 都不能用，只能列出、開啟檔案和複製路徑。</p>
+<h2 id="skill-太多时"><a class="header-anchor" href="#skill-太多时"></a>skill 太多時</h2>
+<p>skill search 讓模型按關鍵詞查當前對話能用的 skill，載入合適的那個。skill 裝得多時，agent 交給模型的列表有時會漏掉 skill，或把描述截短。開啟搜尋時，模型會收到一段說明，裡面寫著完整的搜尋命令，讓它在接新任務或做不熟的流程之前跑一次。</p>
+<p>一次搜尋最多返回 5 個最匹配的 skill，每個結果寫著模型載入它時用的名字、描述和 <code>SKILL.md</code> 的路徑。只查磁碟上有 <code>SKILL.md</code> 的 skill，因此查不到 Claude Code 的內建 skill 和 <code>.claude/commands/</code> 裡的舊式命令。</p>
+<h2 id="什么时候打开-skill-search"><a class="header-anchor" href="#什么时候打开-skill-search"></a>什麼時候開啟 skill search</h2>
+<p><code>agentTower.skillSearch</code> 預設是 <code>auto</code>，只在 agent 交給模型的列表漏掉 skill 或沒給全描述時開啟搜尋。想讓每個支援的對話都給模型搜尋命令，就設成 <code>on</code>；都不需要就設成 <code>off</code>。這是使用者設定，管 Claude Code、Codex 和 OpenCode 的對話，不能按工作區設。</p>
+<p>Codex 預設只把每個 skill 的名字和路徑給模型，所以 <code>auto</code> 會開啟搜尋。OpenCode 會列出每個 skill 的完整描述，要用就得設成 <code>on</code>；OpenCode 1 不支援 skill search。</p>
+<p>Claude Code 和 Codex 的對話還要開著<a href="/agent-plus-work-plan/">工作計劃</a>，Agent Tower 才會記下這個對話能搜的 skill。<a href="/agent-tower-token-modes/">token 模式</a>選 Interface features 時，不管 <code>agentTower.skillSearch</code> 怎麼設，搜尋都關著。Antigravity 對話裡由 Antigravity 自己的 <code>agy</code> 程式載入 skill，Agent Tower 不為這類對話記列表，對話裡也沒有 skill search。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/skill-search.md">skill search</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-agent-files/">https://xnerv.wang/agent-tower-agent-files/</a></p>
 ]]></content>
   </entry>
   <entry>
-    <title>【Agent Tower 系列 ⑪】Agent map 與依賴圖：看清對話之間誰在等誰</title>
+    <title>【Agent Tower 系列 ⑥】從一個對話出發，看清誰在等誰</title>
     <url>/zh-tw/agent-tower-agent-map/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>對話一多，單看一個對話頁，看不出它和其他對話的關係。</p>
-<p>2.0.0 的時候，輸入框下面那個顯示後臺計數的按鈕點開，只是對話頁上方彈出的一張清單，列著這個對話啟動、還在跑的子 agent 和後臺工作（命令、定時器、另起的會話）。2.1.0 起，同一個按鈕開啟的是 Agent map（Claude Code、Codex、Antigravity 和 OpenCode 的對話頁都有）：它把這個對話和其他對話的關係、它啟動的東西畫成一張圖。</p>
-<p>同一版還加了依賴圖，把這臺機器上的對話誰在等誰畫在一個編輯器標籤頁裡。2.4.0 起，Agent map 也可以換成表格。</p>
-<h2 id="打开-Agent-map"><a class="header-anchor" href="#打开-Agent-map"></a>開啟 Agent map</h2>
-<p>點輸入框下面那個按鈕，對話原來的位置就換成 Agent map，輸入框不動，照樣能給這個對話發訊息。按鈕上的數字數的是這個對話啟動的子 agent 和後臺工作裡還在跑的，這一輪正在跑的命令也算。Agent map 開著時，這個按鈕看上去是按下去的。</p>
-<p>Agent map 右邊緣中間，從上往下是返回箭頭（Back to conversation）、Graph 和 Table 兩格的切換、Dependencies（開啟後面要講的依賴圖）。對話頁窄於 480 畫素時，它們挪到 Agent map 頂欄的右端。要回到對話，點返回箭頭，或者再點一次輸入框下面那個按鈕；輸入框沒有焦點時按 Esc 也行。</p>
-<p>每個對話各自記著 Agent map 開沒開、用的是 Graph 還是 Table，關掉標籤頁或過載視窗之後還是原樣。</p>
-<p>Claude Code 的對話裡，在輸入框打 <code>/tasks</code> 或 <code>/workflows</code>，對話頁上會彈出一個對話方塊，列出這個對話和它啟動的所有東西，還在跑的每一項後面有個 Stop 按鈕。Codex 和 OpenCode 裡這兩條命令不彈對話方塊，要看這份清單就點 Table。</p>
-<h2 id="三栏里各是什么"><a class="header-anchor" href="#三栏里各是什么"></a>三欄裡各是什麼</h2>
-<p>Agent map 的圖是小卡片加連線，分左、中、右三欄。</p>
-<p>左欄：</p>
-<ul>
-<li>Supervised by：照看這個對話的主管。</li>
-<li>Waiting on this：其他對話的計劃裡有行在等這個對話。</li>
-<li>Messages：過去一小時裡替你轉話給它的主管，加上過去 10 分鐘內和它互發過訊息的對話。對話本身是主管時，Messages 裡列的是它過去一小時轉過話的對話。</li>
-</ul>
-<p>中欄是這個對話自己的卡片，下面掛著它正在做和在等的計劃行。</p>
-<p>右欄：</p>
-<ul>
-<li>Started here：它啟動的子 agent、後臺工作和定時提示詞或定時器。</li>
-<li>Manages：它照看的對話。</li>
-<li>Waits on：每一行在等的物件，可能是另一個對話，可能是你；行裡沒寫等哪個對話時，畫成一個問號。</li>
-</ul>
-<p>macOS 和 Windows 上，對話掛到後臺的命令不會出現在 Agent map 裡，Agent Tower 在這兩個系統上找不到它們。</p>
-<p>一個對話同時屬於好幾節時，只在排在最前的那一節畫一張卡。和這個對話發過不止一條訊息的對話，連線上標著條數。每一節都把物件全部畫出來。Agent map 比頁面大時先縮小，最小縮到原來的四分之三，還放不下就滾動。沒有東西的欄不畫；頁面窄得放不下三欄時，左欄的幾節挪到右邊。已經結束的工作折成一張卡，點頂上的 Show ended 才展開。</p>
-<p>點另一個對話的卡片會開啟那個對話。點子 agent 或一項後臺工作，在圖旁邊看它的詳情。點一行計劃，它的連線會高亮。頂上有一行寫著這個對話裡有幾個請求在等你回答，點 Answer 跳到第一個。滑鼠停在任何一項或欄標題上，都能看到完整的標題和詳情。</p>
-<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="一個 Claude Code 對話的 Agent map。左上是照看它的主管 Release supervisor，左下是一個還沒開啟、在等它的 Codex 對話。中間是它自己的卡片，上面寫著 waits on you 5，卡片下面是它計劃里正在做和在等的九行。右邊是它在等的物件：你（5 行）、另一個對話 Review: currency rounding（兩條紅線，兩個對話互相在等），還有一個問號。"></p>
-<h2 id="换成表格"><a class="header-anchor" href="#换成表格"></a>換成表格</h2>
-<p>點 Table，Agent map 裡的圖就換成表格：圖上的每張卡片、每一行計劃各佔一行，行尾帶著按鈕，開啟、停掉、暫停都能直接在表裡做。點 Graph 換回來。</p>
-<p>有內容的分割槽各一張表，順序是 Supervised by、Waiting on this、Messages、Under way（中欄裡那些計劃行）、Started here、Manages、Waits on，其中 Started here 按 Subagents、Background tasks、Timers 拆成三張。Show ended 會把已經結束的也加進表裡。</p>
-<p>每行有名字、卡片第二行的說明、狀態、標記和連線上的數字。Under way 裡還多一項，是每行在等什麼。子 agent 和後臺任務顯示已經跑了多久，子 agent 另有 token 數；Background tasks 裡有 PID 和開始時間兩列。哪一列在所有行裡都沒有值，就不顯示。表裡等你回答的那一行，滑鼠停在任何一格上，能看到那個對話問你的問題和它從什麼時候開始等。</p>
-<p>行尾的按鈕：</p>
-<ul>
-<li>別的對話：Open。</li>
-<li>在跑的子 agent：Stop agent。</li>
-<li>在跑的後臺任務：Stop。</li>
-<li>Timers 裡 Codex 或 OpenCode 對話給自己定的喚醒（wake-up）：Remove。</li>
-<li>Timers 裡的定時任務：Pause 或 Resume。Pause 是灰的時候（比如定時任務還在等你批准），滑鼠放上去能看到原因。</li>
-<li>任何一行，只要啟動它的那次工具呼叫就在對話裡，行尾還有 Show in conversation，點它會關掉 Agent map，跳到那次呼叫。</li>
-</ul>
-<h2 id="依赖图"><a class="header-anchor" href="#依赖图"></a>依賴圖</h2>
-<p>開啟它的命令是 Agent Tower: Show Conversation Dependencies，也就是側欄對話列表標題欄和每個編輯器標題欄裡的層級圖示，編輯器標題欄裡的那個排在 Agent Tower 按鈕後面。每個視窗只有一個依賴圖標籤頁，執行命令會把它帶到前面。Agent map 裡的 Dependencies 也能開啟它，並把這個對話的卡片選中、放在中間。</p>
-<p>佈局和 Agent map 一樣分欄。</p>
-<ul>
-<li>中間：這個窗口裡顯示著的對話。</li>
-<li>左邊：中間這些對話的主管，再往外是在等中間對話的對話。</li>
-<li>右邊：靠裡是中間對話照看的對話，外面是中間對話在等的對話。</li>
-</ul>
-<p>卡片多的一邊會佔兩欄。</p>
-<p>右欄下面有個 N more 框，裡面是這臺機器上其餘的對話（計劃裡有正在做或在等的行，或者有別的對話在等它的）的個數。點它或者勾 Show all，就把它們畫成卡片放到更右邊。</p>
-<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="依賴圖標籤頁。中間是這個視窗的兩個對話，左邊是一個在後臺跑、在等它們的 Codex 對話和它們的主管「Release supervisor」，右邊是它們在等的對話，「Review: currency rounding」和中間其中一個對話之間是兩條紅線，右欄下面的框寫著 4 more · 1 wait on you"></p>
-<p>一個對話的計劃裡有行在等另一個對話時，就從它畫一條線指向它等的那個對話，線上的數字是有幾行在等。紅線是兩個對話互相在等。主管和它照看的對話之間是一條細虛線，Supervisor links 控制顯不顯示。</p>
-<p>卡片上黃色的 waits on you n 是有幾行在等你，?: n 是有幾行在等一個沒寫明的對話。卡片的邊框，實線表示對話在這個窗口裡，灰色表示在別的窗口裡，虛線表示在 Agent Tower 後臺程序裡跑，點線表示沒開著。</p>
-<p>側欄的對話列表裡，每個對話那一行也有這樣的數，黃色的是等你的行，→n 是這個對話裡等別的對話的行，←n 是別的對話裡等它的行。</p>
-<h2 id="点开和挪动依赖图里的卡片"><a class="header-anchor" href="#点开和挪动依赖图里的卡片"></a>點開和挪動依賴圖裡的卡片</h2>
-<p>點一張卡片，看到的是那個對話最新回覆的第一行、它在等什麼和它的子 agent，卡片上還有 Open conversation 和 Show agent map 兩個按鈕；雙擊卡片直接開啟對話。滑鼠停在卡片上，顯示完整標題、狀態和最新一條訊息。</p>
-<p>Fit 把整張圖放進標籤頁，拖背景可以平移，滾輪縮放。拖卡片時，靠近別的卡片的邊或中線就會對齊，並出現一條參考線；把卡片放在另一張卡片上，拖過去的那張就挪到最近的空位。</p>
-<p>拖過的位置按工作區記住，關掉標籤頁、過載視窗後還在。圖重新整理時已有的卡片不動，新卡片放進空位；Reset layout 讓所有卡片回到自動排的位置。</p>
-<h2 id="改到同一批文件的对话"><a class="header-anchor" href="#改到同一批文件的对话"></a>改到同一批檔案的對話</h2>
-<p>兩個對話在同一個 git 倉庫裡改到相同的檔案時，Agent map 和依賴圖裡它們的卡片右下角都會多一個疊紙標記（2.9.0 起）。疊紙標記是兩張疊著的紙加一個數字，數字是有幾個別的對話和這個對話改到了一起，只算過去一小時裡活動過的。</p>
-<p>滑鼠放到疊紙標記上，能看到是哪幾個對話、在哪些檔案上重疊，以及每個對話是和這個對話共用一個 worktree，還是在另一個分支上。</p>
-<p>主管面板上，改到一起的對話那一行也有同樣的疊紙標記。這幾個對話各自的主管還會收到通知，見<a href="/agent-plus-supervisor/">主管</a>那篇。</p>
-<p>細節見說明書的 <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/chat.md#agent-map">Agent map 一節</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/conversations.md#see-who-waits-on-whom">依賴圖一節</a>。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 裡的 Claude Code 對話</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-<li>Agent map 與依賴圖：看清對話之間誰在等誰</li>
-<li><a href="/agent-tower-agent-files/">Agent Files 側欄：四家 agent 讀的 skill 和規則放在一處</a></li>
-</ol>
+<h2 id="从输入框下方打开-Agent-map"><a class="header-anchor" href="#从输入框下方打开-Agent-map"></a>從輸入框下方開啟 Agent map</h2>
+<p>Agent map 把一個對話和別的對話之間的關係、它啟動的工作畫在一張圖裡，在 Claude Code、Codex 或 OpenCode 的對話頁點輸入框下方的後臺按鈕就能看。</p>
+<p>按鈕上能看到這個對話啟動的子 agent 和後臺工作各有多少還在跑，其中包括這一輪正在跑的命令。圖裡的 <code>2 agents · 1 task</code> 旁邊是綠點，表示還有工作在跑；對話在等你時，點是紅的。</p>
+<p><img src="/assets/agent-tower-agent-map/pill.png" alt="Claude Code 對話的 Ask Claude 輸入框下方，後臺按鈕帶著綠點，顯示 2 agents · 1 task。"></p>
+<p>開啟後，Agent map 佔了原來顯示對話的位置，後臺按鈕看起來是按下去的。輸入框還在下面，可以照常發訊息。</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="Agent map 左欄有主管和等待當前對話的 Codex 對話，中欄是當前對話和九行計劃，右欄列出兩個子 agent、一個後臺任務和計劃正在等的物件。"></p>
+<p>點圖裡右邊緣那列按鈕最上面的 Back to conversation，或者再點一次後臺按鈕，都能回到對話。焦點不在輸入框時，按 Esc 也能回來。</p>
+<p>每個對話都單獨記著 Agent map 開沒開、上次看的是圖（Graph）還是表格（Table），關掉標籤頁或過載視窗後也照舊。</p>
+<h2 id="Agent-map-的三栏"><a class="header-anchor" href="#Agent-map-的三栏"></a>Agent map 的三欄</h2>
+<p>順著中欄當前對話的連線，可以找到跟它有關的對話和工作。</p>
+<p>左欄的 Supervised by 是<a href="/agent-plus-supervisor/">照看當前對話的主管</a>，Waiting on this 裡的對話都至少有一行計劃在等當前對話。在 Messages 裡能找到過去 10 分鐘內跟當前對話互發過訊息的其他對話，替你給當前對話轉過話的主管則會在這裡保留一小時。和同一個對話來往的訊息超過一條時，連線上會標出條數。</p>
+<p>中欄 This conversation 下面的 Under way 列著它<a href="/agent-plus-work-plan/">計劃</a>里正在做的行和在等的行。點一行計劃，對應的連線就會高亮。順著線看右欄的 Waits on，可以分清這行是在等另一個對話，還是在等你；問號表示這行沒寫明等哪個對話。</p>
+<p>當前對話啟動的子 agent、後臺工作，以及定時提示詞、喚醒、定時任務這類定時器，在右欄的 Started here 裡，要看它照看哪些對話就看 Manages。已經結束的工作收在一張卡片裡，點 Agent map 頂上的 Show ended 才會展開。在 macOS 和 Windows 上，圖裡看不到用 <code>nohup</code> 或 <code>setsid</code> 掛到後臺的命令。</p>
+<p>其他對話的卡片點開就進了那個對話，子 agent 和後臺工作的卡片點開後還留在圖裡，詳情顯示在旁邊。</p>
+<h2 id="换成表格看每一项工作"><a class="header-anchor" href="#换成表格看每一项工作"></a>換成表格看每一項工作</h2>
+<p>點 Table，每個有內容的分割槽就換成表格，Started here 按工作型別拆成 Subagents、Background tasks 和 Timers。Under way 這張表比別的表多一列 Waits on，寫著每一行計劃在等什麼。</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map-table.png" alt="Table 中的 Under way 列出每行計劃的狀態和等待物件，Subagents 和 Background tasks 列出已經跑了多久，行尾有 Show in conversation 和停止按鈕。"></p>
+<p>除了當前對話自己的卡片，圖上的每張卡片、計劃裡的每一項，在表裡各佔一行。要是某行計劃在等你回答，把滑鼠放在這一行的任一格上，就能看到問的是什麼、從什麼時候開始等。</p>
+<p>子 agent 和後臺任務都能看到已經跑了多久，Background tasks 還列出程序號（PID）和開始時間（Started）。</p>
+<p>點行尾的 Open 可以開啟其他對話；要停下還在跑的工作，子 agent 用 Stop agent，後臺工作用 Stop。Timers 表裡，喚醒點 Remove 就刪掉，定時任務則有 Pause 和 Resume。</p>
+<p>表裡任何一項，只要啟動它的那次工具呼叫就在當前對話裡，行尾還會有 Show in conversation。點它會關掉 Agent map，跳到那次呼叫。</p>
+<h2 id="在依赖图里看整个窗口"><a class="header-anchor" href="#在依赖图里看整个窗口"></a>在依賴圖裡看整個視窗</h2>
+<p>在 Agent map 右邊緣點 Dependencies，會開啟 Conversation dependencies 標籤頁，當前對話的卡片已經選中，放在中間。</p>
+<p>不開啟 Agent map，也可以點 Conversations 側欄標題欄或任一編輯器標題欄裡的層級圖示，或執行命令 Agent Tower: Show Conversation Dependencies。每個視窗只有一個依賴圖標籤頁，重複執行命令會回到已經開啟的圖。</p>
+<p>中欄是這個視窗顯示著的對話，緊挨著中欄，左邊是它們的主管，右邊是它們照看的對話。</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="依賴圖把當前視窗的兩個對話放在中間，兩側卡片的邊框各不相同，中間一個對話和 Review: currency rounding 這個對話之間連著兩條紅線。"></p>
+<p>箭頭從等的一方指向被等的對話，上面的數字是有幾行計劃在等。兩個對話互相等時，兩條線都是紅的。主管和它照看的對話之間用細虛線連線，可以用 Supervisor links 切換顯示。</p>
+<p>卡片上黃色的 <code>waits on you n</code> 表示有幾行在等你，<code>?: n</code> 表示有幾行在等一個沒寫明的對話。</p>
+<p>看邊框就知道對話開在哪兒：藍色實線是當前視窗，灰色實線是其他視窗，虛線表示在 Agent Tower 的後臺程序裡跑，點線表示沒開著。</p>
+<p>右欄下方的 <code>N more</code> 數的是這臺機器上還沒畫出來的對話：計劃裡有行正在做或正在等，就算一個；有別的對話在等它，也算在內。點這個框或勾上 Show all，這些對話就會出現在更右邊。</p>
+<p>只想看計數時，在 Conversations 側欄就能讀到。圖裡第一行黃色的 <code>5</code> 是這個對話裡等你的 5 行計劃；它有 3 行在等別的對話（<code>→3</code>），別的對話也共有 3 行在等它（<code>←3</code>）。</p>
+<p><img src="/assets/agent-tower-agent-map/list-counts.png" alt="Conversations 側欄第一行顯示黃色的 5、→3 和 ←3，另外兩行各顯示 →1。"></p>
+<h2 id="点开卡片，挪动位置"><a class="header-anchor" href="#点开卡片，挪动位置"></a>點開卡片，挪動位置</h2>
+<p>在依賴圖裡點一張卡片，就能讀到對話最新回覆的第一行，看到它在等什麼、有幾個子 agent 在跑。詳情底部有 Open conversation 和 Show agent map 兩個按鈕。</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies-card.png" alt="Claude Code 卡片的詳情列出最新回覆的第一行、正在等的物件和兩個子 agent，底部可以開啟對話或 Agent map。"></p>
+<p>滑鼠停在卡片上時會顯示完整標題、當前狀態和最新一條訊息，雙擊卡片就直接進入對話。</p>
+<p>拖著背景可以平移整張圖，再用滾輪調大小；想看全圖時點 Fit，整張圖就能放進標籤頁。</p>
+<p>卡片可以拖動，拖過的位置按工作區儲存，關掉標籤頁或過載視窗後還在。重新整理時只把新卡片放進空位，原來的位置不動；要把整張圖排回自動佈局，點 Reset layout。</p>
+<h2 id="找出改动重叠的对话"><a class="header-anchor" href="#找出改动重叠的对话"></a>找出改動重疊的對話</h2>
+<p>同一個 Git 倉庫裡，改動和其他對話有重疊時，Agent map 和依賴圖的卡片右下角都會多出兩張疊著的紙。旁邊的數字表示過去一小時裡活動過的其他對話中，有幾個和它改動重疊。把滑鼠放上去，就能看到對話名、重疊的檔案，以及雙方共用一個工作樹還是在不同分支上。</p>
+<p><img src="/assets/agent-tower-agent-map/overlap.png" alt="疊紙標記上的數字是 2，滑鼠停在上面時列出同一工作樹裡重疊的 expenses/report.py，以及和 fix-flaky-dates 分支重疊的 expenses/models.py。"></p>
+<p>圖裡的 Expenses <code>top</code> command plan 這個對話和當前對話在同一個工作樹裡，都改了 <code>expenses/report.py</code>。就算各改不同的子資料夾，改動也混在一起，哪一方提交都可能帶上對方的改動。</p>
+<p><code>expenses/models.py</code> 的兩份改動要等到合併分支時才會碰上：一份來自當前對話，另一份來自 Fix flaky date test，它在另一個工作樹的 <code>fix-flaky-dates</code> 分支上。</p>
+<p>負責這幾個對話的主管會收到通知，裡面列著重疊的檔案，但不會攔住或推遲任何改動。通知和 worktree 的用法放在第 7 篇：《給並行改程式碼的對話各開一個 worktree》。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/conversations.md#see-who-waits-on-whom">依賴圖</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-agent-map/">https://xnerv.wang/agent-tower-agent-map/</a></p>
 ]]></content>
@@ -250,7 +286,7 @@
 <p>Summary 沒有現成的摘要時，會從計劃裡取最多 6 個頂層行列在這裡。Where it stands 也可以從計劃裡讀進度：對話沒寫狀態時，每個正在做的行各佔一條 Doing，Last active 寫的是距上次活動過了多久。從計劃拼出來的部分標著 <code>Put together from the work plan, not written by the conversation.</code>。</p>
 <p>點簡報上方的 Go to the conversation 可以去對話頁。別的擴充套件加進來的對話不支援簡報時，點它那一行直接去對話頁。</p>
 <h2 id="什么情况下有计划和简报"><a class="header-anchor" href="#什么情况下有计划和简报"></a>什麼情況下有計劃和簡報</h2>
-<p>預設的 token 模式 All features 帶計劃和簡報，Essential features 只帶計劃。選 Interface features 會卸掉工作計劃外掛，兩樣都沒有。用 Custom 可以單獨設定：<code>agentTower.chat.workPlan</code> 管計劃，開著計劃再開啟 <code>agentTower.chat.conversationBrief</code> 才有簡報。OpenCode 對話要用 OpenCode 2 才能帶計劃。各模式怎麼選，系列最後一篇專門講。</p>
+<p>預設的 token 模式 All features 帶計劃和簡報，Essential features 只帶計劃。選 Interface features 會卸掉工作計劃外掛，兩樣都沒有。用 Custom 可以單獨設定：<code>agentTower.chat.workPlan</code> 管計劃，開著計劃再開啟 <code>agentTower.chat.conversationBrief</code> 才有簡報。OpenCode 對話要用 OpenCode 2 才能帶計劃。各模式怎麼選，見<a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a>。</p>
 <p>沒關的行和外掛說明要放進 agent 的上下文，對話寫摘要和狀態也要花 token。Agent Tower 在 VS Code 裡顯示計劃、問題和簡報不花 token，計劃欄也不往模型發任何東西。</p>
 <p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/work-plan.md">工作計劃</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/plan-bar.md">計劃欄</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/conversations-panel.md">Conversations 面板</a></p>
 <hr>
@@ -814,71 +850,105 @@
 ]]></content>
   </entry>
   <entry>
-    <title>【Agent Tower 系列 ②】Agent Tower 裡的 Claude Code 對話</title>
+    <title>【Agent Tower 系列 ③】把編輯器裡的程式碼交給 agent，在 diff 裡審改動</title>
     <url>/zh-tw/claude-code-plus/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 裡的 Claude Code 對話預設跑的是 Claude Code 擴充套件面板用的那個程式，所以你給 Claude Code 配好的東西，到對話頁上照樣生效。Agent Tower 啟動的是 Anthropic 的 Claude Code 命令列程式，你和它的對話、它發來的許可權請求和提問，都在 Agent Tower 自己的對話頁上處理，對話頁可以開在編輯器標籤頁裡，也可以放進側欄。</p>
-<p>對話預設<a href="/agent-plus-background-and-alerts/">跑在後臺程序裡</a>，關掉標籤頁也接著跑。對話有活要做時，會自己列一份<a href="/agent-plus-work-plan/">工作計劃</a>，一件事一行，各標著狀態。<a href="/agent-plus-supervisor/">主管</a>讓一個對話去照看別的對話，你主要跟主管說話，只有要你拿主意的事它才會轉給你。工作計劃和主管怎麼用，<a href="/agent-plus-series/">總覽</a>講過。</p>
-<p>對話頁還能把一個對話改過的檔案匯成一個 diff，一次看完它改了什麼。面板裡的終端模式、雲端對話、遠端控制和語音通話，對話頁上沒有。</p>
-<h2 id="和面板一样的地方"><a class="header-anchor" href="#和面板一样的地方"></a>和麵板一樣的地方</h2>
-<p>對話頁和麵板預設跑同一個程式，讀的是同一套設定、說明檔案、hooks、skills、外掛和 MCP 服務，寫對話記錄的地方也是同一個。介面上，工具呼叫行、卡片和對話方塊沿用面板裡的樣子，查狀態、管 MCP 服務和外掛這類事彈出的，也是 Claude Code 自己的對話方塊。</p>
-<p>我讓對話頁跟面板一樣，把你在模型列表裡選的模型存進 Claude Code 的使用者設定，新對話就用它。同一份使用者設定也會記下你選的推理強度，作為用這個模型開新對話時的預設值。最高的推理強度 Max 是個例外。</p>
-<p>重新開啟一個對話時，預設還用它原來的模型和推理強度。後來在別的對話裡改過也不影響。在 VS Code 裡 Agent Tower 的設定裡可以關掉。</p>
-<p>許可權請求和提問顯示在輸入框正上方的卡片上。遇到改檔案的請求，也可以在 VS Code 的 diff 裡處理：每處改動可以單獨接受或拒絕，拒絕一部分以後再同意這次請求，應用的只有剩下的改動。</p>
-<p>計劃模式下 Claude 先讀程式碼、摸清情況，拿出計劃再動手。要你批准計劃時，計劃開在對話旁邊單獨的標籤頁裡，你在裡面選中文字加評論，評論會列在請求卡片上。計劃模式裡的計劃是 Claude Code 動手前交給你批准的方案，和 Agent Tower 裡對話自己列的工作計劃是兩回事。</p>
-<h2 id="权限模式"><a class="header-anchor" href="#权限模式"></a>許可權模式</h2>
-<p>對話頁上許可權模式的種類和選單裡每種模式的說明，都跟面板對得上。Mode 選單裡有一項紅字的 Bypass permissions，一直都在，選它連危險命令也不問就跑。</p>
-<p>Bypass permissions 模式下，每個對話第一次切過去時，會先彈一個警告：這個對話之後會不問就跑每個命令，也會照辦別的對話發來的請求，這些命令能改檔案、刪檔案、跑指令碼、上網。確認了才切過去。第一次切過去之前，按 Shift+Tab 切模式會跳過它。</p>
-<p>這個對話切過一次以後，再切就不彈警告。一開始就在這個模式裡的對話也算切過。Agent Tower 會記住每個對話的許可權模式，重新開啟時頁面馬上顯示它，Claude Code 也按它啟動，你之後改了 Claude Code 的預設模式也不影響。</p>
-<h2 id="面板有、对话页没有的"><a class="header-anchor" href="#面板有、对话页没有的"></a>面板有、對話頁沒有的</h2>
-<p>面板裡把 Claude Code 改在終端裡跑的終端模式，對話頁上沒有；面板對話列表裡本地和雲端兩個標籤頁（包括從網頁版接過來的對話）、遠端控制和語音通話，也都沒有。這些功能要麼依賴 <a href="http://claude.ai">claude.ai</a> 的服務，要麼依賴 Claude Code 擴充套件和 Claude Code 程式之間的一些請求，而 Claude Code 沒有公開這些請求。終端模式想要的話，可以自己在終端裡跑 Claude Code。</p>
-<h2 id="计划栏、花费和改动"><a class="header-anchor" href="#计划栏、花费和改动"></a>計劃欄、花費和改動</h2>
-<p>輸入框上方是計劃欄，按狀態數這個對話的工作計劃各有幾行，也顯示有幾個問題在等你回答；點等你定的那一格，會直接開啟第一個問題。</p>
-<p>下面的截圖裡是一個 Claude Code 對話：回覆裡說它把一個問題記進了計劃，等你回答。</p>
-<p><img src="/assets/claude-code-plus/claude-chat-page.png" alt="Agent Tower 裡的一個 Claude Code 對話頁"></p>
-<p>訊息和回覆的每一塊上面都標著時間，一輪的最後一條回覆旁邊則寫著這輪用了多久、花了多少，以及用的模型和上下文視窗已經用掉的比例。</p>
-<p>側欄的賬號與用量裡有一塊是 Claude Code 的，寫著你現在是怎麼登入的，以及當前對話的估算花費、呼叫 API 的耗時、總用時和增刪的行數；Claude Code 報了套餐用量以後，裡面還有 5 小時額度和每週額度的進度條。</p>
-<p>輸入框旁邊顯示這個對話增刪了多少行，只算用檔案工具改的，靠 shell 命令改出來的不算在內。點開是一個多檔案 diff，每個檔案都和對話第一次改它之前的版本比，所以看到的是整個對話改了什麼，不只是最後一輪。</p>
-<p><img src="/assets/claude-code-plus/claude-session-changes.png" alt="左邊是對話頁，右邊的多檔案 diff 列著這個對話新建的五個檔案"></p>
-<h2 id="读回复"><a class="header-anchor" href="#读回复"></a>讀回覆</h2>
-<p>用絕對路徑或 file:// 地址指到的本地圖片，會直接顯示在回覆裡，每張不超過 8 MB。回覆裡寫出的另一個對話的標題或對話 ID 會變成指向那個對話的連結，不論它是哪家 agent 的。</p>
-<p>對話還可以折起來讀：只留下你的訊息、每條回覆和發進對話的通知，夾在中間的工具呼叫和思考各折成一行，行上寫著這段做了什麼，讀了兩個檔案、跑了一個命令之類，點開能看全。折不折，每個對話各記各的。</p>
-<h2 id="看后台工作"><a class="header-anchor" href="#看后台工作"></a>看後臺工作</h2>
-<p>輸入框下面有個計數，顯示這個對話啟動、現在還在跑的子 agent 和後臺工作一共有幾個，這一輪正在跑的命令也算在內。點這個計數，對話原來的位置會換成 <a href="/agent-tower-agent-map/">Agent map</a>，畫出這個對話連著哪些對話、啟動了什麼；輸入框留在下面，照樣能寫訊息。再點一次計數，或者點 Back to conversation，就回到對話。</p>
-<p>在 Claude Code 對話裡打 <code>/tasks</code> 或 <code>/workflows</code>，頁面上會開啟一個對話方塊，列出當前對話、它啟動的子 agent 和後臺任務，以及這輪之後還留著的工作：掛到後臺的命令、定時提示詞、這個對話在命令列裡另起的 Claude Code 會話。還在跑的每一項都有 Stop 按鈕。掛到後臺的命令只在 Linux 上找得到。</p>
-<p>這個對話掛到後臺的命令跑完了，或者它在命令列裡另起的 Claude Code 會話結束、停下來等回答，Agent Tower 會在單獨的一輪裡告訴這個對話。前提是那時這個對話在跑，開著標籤頁或者在 Agent Tower 的後臺程序裡跑都行。</p>
-<p>對話沒在跑時發生的變化不發通知，之後開啟對話也不補發；在你開啟之前已經結束的會話和命令，Agent map 裡仍看得到。</p>
-<h2 id="Claude-Code-程序"><a class="header-anchor" href="#Claude-Code-程序"></a>Claude Code 程式</h2>
-<p>找不到 Claude Code 時，開對話會彈出一個對話方塊，點 Install Claude Code，Agent Tower 就在 VS Code 的終端裡跑 Anthropic 的安裝指令碼。指令碼跑完，Agent Tower 再找一次程式，找到了就接著做你原來要做的事；還沒登入的話，對話裡會開啟登入頁。</p>
-<p>命令面板裡的 Agent Tower: Install an Agent… 列出四家 agent 和各自裝沒裝，也可以從這裡裝。想自己裝的話，安裝命令在<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/install-agents.md">安裝說明書</a>裡。機器上的 Claude Code 太舊時，Agent Tower 會請你更新，因為對話頁有些部分可能用不了。</p>
-<h2 id="启动配置和进程"><a class="header-anchor" href="#启动配置和进程"></a>啟動配置和程序</h2>
-<p>Claude Code 怎麼啟動，由啟動配置決定。要換一個程式來啟動 Claude Code、給它加引數或環境變數，都寫在啟動配置裡，新對話用列表裡排第一的那份。走 Amazon Bedrock、Google Vertex AI 或 Microsoft Foundry，靠的是啟動配置環境變數裡對應的開關。</p>
-<p>配了不止一份啟動配置時，輸入框裡顯示當前用的是哪個，兩輪之間可以換，換的時候 Agent Tower 自己重啟程式，對話還是原來那個。</p>
-<p>Python 擴充套件給對話所在的資料夾選了虛擬環境或 Conda 環境時，Agent Tower 預設會在那個環境裡啟動 Claude Code，和麵板一樣。</p>
-<p>如果一個對話已經五分鐘沒在任何窗口裡顯示，程序也沒有事可做，Agent Tower 就把程序停掉，你發下一條訊息時再重新啟動，接上原來的對話。</p>
-<h2 id="登录和开对话"><a class="header-anchor" href="#登录和开对话"></a>登入和開對話</h2>
-<p>你在 Claude Code 裡已經登入過的話，Agent Tower 照 Claude Code 自己的規矩認出你的登入方式，key 或賬號是否還能用，它不檢查。</p>
-<p>判斷不出來時，新對話裡顯示登入頁，問你用 <a href="http://claude.ai">claude.ai</a> 訂閱、Anthropic Console，還是 Bedrock、Foundry、Vertex 這幾家雲服務，不登入也能先看對話。</p>
-<p>選 <a href="http://claude.ai">claude.ai</a> 訂閱或 Anthropic Console，走的是 Claude Code 自己的登入：Agent Tower 在 VS Code 的終端裡啟動登入流程，你關掉終端後，Agent Tower 再查一次，已經登入了就回到對話。選雲服務時，Agent Tower 開啟 Claude Code 給這幾家寫的設定指南；這幾家雲服務靠環境變數登入，變數要配在前面說的啟動配置裡。賬號資訊存在 Claude Code 平常存的地方，登入用的 token 不經過 Agent Tower。</p>
-<p>登入好以後開對話有兩個入口，一個是側欄對話列表頂部新建對話的地方，在那裡選 Claude Code，另一個是命令面板裡的 New Conversation。</p>
-<p>功能的用法、命令和設定都寫在 GitHub 上的 <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/claude.md">Claude Code 說明書</a>裡，所有 agent 共有的對話頁功能另見<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/chat.md">對話頁說明書</a>。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>
-<li>Agent Tower 裡的 Claude Code 對話</li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 裡的 Antigravity 對話</a></li>
-<li><a href="/codex-plus/">Agent Tower 裡的 Codex 對話</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 裡的 OpenCode 對話</a></li>
-<li><a href="/agent-plus-supervisor/">主管：讓一個對話照看其他對話</a></li>
-<li><a href="/agent-plus-background-and-alerts/">後臺對話與提醒：關掉標籤頁，這一輪照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定時任務：按時給對話發提示詞</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 側欄：四家 agent 的對話放在一個列表裡</a></li>
-<li><a href="/agent-plus-work-plan/">工作計劃：每件事一行帶狀態，各對話的問題在一處回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 與依賴圖：看清對話之間誰在等誰</a></li>
-<li><a href="/agent-tower-agent-files/">Agent Files 側欄：四家 agent 讀的 skill 和規則放在一處</a></li>
-</ol>
+<h2 id="把编辑器里的代码和文件放进输入框"><a class="header-anchor" href="#把编辑器里的代码和文件放进输入框"></a>把編輯器裡的程式碼和檔案放進輸入框</h2>
+<p>在 VS Code 編輯器裡選中要討論的幾行程式碼，右鍵選 Add to Conversation，就能把檔案和行號一起放進最近用過的那個對話頁的輸入框。</p>
+<p><img src="/assets/claude-code-plus/editor-add-menu.png" alt="在 expenses/report.py 裡選中 format_table 的第 24 到 30 行後，右鍵選單裡有 Add to Conversation。"></p>
+<p>上圖右鍵選單上的 Add to Conversation 會隨最近用過的對話頁變化：如果是 Codex 對話，這裡顯示的就是 Add to Codex Chat。選中的程式碼會按 Codex 自己的方式加進對話，顯示成一張卡片。</p>
+<p>按 Alt+K（命令 Insert @-Mention Reference）也一樣，引用不會直接傳送。下圖裡的 Claude Code 輸入框多了 <code>@expenses/report.py#24-30</code>，用的是檔案相對工作區的路徑，下面的 7 lines 對應編輯器裡還選著的七行。</p>
+<p><img src="/assets/claude-code-plus/editor-add-box.png" alt="Claude Code 輸入框裡放進了 report.py 第 24 到 30 行的引用。"></p>
+<p>一個對話頁都沒開時，這兩個命令會新開一個標籤頁，用 Conversations 側欄頂部 New 那裡顯示的 agent 開對話。</p>
+<p>要討論整個檔案，在 Explorer 或 Source Control 裡右鍵選 Add to Conversation。</p>
+<p><img src="/assets/claude-code-plus/editor-explorer-menu.png" alt="資源管理器裡 report.py 的右鍵選單。"></p>
+<p>Explorer 裡可以一次選幾個檔案，選資料夾得到的引用是 <code>@&lt;文件夹&gt;/</code>。</p>
+<p><code>agentTower.chat.attachSelection</code> 和 <code>agentTower.chat.attachOpenFile</code> 預設都開著，每條訊息會帶上編輯器裡的選區，以及當前編輯器裡開啟的那個檔案的引用。想自己決定哪條訊息帶選區，可以關掉前一個設定，需要時點輸入框下方的選區標籤，或按 Alt+K。</p>
+<p>發訊息或批准請求前會先儲存改過的檔案，agent 讀到的就是編輯器裡的內容。這個設定叫 <code>agentTower.chat.autosave</code>，預設開著。</p>
+<h2 id="把报错和失败的测试交给-agent"><a class="header-anchor" href="#把报错和失败的测试交给-agent"></a>把報錯和失敗的測試交給 agent</h2>
+<p>在編輯器的錯誤或警告上開啟快速修復（Quick Fix）選單，選 Fix with Agent Tower。下圖裡的 <code>expenses/rules.json</code> 第 7 行末尾少了逗號，報錯位置在第 8 行。</p>
+<p><img src="/assets/claude-code-plus/editor-fix-menu.png" alt="rules.json 報錯處彈出的 Quick Fix 選單。"></p>
+<p>輸入框裡會填好 <code>Fix this problem in @expenses/rules.json#L8</code>，上方的卡片寫著報錯 <code>Problem: Expected comma</code>。</p>
+<p><img src="/assets/claude-code-plus/editor-fix-draft.png" alt="修復請求和報錯卡片都放進了輸入框。"></p>
+<p>訊息還沒發出，可以改完再發；輸入框裡原先有字，就接在已有文字後面。</p>
+<p>測試失敗時，編輯器裡那個測試下面會展開失敗詳情，右邊有 Fix with Agent Tower 按鈕。</p>
+<p><img src="/assets/claude-code-plus/editor-test-fix.png" alt="test_report.py 裡 test_empty_table 沒通過，下面展開了詳情。"></p>
+<p>測試的修復請求以 <code>Fix this test failure in</code> 開頭，下圖裡放失敗詳情的卡片叫 <code>Failed test: test_empty_table</code>。</p>
+<p><img src="/assets/claude-code-plus/editor-test-draft.png" alt="輸入框頂部是 Failed test 卡片。"></p>
+<p>關掉預設開啟的 <code>agentTower.chat.showFixActions</code>，快速修復和失敗詳情裡就不再顯示 Fix with Agent Tower。</p>
+<h2 id="在-diff-里逐处审-Claude-Code-的改动"><a class="header-anchor" href="#在-diff-里逐处审-Claude-Code-的改动"></a>在 diff 裡逐處審 Claude Code 的改動</h2>
+<p>Claude Code 請求改檔案時，改動會在 VS Code 的 diff 裡開啟，可以一處一處決定留不留。許可權請求和提問都顯示在輸入框正上方的卡片裡。卡片上寫著 <code>Make this edit to &lt;文件&gt;?</code>（覆蓋寫入則是 <code>Allow write to &lt;文件&gt;?</code>），回答前就能看到檔案在哪個資料夾、增刪了多少行、具體改了什麼。</p>
+<p>下圖是演示用的 Python 記賬工具 <code>expense-tracker</code>，對話裡請 Claude Code 把退款排除在分類合計和月度合計之外。它請求改 <code>expenses/report.py</code>，右邊自動開啟的 diff 裡有兩處改動。</p>
+<p><img src="/assets/claude-code-plus/claude-edit-request.png" alt="Claude Code 請求改 report.py：左邊是請求卡片，右邊是自動開啟的 diff。"></p>
+<p>上圖 diff 標題欄右邊的對勾和撤銷圖示，是 Accept Proposed Changes 和 Reject Proposed Changes，分別對應卡片上的 Yes 和 No。每處改動下面的橫欄上也有這兩個圖示（Accept this change 和 Reject this change），只管這一處改動。點第一處的撤銷圖示，<code>category_totals</code> 就變回原樣；這時在卡片上選 Yes，只會把剩下的兩行加進 <code>monthly_totals</code>。</p>
+<p><img src="/assets/claude-code-plus/claude-edit-rejected.png" alt="拒掉第一處改動之後的請求卡片和 diff。"></p>
+<p>拒掉一部分後，點卡片上的 Show Claude’s version 還能看原來的提議。逐處接受的改動左邊有綠色豎線，行號欄裡有綠色對勾。</p>
+<p>diff 只在對話頁可見時自動開啟，開在對話所在編輯器組以外的組裡，標籤頁名形如 <code>report.py · Claude Code</code>。幾個請求一起等著時，答完一個才打開下一個；想看指定的請求，點它的 View diff 就能開啟 diff 或切到已開啟的標籤頁。</p>
+<p>重新載入視窗後，第一個還在等的請求要手動點 View diff。已經回答過的請求也能點 View diff 檢視，但沒有回答按鈕。</p>
+<h2 id="OpenCode-和-Codex-的改文件请求"><a class="header-anchor" href="#OpenCode-和-Codex-的改文件请求"></a>OpenCode 和 Codex 的改檔案請求</h2>
+<p>OpenCode 和 Codex 請求改檔案時，diff 標題欄裡有 Allow Once、Allow in This Project 和 Deny，跟請求卡片上的按鈕一樣。</p>
+<p>卡片上的 Allow in this project 就是 OpenCode 自己的 Always allow，以後在這個專案裡遇到同類請求就不再問。</p>
+<p>想讓 OpenCode 換個改法，在 Tell OpenCode what to do instead 裡寫具體要求。當前請求會被拒絕，寫下的內容作為下一條訊息發給 OpenCode；Codex 卡片上也有這樣一個框，叫 Tell Codex what to do instead。Codex 的 diff 開在對話旁邊。</p>
+<h2 id="回头看对话改了什么"><a class="header-anchor" href="#回头看对话改了什么"></a>回頭看對話改了什麼</h2>
+<p>Claude Code 或 OpenCode 成功改完檔案後，點對話裡那條改檔案的工具呼叫記錄上的 Open diff，就能在 VS Code 裡看具體改了什麼。</p>
+<p>點 Claude Code 對話頁標題右邊的 <code>+N −M</code>（這個對話用檔案工具增刪的行數），會開啟 <code>Changes: &lt;标题&gt;</code> 多檔案 diff。</p>
+<p><img src="/assets/claude-code-plus/claude-session-changes.png" alt="Claude Code 對話旁邊開啟的多檔案 diff。"></p>
+<p>每個檔案都拿現在的內容和這個對話第一次改它之前的內容比。標題旁的行數只算 Claude Code 用檔案工具改的，只用 shell 命令改的不算。檔案後來又變了，可以點 <code>Changes:</code> 標籤頁標題欄裡的 Show Latest Changes 重新開啟。</p>
+<p>OpenCode 對話跑完第一輪後，標籤頁標題欄右上角第一個按鈕是 Review changes，點開也是 <code>Changes: &lt;标题&gt;</code>。OpenCode 的 diff 只看對話資料夾裡的改動，用 shell 命令改的檔案也會列出來。對話資料夾要在 Git 倉庫裡，OpenCode 給資料夾拍快照用的 <code>snapshot</code> 設定不能是 <code>false</code>。</p>
+<p>Codex 每輪結束後的卡片上有檔名和增刪行數，點 View changes 看這一輪的多檔案 diff。</p>
+<p><img src="/assets/claude-code-plus/codex-undo.png" alt="Codex 一輪結束後的改動卡片。"></p>
+<p>Undo 會撤回這一輪的所有檔案改動，沒有第二次確認。頁面頂部顯示 Changes reverted 後，Undo 會換成 Reapply，可以再恢復回來。對話資料夾不在 Git 倉庫裡、改過的檔案在倉庫外，或改動太大時，Undo 都是灰的。</p>
+<h2 id="设定-Claude-Code-哪些动作要先问"><a class="header-anchor" href="#设定-Claude-Code-哪些动作要先问"></a>設定 Claude Code 哪些動作要先問</h2>
+<p>點 Claude Code 輸入框下方的模式按鈕，在 Mode 選單裡選當前對話的許可權模式，也可以在輸入框裡按 Shift+Tab 換到下一項。</p>
+<p><img src="/assets/claude-code-plus/claude-mode-menu.png" alt="Claude Code 的 Mode 選單，當前是 Manual。"></p>
+<ul>
+<li>Manual：改檔案和執行大多數命令前先問。</li>
+<li>Accept edits：修改和刪除專案檔案不用問。</li>
+<li>Plan：先讀程式碼、給出計劃，再動手改，見後面「先讓 agent 拿出計劃」一節。</li>
+<li>Auto：執行它判斷風險較低的動作，攔下其餘動作，很少提問。Claude Code 列出至少一個支援 Auto 的模型時，選單裡才有這一項。</li>
+<li>Bypass permissions：危險命令也不用問。</li>
+<li>Don’t ask：需要批准的動作直接拒絕；菜單隻列當前對話能選的模式，圖裡就沒有這一項。</li>
+</ul>
+<p>每個對話第一次切到 Bypass permissions 時，都會先彈出 Enter Bypass permissions? 這個警告。切過去後，改檔案、刪檔案、跑指令碼、上網都不會再問，別的對話發給這個對話的請求也會不問就照辦；選 Enter 才會切換。</p>
+<p><img src="/assets/claude-code-plus/claude-bypass-warning.png" alt="切到 Bypass permissions 之前彈出的警告框。"></p>
+<p>Shift+Tab 會跳過當前對話還沒用過的 Bypass permissions，手動切進去一次，以後這個對話再切就不彈警告了。</p>
+<p>要指定新對話從哪個模式開始，可以設 <code>agentTower.chat.claude.initialPermissionMode</code>。按預設設定，新對話會沿用上次選的模式（Plan 和 Bypass permissions 不算）；從沒選過模式就用 Claude Code 自己的預設值，一般是 Auto。</p>
+<p>已有對話記著自己的模式。關標籤頁或重新載入視窗後再開啟，頁面馬上顯示上次的模式，Claude Code 也按它啟動，不受後來更改的預設設定影響。</p>
+<p><code>/permissions</code> 開啟 Claude Code 自己的 Permission rules，按設定檔案列出 Allow、Ask、Deny 規則，可以在這裡加、刪。</p>
+<h2 id="设定-Codex-的审批方式"><a class="header-anchor" href="#设定-Codex-的审批方式"></a>設定 Codex 的審批方式</h2>
+<p>點 Codex 輸入框下方的審批模式按鈕選審批方式，也可以按 Shift+Tab 切換。</p>
+<p><img src="/assets/claude-code-plus/codex-permissions.png" alt="Codex 的審批模式選單，當前是 Approve for me。"></p>
+<p>上次選的模式會成為新 Codex 對話的預設值，換個 VS Code 視窗也一樣。選 Approve for me 就把審批交給 Codex 自動審查，只有它判斷可能不安全的動作才會問你。Full access 可以訪問網路和電腦上的任何檔案，切換前會彈出 Turn on Full Access?，選 Confirm 才生效。</p>
+<p>在 Ask for approval 下，同一對話裡手動批准到第三次，輸入框的位置會出現 Want fewer approval prompts? 卡片。</p>
+<p><img src="/assets/claude-code-plus/codex-approve-nudge.png" alt="輸入框位置上的這張卡片和它的兩個按鈕。"></p>
+<p>點 Approve for me 可以把當前對話改成自動審查。想繼續手動批准就點 Keep manual approvals，以後所有對話都不會再彈這張卡片。</p>
+<h2 id="设定-OpenCode-和-Antigravity-的权限模式"><a class="header-anchor" href="#设定-OpenCode-和-Antigravity-的权限模式"></a>設定 OpenCode 和 Antigravity 的許可權模式</h2>
+<p>在 OpenCode 輸入框下方的 Mode 選單裡選 Ask before edits 時，用 Allow in this project 放行過的同類改動不用再批准，其餘改檔案的請求都要等你回答。切到 Edit automatically 後，改資料夾裡的檔案不再問，跑命令仍要問。</p>
+<p><img src="/assets/claude-code-plus/opencode-mode-menu.png" alt="OpenCode 的 Mode 選單，當前是 Ask before edits。"></p>
+<p><code>agentTower.chat.opencode.askPermissions</code> 預設開著，OpenCode 改檔案、跑命令、抓網頁或讀寫專案外檔案前要不要問，由 Agent Tower 按選中的模式決定。關掉後就用 OpenCode 自己配置裡的許可權規則，選單裡的 Ask before edits 和 Edit automatically 會換成 Bypass permissions。</p>
+<p>輸入 <code>/permissions</code> 可以按專案檢視用 Allow in this project 存下的規則（要 OpenCode 2.0.29 或更新版本）。刪掉一條規則後，OpenCode 做同類動作前會重新問，已經開著的對話也一樣。</p>
+<p>Antigravity 傳送按鈕旁的模式選擇器列著它的命令列程式 agy 提供的 Default、Accept edits、Auto 和 Plan，Shift+Tab 換到下一項。一輪還在跑時切換模式，要等下一條訊息才生效。</p>
+<h2 id="先让-agent-拿出计划"><a class="header-anchor" href="#先让-agent-拿出计划"></a>先讓 agent 拿出計劃</h2>
+<p>在 Claude Code 對話裡輸入 <code>/plan</code> 進入 Plan 模式。需要批准時，計劃會在對話旁邊的標籤頁裡開啟，不搶焦點。對計劃哪一段有意見，可以選中那段文字寫評論，寫好的評論都列在請求卡片上。計劃一經批准，標籤頁就會關掉。</p>
+<p>Codex 對話裡，在 <code>/</code> 選單裡選 Turn plan mode on。計劃在對話裡顯示為一行 Codex’s plan，點標題可以單獨開啟讀。輸入框換成 Implement this plan? 卡片後，按 1 就照計劃做，有別的要求就寫在第二項的框裡。</p>
+<p><img src="/assets/claude-code-plus/codex-plan.png" alt="Codex 提出的計劃：對話裡的計劃行和回答卡片，旁邊標籤頁裡是計劃全文。"></p>
+<p>在 OpenCode 的 Mode 選單裡選了 Plan 以後，一輪正常結束時輸入框上方會問 Implement this plan?：不打算照計劃做，點 No 關掉問題就行；點 Yes 則會切回進入 Plan 前的模式，再發一條 <code>Please implement the plan.</code>。一輪中途停下或出錯時不會彈出這個問題。</p>
+<h2 id="选模型和推理强度"><a class="header-anchor" href="#选模型和推理强度"></a>選模型和推理強度</h2>
+<p>在 Claude Code 對話裡可以輸入 <code>/model</code> 換模型、輸入 <code>/effort</code> 調推理強度，也可以點輸入框下方顯示模型和推理強度的按鈕。推理強度在 Model 列表底部的 Effort 一行裡選，點 <code>Effort (&lt;档位&gt;)</code> 就換到下一檔。</p>
+<p><img src="/assets/claude-code-plus/claude-model-menu.png" alt="Claude Code 的 Model 列表，下面是推理強度滑塊。"></p>
+<p>這裡選的模型會存進 Claude Code 的使用者設定，新對話就用它，和 Claude Code 自己的面板一樣。除最高一檔 Max 外，推理強度也會存成這個模型開新對話的預設值。</p>
+<p>重新開啟已有對話時，預設還用那次對話自己的模型和推理強度，不受其他對話影響。對應的兩個設定是 <code>agentTower.chat.rememberModelPerConversation</code> 和 <code>agentTower.chat.rememberEffortPerConversation</code>，預設都開著。</p>
+<p>Codex 對話裡，點模型按鈕或按 Ctrl+Shift+M 開啟 Model 列表，名稱沿用 Codex 自己的叫法，實驗模型列在 Experiments 下。Effort 一行列出當前模型支援的推理強度；用 ChatGPT 或 Amazon Bedrock 登入時，還可以在 Speed 一行選速度，或輸入 <code>/fast</code>、<code>/ultrafast</code>。</p>
+<p><img src="/assets/claude-code-plus/codex-model-list.png" alt="Codex 的 Model 列表。"></p>
+<p>Codex 的模型和推理強度跟著對話走。在 Agent Tower 裡換模型，模型和推理強度都會寫進 Codex 的 <code>config.toml</code> 給以後的對話用，跟在 Codex 擴充套件裡換模型一樣。</p>
+<p>OpenCode 模型列表最上面是 Connect a provider… 和 Reload the model list，沒接別的模型提供商時，下面列的是 OpenCode 自己的免費模型。</p>
+<p><img src="/assets/claude-code-plus/opencode-model-menu.png" alt="OpenCode 的 Model 列表，還沒接別的模型提供商。"></p>
+<p>在 OpenCode 對話裡選過模型以後，列表裡會多出 Recent models，保留最近選過的最多三組模型和推理強度，點一行就能在當前對話裡用那一組。兩家模型提供商都有同一個模型時會分兩行列出，各自標著提供商。</p>
+<p>Antigravity 能選的模型取決於登入 agy 時用的 Google 賬號或 API key。模型按鈕上並排顯示模型名和當前推理強度，點開可以換模型，也可以換推理強度。</p>
+<p>命令面板裡的 Choose Model for New Conversations 把四家的模型列在一起。從列表裡選一個，<code>agentTower.chat.model</code> 就會記下它，以後用那家 agent 開新對話就用這個模型。如果選的不是 New 當前顯示的那家 agent 的模型，Conversations 側欄頂部的 New 也會換成所選模型的那家 agent。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/antigravity.md">Antigravity</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/claude-code-plus/">https://xnerv.wang/claude-code-plus/</a></p>
 ]]></content>
@@ -924,7 +994,7 @@
 <p><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a> 裡有對話列表每一行上各種標記的說明。程式碼裡有報錯時，可以用 Fix with Agent Tower 交給 agent 修，再到 diff 裡看它要改哪些檔案，操作過程在<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>裡。</p>
 <p>想看對話自己寫的簡報、知道它做到哪了，可以讀<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>。<a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a> 寫的是主管怎麼派活。<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a> 裡有對話頁上的 Agent map 和對話之間的依賴圖：前者看一個對話連著誰、啟動了什麼，後者看誰在等誰。</p>
 <p>刪對話時怎麼連同記在它名下的 worktree 和檔案一起清掉，寫在《給並行改程式碼的對話各開一個 worktree》裡。<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a> 還寫了臨時對話，也就是一關掉就停、過幾分鐘就刪掉的對話。定時任務的用法在<a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a>裡：到了設好的時間，VS Code 關著也能把提示詞發給對話。</p>
-<p><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a> 講 Agent Files 側欄，那裡除了 skill 還列著規則、命令和提示詞檔案。系列最後一篇裡寫了選不同的 token 模式時，工作計劃外掛的哪些功能會往上下文里加文字，各加多少。</p>
+<p><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a> 講 Agent Files 側欄，那裡除了 skill 還列著規則、命令和提示詞檔案。<a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a> 裡寫了選不同的 token 模式時，工作計劃外掛的哪些功能會往上下文里加文字，各加多少。</p>
 <p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/README.md">說明書</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/getting-started.md">入門</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-series/">https://xnerv.wang/agent-plus-series/</a></p>

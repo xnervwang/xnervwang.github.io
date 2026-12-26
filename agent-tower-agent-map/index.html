@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>【Agent Tower 系列 ⑪】Agent map 与依赖图：看清对话之间谁在等谁 | XNERV JOURNAL</title>
-<meta name="description" content="讲 Agent map 和依赖图：一个对话启动了什么、在等谁、和哪些对话改了同一批文件，在图和表里怎么看。">
+<title>【Agent Tower 系列 ⑥】从一个对话出发，看清谁在等谁 | XNERV JOURNAL</title>
+<meta name="description" content="从 Agent map 查看当前对话启动的子 agent 和后台任务，再到依赖图里看清谁在等谁、哪些对话的改动重叠。">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,17 +40,17 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="【Agent Tower 系列 ⑪】Agent map 与依赖图：看清对话之间谁在等谁">
-<meta property="og:description" content="讲 Agent map 和依赖图：一个对话启动了什么、在等谁、和哪些对话改了同一批文件，在图和表里怎么看。">
+<meta property="og:title" content="【Agent Tower 系列 ⑥】从一个对话出发，看清谁在等谁">
+<meta property="og:description" content="从 Agent map 查看当前对话启动的子 agent 和后台任务，再到依赖图里看清谁在等谁、哪些对话的改动重叠。">
 <meta property="og:url" content="https://xnerv.wang/agent-tower-agent-map/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-agent-map/agent-map.png">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-agent-map/pill.png">
 <meta property="article:published_time" content="2026-12-21T10:11:00-08:00">
 <meta property="article:tag" content="Agent Tower">
-<meta property="article:tag" content="Supervisor">
-<meta property="article:tag" content="Agent Plus">
-<meta property="article:tag" content="Work plan">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="OpenCode">
 <meta property="article:tag" content="Agent map">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
@@ -95,104 +95,71 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 11 / 共 12</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 183</p>
-  <h1 class="post-title">【Agent Tower 系列 ⑪】Agent map 与依赖图：看清对话之间谁在等谁</h1>
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 6 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 183</p>
+  <h1 class="post-title">【Agent Tower 系列 ⑥】从一个对话出发，看清谁在等谁</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:11:00-08:00">2026 年 12 月 21 日 10:11:00</time><span>约 8 分钟</span><span>2,235 字</span><span>202 词</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:11:00-08:00">2026 年 12 月 21 日 10:11:00</time><span>约 6 分钟</span><span>1,680 字</span><span>154 词</span></p>
     <ul class="post-info-tags" aria-label="标签">
       <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
-      <li><a href="/tags/Supervisor/">Supervisor</a></li>
-      <li><a href="/tags/Agent-Plus/">Agent Plus</a></li>
-      <li><a href="/tags/Work-plan/">Work plan</a></li>
+      <li><a href="/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/tags/Codex/">Codex</a></li>
+      <li><a href="/tags/OpenCode/">OpenCode</a></li>
       <li><a href="/tags/Agent-map/">Agent map</a></li>
     </ul>
   </div>
   <details class="toc-fold">
     <summary>目录</summary>
-    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%93%E5%BC%80-Agent-map"><span class="toc-text">打开 Agent map</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E6%A0%8F%E9%87%8C%E5%90%84%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">三栏里各是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8D%A2%E6%88%90%E8%A1%A8%E6%A0%BC"><span class="toc-text">换成表格</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%9D%E8%B5%96%E5%9B%BE"><span class="toc-text">依赖图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%82%B9%E5%BC%80%E5%92%8C%E6%8C%AA%E5%8A%A8%E4%BE%9D%E8%B5%96%E5%9B%BE%E9%87%8C%E7%9A%84%E5%8D%A1%E7%89%87"><span class="toc-text">点开和挪动依赖图里的卡片</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B9%E5%88%B0%E5%90%8C%E4%B8%80%E6%89%B9%E6%96%87%E4%BB%B6%E7%9A%84%E5%AF%B9%E8%AF%9D"><span class="toc-text">改到同一批文件的对话</span></a></li></ol></nav>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E8%BE%93%E5%85%A5%E6%A1%86%E4%B8%8B%E6%96%B9%E6%89%93%E5%BC%80-Agent-map"><span class="toc-text">从输入框下方打开 Agent map</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Agent-map-%E7%9A%84%E4%B8%89%E6%A0%8F"><span class="toc-text">Agent map 的三栏</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8D%A2%E6%88%90%E8%A1%A8%E6%A0%BC%E7%9C%8B%E6%AF%8F%E4%B8%80%E9%A1%B9%E5%B7%A5%E4%BD%9C"><span class="toc-text">换成表格看每一项工作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E4%BE%9D%E8%B5%96%E5%9B%BE%E9%87%8C%E7%9C%8B%E6%95%B4%E4%B8%AA%E7%AA%97%E5%8F%A3"><span class="toc-text">在依赖图里看整个窗口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%82%B9%E5%BC%80%E5%8D%A1%E7%89%87%EF%BC%8C%E6%8C%AA%E5%8A%A8%E4%BD%8D%E7%BD%AE"><span class="toc-text">点开卡片，挪动位置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%BE%E5%87%BA%E6%94%B9%E5%8A%A8%E9%87%8D%E5%8F%A0%E7%9A%84%E5%AF%B9%E8%AF%9D"><span class="toc-text">找出改动重叠的对话</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>对话一多，单看一个对话页，看不出它和其他对话的关系。</p>
-<p>2.0.0 的时候，输入框下面那个显示后台计数的按钮点开，只是对话页上方弹出的一张清单，列着这个对话启动、还在跑的子 agent 和后台工作（命令、定时器、另起的会话）。2.1.0 起，同一个按钮打开的是 Agent map（Claude Code、Codex、Antigravity 和 OpenCode 的对话页都有）：它把这个对话和其他对话的关系、它启动的东西画成一张图。</p>
-<p>同一版还加了依赖图，把这台机器上的对话谁在等谁画在一个编辑器标签页里。2.4.0 起，Agent map 也可以换成表格。</p>
-<h2 id="打开-Agent-map"><a class="header-anchor" href="#打开-Agent-map"></a>打开 Agent map</h2>
-<p>点输入框下面那个按钮，对话原来的位置就换成 Agent map，输入框不动，照样能给这个对话发消息。按钮上的数字数的是这个对话启动的子 agent 和后台工作里还在跑的，这一轮正在跑的命令也算。Agent map 开着时，这个按钮看上去是按下去的。</p>
-<p>Agent map 右边缘中间，从上往下是返回箭头（Back to conversation）、Graph 和 Table 两格的切换、Dependencies（打开后面要讲的依赖图）。对话页窄于 480 像素时，它们挪到 Agent map 顶栏的右端。要回到对话，点返回箭头，或者再点一次输入框下面那个按钮；输入框没有焦点时按 Esc 也行。</p>
-<p>每个对话各自记着 Agent map 开没开、用的是 Graph 还是 Table，关掉标签页或重载窗口之后还是原样。</p>
-<p>Claude Code 的对话里，在输入框打 <code>/tasks</code> 或 <code>/workflows</code>，对话页上会弹出一个对话框，列出这个对话和它启动的所有东西，还在跑的每一项后面有个 Stop 按钮。Codex 和 OpenCode 里这两条命令不弹对话框，要看这份清单就点 Table。</p>
-<h2 id="三栏里各是什么"><a class="header-anchor" href="#三栏里各是什么"></a>三栏里各是什么</h2>
-<p>Agent map 的图是小卡片加连线，分左、中、右三栏。</p>
-<p>左栏：</p>
-<ul>
-<li>Supervised by：照看这个对话的主管。</li>
-<li>Waiting on this：其他对话的计划里有行在等这个对话。</li>
-<li>Messages：过去一小时里替你转话给它的主管，加上过去 10 分钟内和它互发过消息的对话。对话本身是主管时，Messages 里列的是它过去一小时转过话的对话。</li>
-</ul>
-<p>中栏是这个对话自己的卡片，下面挂着它正在做和在等的计划行。</p>
-<p>右栏：</p>
-<ul>
-<li>Started here：它启动的子 agent、后台工作和定时提示词或定时器。</li>
-<li>Manages：它照看的对话。</li>
-<li>Waits on：每一行在等的对象，可能是另一个对话，可能是你；行里没写等哪个对话时，画成一个问号。</li>
-</ul>
-<p>macOS 和 Windows 上，对话挂到后台的命令不会出现在 Agent map 里，Agent Tower 在这两个系统上找不到它们。</p>
-<p>一个对话同时属于好几节时，只在排在最前的那一节画一张卡。和这个对话发过不止一条消息的对话，连线上标着条数。每一节都把对象全部画出来。Agent map 比页面大时先缩小，最小缩到原来的四分之三，还放不下就滚动。没有东西的栏不画；页面窄得放不下三栏时，左栏的几节挪到右边。已经结束的工作折成一张卡，点顶上的 Show ended 才展开。</p>
-<p>点另一个对话的卡片会打开那个对话。点子 agent 或一项后台工作，在图旁边看它的详情。点一行计划，它的连线会高亮。顶上有一行写着这个对话里有几个请求在等你回答，点 Answer 跳到第一个。鼠标停在任何一项或栏标题上，都能看到完整的标题和详情。</p>
-<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="一个 Claude Code 对话的 Agent map。左上是照看它的主管 Release supervisor，左下是一个还没打开、在等它的 Codex 对话。中间是它自己的卡片，上面写着 waits on you 5，卡片下面是它计划里正在做和在等的九行。右边是它在等的对象：你（5 行）、另一个对话 Review: currency rounding（两条红线，两个对话互相在等），还有一个问号。"></p>
-<h2 id="换成表格"><a class="header-anchor" href="#换成表格"></a>换成表格</h2>
-<p>点 Table，Agent map 里的图就换成表格：图上的每张卡片、每一行计划各占一行，行尾带着按钮，打开、停掉、暂停都能直接在表里做。点 Graph 换回来。</p>
-<p>有内容的分区各一张表，顺序是 Supervised by、Waiting on this、Messages、Under way（中栏里那些计划行）、Started here、Manages、Waits on，其中 Started here 按 Subagents、Background tasks、Timers 拆成三张。Show ended 会把已经结束的也加进表里。</p>
-<p>每行有名字、卡片第二行的说明、状态、标记和连线上的数字。Under way 里还多一项，是每行在等什么。子 agent 和后台任务显示已经跑了多久，子 agent 另有 token 数；Background tasks 里有 PID 和开始时间两列。哪一列在所有行里都没有值，就不显示。表里等你回答的那一行，鼠标停在任何一格上，能看到那个对话问你的问题和它从什么时候开始等。</p>
-<p>行尾的按钮：</p>
-<ul>
-<li>别的对话：Open。</li>
-<li>在跑的子 agent：Stop agent。</li>
-<li>在跑的后台任务：Stop。</li>
-<li>Timers 里 Codex 或 OpenCode 对话给自己定的唤醒（wake-up）：Remove。</li>
-<li>Timers 里的定时任务：Pause 或 Resume。Pause 是灰的时候（比如定时任务还在等你批准），鼠标放上去能看到原因。</li>
-<li>任何一行，只要启动它的那次工具调用就在对话里，行尾还有 Show in conversation，点它会关掉 Agent map，跳到那次调用。</li>
-</ul>
-<h2 id="依赖图"><a class="header-anchor" href="#依赖图"></a>依赖图</h2>
-<p>打开它的命令是 Agent Tower: Show Conversation Dependencies，也就是侧栏对话列表标题栏和每个编辑器标题栏里的层级图标，编辑器标题栏里的那个排在 Agent Tower 按钮后面。每个窗口只有一个依赖图标签页，执行命令会把它带到前面。Agent map 里的 Dependencies 也能打开它，并把这个对话的卡片选中、放在中间。</p>
-<p>布局和 Agent map 一样分栏。</p>
-<ul>
-<li>中间：这个窗口里显示着的对话。</li>
-<li>左边：中间这些对话的主管，再往外是在等中间对话的对话。</li>
-<li>右边：靠里是中间对话照看的对话，外面是中间对话在等的对话。</li>
-</ul>
-<p>卡片多的一边会占两栏。</p>
-<p>右栏下面有个 N more 框，里面是这台机器上其余的对话（计划里有正在做或在等的行，或者有别的对话在等它的）的个数。点它或者勾 Show all，就把它们画成卡片放到更右边。</p>
-<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="依赖图标签页。中间是这个窗口的两个对话，左边是一个在后台跑、在等它们的 Codex 对话和它们的主管「Release supervisor」，右边是它们在等的对话，「Review: currency rounding」和中间其中一个对话之间是两条红线，右栏下面的框写着 4 more · 1 wait on you"></p>
-<p>一个对话的计划里有行在等另一个对话时，就从它画一条线指向它等的那个对话，线上的数字是有几行在等。红线是两个对话互相在等。主管和它照看的对话之间是一条细虚线，Supervisor links 控制显不显示。</p>
-<p>卡片上黄色的 waits on you n 是有几行在等你，?: n 是有几行在等一个没写明的对话。卡片的边框，实线表示对话在这个窗口里，灰色表示在别的窗口里，虚线表示在 Agent Tower 后台进程里跑，点线表示没开着。</p>
-<p>侧栏的对话列表里，每个对话那一行也有这样的数，黄色的是等你的行，→n 是这个对话里等别的对话的行，←n 是别的对话里等它的行。</p>
-<h2 id="点开和挪动依赖图里的卡片"><a class="header-anchor" href="#点开和挪动依赖图里的卡片"></a>点开和挪动依赖图里的卡片</h2>
-<p>点一张卡片，看到的是那个对话最新回复的第一行、它在等什么和它的子 agent，卡片上还有 Open conversation 和 Show agent map 两个按钮；双击卡片直接打开对话。鼠标停在卡片上，显示完整标题、状态和最新一条消息。</p>
-<p>Fit 把整张图放进标签页，拖背景可以平移，滚轮缩放。拖卡片时，靠近别的卡片的边或中线就会对齐，并出现一条参考线；把卡片放在另一张卡片上，拖过去的那张就挪到最近的空位。</p>
-<p>拖过的位置按工作区记住，关掉标签页、重载窗口后还在。图刷新时已有的卡片不动，新卡片放进空位；Reset layout 让所有卡片回到自动排的位置。</p>
-<h2 id="改到同一批文件的对话"><a class="header-anchor" href="#改到同一批文件的对话"></a>改到同一批文件的对话</h2>
-<p>两个对话在同一个 git 仓库里改到相同的文件时，Agent map 和依赖图里它们的卡片右下角都会多一个叠纸标记（2.9.0 起）。叠纸标记是两张叠着的纸加一个数字，数字是有几个别的对话和这个对话改到了一起，只算过去一小时里活动过的。</p>
-<p>鼠标放到叠纸标记上，能看到是哪几个对话、在哪些文件上重叠，以及每个对话是和这个对话共用一个 worktree，还是在另一个分支上。</p>
-<p>主管面板上，改到一起的对话那一行也有同样的叠纸标记。这几个对话各自的主管还会收到通知，见<a href="/agent-plus-supervisor/">主管</a>那篇。</p>
-<p>细节见说明书的 <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/chat.md#agent-map">Agent map 一节</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/conversations.md#see-who-waits-on-whom">依赖图一节</a>。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">在 VS Code 里同时照看多个 AI 编程 agent</a></li>
-<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
-<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示词</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
-<li>Agent map 与依赖图：看清对话之间谁在等谁</li>
-<li><a href="/agent-tower-agent-files/">Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</a></li>
-</ol>
+<h2 id="从输入框下方打开-Agent-map"><a class="header-anchor" href="#从输入框下方打开-Agent-map"></a>从输入框下方打开 Agent map</h2>
+<p>Agent map 把一个对话和别的对话之间的关系、它启动的工作画在一张图里，在 Claude Code、Codex 或 OpenCode 的对话页点输入框下方的后台按钮就能看。</p>
+<p>按钮上能看到这个对话启动的子 agent 和后台工作各有多少还在跑，其中包括这一轮正在跑的命令。图里的 <code>2 agents · 1 task</code> 旁边是绿点，表示还有工作在跑；对话在等你时，点是红的。</p>
+<p><img src="/assets/agent-tower-agent-map/pill.png" alt="Claude Code 对话的 Ask Claude 输入框下方，后台按钮带着绿点，显示 2 agents · 1 task。"></p>
+<p>打开后，Agent map 占了原来显示对话的位置，后台按钮看起来是按下去的。输入框还在下面，可以照常发消息。</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="Agent map 左栏有主管和等待当前对话的 Codex 对话，中栏是当前对话和九行计划，右栏列出两个子 agent、一个后台任务和计划正在等的对象。"></p>
+<p>点图里右边缘那列按钮最上面的 Back to conversation，或者再点一次后台按钮，都能回到对话。焦点不在输入框时，按 Esc 也能回来。</p>
+<p>每个对话都单独记着 Agent map 开没开、上次看的是图（Graph）还是表格（Table），关掉标签页或重载窗口后也照旧。</p>
+<h2 id="Agent-map-的三栏"><a class="header-anchor" href="#Agent-map-的三栏"></a>Agent map 的三栏</h2>
+<p>顺着中栏当前对话的连线，可以找到跟它有关的对话和工作。</p>
+<p>左栏的 Supervised by 是<a href="/agent-plus-supervisor/">照看当前对话的主管</a>，Waiting on this 里的对话都至少有一行计划在等当前对话。在 Messages 里能找到过去 10 分钟内跟当前对话互发过消息的其他对话，替你给当前对话转过话的主管则会在这里保留一小时。和同一个对话来往的消息超过一条时，连线上会标出条数。</p>
+<p>中栏 This conversation 下面的 Under way 列着它<a href="/agent-plus-work-plan/">计划</a>里正在做的行和在等的行。点一行计划，对应的连线就会高亮。顺着线看右栏的 Waits on，可以分清这行是在等另一个对话，还是在等你；问号表示这行没写明等哪个对话。</p>
+<p>当前对话启动的子 agent、后台工作，以及定时提示词、唤醒、定时任务这类定时器，在右栏的 Started here 里，要看它照看哪些对话就看 Manages。已经结束的工作收在一张卡片里，点 Agent map 顶上的 Show ended 才会展开。在 macOS 和 Windows 上，图里看不到用 <code>nohup</code> 或 <code>setsid</code> 挂到后台的命令。</p>
+<p>其他对话的卡片点开就进了那个对话，子 agent 和后台工作的卡片点开后还留在图里，详情显示在旁边。</p>
+<h2 id="换成表格看每一项工作"><a class="header-anchor" href="#换成表格看每一项工作"></a>换成表格看每一项工作</h2>
+<p>点 Table，每个有内容的分区就换成表格，Started here 按工作类型拆成 Subagents、Background tasks 和 Timers。Under way 这张表比别的表多一列 Waits on，写着每一行计划在等什么。</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map-table.png" alt="Table 中的 Under way 列出每行计划的状态和等待对象，Subagents 和 Background tasks 列出已经跑了多久，行尾有 Show in conversation 和停止按钮。"></p>
+<p>除了当前对话自己的卡片，图上的每张卡片、计划里的每一项，在表里各占一行。要是某行计划在等你回答，把鼠标放在这一行的任一格上，就能看到问的是什么、从什么时候开始等。</p>
+<p>子 agent 和后台任务都能看到已经跑了多久，Background tasks 还列出进程号（PID）和开始时间（Started）。</p>
+<p>点行尾的 Open 可以打开其他对话；要停下还在跑的工作，子 agent 用 Stop agent，后台工作用 Stop。Timers 表里，唤醒点 Remove 就删掉，定时任务则有 Pause 和 Resume。</p>
+<p>表里任何一项，只要启动它的那次工具调用就在当前对话里，行尾还会有 Show in conversation。点它会关掉 Agent map，跳到那次调用。</p>
+<h2 id="在依赖图里看整个窗口"><a class="header-anchor" href="#在依赖图里看整个窗口"></a>在依赖图里看整个窗口</h2>
+<p>在 Agent map 右边缘点 Dependencies，会打开 Conversation dependencies 标签页，当前对话的卡片已经选中，放在中间。</p>
+<p>不打开 Agent map，也可以点 Conversations 侧栏标题栏或任一编辑器标题栏里的层级图标，或执行命令 Agent Tower: Show Conversation Dependencies。每个窗口只有一个依赖图标签页，重复执行命令会回到已经打开的图。</p>
+<p>中栏是这个窗口显示着的对话，紧挨着中栏，左边是它们的主管，右边是它们照看的对话。</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="依赖图把当前窗口的两个对话放在中间，两侧卡片的边框各不相同，中间一个对话和 Review: currency rounding 这个对话之间连着两条红线。"></p>
+<p>箭头从等的一方指向被等的对话，上面的数字是有几行计划在等。两个对话互相等时，两条线都是红的。主管和它照看的对话之间用细虚线连接，可以用 Supervisor links 切换显示。</p>
+<p>卡片上黄色的 <code>waits on you n</code> 表示有几行在等你，<code>?: n</code> 表示有几行在等一个没写明的对话。</p>
+<p>看边框就知道对话开在哪儿：蓝色实线是当前窗口，灰色实线是其他窗口，虚线表示在 Agent Tower 的后台进程里跑，点线表示没开着。</p>
+<p>右栏下方的 <code>N more</code> 数的是这台机器上还没画出来的对话：计划里有行正在做或正在等，就算一个；有别的对话在等它，也算在内。点这个框或勾上 Show all，这些对话就会出现在更右边。</p>
+<p>只想看计数时，在 Conversations 侧栏就能读到。图里第一行黄色的 <code>5</code> 是这个对话里等你的 5 行计划；它有 3 行在等别的对话（<code>→3</code>），别的对话也共有 3 行在等它（<code>←3</code>）。</p>
+<p><img src="/assets/agent-tower-agent-map/list-counts.png" alt="Conversations 侧栏第一行显示黄色的 5、→3 和 ←3，另外两行各显示 →1。"></p>
+<h2 id="点开卡片，挪动位置"><a class="header-anchor" href="#点开卡片，挪动位置"></a>点开卡片，挪动位置</h2>
+<p>在依赖图里点一张卡片，就能读到对话最新回复的第一行，看到它在等什么、有几个子 agent 在跑。详情底部有 Open conversation 和 Show agent map 两个按钮。</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies-card.png" alt="Claude Code 卡片的详情列出最新回复的第一行、正在等的对象和两个子 agent，底部可以打开对话或 Agent map。"></p>
+<p>鼠标停在卡片上时会显示完整标题、当前状态和最新一条消息，双击卡片就直接进入对话。</p>
+<p>拖着背景可以平移整张图，再用滚轮调大小；想看全图时点 Fit，整张图就能放进标签页。</p>
+<p>卡片可以拖动，拖过的位置按工作区保存，关掉标签页或重载窗口后还在。刷新时只把新卡片放进空位，原来的位置不动；要把整张图排回自动布局，点 Reset layout。</p>
+<h2 id="找出改动重叠的对话"><a class="header-anchor" href="#找出改动重叠的对话"></a>找出改动重叠的对话</h2>
+<p>同一个 Git 仓库里，改动和其他对话有重叠时，Agent map 和依赖图的卡片右下角都会多出两张叠着的纸。旁边的数字表示过去一小时里活动过的其他对话中，有几个和它改动重叠。把鼠标放上去，就能看到对话名、重叠的文件，以及双方共用一个工作树还是在不同分支上。</p>
+<p><img src="/assets/agent-tower-agent-map/overlap.png" alt="叠纸标记上的数字是 2，鼠标停在上面时列出同一工作树里重叠的 expenses/report.py，以及和 fix-flaky-dates 分支重叠的 expenses/models.py。"></p>
+<p>图里的 Expenses <code>top</code> command plan 这个对话和当前对话在同一个工作树里，都改了 <code>expenses/report.py</code>。就算各改不同的子文件夹，改动也混在一起，哪一方提交都可能带上对方的改动。</p>
+<p><code>expenses/models.py</code> 的两份改动要等到合并分支时才会碰上：一份来自当前对话，另一份来自 Fix flaky date test，它在另一个工作树的 <code>fix-flaky-dates</code> 分支上。</p>
+<p>负责这几个对话的主管会收到通知，里面列着重叠的文件，但不会拦住或推迟任何改动。通知和 worktree 的用法放在第 7 篇：《给并行改代码的对话各开一个 worktree》。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/conversations.md#see-who-waits-on-whom">依赖图</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-agent-map/">https://xnerv.wang/agent-tower-agent-map/</a></p>
 </div>
@@ -203,7 +170,7 @@
     </a>
     <a class="post-nav-newer" href="/agent-tower-agent-files/" rel="next">
       <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 184</span>
-      <span class="post-nav-title">【Agent Tower 系列 ⑫】Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑩】在 Agent Files 里看一份 skill 到底给谁用</span>
     </a>
   </nav>
 </article>

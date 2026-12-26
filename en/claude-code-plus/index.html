@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Agent Tower series #2] Claude Code conversations in Agent Tower (formerly Claude Code Plus) | XNERV JOURNAL</title>
-<meta name="description" content="A guide to Claude Code conversations in Agent Tower 2.13.0, covering where claude comes from, signing in, what the chat page adds to the panel, and switching from Claude Code Plus.">
+<title>[Agent Tower series #3] Hand editor code to an agent and review its changes in a diff | XNERV JOURNAL</title>
+<meta name="description" content="Use Agent Tower in VS Code to send code and test failures, review plans and file changes, choose when agents ask for approval, and select a model and effort level.">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -40,18 +40,18 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
-<meta property="og:title" content="[Agent Tower series #2] Claude Code conversations in Agent Tower (formerly Claude Code Plus)">
-<meta property="og:description" content="A guide to Claude Code conversations in Agent Tower 2.13.0, covering where claude comes from, signing in, what the chat page adds to the panel, and switching from Claude Code Plus.">
+<meta property="og:title" content="[Agent Tower series #3] Hand editor code to an agent and review its changes in a diff">
+<meta property="og:description" content="Use Agent Tower in VS Code to send code and test failures, review plans and file changes, choose when agents ask for approval, and select a model and effort level.">
 <meta property="og:url" content="https://xnerv.wang/en/claude-code-plus/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
-<meta property="og:image" content="https://xnerv.wang/assets/claude-code-plus/claude-chat-page.png">
+<meta property="og:image" content="https://xnerv.wang/assets/claude-code-plus/editor-add-menu.png">
 <meta property="article:published_time" content="2026-12-21T10:02:00-08:00">
 <meta property="article:tag" content="Agent Tower">
 <meta property="article:tag" content="Claude Code">
-<meta property="article:tag" content="Agent Plus">
-<meta property="article:tag" content="Agent map">
-<meta property="article:tag" content="Focus view">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,333 +95,126 @@
 <main id="main" class="main">
 
 <article class="post meta-inline has-toc toc-float">
-  <p class="post-kicker"><span class="series-note">Agent Tower series · 2 / 12</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 174</p>
-  <h1 class="post-title">[Agent Tower series #2] Claude Code conversations in Agent Tower (formerly Claude Code Plus)</h1>
+  <p class="post-kicker"><span class="series-note">Agent Tower series · 3 / 11</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 174</p>
+  <h1 class="post-title">[Agent Tower series #3] Hand editor code to an agent and review its changes in a diff</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:02:00-08:00">Dec 21, 2026 10:02:00</time><span>15 min read</span><span>2,919 words</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:02:00-08:00">Dec 21, 2026 10:02:00</time><span>12 min read</span><span>2,385 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/en/tags/Claude-Code/">Claude Code</a></li>
-      <li><a href="/en/tags/Agent-Plus/">Agent Plus</a></li>
-      <li><a href="/en/tags/Agent-map/">Agent map</a></li>
-      <li><a href="/en/tags/Focus-view/">Focus view</a></li>
+      <li><a href="/en/tags/Codex/">Codex</a></li>
+      <li><a href="/en/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/en/tags/OpenCode/">OpenCode</a></li>
     </ul>
   </div>
   <details class="toc-fold">
     <summary>Contents</summary>
-    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Where-claude-comes-from"><span class="toc-text">Where claude comes from</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Channels"><span class="toc-text">Channels</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Process-wrapper-Python-environments-and-idle-processes"><span class="toc-text">Process wrapper, Python environments and idle processes</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Signing-in"><span class="toc-text">Signing in</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#How-the-sign-in-method-is-found"><span class="toc-text">How the sign-in method is found</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#The-sign-in-page"><span class="toc-text">The sign-in page</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Account-usage"><span class="toc-text">Account &amp; usage</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-chat-page-and-Claude-Code-s-panel"><span class="toc-text">The chat page and Claude Code&#39;s panel</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#What-is-the-same"><span class="toc-text">What is the same</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#What-the-page-adds"><span class="toc-text">What the page adds</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#What-is-missing-or-different"><span class="toc-text">What is missing or different</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Coming-from-Claude-Code-Plus"><span class="toc-text">Coming from Claude Code Plus</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#What-is-copied-from-Claude-Code-Plus"><span class="toc-text">What is copied from Claude Code Plus</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#The-Claude-Code-extension-s-settings-and-the-conversations-in-its-panel"><span class="toc-text">The Claude Code extension&#39;s settings and the conversations in its panel</span></a></li></ol></li></ol></nav>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Add-code-and-files-to-a-message"><span class="toc-text">Add code and files to a message</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Send-an-error-or-a-failed-test-to-the-agent"><span class="toc-text">Send an error or a failed test to the agent</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Review-a-Claude-Code-edit-one-change-at-a-time"><span class="toc-text">Review a Claude Code edit one change at a time</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Answer-OpenCode-and-Codex-file-requests"><span class="toc-text">Answer OpenCode and Codex file requests</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Review-changes-after-an-edit-or-turn"><span class="toc-text">Review changes after an edit or turn</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choose-when-Claude-Code-asks-first"><span class="toc-text">Choose when Claude Code asks first</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choose-how-Codex-handles-approvals"><span class="toc-text">Choose how Codex handles approvals</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choose-an-OpenCode-or-Antigravity-mode"><span class="toc-text">Choose an OpenCode or Antigravity mode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Get-a-plan-before-editing"><span class="toc-text">Get a plan before editing</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choose-a-model-and-effort"><span class="toc-text">Choose a model and effort</span></a></li></ol></nav>
   </details>
   <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 2.13.0 starts Anthropic's <code>claude</code> program and displays the conversation on its own chat page. That <code>claude</code> shares its settings and files with the Claude Code extension's panel.</p>
-<p>You can open the chat page in an editor tab or in Agent Tower Chat in the sidebar.</p>
-<p>On the New bar at the top of the Conversations sidebar, click the button with the current agent's logo (tooltip: <code>Choose the agent of a new conversation</code>) and pick Claude Code. Click New in tab or New in sidebar. From a Claude Code conversation, type <code>/new</code> to start another one in a new chat tab.</p>
-<p><img src="/assets/claude-code-plus/claude-chat-page.png" alt="The Agent Tower chat page shows a reply with a table, Agent Tower's plan bar above the input box, and the model and permission mode below it."></p>
-<p>For what Agent Tower is, and for Supervisor, Work plan and background conversations, see the <a href="/en/agent-plus-series/">series overview</a>.</p>
-<h2 id="Where-claude-comes-from"><a class="header-anchor" href="#Where-claude-comes-from"></a>Where <code>claude</code> comes from</h2>
-<p>Agent Tower doesn't bundle <code>claude</code>. It uses the copy already on your machine and looks for it in this order:</p>
-<ol>
-<li>The <code>claude</code> that the Claude Code extension runs in its panel.</li>
-<li>If the extension is not installed, the first <code>claude</code> on <code>PATH</code>.</li>
-<li>If it still cannot find <code>claude</code>, the location where the Claude Code installer puts it.</li>
-</ol>
-<p>Starting a Claude Code conversation without <code>claude</code> opens a dialog that offers to install it. Select Install Claude Code to run Anthropic's install script for your system in a VS Code terminal named <code>Install Claude Code</code>.</p>
-<p>When the install command ends, Agent Tower looks for <code>claude</code> again and picks up where you left off if it finds it. If you need to sign in, the conversation opens the sign-in page described under &quot;Signing in&quot;.</p>
-<p>You can also run <code>Agent Tower: Install an Agent…</code> from the Command Palette. The list shows which of the four agents (Claude Code, Codex, Antigravity and OpenCode) are installed. Choose an agent to install it. To install Claude Code yourself, use the <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/install-agents.md">install command for your system</a>.</p>
-<p>Run <code>Agent Tower: Show Status</code> to see the path on the Claude Code row. Agent Tower compares the version it finds with Claude Code 2.1.346. If your copy is newer, Agent Tower tells you it hasn't verified support for that release. It asks you to update older copies of Claude Code because parts of the chat page may not work.</p>
-<h3 id="Channels"><a class="header-anchor" href="#Channels"></a>Channels</h3>
-<p>A channel is one way to start <code>claude</code>. Each entry in <code>agentTower.chat.claude.channels</code> is one channel, with these fields:</p>
+<h2 id="Add-code-and-files-to-a-message"><a class="header-anchor" href="#Add-code-and-files-to-a-message"></a>Add code and files to a message</h2>
+<p>Select lines in the editor and choose Add to Conversation from the right-click menu, or press Alt+K to run Insert @-Mention Reference.</p>
+<p><img src="/assets/claude-code-plus/editor-add-menu.png" alt="The editor menu is open on lines 24 to 30 of format_table in expenses/report.py."></p>
+<p>If the last chat tab you used is a Codex conversation, the menu has Add to Codex Chat instead. It adds the selected lines to the message box as a card.</p>
+<p>In a Claude Code conversation, the message box then holds <code>@</code> followed by the file's workspace path and the selected line range, here <code>@expenses/report.py#24-30</code>, with a <code>7 lines</code> pill underneath.</p>
+<p><img src="/assets/claude-code-plus/editor-add-box.png" alt="A Claude Code message box holds the reference."></p>
+<p>Nothing is sent. If no chat tab is open, Add to Conversation and Alt+K open a new conversation in a tab, using the agent on the New bar at the top of the Conversations sidebar.</p>
+<p>You can also right-click a file in the Explorer, as shown here, or a changed file in Source Control and choose Add to Conversation.</p>
+<p><img src="/assets/claude-code-plus/editor-explorer-menu.png" alt="The Explorer shows the right-click menu of report.py."></p>
+<p>Select several files in the Explorer to add them together. A folder goes into the message box as <code>@&lt;folder&gt;/</code>.</p>
+<p>With <code>agentTower.chat.attachSelection</code> on, each message includes your editor selection. If you turn it off, you can still add the selection by clicking the pill under the message box that shows your selection, or by pressing Alt+K.</p>
+<p>The <code>agentTower.chat.attachOpenFile</code> setting includes a reference to the open file with your messages. Both settings are on by default.</p>
+<p>Before you send a message or allow a request, Agent Tower saves your edited files so the agent works with the text you see in the editor. The setting for this, <code>agentTower.chat.autosave</code>, is on by default.</p>
+<h2 id="Send-an-error-or-a-failed-test-to-the-agent"><a class="header-anchor" href="#Send-an-error-or-a-failed-test-to-the-agent"></a>Send an error or a failed test to the agent</h2>
+<p>Open Quick Fix on a VS Code error or warning and choose Fix with Agent Tower. In <code>expenses/rules.json</code>, the missing comma at the end of line 7 puts the red squiggle on line 8.</p>
+<p><img src="/assets/claude-code-plus/editor-fix-menu.png" alt="The quick fixes appear beside the underlined error in the editor."></p>
+<p>In the last chat tab you used, the message box now reads <code>Fix this problem in @expenses/rules.json#L8</code>, with a <code>Problem: Expected comma</code> card above it.</p>
+<p><img src="/assets/claude-code-plus/editor-fix-draft.png" alt="The draft and its card wait in the message box, unsent."></p>
+<p>Nothing is sent until you check the draft, make any edits and send it. If you already have text in the box, the request goes after it.</p>
+<p>When a test fails, the failure details open under the test in the editor. In <code>tests/test_report.py</code>, the failure on line 30 reads <code>AssertionError: '(no expenses this month)' != '(no expenses)'</code>; look to the right of the expected and actual values for Fix with Agent Tower.</p>
+<p><img src="/assets/claude-code-plus/editor-test-fix.png" alt="The failure details are open below the red cross beside test_empty_table."></p>
+<p>For this test, the request reads <code>Fix this test failure in @tests/test_report.py#L30-31</code> and the card is named <code>Failed test: test_empty_table</code>.</p>
+<p><img src="/assets/claude-code-plus/editor-test-draft.png" alt="The test failure and its source lines are ready to send together."></p>
+<p><code>agentTower.chat.showFixActions</code> is on by default. Turn it off to hide Fix with Agent Tower.</p>
+<h2 id="Review-a-Claude-Code-edit-one-change-at-a-time"><a class="header-anchor" href="#Review-a-Claude-Code-edit-one-change-at-a-time"></a>Review a Claude Code edit one change at a time</h2>
+<p>Claude Code shows permission requests and questions on cards just above the message box. For an edit the card asks <code>Make this edit to &lt;file&gt;?</code> (for a write that replaces the whole file, <code>Allow write to &lt;file&gt;?</code>). The card shows the folder, the change and the counts of lines added and removed. You can answer a file change request from its diff, too.</p>
+<p>In this Python expense tracker, the request <code>Leave refunds out of both totals in the report.</code> (the category totals and the monthly totals) leads to two proposed changes in <code>expenses/report.py</code>.</p>
+<p><img src="/assets/claude-code-plus/claude-edit-request.png" alt="The pending edit and its two changes are open side by side."></p>
+<p>In the diff's title bar, the check is Accept Proposed Changes and the revert icon is Reject Proposed Changes. They answer the whole request, like Yes and No on the card. The bar under each change has the same icons for that change alone: Accept this change and Reject this change.</p>
+<p>Reject the first change on its bar to restore the original lines in <code>category_totals</code>. The card now says <code>You rejected 1 of 2 changes in the diff tab. Choosing Yes applies the rest.</code> Choose Yes to apply just the two added lines in <code>monthly_totals</code>.</p>
+<p><img src="/assets/claude-code-plus/claude-edit-rejected.png" alt="The card and the diff show the first change rejected."></p>
+<p>After you reject a change, choose Show Claude’s version on the card to see the original edit request. A change you accept in the diff gets a green border on the left and a green check in the line number gutter.</p>
+<p>The diff opens automatically while the conversation page is visible. Its tab, here <code>report.py · Claude Code</code>, opens outside the conversation's editor group. If several requests are waiting, only the first diff opens. Answer it and the next one opens.</p>
+<p>Choose View diff on a request card to open its diff or bring it to the front; if you already answered the request, the diff has no answer buttons. After a window reload, use View diff on the first waiting edit because only Claude Code's own panel reopens it automatically.</p>
+<h2 id="Answer-OpenCode-and-Codex-file-requests"><a class="header-anchor" href="#Answer-OpenCode-and-Codex-file-requests"></a>Answer OpenCode and Codex file requests</h2>
+<p>For an OpenCode or Codex file edit, the diff's title bar offers the same answers as the request card: Allow Once, Allow in This Project and Deny. On the OpenCode card, Allow in this project works like OpenCode's own Always allow: similar requests in the same project go through without asking.</p>
+<p>Enter your instructions in Tell OpenCode what to do instead. This denies the request, and OpenCode receives your instructions as your next message. For Codex, the diff opens beside the conversation, and the card has the same box, Tell Codex what to do instead.</p>
+<h2 id="Review-changes-after-an-edit-or-turn"><a class="header-anchor" href="#Review-changes-after-an-edit-or-turn"></a>Review changes after an edit or turn</h2>
+<p>After Claude Code or OpenCode edits or writes a file successfully, choose Open diff on the row of that edit in the conversation to see the change in VS Code's diff editor.</p>
+<p>To review a whole Claude Code conversation, click the <code>+N −M</code> count (the lines its file tools added and removed) to the right of its title.</p>
+<p><img src="/assets/claude-code-plus/claude-session-changes.png" alt="The pictured conversation's five new files open in one diff tab."></p>
+<p>The <code>Changes: &lt;title&gt;</code> tab compares each file now with its version just before the conversation first edited it. The count covers lines added and removed with Claude Code's file tools. It excludes changes made only by shell commands. If the files change again, choose Show Latest Changes in the diff's title bar to reopen it.</p>
+<p>After an OpenCode conversation's first turn, Review changes is the first button at the top right of the tab's header. It opens a <code>Changes: &lt;title&gt;</code> diff that includes shell command changes and covers only files inside the conversation's folder. The folder must be in a Git repository, and OpenCode's <code>snapshot</code> setting must not be <code>false</code>.</p>
+<p>Each Codex turn ends with a change card listing the files it changed and the lines added and removed. View changes opens that turn's files in VS Code's multi-file diff.</p>
+<p><img src="/assets/claude-code-plus/codex-undo.png" alt="The Codex turn shows 54 added lines and 20 removed lines, with counts for each file."></p>
+<p>Undo takes back all the turn's file changes at once, without asking. <code>Changes reverted</code> appears at the top of the page, and Undo changes to Reapply. Undo is disabled if the folder is outside a Git repository, a changed file is outside the repository, or the changes are too large.</p>
+<h2 id="Choose-when-Claude-Code-asks-first"><a class="header-anchor" href="#Choose-when-Claude-Code-asks-first"></a>Choose when Claude Code asks first</h2>
+<p>Click the mode pill under the message box to open the Mode menu for this conversation, or press Shift+Tab in the message box to move to the next mode.</p>
+<p><img src="/assets/claude-code-plus/claude-mode-menu.png" alt="Claude Code's Mode menu has Manual selected."></p>
 <ul>
-<li><code>name</code>: Required. This name appears on the chat page.</li>
-<li><code>program</code>: The program to start. If omitted, Agent Tower uses the <code>claude</code> it found.</li>
-<li><code>args</code>: Arguments to pass before Agent Tower's own arguments.</li>
-<li><code>env</code>: Environment variables to pass to the program.</li>
+<li>Manual: asks before edits and most commands.</li>
+<li>Accept edits: edits and deletes project files without asking.</li>
+<li>Plan: explores and presents a plan before editing.</li>
+<li>Auto: runs actions Claude Code judges lower-risk, blocks the rest and rarely asks.</li>
+<li>Bypass permissions: runs even dangerous commands without asking.</li>
+<li>Don’t ask: denies actions that need approval.</li>
 </ul>
-<p>New chats use the first channel in the list. By default, the list has one entry with <code>name</code> set to <code>Claude Code</code>.</p>
-<p>If you configure more than one channel, the input box shows the current channel. Switching channels between turns restarts the program and keeps the same chat.</p>
-<p><img src="/assets/claude-code-plus/claude-channel-picker.png" alt="With two channels configured, the input box shows the current channel, Claude Code, to the left of the mode button."></p>
-<p>For Amazon Bedrock, add an entry like this to <code>agentTower.chat.claude.channels</code>:</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Bedrock&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;CLAUDE_CODE_USE_BEDROCK&quot;</span><span class="punctuation">:</span> <span class="string">&quot;1&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;AWS_PROFILE&quot;</span><span class="punctuation">:</span> <span class="string">&quot;my-profile&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;AWS_REGION&quot;</span><span class="punctuation">:</span> <span class="string">&quot;us-east-1&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p>In <code>env</code>, set <code>CLAUDE_CODE_USE_VERTEX</code> for Google Vertex AI or <code>CLAUDE_CODE_USE_FOUNDRY</code> for Microsoft Foundry. Add the other variables listed for that provider in the <a href="https://code.claude.com/docs/en/vs-code#use-third-party-providers">Claude Code documentation</a>.</p>
-<p>Each channel also gets the variables from the Claude Code extension's <code>claudeCode.environmentVariables</code> setting. If the channel's <code>env</code> sets a variable with the same name, the channel's value takes precedence.</p>
-<h3 id="Process-wrapper-Python-environments-and-idle-processes"><a class="header-anchor" href="#Process-wrapper-Python-environments-and-idle-processes"></a>Process wrapper, Python environments and idle processes</h3>
-<p>To start Claude Code in a container or use a program to handle sign-in, set <code>agentTower.chat.claude.processWrapper</code>. Agent Tower passes that program the path to the <code>claude</code> it would otherwise start, as the first argument. If you leave <code>agentTower.chat.claude.processWrapper</code> empty, Agent Tower uses the Claude Code extension's <code>claudeCode.claudeProcessWrapper</code> setting.</p>
-<p><code>agentTower.chat.claude.usePythonEnvironment</code> is on by default. If the Python extension has selected a virtual environment or a Conda environment for the chat's folder, <code>claude</code> starts in that environment, just as it does in the Claude Code panel.</p>
-<p>If a conversation hasn't been shown in any window for five minutes and its <code>claude</code> process is idle, Agent Tower stops the process, then restarts <code>claude</code> in the same session when you send your next message.</p>
-<h2 id="Signing-in"><a class="header-anchor" href="#Signing-in"></a>Signing in</h2>
-<p>Agent Tower checks how you're signed in using the same order as <code>claude</code>.</p>
-<h3 id="How-the-sign-in-method-is-found"><a class="header-anchor" href="#How-the-sign-in-method-is-found"></a>How the sign-in method is found</h3>
-<p>Once <code>claude</code> starts, Agent Tower uses the sign-in method it reports. Before that, it takes the first match in this table:</p>
-<table>
-<thead>
-<tr>
-<th>Order</th>
-<th>Sign-in method</th>
-<th>What determines it</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Amazon Bedrock, Google Vertex AI or Microsoft Foundry</td>
-<td>The <code>CLAUDE_CODE_USE_BEDROCK</code>, <code>CLAUDE_CODE_USE_VERTEX</code> or <code>CLAUDE_CODE_USE_FOUNDRY</code> environment variable</td>
-</tr>
-<tr>
-<td>2</td>
-<td>API key</td>
-<td><code>ANTHROPIC_API_KEY</code>, <code>apiKeyHelper</code> in the Claude Code settings, or a key Claude Code saved after sign-in to Anthropic Console</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Auth token</td>
-<td><code>ANTHROPIC_AUTH_TOKEN</code></td>
-</tr>
-<tr>
-<td>4</td>
-<td><a href="http://claude.ai">claude.ai</a> account</td>
-<td><code>CLAUDE_CODE_OAUTH_TOKEN</code> or an account Claude Code saved</td>
-</tr>
-<tr>
-<td>5</td>
-<td>The program chooses the method</td>
-<td>The channel uses <code>program</code> to start its own program</td>
-</tr>
-<tr>
-<td>6</td>
-<td>Not signed in</td>
-<td>None of the above applies</td>
-</tr>
-</tbody>
-</table>
-<p>Agent Tower reads these variables from the VS Code environment, the channel's <code>env</code> and <code>env</code> in the Claude Code settings files. It doesn't check whether the key or account still works.</p>
-<h3 id="The-sign-in-page"><a class="header-anchor" href="#The-sign-in-page"></a>The sign-in page</h3>
-<p>If Agent Tower can't tell how Claude Code is signed in, a new conversation opens with a sign-in page. It asks <code>How do you want to sign in?</code> and offers three options: <a href="http://Claude.ai">Claude.ai</a> subscription; Anthropic Console; and Bedrock, Foundry, or Vertex. Choose Cancel to view the conversation without signing in.</p>
-<p><img src="/assets/claude-code-plus/claude-signin-page.png" alt="The sign-in page in a new conversation shows three sign-in options and Cancel."></p>
-<p>Choose <a href="http://Claude.ai">Claude.ai</a> subscription or Anthropic Console and Agent Tower runs <code>claude auth login</code> in the VS Code terminal. For a Console account, it adds <code>--console</code>. While the terminal is open, the page shows <code>Complete the sign-in in the terminal.</code></p>
-<p>When you close the terminal, Agent Tower checks again and returns to the conversation, or to the sign-in options if you're still not signed in.</p>
-<p>Choosing Bedrock, Foundry, or Vertex opens Claude Code's setup guide for those providers. They use environment variables for sign-in. You set the variables in the channel, as shown in the channel part of &quot;Where <code>claude</code> comes from&quot;.</p>
-<p>Sign In to an Agent in the Command Palette also runs <code>claude auth login</code>. If you have multiple channels, it first asks which one to use. Log Out of Claude Code runs <code>claude auth logout</code>.</p>
-<p>When you sign in with <code>claude auth login</code>, Claude Code saves the account in its usual location. The token doesn't pass through Agent Tower.</p>
-<h3 id="Account-usage"><a class="header-anchor" href="#Account-usage"></a>Account &amp; usage</h3>
-<p>In the Conversations sidebar, Account &amp; usage has a Claude Code section with:</p>
-<ul>
-<li>A Sign-in row showing the current sign-in method</li>
-<li>Estimated cost, API time, elapsed time, and lines added and removed for the current conversation</li>
-<li>One progress bar for each 5-hour or weekly limit, shown only after Claude Code reports plan usage</li>
-</ul>
-<h2 id="The-chat-page-and-Claude-Code-s-panel"><a class="header-anchor" href="#The-chat-page-and-Claude-Code-s-panel"></a>The chat page and Claude Code's panel</h2>
-<p>By default, the chat page and the Claude Code panel run the same <code>claude</code>.</p>
-<h3 id="What-is-the-same"><a class="header-anchor" href="#What-is-the-same"></a>What is the same</h3>
-<p>The chat page and the panel share settings, instruction files, hooks, skills, plugins and Model Context Protocol (MCP) servers. Both write to the same conversation history.</p>
-<p>The Conversations sidebar lists the workspace's Claude Code conversations, including those you started in the panel or by running <code>claude</code> in a terminal. Click a conversation to continue it on the chat page.</p>
-<p>A conversation can run in only one place at a time. If it's open in the panel, a terminal or another window, the chat page tells you where.</p>
-<p>Tool call rows, cards and dialogs look the same as in the panel. The commands <code>/status</code>, <code>/mcp</code>, <code>/plugin</code>, <code>/hooks</code>, <code>/permissions</code>, <code>/memory</code>, <code>/usage</code> and <code>/context</code> open Claude Code's own dialogs.</p>
-<p>Click the mode button below the input box to open the Mode menu, which uses the panel's descriptions. With focus in the box, press Shift+Tab to switch to the next mode (Manual, Accept edits, Plan, Auto, Don't ask, Bypass permissions).</p>
-<p><img src="/assets/claude-code-plus/claude-mode-menu.png" alt="The Mode menu lists Manual, Accept edits and Plan with a one-line description for each and shows Shift Tab to switch in the upper right."></p>
-<p>The Mode menu always lists Bypass permissions in red. In this mode, Claude Code runs every command in this conversation without asking, even dangerous ones. It also carries out requests that other conversations send it. Commands can edit or delete files, run scripts and access the internet.</p>
-<p>Shift+Tab skips Bypass permissions if you haven't used it in this conversation. Choosing it from the menu opens the <code>Enter Bypass permissions?</code> warning. Select Enter to switch to Bypass permissions. If you cancel or close the warning, you stay in the current mode.</p>
-<p>After the first use, you can return to Bypass permissions from the Mode menu or with Shift+Tab without seeing the warning again. Starting in Bypass permissions counts as using it. A new conversation starts in this mode if <code>agentTower.chat.claude.initialPermissionMode</code> or Claude Code's <code>permissions.defaultMode</code> is <code>bypassPermissions</code>. Reopening or copying a conversation that was in Bypass permissions also counts.</p>
-<p>Agent Tower keeps the permission mode you last used in each conversation. When you reopen the conversation, the page shows the saved mode right away. Agent Tower starts Claude Code in that mode with <code>--permission-mode</code>, even if you've changed <code>permissions.defaultMode</code> since.</p>
-<p>When you pick a model on the chat page, Agent Tower saves your choice in Claude Code's user settings, just as the panel does. New Claude Code conversations start with that model. Max is the highest level of reasoning effort. If you pick a lower level, the chat page and the panel save it in the same settings as the default for new conversations on that model. Neither saves Max as a default.</p>
-<p>When you reopen a conversation, it keeps the model and effort you picked there, even if you have since made different choices in other conversations. You can turn off <code>agentTower.chat.rememberModelPerConversation</code> or <code>agentTower.chat.rememberEffortPerConversation</code>; both settings are on by default.</p>
-<p>The panel's keyboard shortcuts also work on the chat page:</p>
-<ul>
-<li>Ctrl+Esc (Cmd+Esc on macOS): switch focus between the editor and the input box.</li>
-<li>Ctrl+Shift+Esc: open a new conversation from anywhere.</li>
-<li>Alt+K: insert an <code>@</code> reference to the editor selection in the input box.</li>
-</ul>
-<h3 id="What-the-page-adds"><a class="header-anchor" href="#What-the-page-adds"></a>What the page adds</h3>
-<p>Everything Claude Code Plus added to the panel has a counterpart here:</p>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>On the chat page</th>
-<th>Details</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Work plan</td>
-<td>The plan bar above the input box</td>
-<td><a href="/en/agent-plus-work-plan/">Work plan</a></td>
-</tr>
-<tr>
-<td>Supervisor</td>
-<td>Supervisor in the bottom panel</td>
-<td><a href="/en/agent-plus-supervisor/">Supervisor</a></td>
-</tr>
-<tr>
-<td>Background execution</td>
-<td>The conversation runs in a background process and keeps running when you close the tab or reload the window. This replaces the panel's <code>claudeCode.continueAfterReload</code> setting.</td>
-<td><a href="/en/agent-plus-background-and-alerts/">Background processes and alerts</a></td>
-</tr>
-<tr>
-<td>Timestamps and turn duration</td>
-<td><code>agentTower.chat.timestamps</code> shows the time above each message and each block of a reply. <code>agentTower.chat.turnFigures</code> shows the turn's duration, the percentage of the context window used and the turn's cost next to the turn's last reply.</td>
-<td></td>
-</tr>
-<tr>
-<td>Change counts</td>
-<td><code>+N −M</code> next to the input box counts lines the conversation added or removed with file tools. It excludes changes made only by shell commands.</td>
-<td></td>
-</tr>
-<tr>
-<td>Local images</td>
-<td>Replies display local PNG, JPEG, GIF, WebP and SVG images inline when referenced by an absolute path or <code>file://</code>. The limit is 8 MB per image.</td>
-<td></td>
-</tr>
-<tr>
-<td>Conversation links</td>
-<td>When a reply mentions another conversation's title or session ID, the title or ID becomes a link that opens that conversation. This works across agents.</td>
-<td></td>
-</tr>
-<tr>
-<td>Focus view</td>
-<td>Shows only your messages, each reply and notifications sent to the conversation. It collapses the tool calls and thinking in between into one line. Toggle it with the Focus button below the input box, Ctrl+Alt+F or <code>/focus</code>.</td>
-<td></td>
-</tr>
-<tr>
-<td>Agent map</td>
-<td>The background pill under the input box, which counts the work the conversation started that is still running, opens the Agent map in place of the conversation, and you can still type in the input box below it. The map shows the conversations linked to this one and the work it started. <code>/tasks</code> or <code>/workflows</code> opens a dialog that sorts that work by kind, with a Stop button on each running item; commands detached with <code>nohup</code> or <code>setsid</code> show up only on Linux.</td>
-<td><a href="/en/agent-tower-agent-map/">The Agent map and the dependency graph</a></td>
-</tr>
-</tbody>
-</table>
-<p>Click <code>+N −M</code> to open a multi-file diff titled <code>Changes: &lt;conversation title&gt;</code>. Each file is compared with its version before the conversation first changed it.</p>
-<p><img src="/assets/claude-code-plus/claude-session-changes.png" alt="The chat page is on the left, and the multi-file diff on the right lists five new files from the conversation."></p>
-<p>When a command the conversation detached with <code>nohup</code> or <code>setsid</code> stops, Agent Tower tells the conversation in a separate turn. The same happens when a non-interactive <code>claude -p</code> worker that the conversation started stops. For a background session the conversation starts with <code>claude --bg</code>, the notice comes when the session ends or waits for an answer.</p>
-<p>The conversation gets these notices only while it's running in a tab or in Agent Tower's background process. It can run in the background after you close its tab or when a <a href="/en/agent-plus-supervisor/">supervisor</a> opens it without one. Reopening the conversation doesn't deliver notices for changes that happened while it wasn't running. The Agent map still shows sessions that ended and commands that stopped before you opened the conversation.</p>
-<h3 id="What-is-missing-or-different"><a class="header-anchor" href="#What-is-missing-or-different"></a>What is missing or different</h3>
-<p>Agent Tower lacks some panel features. They rely on <a href="http://claude.ai">claude.ai</a> services, or on requests between the Claude Code extension and <code>claude</code> that Claude Code doesn't publish.</p>
-<table>
-<thead>
-<tr>
-<th>In the panel</th>
-<th>What to use in Agent Tower</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Terminal mode (<code>claudeCode.useTerminal</code>)</td>
-<td>Run <code>claude</code> in a terminal. Those conversations also appear in the Conversations sidebar.</td>
-</tr>
-<tr>
-<td>The Local and Cloud tabs in the Sessions view, and sessions brought over from the cloud</td>
-<td>Use <a href="https://claude.ai/code">claude.ai/code</a> or run <code>claude --teleport</code> in a terminal.</td>
-</tr>
-<tr>
-<td>Remote Control</td>
-<td>Run <code>claude remote-control</code> in a terminal.</td>
-</tr>
-<tr>
-<td>Voice calls</td>
-<td>No alternative.</td>
-</tr>
-</tbody>
-</table>
-<p>These also work differently:</p>
-<ul>
-<li>When you sign in with a <a href="http://claude.ai">claude.ai</a> subscription, the panel asks you to paste a code. Agent Tower runs <code>claude auth login</code> in the VS Code terminal.</li>
-<li>In Agent Tower, Clear session asks for confirmation if Claude is working or waiting for your answer.</li>
-<li>In Agent Tower, when a permission request card appears, focus stays in the input box. If the box is empty, press Enter to select the highlighted answer.</li>
-</ul>
-<h2 id="Coming-from-Claude-Code-Plus"><a class="header-anchor" href="#Coming-from-Claude-Code-Plus"></a>Coming from Claude Code Plus</h2>
-<p>Agent Tower copies your Claude Code Plus settings and your conversations' pins and title colors. It moves conversations that are still open in Claude Code's panel to Agent Tower's chat page only if you agree.</p>
-<p>Backups, the migration notice, copied work plans and old links behave the same for Claude Code Plus, Codex Plus and OpenCode Agent Plus; &quot;Coming from the three old extensions&quot; in the <a href="/en/agent-plus-series/">series overview</a> covers them.</p>
-<h3 id="What-is-copied-from-Claude-Code-Plus"><a class="header-anchor" href="#What-is-copied-from-Claude-Code-Plus"></a>What is copied from Claude Code Plus</h3>
-<p>The first time Agent Tower starts, it copies the settings you changed in Claude Code Plus: those whose names start with <code>claudeCodePlus.</code>, and, from older versions of Claude Code Plus, those that start with <code>claudeCodeWorkPlan.</code> or <code>claudeCodeExtras.</code>. It keeps any values you already set in Agent Tower and leaves your Claude Code Plus settings untouched.</p>
-<p>Here are some examples. The Claude Code Plus names omit the <code>claudeCodePlus.</code> prefix.</p>
-<table>
-<thead>
-<tr>
-<th>Claude Code Plus setting</th>
-<th>Agent Tower setting</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>show.timestamps</code></td>
-<td><code>agentTower.chat.timestamps</code></td>
-</tr>
-<tr>
-<td><code>show.toc</code></td>
-<td><code>agentTower.chat.conversationNavigation</code></td>
-</tr>
-<tr>
-<td><code>show.chime</code></td>
-<td><code>agentTower.chat.chime</code></td>
-</tr>
-<tr>
-<td><code>show.planBar</code></td>
-<td><code>agentTower.chat.planBar</code></td>
-</tr>
-<tr>
-<td><code>show.replyImages</code></td>
-<td><code>agentTower.chat.replyImages</code></td>
-</tr>
-<tr>
-<td><code>workPlan</code></td>
-<td><code>agentTower.chat.workPlan</code></td>
-</tr>
-<tr>
-<td><code>sessionPinsMarginDays</code></td>
-<td><code>agentTower.sessions.claudeCleanupMarginDays</code></td>
-</tr>
-</tbody>
-</table>
-<p>Agent Tower skips <code>show.contextMeter</code> and <code>hideBackgroundSessions</code> because those names mean different things in the two extensions. It also skips <code>hideOfficialSessionList</code> and <code>loadRestoredTabs</code>, which have no equivalent in Agent Tower.</p>
-<p>When Agent Tower first lists a project's conversations, it copies the pins and title colors saved by Claude Code Plus.</p>
-<h3 id="The-Claude-Code-extension-s-settings-and-the-conversations-in-its-panel"><a class="header-anchor" href="#The-Claude-Code-extension-s-settings-and-the-conversations-in-its-panel"></a>The Claude Code extension's settings and the conversations in its panel</h3>
-<p>Agent Tower reads four of the Claude Code extension's settings; an Agent Tower setting can override each one.</p>
-<table>
-<thead>
-<tr>
-<th>Claude Code extension setting</th>
-<th>In Agent Tower</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>claudeCode.environmentVariables</code></td>
-<td>Adds the variables to each Claude Code channel's environment. A variable in the channel's <code>env</code> takes precedence over one with the same name.</td>
-</tr>
-<tr>
-<td><code>claudeCode.claudeProcessWrapper</code></td>
-<td>Used when <code>agentTower.chat.claude.processWrapper</code> is empty.</td>
-</tr>
-<tr>
-<td><code>claudeCode.disableLoginPrompt</code></td>
-<td>Used when <code>agentTower.chat.claude.disableLoginPrompt</code> is unset.</td>
-</tr>
-<tr>
-<td><code>claudeCode.archiveInactiveSessions</code></td>
-<td>Used when <code>agentTower.sessions.archiveAfterDays</code> is unset. Claude Code's Never corresponds to 0 in Agent Tower.</td>
-</tr>
-</tbody>
-</table>
-<p>The first listing of a project's conversations also copies each conversation's archive status, group and unread mark from Claude Code's panel. It preserves which groups are collapsed.</p>
-<p>When a window opens, VS Code may reopen conversations in Claude Code's panel. The first time Agent Tower starts in such a window, it asks: Open these conversations in Agent Tower?</p>
-<p>If you select Move to Agent Tower, those tabs close in Claude Code's panel. The conversations open on Agent Tower's chat page in their original editor groups. <strong>Any turn in progress stops.</strong></p>
-<p>To move conversations again later, run <code>Agent Tower: Move Conversations from Claude Code's Panel and Codex's Page</code>.</p>
-<p>After you install Agent Tower, Claude Code's Activity Bar icon and the button at the top right of the editor are still visible. VS Code does not let one extension hide another extension's icons or buttons. To hide them yourself, right-click the icon and select Hide 'Claude Code', then right-click the button and select Hide 'Claude Code: Open'. The Claude Code extension stays installed, and Agent Tower keeps using the <code>claude</code> that comes with the extension.</p>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/en/agent-plus-series/">Agent Tower series overview: one extension for four coding agents</a></li>
-<li>Claude Code conversations in Agent Tower (formerly Claude Code Plus)</li>
-<li><a href="/en/agent-tower-antigravity/">Antigravity conversations in Agent Tower</a></li>
-<li><a href="/en/codex-plus/">Codex conversations in Agent Tower (formerly Codex Plus)</a></li>
-<li><a href="/en/opencode-agent-plus/">OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</a></li>
-<li><a href="/en/agent-plus-supervisor/">Supervisor: one conversation that looks after the others</a></li>
-<li><a href="/en/agent-plus-background-and-alerts/">Background conversations and alerts: close the tab, the turn keeps running</a></li>
-<li><a href="/en/agent-tower-scheduled-tasks/">Scheduled tasks: send a conversation a prompt on a schedule</a></li>
-<li><a href="/en/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
-<li><a href="/en/agent-plus-work-plan/">Work plan: a row for every task, and one place to answer the questions</a></li>
-<li><a href="/en/agent-tower-agent-map/">The Agent map and the dependency graph: who waits on whom</a></li>
-<li><a href="/en/agent-tower-agent-files/">The Agent Files sidebar: the skills and rules your agents read</a></li>
-</ol>
+<p>The menu shows only modes the conversation can use. Don’t ask is absent in this example. Auto appears only if Claude Code lists at least one model that supports it.</p>
+<p>The first time you choose Bypass permissions in a conversation, you see a warning titled Enter Bypass permissions? In this mode, Claude Code runs every command without asking, including editing or deleting files, running scripts and using the internet. It also carries out requests that other conversations send to this one without asking you. The mode changes only when you choose Enter.</p>
+<p><img src="/assets/claude-code-plus/claude-bypass-warning.png" alt="This warning appears before a switch to Bypass permissions."></p>
+<p>Shift+Tab skips Bypass permissions until the conversation has used it once. After that, switching back to it skips the warning.</p>
+<p><code>agentTower.chat.claude.initialPermissionMode</code> sets the starting mode for new conversations. Leave it empty, the default, to use your last choice other than Plan or Bypass permissions. With no earlier choice, Claude Code uses its own default, usually Auto.</p>
+<p>When you reopen a conversation after closing its tab or reloading the window, you see its saved mode immediately, and Claude Code starts in that mode even if you have since changed the default.</p>
+<p>Type <code>/permissions</code> to open Claude Code's own Permission rules dialog. It groups Allow, Ask and Deny rules by the settings file they come from. You can add or remove a rule there.</p>
+<h2 id="Choose-how-Codex-handles-approvals"><a class="header-anchor" href="#Choose-how-Codex-handles-approvals"></a>Choose how Codex handles approvals</h2>
+<p>Use the approval mode menu under the message box to choose how much Codex can do before it asks you, or press Shift+Tab to move to the next mode.</p>
+<p><img src="/assets/claude-code-plus/codex-permissions.png" alt="The approval menu shows automatic review selected for this conversation."></p>
+<p>New Codex conversations in every VS Code window start in the mode you last chose. With Approve for me, Codex reviews requests automatically and asks you only about actions it detects as potentially unsafe.</p>
+<p>Full access gives Codex unrestricted access to the internet and any file on your computer. Choosing it first opens a confirmation, Turn on Full Access?, and the mode changes only when you choose Confirm.</p>
+<p>In Ask for approval, the Want fewer approval prompts? card replaces the message box after your third manual approval in a conversation.</p>
+<p><img src="/assets/claude-code-plus/codex-approve-nudge.png" alt="The card has taken the message box's place."></p>
+<p>Choose Approve for me to switch this conversation to automatic review. If you choose Keep manual approvals, the card closes and the question won't appear again in any conversation.</p>
+<h2 id="Choose-an-OpenCode-or-Antigravity-mode"><a class="header-anchor" href="#Choose-an-OpenCode-or-Antigravity-mode"></a>Choose an OpenCode or Antigravity mode</h2>
+<p>In OpenCode, use the Mode menu under the message box to choose whether edits need approval or to switch to Plan.</p>
+<p><img src="/assets/claude-code-plus/opencode-mode-menu.png" alt="OpenCode's Mode menu has Ask before edits selected."></p>
+<p>In Ask before edits, OpenCode skips the prompt for requests you have already allowed with Allow in this project. With Edit automatically, OpenCode can change files in this folder without asking, but it still asks before running commands.</p>
+<p>With <code>agentTower.chat.opencode.askPermissions</code> on (the default), your chosen mode overrides the permission rules in your OpenCode configuration. Agent Tower uses that mode to decide whether to ask before OpenCode edits files, runs commands, fetches web pages, or reads or writes files outside the project.</p>
+<p>Turn the setting off to use OpenCode's own rules. Bypass permissions then replaces Ask before edits and Edit automatically.</p>
+<p>In OpenCode 2.0.29 or later, type <code>/permissions</code> in a conversation to see the rules you saved with Allow in this project. Remove a rule and OpenCode asks again before that action, including in conversations that are already open.</p>
+<p>Antigravity's mode picker next to the send button lists the modes its <code>agy</code> CLI offers: Default, Accept edits, Auto and Plan. Shift+Tab moves to the next mode. If you change the mode during a turn, it applies from your next message.</p>
+<h2 id="Get-a-plan-before-editing"><a class="header-anchor" href="#Get-a-plan-before-editing"></a>Get a plan before editing</h2>
+<p>In Claude Code, type <code>/plan</code> to turn on plan mode. When Claude asks you to approve a plan, it opens in a tab beside the conversation without taking focus. Select text in the plan to add a comment; the request card lists your comments. Approving the plan closes the tab.</p>
+<p>In Codex, choose Turn plan mode on in the <code>/</code> menu. For the request <code>Plan the --dry-run flag for import before changing any code.</code>, click the title in the row labelled Codex’s plan to read the four steps in their own tab. The Implement this plan? card replaces the message box.</p>
+<p><img src="/assets/claude-code-plus/codex-plan.png" alt="The import plan is open beside the conversation and its implementation request."></p>
+<p>Press 1 to have Codex implement the plan, or type what you want instead in the box of the card's second answer.</p>
+<p>In OpenCode's Plan mode, Implement this plan? appears above the message box when a turn ends with a reply. Yes restores the mode you used before Plan and sends <code>Please implement the plan.</code> No dismisses the question. You don't get the question after a turn you stopped or one that ended in an error.</p>
+<h2 id="Choose-a-model-and-effort"><a class="header-anchor" href="#Choose-a-model-and-effort"></a>Choose a model and effort</h2>
+<p>In Claude Code, the model pill under the message box shows the model and effort. Click it or type <code>/model</code> or <code>/effort</code> to open the Model list. Click a level in the effort row at the bottom, or click Effort (Extra high) to move from the displayed level to the next.</p>
+<p><img src="/assets/claude-code-plus/claude-model-menu.png" alt="Claude Code's Model list has an effort slider at the bottom."></p>
+<p>When you pick a model on a Claude Code chat page, Agent Tower saves it in Claude Code's user settings, just as the native panel does. New conversations start with that model. Any effort you choose except the top level, Max, becomes the default for new conversations on that model.</p>
+<p>Reopening a conversation restores its own model and effort, even if you have chosen others elsewhere. The settings are <code>agentTower.chat.rememberModelPerConversation</code> and <code>agentTower.chat.rememberEffortPerConversation</code>, both on by default.</p>
+<p>In Codex, click the model button or press Ctrl+Shift+M to open the Model list. It uses Codex's model names, groups experimental models under Experiments and shows one step in the effort row for each effort the selected model offers.</p>
+<p><img src="/assets/claude-code-plus/codex-model-list.png" alt="Codex's Model list is open."></p>
+<p>With a ChatGPT or Amazon Bedrock sign-in, you can choose a speed in the Speed row or use <code>/fast</code> or <code>/ultrafast</code>. Each Codex conversation keeps its own model and effort. When you choose another model, Agent Tower saves it and its effort in Codex's <code>config.toml</code> for later conversations, as the Codex extension does.</p>
+<p>At the top of OpenCode's Model list are Connect a provider… and Reload the model list. With no other provider connected, the list shows OpenCode's own free models.</p>
+<p><img src="/assets/claude-code-plus/opencode-model-menu.png" alt="OpenCode's free models appear between the provider controls and the effort slider."></p>
+<p>After you pick models in OpenCode conversations, Recent models lists up to three model and effort combinations, most recent first. Pick a row to use that combination in this conversation. The same model from two providers gets a row for each, with the provider named.</p>
+<p>Antigravity's available models depend on the Google account or API key you use with <code>agy</code>. Its model button shows the model and thinking level side by side. Click it to change either.</p>
+<p>In the Command Palette, Choose Model for New Conversations lists models from all four agents. It saves your choice in <code>agentTower.chat.model</code> for new conversations with that agent. If you pick a model from a different agent than the one on the New bar, the bar switches to that agent.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/chat.md">Chat pages</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/antigravity.md">Antigravity</a></p>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/claude-code-plus/">https://xnerv.wang/en/claude-code-plus/</a></p>
 </div>
