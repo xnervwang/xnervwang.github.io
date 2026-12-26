@@ -2365,558 +2365,87 @@
 ]]></content>
   </entry>
   <entry>
-    <title>[Agent Tower series #6] Supervisor: one conversation that looks after the others</title>
+    <title>[Agent Tower series #5] Let one supervisor assign work to different agents</title>
     <url>/en/agent-plus-supervisor/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>In Agent Tower 2.13.0, a supervisor is a conversation that manages other conversations on the same machine. The supervisor and each conversation it manages can use any of four agents: Claude Code, Codex, Antigravity or OpenCode.</p>
-<p>A supervisor can read each managed conversation's <a href="/agent-plus-work-plan/">work plan</a> and latest replies, and it can pass your messages on to that conversation. When that conversation needs you, Agent Tower sends the supervisor a notice.</p>
-<p>To start, bring the conversation you want to use as a supervisor to the front. In the Supervisor panel at the bottom of VS Code, tick the conversations you want it to manage.</p>
-<p>How a conversation tracks its tasks is in the <a href="/agent-plus-work-plan/">Work plan</a> post, and the <a href="/agent-plus-series/">series overview</a> lists the rest of the series.</p>
-<h2 id="Make-a-conversation-a-supervisor"><a class="header-anchor" href="#Make-a-conversation-a-supervisor"></a>Make a conversation a supervisor</h2>
-<p>Open the Supervisor tab in VS Code's bottom panel, beside Problems, Output and Terminal. In Restricted Mode, Agent Tower doesn't show the tab or start supervisors in that window.</p>
-<p>Bring the conversation you want to make a supervisor to the front. The Supervisor panel shows the list for that conversation, which is the conversation the Work plan view shows. Tick the conversations you want it to manage. The first tick makes it a supervisor. To switch to another conversation's list, use the <code>Supervisor</code> box at the top of the panel.</p>
-<p>The heading reads <code>Managed by &lt;title&gt;</code>, followed by the number of conversations it manages. The supervisor's chat tab icon, with a gold crown in place of the agent's letter, follows the title if the conversation manages at least one other conversation. You also see the icon with an empty list if either <code>All, including new ones</code> or <code>New conversations</code> is on (see &quot;Choose which conversations it manages&quot;).</p>
-<p><img src="/assets/agent-plus-supervisor/panel.png" alt="The Supervisor panel: the supervisor in front, &quot;Expenses  command plan&quot;, manages two conversations, one waiting for answers to questions in its plan and one working"></p>
-<p>For all four agents, the crown replaces the agent's letter on the supervisor's chat tab and in its row in the Conversations sidebar.</p>
-<p>You can't add a supervisor to the list: its row in the panel reads <code>a supervisor</code> and its box is greyed out. If you bring a managed conversation to the front, the panel shows who manages it and greys out every box. To make it a supervisor through the panel, first untick it in its current supervisor's list. You can also open the current supervisor's conversation and ask it to move conversations to the one you want to make a supervisor (see &quot;Move conversations to another supervisor&quot;).</p>
-<p>Whether a conversation can be a supervisor depends on its agent and token mode, the setting that controls which features Agent Tower adds to the conversation.</p>
-<table>
-<thead>
-<tr>
-<th>Agent</th>
-<th>Token mode</th>
-<th>Other conditions</th>
-<th>In <code>Interface features</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td>Any except <code>Interface features</code></td>
-<td>None</td>
-<td>Can't be a supervisor</td>
-</tr>
-<tr>
-<td>Codex</td>
-<td>Any except <code>Interface features</code></td>
-<td>Work plan on in the trusted workspace</td>
-<td>Can't be a supervisor</td>
-</tr>
-<tr>
-<td>Antigravity</td>
-<td>Any except <code>Interface features</code></td>
-<td>Work plan on in the trusted workspace</td>
-<td>Can't be a supervisor</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td>Any</td>
-<td>OpenCode 2</td>
-<td>Can be a supervisor, but gets no supervisor tools</td>
-</tr>
-</tbody>
-</table>
-<h2 id="Choose-which-conversations-it-manages"><a class="header-anchor" href="#Choose-which-conversations-it-manages"></a>Choose which conversations it manages</h2>
-<p>The Supervisor panel shows rows only for open conversations. A conversation is open if a VS Code window shows it or if its agent is in the background process working on a turn, waiting for you or doing background work. Agent Tower's background process runs conversations for every window on the machine; see <a href="/agent-plus-background-and-alerts/">Background conversations and alerts</a>.</p>
-<p>The panel groups conversations by window and by agent. A count of <code>1/2</code> beside a group name means one of its two rows is ticked. Supervisors can't be ticked.</p>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Conversations listed now</th>
-<th>Conversations opened or started later</th>
-<th>Can you still change individual rows?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Row or group box</td>
-<td>Ticks or unticks one row. The box beside a group name ticks or unticks every conversation in the group except supervisors.</td>
-<td>No effect</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><code>Select all</code></td>
-<td>Ticks every conversation except supervisors, as many as fit under the limit of 100 active conversations (see &quot;How many conversations a list holds&quot;), and shows <code>&lt;N&gt; not ticked: &lt;reason&gt;.</code> for the rest.</td>
-<td>No effect</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><code>Clear</code></td>
-<td>Unticks the whole list.</td>
-<td>No effect</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><code>All, including new ones</code></td>
-<td>Ticks every conversation except supervisors.</td>
-<td>Ticks every conversation you open except supervisors, even if it's an older conversation.</td>
-<td>No. The row boxes, group boxes, <code>Select all</code> and <code>Clear</code> are greyed out.</td>
-</tr>
-<tr>
-<td><code>New conversations</code></td>
-<td>Keeps your current ticks.</td>
-<td>Ticks conversations their agents start after you turn it on, except supervisors. Opening an older conversation doesn't add it.</td>
-<td>Yes. You can untick a row the switch added.</td>
-</tr>
-</tbody>
-</table>
-<p>With <code>All, including new ones</code> and <code>New conversations</code> both off, the supervisor in the panel heading loses that role when you choose <code>Clear</code> or untick the last row.</p>
-<p>With <code>All, including new ones</code> on, a conversation leaves the supervisor's list after 10 minutes without appearing in a VS Code window or running in the background process. Turning off <code>New conversations</code> keeps the conversations it added.</p>
-<h3 id="How-many-conversations-a-list-holds"><a class="header-anchor" href="#How-many-conversations-a-list-holds"></a>How many conversations a list holds</h3>
-<p>A supervisor's list holds up to 1000 conversations, and no more can join while 100 of them are active (as defined below). When some conversations on the list are inactive, the panel heading shows <code>, &lt;A&gt; active</code> after the count of all conversations on the list. Hover over the active count to see what it includes.</p>
-<p>A conversation is active while it's open, working on a turn, waiting for you, asking you a question in its plan or running background work it started. It also counts as active for an hour after it joins the list and after its last activity. Claude Code, Codex, Antigravity and OpenCode all use these activity rules.</p>
-<p>With 100 active conversations on the list, neither ticking a row nor using <code>Select all</code> adds a conversation. <code>New conversations</code> can't add one either, and a supervisor can't add one by putting it on its list at your request, starting it or moving it there. A row you try to tick stays unticked and shows <code>Not ticked: &lt;reason&gt;.</code></p>
-<p>A conversation already on the list keeps its place when it becomes active again, so the active count can exceed 100 for a while. If the list has 1000 conversations but fewer than 100 are active, the panel makes room for a new one by unticking the inactive conversation that has been idle longest.</p>
-<h2 id="What-each-row-of-the-panel-shows"><a class="header-anchor" href="#What-each-row-of-the-panel-shows"></a>What each row of the panel shows</h2>
-<p>You can check each conversation's activity in the Supervisor panel pictured under &quot;Make a conversation a supervisor&quot;. Each ticked row also shows details from the conversation's work plan and labels the supervisor as <code>Lead</code> or <code>Observer</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Where</th>
-<th>What it shows</th>
-<th>What it means</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Before the title</td>
-<td>A dot or ring</td>
-<td>A filled green dot means a turn is running. A green ring means the turn has ended but background work is still running. A red dot means the conversation is waiting for you. Hover over the dot or ring to read the status.</td>
-</tr>
-<tr>
-<td>At the title</td>
-<td>The conversation title, sometimes followed by a bell</td>
-<td>Click the title to open the conversation. A bell means you have an unread reply or you used <code>Mark as Unread</code>. The same conversations have a bell in the Conversations sidebar.</td>
-</tr>
-<tr>
-<td>At the right end</td>
-<td>Time since the conversation was last active</td>
-<td>The time starts at <code>just now</code>, then appears in minutes (<code>5m ago</code>), hours up to 48 (<code>3h ago</code>), then days (<code>2d ago</code>).</td>
-</tr>
-<tr>
-<td>On a ticked row</td>
-<td>Plan row titles or a status</td>
-<td>Up to two titles show which plan rows are in progress, joined with <code>·</code>. If none are in progress, the row shows <code>working</code>, <code>running background work</code>, <code>waiting for you</code>, <code>finished, not read yet</code> or <code>idle</code>.</td>
-</tr>
-<tr>
-<td>On a ticked row</td>
-<td><code>N questions for you</code></td>
-<td>The plan is waiting for that many answers from you.</td>
-</tr>
-<tr>
-<td>On a ticked row</td>
-<td><code>Lead</code> or <code>Observer</code></td>
-<td>The label tells you whether this supervisor can act on the conversation as its lead or follow its work as an observer. See &quot;Several supervisors on one conversation: lead and observers&quot; for how the lead changes.</td>
-</tr>
-<tr>
-<td>After the time</td>
-<td>An eye and a number</td>
-<td>Other supervisors also manage this conversation; the number says how many. Hover over the eye to see the supervisors, with the lead first. Click a name to open that supervisor.</td>
-</tr>
-<tr>
-<td>Beside the eye</td>
-<td>Two stacked sheets and a number</td>
-<td>Other conversations active in the past hour have changes that overlap this one's; the number says how many. Hover over the sheets to see each conversation, its working tree or branch, and the files; &quot;Long turns and colliding changes&quot; explains what counts as an overlap. The mark shows every current overlap, including ones a notice already reported. The dependency graph and the Agent map show the same mark; see <a href="/agent-tower-agent-map/">The Agent map and the dependency graph</a>.</td>
-</tr>
-<tr>
-<td>After the title</td>
-<td>A red <code>N processes</code></td>
-<td>More than one process has this Claude Code or Codex conversation open. Hover over the count to see each process's ID, start time and where it runs.</td>
-</tr>
-</tbody>
-</table>
-<p>When several processes have the same conversation open, any of them can receive input sent to it. A Claude Code row with a process count has a <code>Stop the old process</code> button, which leaves the conversation in place. Separately, Agent Tower stops a process whose VS Code window has closed if the conversation has been idle there for two minutes and is open in another process's window. It then notifies the lead.</p>
-<h2 id="Ask-the-supervisor-to-do-things"><a class="header-anchor" href="#Ask-the-supervisor-to-do-things"></a>Ask the supervisor to do things</h2>
-<p>What a supervisor can do depends on its agent (see the table below; an OpenCode supervisor in <code>Interface features</code> gets no supervisor tools), whether it leads the conversation, and whether you typed in the supervisor's own conversation recently. Only the lead can pass a message on to a conversation, rename it, close or resume it, change its model, or suggest an answer for it. If an observer tries any of these, Agent Tower refuses the request and tells the observer to ask you whether it should take over.</p>
-<p>For renames, model changes, archiving and list edits (including moves to another supervisor's list), you must have typed in the supervisor's conversation in the last 30 minutes. The latest message there must also be yours. You can answer plan questions in the Answer view (see <a href="/agent-plus-work-plan/">Work plan</a>), but answers sent there don't count as typing in the supervisor's conversation. Neither do handoffs or messages passed on from another conversation or supervisor.</p>
-<table>
-<thead>
-<tr>
-<th>Request</th>
-<th>Which supervisors can do it</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Pass a message to a conversation it leads</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Rename a conversation</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Change a conversation's model or effort</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Take over as lead for a conversation, or hand the lead to another supervisor</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Change its own list of conversations</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Start a new conversation of any agent, optionally with a model and effort and in a new git worktree</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Open a conversation that no window shows</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Close a conversation's tab</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Archive conversations</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Move a batch of conversations onto another supervisor's list</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Suggest an answer to a plan question in the Answer view</td>
-<td>Any supervisor</td>
-</tr>
-<tr>
-<td>Record a title to suggest to you</td>
-<td>Claude Code or Antigravity</td>
-</tr>
-</tbody>
-</table>
-<p>For lead changes and batch moves, see the section on several supervisors.</p>
-<p>A message the supervisor passes on counts as a message from you in the conversation that receives it. Its first line is <code>Sent by the supervisor &quot;&lt;title&gt;&quot; (&lt;key&gt;) for the user:</code>, where <code>&lt;key&gt;</code> is the <code>&lt;source id&gt;:&lt;session id&gt;</code> that identifies the supervisor's conversation; the source id names the agent, such as <code>claude-code</code>. When you open the receiving conversation, the message appears in the same kind of box as a message you typed, with a purple bar on the left and <code>Sent by &lt;supervisor&gt;</code> underneath.</p>
-<p><img src="/assets/agent-plus-supervisor/relayed.png" alt="A message the supervisor passed on, in the managed conversation: a purple bar on the left of the message box, and &quot;Sent by&quot; with the supervisor's title under it"></p>
-<p>A supervisor changes the model for a Claude Code conversation without affecting any others. Claude Code keeps its user settings and the same starting model for new conversations.</p>
-<p>When you ask a supervisor to archive conversations, Agent Tower skips any that are working, waiting for you or running background work. It tells the supervisor why it skipped each one and archives the rest.</p>
-<h3 id="Start-a-new-conversation"><a class="header-anchor" href="#Start-a-new-conversation"></a>Start a new conversation</h3>
-<p>Any supervisor can start a conversation. The new conversation uses the supervisor's agent by default, but you can choose any of the four agents: Claude Code, Codex, Antigravity or OpenCode. You can also choose a starting model. If you do, you can set the thinking effort.</p>
-<p>Agent Tower checks the models and efforts the agent lists in the folder or worktree where the conversation will start. If the agent doesn't list the model you asked for, or if the model lists efforts but yours isn't among them, Agent Tower refuses the request and shows the choices after <code>Not done:</code>. For a model with no listed efforts, Agent Tower passes the effort you asked for to the agent. The agent uses it if the model accepts it.</p>
-<p>The supervisor starts a temporary conversation for a one-off task without asking you, and the background process deletes it later. For an ordinary conversation, the supervisor names the folder, agent, starting model and thinking effort. It also gives you the name of any worktree it would create (see &quot;Give the new conversation its own worktree&quot;). It asks whether you want to start the conversation and whether you want a tab. Your approval covers just that conversation. It starts without a tab unless you ask for one. If you ask for a temporary Antigravity conversation, the supervisor refuses before it sends Agent Tower the request, because Antigravity doesn't support temporary conversations.</p>
-<p>By default, the supervisor can start a conversation in any folder on this machine without an open VS Code window (see &quot;With every window closed&quot;). The conversation runs in Agent Tower's background process with no tab. The supervisor can also ask Agent Tower to create a worktree and start the conversation there. If the supervisor asks for a tab, the first entry in an open VS Code window's workspace folder list must be the requested folder or, for a new worktree, any working tree of the same git repository. If no window matches, Agent Tower doesn't start the conversation.</p>
-<p>If the supervisor starts a temporary conversation, that conversation can still receive messages until the background process deletes it. Once the last turn has ended and no tab shows the conversation, the background process waits for the grace period set by <code>agentTower.temporaryConversations.deleteAfterMinutes</code> before deleting it. The default is 10 minutes. A new message or turn cancels the countdown. A message to an idle conversation starts a turn, so in either case the countdown starts again when the turn ends.</p>
-<p>When a supervisor starts or resumes a conversation or passes a message to it, no tab opens unless the supervisor asks for a background tab or a tab in front.</p>
-<table>
-<thead>
-<tr>
-<th>Tab</th>
-<th>Option a Claude Code or Antigravity supervisor adds to its request</th>
-<th>Setting a Codex or OpenCode supervisor uses</th>
-<th>What you see</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>None (the default)</td>
-<td>No option</td>
-<td>No setting</td>
-<td>The conversation runs in the background process. You can open it from the Conversations sidebar or a link.</td>
-</tr>
-<tr>
-<td>A background tab</td>
-<td><code>--tab</code></td>
-<td><code>tab</code> set to <code>true</code> in the tool call</td>
-<td>The tab opens in a window whose first folder is the conversation's folder, or, for a conversation in a new worktree, in the window that matched the request. The tab in front stays in front and your keyboard focus doesn't move. A notification in your current window names the conversation and the window; <code>Show</code> switches to the tab.</td>
-</tr>
-<tr>
-<td>A tab in front</td>
-<td><code>--show</code></td>
-<td><code>show</code> set to <code>true</code> in the tool call</td>
-<td>The tab opens in front and its window comes to the front. The supervisor does this only if you say you want to look at the conversation.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="Give-the-new-conversation-its-own-worktree"><a class="header-anchor" href="#Give-the-new-conversation-its-own-worktree"></a>Give the new conversation its own worktree</h3>
-<p>If another conversation is changing files in the same git repository, you can ask for a separate git worktree. Each conversation then has its own folder and branch, so their edits and commits stay separate. Skip the worktree if you want the new conversation to use your current checkout or branch.</p>
-<p>Agent Tower creates <code>.claude/worktrees/&lt;name&gt;</code> in the repository's main work tree (its original checkout) and starts the conversation there on a new branch named <code>&lt;name&gt;</code>. The branch starts from the requested folder's <code>HEAD</code> unless the supervisor gives another starting point.</p>
-<p>If nothing in the repository ignores <code>.claude/worktrees/</code> yet, Agent Tower adds <code>**/.claude/worktrees/</code> to the repository's <code>.git/info/exclude</code>. Claude Code uses the same rule for its own worktrees. In the main work tree, <code>git status</code> then leaves these worktrees out.</p>
-<p>For all four agents, Agent Tower registers the worktree as the conversation's own before it sends the first message. When you delete the conversation, the deletion list offers to remove the worktree and its branch; see <a href="/agent-plus-session-list/">The Conversations sidebar</a>. If the conversation doesn't start, Agent Tower runs <code>git worktree remove</code> without <code>--force</code> and deletes the branch only if it still points to the commit it started from. Agent Tower then tells the supervisor that it removed the worktree.</p>
-<h2 id="When-the-supervisor-gets-a-notice"><a class="header-anchor" href="#When-the-supervisor-gets-a-notice"></a>When the supervisor gets a notice</h2>
-<p>Agent Tower notifies the lead at once when a conversation starts waiting for your input or asks you a new question in its plan. For other changes, <code>agentTower.supervisors.noticeBatchMinutes</code> controls when Agent Tower sends the notice. Agent Tower sends a change at once if the supervisor hasn't received a notice within that interval; otherwise it collects changes and sends them together once the full interval has passed since the last notice. The setting accepts 0 to 60 minutes and defaults to 10. At 0, Agent Tower sends each change without waiting.</p>
-<table>
-<thead>
-<tr>
-<th>Event</th>
-<th>When it qualifies</th>
-<th>How the notice is sent</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The conversation needs you</td>
-<td>It starts waiting for permission, an answer or plan approval; Claude Code itself holds a message from another session on its own card over the message box until you choose <code>Deliver</code> or <code>Deny</code>; or the conversation's plan has a new question for you.</td>
-<td>At once, up to one such notice per minute for the lead.</td>
-</tr>
-<tr>
-<td>A turn ends after the supervisor sends a message</td>
-<td>Only the first turn after the message qualifies. If you type in the conversation after the supervisor's message, that turn no longer qualifies.</td>
-<td>Grouped. Later turns bring no notice until the supervisor sends another message.</td>
-</tr>
-<tr>
-<td>The conversation stops with work in progress</td>
-<td>It has been stopped for 20 minutes with plan rows still in progress, no question for you and no scheduled prompt or alarm of its own to wake it.</td>
-<td>Grouped, once per stop.</td>
-</tr>
-<tr>
-<td>Background work ends</td>
-<td>The conversation doesn't start a turn of its own within 5 minutes to look at the result.</td>
-<td>Grouped.</td>
-</tr>
-<tr>
-<td>A plan row waits on something outside the conversation</td>
-<td>The row is waiting on a build, a person or another outside event. The conversation has been idle for 30 minutes with nothing of its own running or set to wake it.</td>
-<td>Grouped. The notice repeats 1, 2 and 4 hours after the first one, then stops.</td>
-</tr>
-<tr>
-<td>A turn keeps working with no change to its plan</td>
-<td>One turn has worked for 30 minutes without a change to the conversation's plan; see &quot;Long turns and colliding changes&quot; for what counts as a change.</td>
-<td>Grouped. Reminders follow 1, 2 and 4 hours after the first notice; the 4-hour reminder says it's the last.</td>
-</tr>
-<tr>
-<td>A turn ends with an error</td>
-<td>The turn ended with an error, such as a timed-out or refused model request, expired credentials or an agent program that exited. Plan rows are in progress, and no new turn starts within 2 minutes.</td>
-<td>Grouped, one per failed turn. It quotes the first line of the error and lists the rows in progress. If a supervisor's message started the turn, the end-of-turn notice quotes the error and no separate notice follows.</td>
-</tr>
-<tr>
-<td>Two conversations' changes can collide</td>
-<td>Both are in the same git repository and have changed files in one working tree, or the same files in different worktrees (see &quot;Long turns and colliding changes&quot;).</td>
-<td>Grouped. Agent Tower checks at the end of each turn.</td>
-</tr>
-<tr>
-<td>A plan row is closed</td>
-<td>The conversation marked a plan row done or dropped. Rows nested under another row are left out.</td>
-<td>Grouped, each row once.</td>
-</tr>
-</tbody>
-</table>
-<p>For Claude Code, a waiting notice quotes up to 200 characters: either the question Claude Code asked or the tool name along with its command, file or address. For Codex, Antigravity and OpenCode, the notice says that only you can answer in the conversation's window. A message from the supervisor won't reach it while it waits.</p>
-<p>The end-of-turn notice carries the short status the conversation wrote, or the first lines of its output when there is none. The conversation hands a completed task back to its lead in one message that says what it did and how the task turned out. It sends no other progress messages. Questions for you go in its own plan.</p>
-<p>For a plan row waiting on an outside event, the notice suggests starting one background command that exits when the wait is over, or, when the wait is for a person, leaving the row alone.</p>
-<p>Each notice begins <code>Supervisor notice from Agent Tower, not a message from the user. Conversations you manage changed:</code> and doesn't count as a message from you. On the supervisor's page, the notice appears as one line under Agent Tower's icon and name. Click the line to read the whole notice. Click the arrow in its top right corner to fold it again.</p>
-<p><img src="/assets/agent-plus-supervisor/notice.png" alt="On the supervisor's own page, a notice from Agent Tower folded to one line, saying another conversation is waiting for you to approve a Bash command"></p>
-<p>If the supervisor replies with only <code>-</code> for several turns in a row, its page folds those turns into one line with Agent Tower's mark and <code>N updates</code>. Opening it shows each notice but not the <code>-</code> replies.</p>
-<p>When Agent Tower stops an old process, it notifies the lead (see &quot;What each row of the panel shows&quot;). A supervisor also gets a notice when it becomes the new lead (see &quot;Several supervisors on one conversation: lead and observers&quot;) or when two conversations reach their message limit (see &quot;Messages between conversations&quot;).</p>
-<h3 id="Long-turns-and-colliding-changes"><a class="header-anchor" href="#Long-turns-and-colliding-changes"></a>Long turns and colliding changes</h3>
-<p>During a long turn, the plan counts as unchanged as long as its rows, their states and the status text in the conversation's brief (see <a href="/agent-plus-work-plan/">Work plan</a>) stay as they are. Saving the plan again with the same content doesn't count as a change. The notice names the conversation and shows when work began on the turn and when the plan last changed. It suggests reading the latest reply to see whether the conversation is stuck. A conversation without a plan gets no such notice.</p>
-<p>A plan change restarts the 30-minute wait, and the end of the turn stops the notices. While the conversation waits for your permission, answer or approval, the schedule stops; the full 30-minute wait starts again when work resumes.</p>
-<p>At the end of each turn in a git repository, Agent Tower checks for colliding changes. It compares the conversation with each other conversation active in the past hour in any worktree of the same repository. The notice doesn't block or delay edits.</p>
-<table>
-<thead>
-<tr>
-<th>Where the conversations work</th>
-<th>When the leads get a notice</th>
-<th>What the notice shows</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>In the same working tree, even in different subfolders</td>
-<td>Both conversations have changed files there in the past hour.</td>
-<td>The shared top-level folder and the files each conversation changed. Their edits mix in that folder, so either conversation can commit the other's changes.</td>
-</tr>
-<tr>
-<td>In different worktrees</td>
-<td>The same files have changes in both worktrees, including uncommitted changes and untracked files.</td>
-<td>Both conversations, their branches and folders, and the files with changes in both. The notice says <code>These files will meet when the two branches are merged.</code></td>
-</tr>
-</tbody>
-</table>
-<p>If one supervisor leads both conversations, its notice covers the pair in one line. Otherwise, each lead gets a notice for its own conversation, with the name of the other conversation's lead or a note that it has none. A lead gets another notice about the pair only when there are more files to report, and it lists just those files. The Supervisor panel also marks the conversation's row; see &quot;What each row of the panel shows&quot;.</p>
-<h2 id="Several-supervisors-on-one-conversation-lead-and-observers"><a class="header-anchor" href="#Several-supervisors-on-one-conversation-lead-and-observers"></a>Several supervisors on one conversation: lead and observers</h2>
-<p>A conversation can be on several supervisors' lists, but it has at most one lead. Only the lead can act on it. The other supervisors managing it are observers. When a conversation has no lead, Agent Tower chooses the supervisor that opened it. If none of its supervisors opened it, the one that started managing it first gets the lead.</p>
-<table>
-<thead>
-<tr>
-<th>How the lead changes</th>
-<th>Who starts it</th>
-<th>What you do</th>
-<th>When it takes effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Takeover in the Supervisor panel</td>
-<td>You</td>
-<td>In the observer's panel, choose <code>Lead it from here</code> on the row marked <code>Observer</code>, then confirm with <code>Take over</code>.</td>
-<td>If the old lead isn't open, the change is immediate. If it's open, Agent Tower asks it to send the conversation a short handover note. The lead changes when it sends the note or after 10 minutes, whichever comes first. <code>Lead it from here</code> is greyed out during the handover.</td>
-</tr>
-<tr>
-<td>Takeover in the observer's conversation</td>
-<td>You</td>
-<td>Ask the observer to take over in its own conversation. It asks you to confirm there.</td>
-<td>The observer can take over only if you confirm within 30 minutes.</td>
-</tr>
-<tr>
-<td>The lead gives up all the conversations it leads</td>
-<td>Agent Tower</td>
-<td>No action needed.</td>
-<td>After the lead hasn't been open for 10 minutes, or as soon as it's archived.</td>
-</tr>
-</tbody>
-</table>
-<p>The old lead becomes an observer after a takeover. When a lead gives up all its conversations, each passes to another supervisor that manages it. If there isn't one, the conversation has no lead.</p>
-<p>Agent Tower tells the new lead which conversation it now leads and why. The notice asks the new lead to message the conversation before continuing. The new lead's first message to the conversation starts with a line explaining the change, for example that the old lead was archived.</p>
-<h3 id="Move-conversations-to-another-supervisor"><a class="header-anchor" href="#Move-conversations-to-another-supervisor"></a>Move conversations to another supervisor</h3>
-<p>Ask for the move in the old supervisor's conversation and name the Claude Code conversation that should receive the batch. One request can move up to 100 conversations. See &quot;Ask the supervisor to do things&quot; for which supervisors can move conversations and when you need to type in the old supervisor's conversation.</p>
-<p>The receiving conversation becomes a supervisor if it isn't one already and leaves every supervisor's list it was on. Agent Tower gives a reason for each conversation it doesn't move.</p>
-<h2 id="Messages-between-conversations"><a class="header-anchor" href="#Messages-between-conversations"></a>Messages between conversations</h2>
-<p>Conversations on the same machine can send each other messages across all four agents. In the conversation you want to send from, ask the agent to message the other conversation. It uses tools from Agent Tower's work plan plugin to list the other conversations on this machine and send the message to one of them.</p>
-<p>A received message starts with <code>Message from &quot;&lt;title&gt;&quot; (&lt;key&gt;), not from the user:</code>, and its text starts on the next line. <code>&lt;key&gt;</code> is <code>&lt;source id&gt;:&lt;session id&gt;</code>, where the source id is <code>claude-code</code>, <code>codex</code>, <code>antigravity</code> or <code>opencode</code>. Only that whole first line marks a message as coming from another conversation. A message you type that starts with <code>Message from</code> is still yours.</p>
-<p><img src="/assets/agent-plus-supervisor/message.png" alt="A message from another conversation: the avatar and title name the conversation that sent it, with the text below"></p>
-<p>An idle conversation starts a new turn with the message. If a turn is already running, the agent determines when it uses the message.</p>
-<table>
-<thead>
-<tr>
-<th>Agent</th>
-<th>What happens during a turn</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Codex</td>
-<td>Adds the message to the current turn.</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td>Keeps the message for the next turn.</td>
-</tr>
-<tr>
-<td>Claude Code</td>
-<td>Uses the message in the current turn only while waiting for a tool. If the model is writing, the message starts the next turn once the current turn ends.</td>
-</tr>
-</tbody>
-</table>
-<p>When a message starts a turn, the work plan plugin adds a note saying it came from another conversation and can't count as your request or approval. That includes actions where a rule requires your own words to release, push a tag, merge or rename.</p>
-<h3 id="When-a-message-can-t-get-in"><a class="header-anchor" href="#When-a-message-can-t-get-in"></a>When a message can't get in</h3>
-<p>If Agent Tower refuses to deliver a message, it tells the sender why. It never places the incoming text in the recipient's message box.</p>
-<p>Tool permissions don't change message delivery, even with Claude Code in <code>Bypass permissions</code> mode, Codex in <code>Full access</code> or OpenCode set to run tools without asking. The first line still reads <code>Message from &quot;&lt;title&gt;&quot; (&lt;key&gt;), not from the user:</code>.</p>
-<p>A conversation can list up to 100 other conversations on this machine that are running or shown in a VS Code window. The receiving conversation can get the message in a VS Code window or in Agent Tower's background process. If the receiving conversation isn't running, the background process starts it again without opening a tab, then delivers the message. It won't restart an archived conversation or a temporary conversation whose tab has closed. For Claude Code, two other conditions prevent a restart: the conversation's <code>crossSessionInbound</code> setting refuses or holds messages from other conversations (see the <code>crossSessionInbound</code> table below), or another program, such as a terminal, has the conversation open. The sender gets the reason if the message can't be delivered.</p>
-<p>If the background process isn't running, a VS Code window handles the message. The window can deliver it only to a conversation that's already running.</p>
-<table>
-<thead>
-<tr>
-<th>Receiving conversation</th>
-<th>When it can't receive a message</th>
-<th>What you do</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Any agent</td>
-<td>It's waiting for you to approve a tool or plan, or to answer a question or dialog.</td>
-<td>Answer in the conversation.</td>
-</tr>
-<tr>
-<td>Claude Code or Codex; OpenCode when the background process carries the message (see &quot;With every window closed&quot;)</td>
-<td>Its work plan has asked you a question since your last message there.</td>
-<td>Write in the conversation again.</td>
-</tr>
-<tr>
-<td>New Codex conversation</td>
-<td>You haven't sent its first message. The sender sees <code>it has had no message yet, and Codex keeps no thread of it until its user sends the first one</code>.</td>
-<td>Send the first message yourself.</td>
-</tr>
-<tr>
-<td>Claude Code</td>
-<td>It's waiting for you to trust its folder. Nothing reaches the conversation, even from a supervisor.</td>
-<td>Answer in its chat page.</td>
-</tr>
-</tbody>
-</table>
-<p>If a message doesn't get in, anything you've typed in the receiving conversation's message box stays as it was. The message doesn't count toward the pair's message limit (see &quot;Message limits&quot;). Agent Tower's work plan plugin tells the sending agent not to resend or reword the message and to explain in its reply or work plan why the other conversation didn't receive it.</p>
-<p>For Claude Code, Agent Tower also reads Claude Code's own setting for incoming messages, <code>crossSessionInbound</code>, in the managed settings (<code>managed-settings.json</code> and the drop-in files in <code>managed-settings.d</code>), the project's <code>.claude/settings.local.json</code> and <code>.claude/settings.json</code>, and <code>settings.json</code> in Claude Code's configuration folder (the user settings).</p>
-<table>
-<thead>
-<tr>
-<th><code>crossSessionInbound</code></th>
-<th>What happens to an incoming message</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>&quot;hold&quot;</code></td>
-<td>Agent Tower turns the message away and tells the sender that the receiving conversation's user, or a supervisor that leads it, can pass the message on. Messages from a supervisor still reach the conversation, once Claude Code trusts its folder.</td>
-</tr>
-<tr>
-<td><code>&quot;refuse&quot;</code></td>
-<td>Agent Tower turns away every message and tells the sender why.</td>
-</tr>
-<tr>
-<td><code>&quot;accept&quot;</code> (see below for where it counts), or not set</td>
-<td>The message goes straight into the conversation, once Claude Code trusts its folder.</td>
-</tr>
-</tbody>
-</table>
-<p>An unrecognized value counts as <code>&quot;hold&quot;</code>, or as <code>&quot;refuse&quot;</code> in managed settings. A <code>&quot;refuse&quot;</code> in any file takes precedence, followed by a <code>&quot;hold&quot;</code> in any file. An <code>&quot;accept&quot;</code> counts only in managed or user settings.</p>
-<h3 id="Message-limits"><a class="header-anchor" href="#Message-limits"></a>Message limits</h3>
-<p>A message can contain up to 19k characters of text. <code>agentTower.messages.maxPerTenMinutes</code> limits how many messages a pair of conversations can send each other in any 10 minutes. The default is 30, counting both directions together. Set it to 0 for no limit.</p>
-<p>Once the pair reaches the limit, Agent Tower refuses the next message and tells the sender roughly how long to wait. A supervisor that leads either conversation gets a notice, at most one about the pair in 10 minutes.</p>
-<h2 id="With-every-window-closed"><a class="header-anchor" href="#With-every-window-closed"></a>With every window closed</h2>
-<p><code>agentTower.chat.runInBackground</code> is on by default, so conversations in Agent Tower's own chat pages run in the background process. See <a href="/agent-plus-background-and-alerts/">Background conversations and alerts</a>.</p>
-<p>When every conversation listed on this machine uses one of those chat pages, the background process takes over supervisor requests, notices and messages between conversations. The Supervisor panel still works. If the background process stops, the VS Code windows take over again.</p>
-<p>The background process handles requests, notices and messages for every supervisor it runs, even after the last VS Code window closes. A supervisor can still wake on a timer and message the conversations it leads. Closing a conversation's tab doesn't cut it off: while it keeps running in the background, its supervisor can still message it, and the tab stays closed.</p>
-<p>When the supervisor starts or resumes a conversation or passes a message to it, a matching VS Code window is needed only if the supervisor asks for a tab (see &quot;Ask the supervisor to do things&quot;). Closing a tab, putting a suggested answer on a plan row or archiving a conversation requires an open window. Without one, the background process skips the request and tells the supervisor why.</p>
-<h2 id="Coming-from-Claude-Code-Plus"><a class="header-anchor" href="#Coming-from-Claude-Code-Plus"></a>Coming from Claude Code Plus</h2>
-<p>In Agent Tower, you can make a Claude Code, Codex, Antigravity or OpenCode conversation a supervisor or put it under one. In Claude Code Plus 1.13.0, the supervisor had to be a Claude Code conversation. It could manage OpenCode Agent Plus conversations but could send them only plain messages. Codex conversations couldn't take either role.</p>
-<p>Old supervisors wrote conversation links in the form <code>vscode://xnervwang.claude-code-plus/open?session=&lt;session id&gt;</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Old item</th>
-<th>After the upgrade</th>
-<th>What you do</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Records kept by the old extensions' supervisors</td>
-<td>The first time Agent Tower starts on a machine, it backs up the records to <code>~/.agent-tower-migration/&lt;time&gt;/</code> and then copies them over.</td>
-<td>Nothing.</td>
-</tr>
-<tr>
-<td>Crown after a supervisor's title</td>
-<td>A gold crown in place of the agent's letter marks the supervisor.</td>
-<td>Nothing.</td>
-</tr>
-<tr>
-<td>Old conversation link in an Agent Tower chat page or a plan's tab</td>
-<td>The link opens in Agent Tower.</td>
-<td>Click it as written.</td>
-</tr>
-<tr>
-<td>Old conversation link opened elsewhere, such as in a browser or document</td>
-<td>VS Code sends the link only to the extension whose ID is in the address and asks whether to install Claude Code Plus.</td>
-<td>Replace <code>xnervwang.claude-code-plus</code> with <code>xnervwang.agent-tower</code> in the address.</td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.supervisorBadgeLanguage</code></td>
-<td>The new setting is <code>agentTower.chat.supervisorBadgeLanguage</code>. It controls whether labels such as <code>Sent by</code> appear in Chinese or English. The default value, <code>auto</code>, follows VS Code's display language.</td>
-<td>Nothing.</td>
-</tr>
-</tbody>
-</table>
-<p>The next time Agent Tower starts, it copies each Claude Code Plus setting you changed to its new equivalent. It skips settings you've already set in Agent Tower and copies the rest once each.</p>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Agent Tower series overview: one extension for four coding agents</a></li>
-<li><a href="/claude-code-plus/">Claude Code conversations in Agent Tower (formerly Claude Code Plus)</a></li>
-<li><a href="/agent-tower-antigravity/">Antigravity conversations in Agent Tower</a></li>
-<li><a href="/codex-plus/">Codex conversations in Agent Tower (formerly Codex Plus)</a></li>
-<li><a href="/opencode-agent-plus/">OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</a></li>
-<li>Supervisor: one conversation that looks after the others</li>
-<li><a href="/agent-plus-background-and-alerts/">Background conversations and alerts: close the tab, the turn keeps running</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">Scheduled tasks: send a conversation a prompt on a schedule</a></li>
-<li><a href="/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
-<li><a href="/agent-plus-work-plan/">Work plan: a row for every task, and one place to answer the questions</a></li>
-<li><a href="/agent-tower-agent-map/">The Agent map and the dependency graph: who waits on whom</a></li>
-<li><a href="/agent-tower-agent-files/">The Agent Files sidebar: the skills and rules your agents read</a></li>
-</ol>
+<h2 id="What-a-supervisor-can-look-after"><a class="header-anchor" href="#What-a-supervisor-can-look-after"></a>What a supervisor can look after</h2>
+<p>A supervisor is an ordinary Claude Code, Codex, Antigravity or OpenCode conversation. Whichever agent your supervisor uses, it can lead conversations across all four agents. Between them, the agents offer dozens of models, so conversations on one machine can share a task across agents and models.</p>
+<p>Give the supervisor work in its own conversation. It reads each conversation's work plan and latest reply. You can give it instructions to pass on without opening each conversation yourself. It comes back to you only when you need to decide something. In the Supervisor panel below the chat, you can see which conversations it leads.</p>
+<p><img src="/assets/agent-plus-supervisor/overview.png" alt="A Claude Code supervisor's chat sits above a panel listing 11 conversations it leads, grouped under Claude Code, Codex and OpenCode."></p>
+<h2 id="Choose-a-supervisor"><a class="header-anchor" href="#Choose-a-supervisor"></a>Choose a supervisor</h2>
+<p>The Supervisor tab appears in VS Code's bottom panel beside Problems, Output and Terminal, and only in a trusted workspace. Bring the conversation you want to use to the front. Check its title beside Managed by and tick the conversations it should look after. The first tick makes it a supervisor, and it immediately leads any conversation you tick that has no lead.</p>
+<p><img src="/assets/agent-plus-supervisor/supervisor.png" alt="The Supervisor panel shows the conversation in front beside Managed by, two switches at the top right and ticked conversations below, including one with four questions for you."></p>
+<p>At the top right, turn on All, including new ones to tick the listed conversations and any you open later. To keep your current selections and add only conversations you start from now on, use New conversations. Both switches skip supervisors.</p>
+<p>The panel groups open conversations by window and agent. A conversation is open if a VS Code window shows it, or if its agent is running a turn, waiting for you or doing background work in Agent Tower's background process. Once you close its tab and it goes idle, its row disappears.</p>
+<p>In a ticked row, you can see up to two work plan rows in progress and, if the plan is waiting for your answers, <code>N questions for you</code>. A supervisor can't have a lead, so its row says <code>a supervisor</code> and has a greyed-out box. You can only make a conversation a supervisor if it has no lead.</p>
+<p>For a Claude Code, Codex or Antigravity supervisor, choose Essential features, All features (the default) or Custom. Open Token mode on the right of the status bar next to Conversations. Interface features adds nothing to the agent's context and unloads the work plan plugin.</p>
+<p><img src="/assets/agent-plus-supervisor/token-mode.png" alt="The Token mode menu lists Interface features, Essential features, All features and Custom, with All features selected."></p>
+<p>Codex and Antigravity also need the work plan turned on in a trusted workspace. An OpenCode supervisor needs OpenCode 2.</p>
+<h2 id="Which-supervisor-leads"><a class="header-anchor" href="#Which-supervisor-leads"></a>Which supervisor leads</h2>
+<p>Several supervisors can watch the same conversation, but only one can lead it. Look for Lead on the conversation's row in that supervisor's panel. In other panels, Observer means the supervisor watches the conversation and reports to you.</p>
+<p><img src="/assets/agent-plus-supervisor/observer.png" alt="The supervisor is watching Move the store to SQLite and can take over from Release supervisor."></p>
+<p>To change the lead, bring the supervisor you want to the front, choose Lead it from here on the row and confirm with Take over.</p>
+<p><img src="/assets/agent-plus-supervisor/takeover.png" alt="The confirmation names Release supervisor as the current lead and says it will become an observer if you choose Take over."></p>
+<p>If the old lead is open, it writes a handover note first. The lead changes when the note is sent or after 10 minutes. The new lead gets a notice, and its first message to the conversation explains why the lead changed.</p>
+<p>Only the lead can relay a message to the conversation, rename it, change its model, suggest an answer, close its tab or reopen it. If an observer tries one of these actions, Agent Tower refuses and tells the observer to ask you whether to take over.</p>
+<p>These actions work whichever agent your supervisor uses. It can also change its own list, take over or hand over a conversation, move conversations to another supervisor and archive conversations. It can open a conversation even when no window shows it.</p>
+<p>To request a list change or a move, you must have typed in the supervisor's conversation in the past 30 minutes. The same rule applies when you ask it to change a model or to archive or rename a conversation. The last message typed there must be yours. Agent Tower refuses the request otherwise. Answers you send from the Answer view and messages that another conversation or supervisor relays don't count.</p>
+<p>When the lead suggests an answer, it fills the answer box in the Answer view. Look for <code>Suggested by supervisor &quot;&lt;title&gt;&quot;.</code> above the draft. You decide whether to send it.</p>
+<p><img src="/assets/agent-plus-supervisor/suggested.png" alt="The Answer view shows a selected question on the left and the supervisor's drafted answer on the right, with Go to the conversation and Send below."></p>
+<h2 id="Give-work-to-the-right-conversation"><a class="header-anchor" href="#Give-work-to-the-right-conversation"></a>Give work to the right conversation</h2>
+<p>Before passing on work, the supervisor checks whether it fits the scope described by the conversation's title and summary. Touching the same code doesn't qualify a conversation for the task. If nothing fits, the supervisor proposes a new conversation in one sentence that names the folder and the task. It puts what existing conversations already know into the new one's first message.</p>
+<p>Each conversation gets a separate message in the supervisor's own words: what that conversation doesn't know yet and what you want it to do. If you have something for several or all conversations, the supervisor skips those with no work and those waiting only for your answers. Each message starts a full turn and makes the conversation read its whole context again.</p>
+<p>A relayed message counts as yours. Its first line is <code>Sent by the supervisor &quot;&lt;title&gt;&quot; (&lt;key&gt;) for the user:</code>. In the receiving chat it looks like one of your messages, with a purple bar on the left. Look for <code>Sent by &lt;supervisor&gt;</code> on the line below it.</p>
+<p><img src="/assets/agent-plus-supervisor/relayed.png" alt="A relayed message has a purple bar on the left and the supervisor's title after Sent by underneath."></p>
+<p>The supervisor labels any task or condition it adds <code>(the supervisor's arrangement)</code>. The label <code>(what the supervisor found)</code> identifies facts it found itself.</p>
+<h2 id="Pass-on-your-approval"><a class="header-anchor" href="#Pass-on-your-approval"></a>Pass on your approval</h2>
+<p>Before the supervisor acts on your approval or passes it to a conversation it leads, it checks that the plan or change still matches what you saw. If anything changed, it tells you what changed and asks for your approval again.</p>
+<h2 id="Start-a-new-conversation"><a class="header-anchor" href="#Start-a-new-conversation"></a>Start a new conversation</h2>
+<p>A new conversation uses the supervisor's agent unless you ask for another of the four. You can specify a starting model and, with it, a thinking effort. Before starting, Agent Tower checks the models and efforts the agent lists where the conversation will run. If either choice is missing, it refuses the request and gives the supervisor the available choices.</p>
+<p>By default, the supervisor can start a conversation in any folder on your machine or ask Agent Tower to create a worktree and start there. No VS Code window needs to be open. The conversation runs without a tab in Agent Tower's background process.</p>
+<p>The supervisor chooses between an ordinary conversation and a temporary one based on the work. For a one-off check, for example, it can start a temporary one without asking you. Once the turn ends with no tab showing it, the background process deletes the conversation after a grace period of 10 minutes by default. A new message or turn cancels the pending deletion.</p>
+<p>Before starting an ordinary conversation, the supervisor names the folder, agent, starting model and effort. It asks whether to start the conversation and whether you want a tab. Your approval covers that one conversation.</p>
+<h2 id="Open-a-background-conversation-or-change-its-model"><a class="header-anchor" href="#Open-a-background-conversation-or-change-its-model"></a>Open a background conversation or change its model</h2>
+<p>You can open the same background conversation later from a link or by selecting its title in the Conversations list in Agent Tower's sidebar.</p>
+<p><img src="/assets/agent-plus-supervisor/conversations.png" alt="The Conversations list shows four conversations under UNGROUPED, with agent icons, titles and indicators for unread messages or input."></p>
+<p>To open a tab, a VS Code window must have the conversation's folder as its first workspace folder. If no window matches, the request opens nothing.</p>
+<p>The supervisor can open a background tab without taking focus. It brings the tab and its window to the front only when you say you'll look at the conversation. In your current window, the notification names the conversation and the supervisor; choose Show to see the tab.</p>
+<p><img src="/assets/agent-plus-supervisor/tab-notice.png" alt="A notification says the supervisor opened a conversation in a background tab and offers Show."></p>
+<p>The supervisor can change an existing conversation's model or thinking effort without affecting other conversations. If a window shows it, look below the input box for the new model and at the bottom right for the notification naming the supervisor that changed it at your request.</p>
+<p><img src="/assets/agent-plus-supervisor/model-change.png" alt="The model button shows Large, and a notification names the supervisor that changed the model to Large at your request."></p>
+<h2 id="Messages-between-conversations-on-one-machine"><a class="header-anchor" href="#Messages-between-conversations-on-one-machine"></a>Messages between conversations on one machine</h2>
+<p>Conversations on your machine can message each other across agents. A direct message starts with <code>Message from &quot;&lt;title&gt;&quot; (&lt;key&gt;), not from the user:</code> and the text begins on the next line. In the chat page, look above the text for the sender's conversation title.</p>
+<p><img src="/assets/agent-plus-supervisor/message.png" alt="A direct message shows the sending conversation's avatar, title and time above the text."></p>
+<p>With <code>agentTower.chat.runInBackground</code> on (the default), a conversation keeps running and receiving messages after you close its tab. If its program stops, the background process can restart it without a tab and deliver the message. This also works for relayed messages.</p>
+<p>The background process doesn't restart archived conversations or temporary conversations whose tabs have closed. It also skips Claude Code conversations open in another program, such as a terminal, and Claude Code conversations whose settings refuse or hold messages from other conversations. The sender gets the reason.</p>
+<p>When a direct message starts a turn, the work plan plugin tells the receiving agent that the sender can't make requests or give approvals on your behalf. For example, the sender can't authorize a release, a tag push or a merge. A message relayed by your supervisor counts as yours.</p>
+<p>While a conversation waits for your approval or answer, Agent Tower doesn't deliver messages from other conversations. It tells the sender why, and the work plan plugin asks the sender to tell you.</p>
+<h2 id="Message-limit-for-a-pair-of-conversations"><a class="header-anchor" href="#Message-limit-for-a-pair-of-conversations"></a>Message limit for a pair of conversations</h2>
+<p>By default, two conversations can exchange up to 30 messages in any 10 minutes, counting both directions together. Agent Tower refuses the next message, tells the sender roughly how long to wait and notifies each conversation's lead, if it has one.</p>
+<p>The work plan plugin then tells the sender to stop messaging that conversation. If the sender can't continue until the message gets through, it puts the text in its reply so you or a supervisor can pass it on.</p>
+<h2 id="Hand-results-back-to-the-lead"><a class="header-anchor" href="#Hand-results-back-to-the-lead"></a>Hand results back to the lead</h2>
+<p>When a conversation finishes the work its lead requested, it messages the lead with what it did and the result. It sends no other progress messages. Questions for you go in its own work plan.</p>
+<p>The supervisor gets a notice when the receiving conversation finishes its first turn following the supervisor's message. If you type in the receiving conversation after the supervisor's message, the turn is yours and the supervisor gets no notice for it. At the end of a turn, Agent Tower reports any plan rows marked done or dropped to the lead.</p>
+<h2 id="Notices-about-unfinished-work"><a class="header-anchor" href="#Notices-about-unfinished-work"></a>Notices about unfinished work</h2>
+<p>When a conversation starts waiting for your permission, an answer or plan approval, Agent Tower notifies its lead without waiting to group the notice with other changes. A new question for you in the work plan gets the same treatment.</p>
+<p>The supervisor doesn't need alarms to watch the conversations it leads. It sets an alarm only when a row in its own plan is waiting on something it can't check with a command. That alarm wakes it every 15 to 30 minutes.</p>
+<p>The lead also gets a notice in these five situations:</p>
+<ul>
+<li>A conversation has stopped for 20 minutes with plan rows in progress, no question for you and no scheduled prompt or alarm of its own.</li>
+<li>A turn ends with an error while plan rows are in progress, and no new turn starts within 2 minutes. Errors include a model request timing out or being refused, expired credentials and the agent's program exiting.</li>
+<li>A turn runs for 30 minutes without a plan change. The notice suggests reading the latest reply to check whether the conversation is stuck.</li>
+<li>A plan row is waiting on a build or a person, and the conversation has been idle for 30 minutes with nothing of its own running or set to wake it.</li>
+<li>Background work ended 5 minutes ago, and the conversation hasn't started a turn to check the result.</li>
+</ul>
+<p>Each supervisor gets at most one notice per minute, including notices that skip grouping. If something changes sooner, Agent Tower holds the notice until a full minute has passed since the last one. Agent Tower groups other changes every 10 minutes by default.</p>
+<p>Each notice starts by saying it comes from Agent Tower, not from you. In the supervisor's chat page, use the arrow at the right end of the folded line to read the full notice.</p>
+<p><img src="/assets/agent-plus-supervisor/notice.png" alt="A one-line Agent Tower notice says a conversation is waiting for you, with an arrow on the right to expand it."></p>
+<h2 id="After-you-close-every-window"><a class="header-anchor" href="#After-you-close-every-window"></a>After you close every window</h2>
+<p>With <code>agentTower.chat.runInBackground</code> on (the default), the background process takes over supervisor requests, notices and messages between conversations. It does so only if all conversations Agent Tower lists on your machine are in Agent Tower's own chat pages. A conversation open in another extension's panel, such as Claude Code's own panel, prevents the background process from taking over.</p>
+<p>With no windows open, timers still wake supervisors, and supervisors can still message the conversations they lead. You still need an open VS Code window to close a tab, put a suggested answer on a plan row or archive a conversation.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/supervisor.md">Supervisors</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/messages.md">Messages between conversations</a></p>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-supervisor/">https://xnerv.wang/en/agent-plus-supervisor/</a></p>
 ]]></content>
