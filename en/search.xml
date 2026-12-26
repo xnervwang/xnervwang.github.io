@@ -3538,260 +3538,46 @@
 ]]></content>
   </entry>
   <entry>
-    <title>[Agent Tower series #1] Agent Tower series overview: one extension for four coding agents</title>
+    <title>[Agent Tower series #1] I built Agent Tower so I could stop watching each conversation myself</title>
     <url>/en/agent-plus-series/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower is a VS Code extension that runs Claude Code, Codex, Antigravity and OpenCode conversations on the same kind of chat page. If you're watching each conversation for questions to answer and tool calls to approve, about three to five conversations at a time is manageable. With Agent Tower, you can run dozens. Once each conversation has its task, you work mostly with one conversation, the Supervisor, which comes to you only when there's a decision to make.</p>
-<p>This post covers version 2.13.0. Agent Tower's source is on <a href="https://github.com/xnervwang/agent-tower">GitHub</a>.</p>
-<h2 id="Supervisor-work-plan-and-background-conversations"><a class="header-anchor" href="#Supervisor-work-plan-and-background-conversations"></a>Supervisor, work plan and background conversations</h2>
-<p>Each conversation keeps track of its tasks and their status in a <a href="/agent-plus-work-plan/">Work plan</a>. Agent Tower gathers questions from the work plans of all conversations in the workspace so you can answer them without opening each one.</p>
-<p>A conversation with any agent can be the <a href="/agent-plus-supervisor/">Supervisor</a>, regardless of which agents the conversations it supervises use. The Supervisor reads each of those conversations' work plan and latest reply. Agent Tower notifies the Supervisor when a conversation needs you or stops with work still in progress on its plan.</p>
-<p>Here, a Claude Code conversation is the Supervisor. The Supervisor panel at the bottom lists the 13 conversations it supervises, grouped by agent. Some are running and some are waiting for you.</p>
-<p><img src="/assets/agent-plus-series/overview.png" alt="A Claude Code conversation is the Supervisor, and the Supervisor panel lists the 13 conversations it supervises by agent."></p>
-<p>Conversations on the same machine can send each other questions, answers and results, even across agents and models.</p>
-<p>Conversations run in Agent Tower's own <a href="/agent-plus-background-and-alerts/">background process</a>. Closing a tab or quitting VS Code doesn't interrupt the current turn. Unanswered questions and tool calls that still need approval stay pending.</p>
-<h2 id="What-you-get-after-installing"><a class="header-anchor" href="#What-you-get-after-installing"></a>What you get after installing</h2>
-<h3 id="Install-and-requirements"><a class="header-anchor" href="#Install-and-requirements"></a>Install and requirements</h3>
-<p>Install Agent Tower from the <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">Visual Studio Marketplace</a> or <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a>, or run <code>code --install-extension xnervwang.agent-tower</code>. You'll need VS Code 1.96 or later on Linux, macOS or Windows. With Remote-SSH, the extension is installed on the remote machine, and the agent runs there.</p>
-<p>If Agent Tower can't find Claude Code, Codex, the Antigravity CLI or OpenCode, it offers to install the missing program. For the first three, it runs the maker's install script in a VS Code terminal named <code>Install &lt;Agent&gt;</code>, where you can watch it run. For OpenCode, click Download OpenCode in the offer to get version 2.4.1 from GitHub.</p>
-<p>When installation finishes, Agent Tower looks for the program again and continues what you started, such as opening a new conversation. To see all four agents and which ones are installed, run <code>Agent Tower: Install an Agent…</code> in the Command Palette.</p>
-<p>All four agents get Agent Tower's work plan plugin. The first time you send a message from a chat page, a card above the message box asks you to choose a token mode, which controls how much text the plugin adds to the agent's context.</p>
-<p>If you used the three old extensions, Agent Tower's first start also shows a migration notification. See &quot;Coming from the three old extensions&quot; later in this post.</p>
-<h3 id="Where-things-appear"><a class="header-anchor" href="#Where-things-appear"></a>Where things appear</h3>
-<p>After installation, you'll see new items in the Activity Bar, bottom panel, Secondary Side Bar and Status Bar:</p>
-<table>
-<thead>
-<tr>
-<th>Location</th>
-<th>Name</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Activity Bar</td>
-<td>Agent Tower - Conversations</td>
-<td>Lists conversations for all four agents in this workspace. Use the New bar at the top to start a conversation. The number on the icon counts conversations waiting for you.</td>
-</tr>
-<tr>
-<td>Activity Bar</td>
-<td>Agent Tower</td>
-<td>Opens the Work plan view for the conversation you most recently brought to the front. The number on the icon counts unfinished rows in the plan.</td>
-</tr>
-<tr>
-<td>Activity Bar</td>
-<td>Agent Tower - Agent Files</td>
-<td>Lists the skills, rules, custom agent files, commands and prompts that the four agents read in your home folder, your workspace folders and installed plugins. You can open these files and create a skill or rule. See <a href="/agent-tower-agent-files/">Agent Files sidebar</a>.</td>
-</tr>
-<tr>
-<td>Bottom panel</td>
-<td>Conversations</td>
-<td>Lists running conversations and stopped conversations with unfinished plans, along with questions from their plans.</td>
-</tr>
-<tr>
-<td>Bottom panel</td>
-<td>Answer view</td>
-<td>Lets you answer questions from a plan or read a brief update on a conversation's progress.</td>
-</tr>
-<tr>
-<td>Bottom panel</td>
-<td>Supervisor</td>
-<td>Lets you assign conversations to the supervisor.</td>
-</tr>
-<tr>
-<td>Bottom panel</td>
-<td>Scheduled tasks</td>
-<td>Sends prompts to conversations on a schedule.</td>
-</tr>
-<tr>
-<td>Secondary Side Bar</td>
-<td>Agent Tower Chat</td>
-<td>Displays a conversation. It works like a conversation tab.</td>
-</tr>
-<tr>
-<td>Status Bar</td>
-<td>Conversation count and token mode</td>
-<td>Shows how many conversations need you across all projects on this machine, along with the current token mode.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="Start-your-first-conversation"><a class="header-anchor" href="#Start-your-first-conversation"></a>Start your first conversation</h3>
-<p>Open Agent Tower - Conversations in the Activity Bar. The New bar at the top of the sidebar shows the selected agent's icon. Click the icon to choose another agent.</p>
-<p><img src="/assets/agent-plus-series/new-conversation.png" alt="The agent menu in the New bar lists Claude Code, Codex, Antigravity and OpenCode."></p>
-<p>After choosing an agent, click New in tab for an editor tab, or New in sidebar for Agent Tower Chat. Type in the input box at the bottom of the page and press Enter to send.</p>
-<p>If you haven't selected an agent in the New bar, <code>agentTower.chat.engine</code> determines which one opens. The default, <code>auto</code>, checks for Claude Code, Codex, Antigravity and OpenCode in that order and uses the first one whose executable it finds on this machine. The New bar's menu lists only agents whose programs it can find on this machine. To hide an agent from the menu, clear its check box in <code>agentTower.sessions.newConversationAgents</code>.</p>
-<p>If Agent Tower finds none of the four programs, the New bar keeps its current agent (OpenCode if you never picked one) and shows its letter in white on a grey square. When you start a conversation with that agent, the dialog says <code>&lt;Agent&gt; is not installed.</code> and you can click its first button to start the install. If you install the agent yourself, click Installed, Check Again in the dialog.</p>
-<p>Run <code>Agent Tower: Show Status</code>. The Agent Tower channel in the Output panel lists the executables it found among <code>claude</code>, <code>codex</code> and <code>agy</code> (the Antigravity CLI).</p>
-<p>To make a conversation the Supervisor, bring it to the front, open Supervisor in the bottom panel and check the conversations you want it to supervise.</p>
-<h2 id="The-four-agents-side-by-side"><a class="header-anchor" href="#The-four-agents-side-by-side"></a>The four agents side by side</h2>
-<p>All four agents share the same chat page and most Agent Tower features. Whichever agent you use as Supervisor, it can start a conversation for you with any of the four agents and set the new conversation's starting model and reasoning effort. Antigravity lacks some features, such as scheduled tasks that run while VS Code is closed. Only Codex supports a goal: once you set one, Codex keeps working turn after turn until it finishes.</p>
-<p><code>agy acp</code> is the Agent Client Protocol (ACP) service that the Antigravity CLI provides for editors. A channel specifies the program, arguments and environment variables used to start <code>claude</code>.</p>
-<p>A wake-up lets a conversation send itself a prompt at a set interval. A detached command is one left running in the background with <code>nohup</code> or <code>setsid</code>. When it finishes, Agent Tower notifies the conversation that started it.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Claude Code</th>
-<th>Codex</th>
-<th>Antigravity</th>
-<th>OpenCode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Program Agent Tower starts</td>
-<td><code>claude</code></td>
-<td><code>codex app-server</code></td>
-<td><code>agy acp</code></td>
-<td><code>opencode acp</code></td>
-</tr>
-<tr>
-<td>Where the program comes from</td>
-<td>Agent Tower first tries the <code>claude</code> bundled with the Claude Code extension, then checks <code>PATH</code> and the locations the Claude Code installer uses. If it finds none, it offers to install Claude Code.</td>
-<td>Agent Tower first tries the <code>codex</code> bundled with the Codex extension, then checks <code>PATH</code>, the folders Codex's installers use and, on macOS and Windows, the ChatGPT desktop app. If it finds none, it offers to install Codex.</td>
-<td>If Agent Tower cannot find <code>agy</code>, it offers to install the Antigravity CLI.</td>
-<td>If Agent Tower cannot find OpenCode, it offers to download 2.4.1.</td>
-</tr>
-<tr>
-<td>Where models come from</td>
-<td>You can set the channel to Amazon Bedrock, Google Vertex AI or Microsoft Foundry.</td>
-<td>Codex's own configuration file, <code>config.toml</code></td>
-<td>Models available to the Google account you use to sign in to <code>agy</code> or to your Gemini API key</td>
-<td>Any model provider you connect to OpenCode</td>
-</tr>
-<tr>
-<td>Work plan</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes, if <code>agy</code> has loaded the Agent Tower work plan plugin</td>
-<td>Yes, with OpenCode 2</td>
-</tr>
-<tr>
-<td>Can act as Supervisor</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>As Supervisor, it can start a conversation, open a conversation that no window is showing, close a tab, archive a conversation or hand a conversation to another Supervisor</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Rename or delete a conversation, temporary conversations (automatically deleted when closed), Account &amp; usage (sign-in and usage figures)</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No</td>
-<td>Yes (OpenCode 2)</td>
-</tr>
-<tr>
-<td>Scheduled tasks run when VS Code is closed</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Run only while VS Code is open</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Model can request a scheduled task</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No tool for this</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>wake-up</td>
-<td>Uses the built-in <code>ScheduleWakeup</code>, <code>CronCreate</code> and <code>/loop</code>. Agent Tower shows the scheduled prompts in the conversation's <a href="/agent-tower-agent-map/">Agent map</a>.</td>
-<td><code>set_wakeup</code> tool in the Agent Tower work plan plugin</td>
-<td>No</td>
-<td><code>set_wakeup</code> tool in the Agent Tower work plan plugin</td>
-</tr>
-<tr>
-<td>Notify the conversation that started a detached command when the command finishes (Linux only)</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>goal</td>
-<td>No</td>
-<td>Yes</td>
-<td>No</td>
-<td>No</td>
-</tr>
-</tbody>
-</table>
-<p>For how to create and view scheduled tasks, see <a href="/agent-tower-scheduled-tasks/">Agent Tower scheduled tasks</a>.</p>
-<h2 id="Coming-from-the-three-old-extensions"><a class="header-anchor" href="#Coming-from-the-three-old-extensions"></a>Coming from the three old extensions</h2>
-<h3 id="What-changes-with-one-extension"><a class="header-anchor" href="#What-changes-with-one-extension"></a>What changes with one extension</h3>
-<p>Agent Tower replaces three extensions: Claude Code Plus, Codex Plus and OpenCode Agent Plus. It also replaces Agent Plus, which all three depended on.</p>
-<p>Claude Code Plus modified files in the Claude Code extension to add features to that extension's panel. Agent Tower leaves those files alone and provides those features for Claude Code conversations on its own chat page.</p>
-<p>Agent Tower uses its own chat page for Codex too, so it doesn't include the Codex Plus commands for patching the Codex extension's files.</p>
-<h3 id="What-Agent-Tower-copies-the-first-time-it-starts"><a class="header-anchor" href="#What-Agent-Tower-copies-the-first-time-it-starts"></a>What Agent Tower copies the first time it starts</h3>
-<p>Agent Tower first backs up each file and folder the migration will write to or delete. It saves the backup in <code>~/.agent-tower-migration/&lt;time&gt;/</code>.</p>
-<p>After the backup, Agent Tower copies these items into its own folders:</p>
-<ul>
-<li>Work plans for Claude Code, Codex and OpenCode conversations</li>
-<li>Supervisor records</li>
-<li>The model and effort level saved for each Claude Code conversation</li>
-<li>The old extensions' VS Code storage folders</li>
-</ul>
-<p>Agent Tower copies only missing entries and files.</p>
-<p>The copy runs in a separate low-priority process, so you can keep using the VS Code window. Agent Tower leaves the old extensions' own folders intact. Any old extensions still installed continue to work as before.</p>
-<p>When the copy finishes, a notification shows how many conversations had their work plans copied, gives the backup path and lists the old extensions still installed.</p>
-<p>Choose Uninstall Them or Keep Them for Now. If you uninstall the old extensions, Agent Tower removes Agent Plus last because the others depend on it. If only one old extension remains, the buttons read Uninstall It and Keep It for Now, as shown here.</p>
-<p><img src="/assets/agent-plus-series/migrate-notice.png" alt="The migration notification reports one OpenCode conversation's work plan and one conversation name copied, shows the backup path, lists OpenCode Agent Plus as still installed and offers Uninstall It and Keep It for Now."></p>
-<h3 id="Settings-shortcuts-and-old-links"><a class="header-anchor" href="#Settings-shortcuts-and-old-links"></a>Settings, shortcuts and old links</h3>
-<p>On its first start, Agent Tower copies settings you changed in the old extensions to the corresponding Agent Tower settings. It copies each setting only once and leaves any value you've set in Agent Tower alone. For example, <code>claudeCodePlus.show.timestamps</code> becomes <code>agentTower.chat.timestamps</code>, and <code>agentPlus.tokenMode</code> becomes <code>agentTower.tokenMode</code>.</p>
-<p>Agent Plus's 22 commands keep their names in Agent Tower; only the prefix changes from <code>agentPlus.</code> to <code>agentTower.</code>. In each local <code>keybindings.json</code> file, Agent Tower makes the same prefix change in shortcuts that use Agent Plus commands or context keys (the names in <code>when</code> conditions). The backup contains the original files. If Agent Plus is still installed, the changed shortcuts run Agent Tower's commands, not Agent Plus's.</p>
-<p>Conversation links that the old extensions' Supervisor wrote into replies and work plans look like <code>vscode://xnervwang.claude-code-plus/open?session=&lt;session id&gt;</code>. Clicking one on an Agent Tower chat page still opens that conversation. To open the link elsewhere, such as in a browser, replace <code>xnervwang.claude-code-plus</code> with <code>xnervwang.agent-tower</code>.</p>
-<p>For migration details specific to each agent, see <a href="/claude-code-plus/">Claude Code</a>, <a href="/codex-plus/">Codex</a> or <a href="/opencode-agent-plus/">OpenCode</a>.</p>
-<h2 id="A-tip-a-day"><a class="header-anchor" href="#A-tip-a-day"></a>A tip a day</h2>
-<p>Open a new conversation in an editor tab or in the Agent Tower Chat sidebar. The line under the agent's name starts with the page's usual hint. Once you send a message from any Agent Tower chat page on that computer, the line changes to a tip about a feature you might have missed.</p>
-<p>Even before you send a message, the tip appears if the current folder already has conversations listed under Recent sessions.</p>
-<p><img src="/assets/agent-plus-series/daily-tip.png" alt="The new Claude Code chat page shows a tip and Learn more under the Claude Code name, with three conversations listed under Recent sessions."></p>
-<p>Learn more at the end of the tip opens, in your browser, the section about that feature in the English manual for your installed version.</p>
-<p>With the VS Code display language set to Simplified Chinese or Traditional Chinese, you see tips in Chinese. For all other display languages, tips are in English, such as &quot;Let one conversation lead others from the Supervisor panel.&quot;</p>
-<p>All windows show the same tip on the same day. Agent Tower uses the date on your computer to advance through 47 tips in a fixed order, one per day. It skips tips for features you've turned off and returns to the beginning after the last tip.</p>
-<p>When you set the token mode to Interface features, the plugin adds nothing to the context. In that mode, tips about the work plan, Supervisor and messages between conversations don't appear. To turn off tips, disable <code>agentTower.chat.dailyTip</code>.</p>
-<h2 id="Read-on-by-agent-or-feature"><a class="header-anchor" href="#Read-on-by-agent-or-feature"></a>Read on by agent or feature</h2>
-<p>The agents (the three that had an old extension also cover switching from it):</p>
-<ul>
-<li><a href="/claude-code-plus/">Claude Code</a>: Where <code>claude</code> comes from, how to sign in, and what the chat page adds to the Claude Code panel.</li>
-<li><a href="/codex-plus/">Codex</a>: <code>codex app-server</code>, approvals and sandboxing, goals, and Codex Settings.</li>
-<li><a href="/agent-tower-antigravity/">Antigravity</a>: Installing <code>agy</code>, signing in, channels, the work plan plugin and Supervisor, and what Antigravity conversations can't do.</li>
-<li><a href="/opencode-agent-plus/">OpenCode</a>: Installing OpenCode, connecting a model provider, and using the chat page.</li>
-</ul>
-<p>The features:</p>
-<ul>
-<li><a href="/agent-plus-supervisor/">Supervisor</a>: How one conversation watches over others, relays messages for you and hands work off, and how conversations message each other.</li>
-<li><a href="/agent-plus-background-and-alerts/">Background conversations and alerts</a>: The background process that keeps a turn running after you close its tab, the dots and bells on tabs, notifications, and the status bar.</li>
-<li><a href="/agent-tower-scheduled-tasks/">Scheduled tasks</a>: Sending prompts to conversations on a schedule, running tasks while VS Code is closed, and letting the model request tasks itself.</li>
-<li><a href="/agent-plus-session-list/">Conversations sidebar</a>: One list for conversations from all four agents, with pinning, title colors, grouping, archiving, deletion, and temporary conversations. It also tracks the files and worktrees each conversation creates.</li>
-<li><a href="/agent-plus-work-plan/">Work plan</a>: Plans, the plan bar, the Conversations panel and Answer view, and the answers Supervisor fills in ahead of time.</li>
-<li><a href="/agent-tower-agent-map/">Agent map and dependency graph</a>: The map on a chat page of what one conversation is connected to and what it started, and the graph of which conversations wait on which.</li>
-<li><a href="/agent-tower-agent-files/">Agent Files sidebar</a>: The skills, rules, custom agent files, commands and prompts that the four agents read, listed in one view where you can also create a skill or rule.</li>
-</ul>
-<p><strong>In this series</strong></p>
-<ol>
-<li>Agent Tower series overview: one extension for four coding agents</li>
-<li><a href="/claude-code-plus/">Claude Code conversations in Agent Tower (formerly Claude Code Plus)</a></li>
-<li><a href="/agent-tower-antigravity/">Antigravity conversations in Agent Tower</a></li>
-<li><a href="/codex-plus/">Codex conversations in Agent Tower (formerly Codex Plus)</a></li>
-<li><a href="/opencode-agent-plus/">OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</a></li>
-<li><a href="/agent-plus-supervisor/">Supervisor: one conversation that looks after the others</a></li>
-<li><a href="/agent-plus-background-and-alerts/">Background conversations and alerts: close the tab, the turn keeps running</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">Scheduled tasks: send a conversation a prompt on a schedule</a></li>
-<li><a href="/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
-<li><a href="/agent-plus-work-plan/">Work plan: a row for every task, and one place to answer the questions</a></li>
-<li><a href="/agent-tower-agent-map/">The Agent map and the dependency graph: who waits on whom</a></li>
-<li><a href="/agent-tower-agent-files/">The Agent Files sidebar: the skills and rules your agents read</a></li>
-</ol>
+<h2 id="Why-I-built-Agent-Tower"><a class="header-anchor" href="#Why-I-built-Agent-Tower"></a>Why I built Agent Tower</h2>
+<p>I used to watch each agent conversation myself, answering its questions and approving every tool call. About three to five conversations was as many as I could keep going that way.</p>
+<p>I built Agent Tower, a VS Code extension, so I could put one conversation in charge of the others. I hand out tasks and spend the day talking only to that supervisor. It brings me only what needs my decision, so I can keep dozens of conversations going.</p>
+<h2 id="Four-agents-in-one-sidebar"><a class="header-anchor" href="#Four-agents-in-one-sidebar"></a>Four agents in one sidebar</h2>
+<p>Open Agent Tower - Conversations from the activity bar to see your workspace's Claude Code, Codex, Antigravity and OpenCode conversations in one list.</p>
+<p><img src="/assets/agent-plus-series/conversations.png" alt="The Agent Tower - Conversations sidebar with conversations of Claude Code, OpenCode and Codex."></p>
+<p>You can start a conversation from this sidebar with any of the four agents. Conversations open on the same kind of Agent Tower chat page. Each agent offers its own models. Together they give you dozens to choose from.</p>
+<p>The icon at the left of the New bar shows which agent you've selected. Click it to choose from the agents installed on your machine, then click New in tab or New in sidebar.</p>
+<p><img src="/assets/agent-plus-series/agents-menu.png" alt="The agent menu of the New bar, with Claude Code checked."></p>
+<h2 id="Put-one-conversation-in-charge"><a class="header-anchor" href="#Put-one-conversation-in-charge"></a>Put one conversation in charge</h2>
+<p>You can put a conversation from any of the four agents in charge, even when the conversations it manages use different agents. To make one a supervisor, keep its chat page in front and open Supervisor in VS Code's bottom panel. Tick the conversations you want it to manage there; the first tick makes it a supervisor.</p>
+<p><img src="/assets/agent-plus-series/overview.png" alt="The Supervisor panel lists 11 checked conversations under the active Claude Code conversation, whose chat page shows Leads 11."></p>
+<p>Tell the supervisor what you need in its own conversation. For each conversation it manages, the supervisor reads the work plan (see the next section) and latest reply and passes your words on. When starting a new conversation, it can choose the agent, starting model and thinking effort.</p>
+<p>Conversations on the same machine can send each other questions, answers and results.</p>
+<p>The supervisor gets a notice as soon as a conversation it manages needs your permission, an answer or your approval for a plan it proposes, and also when one of them stops with a task still in progress in its work plan.</p>
+<p>While a conversation waits for your approval or answer, messages from the supervisor don't get through. You approve tool calls yourself in the conversation that requested them.</p>
+<h2 id="Answer-work-plan-questions-in-one-place"><a class="header-anchor" href="#Answer-work-plan-questions-in-one-place"></a>Answer work plan questions in one place</h2>
+<p>The Conversations tab in VS Code's bottom panel collects the questions for you from all the work plans in your workspace. Each conversation can keep a work plan. A single question and answer don't need one.</p>
+<p>Click the Agent Tower icon in the activity bar to open Work plan for the conversation in front. Each row is a task, and the icon on its left shows its state.</p>
+<p><img src="/assets/agent-plus-series/work-plan.png" alt="The Work plan view of one conversation."></p>
+<p>You can answer without opening the conversation. In the Conversations tab, select a question in the Conversations view on the left, type your answer on the right and click Send.</p>
+<p><img src="/assets/agent-plus-series/panel.png" alt="The Conversations tab with one conversation's four questions and the Answer view."></p>
+<h2 id="Conversations-don-t-depend-on-their-tab"><a class="header-anchor" href="#Conversations-don-t-depend-on-their-tab"></a>Conversations don't depend on their tab</h2>
+<p>Close the tab of an ordinary (not temporary) conversation or quit VS Code, and the current turn keeps running. By default, Agent Tower runs all four agents' conversations in its own background process. The conversation's questions and permission requests wait for you.</p>
+<h2 id="Installation"><a class="header-anchor" href="#Installation"></a>Installation</h2>
+<p>Install Agent Tower from the Visual Studio Marketplace or Open VSX. It doesn't include the agents, but it offers to install any agent whose program it can't find. The post on <a href="/agent-plus-session-list/">starting your first conversation</a> walks through installing both.</p>
+<p>If you used Claude Code Plus, Codex Plus or OpenCode Agent Plus, Agent Tower brings over the data and settings those extensions left behind. The handbook chapter <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/migrate.md">Coming from another extension</a> covers the details.</p>
+<p>Every agent gets Agent Tower's work plan plugin; what it adds to the agent's context costs tokens.</p>
+<p>The last post in the series explains the token modes. You pick one the first time you send a message from a chat page after installation.</p>
+<h2 id="The-rest-of-the-series"><a class="header-anchor" href="#The-rest-of-the-series"></a>The rest of the series</h2>
+<p><a href="/agent-plus-session-list/">Reading the conversation list</a> explains what the marks on each row mean. To <a href="/claude-code-plus/">fix an error in your code</a>, use Fix with Agent Tower and review the files the agent wants to change in VS Code's diff. The post on <a href="/agent-plus-work-plan/">work plans</a> covers the brief each conversation writes on where it stands.</p>
+<p><a href="/agent-plus-supervisor/">Supervising conversations</a> goes into how the supervisor hands out work. On a chat page, the <a href="/agent-tower-agent-map/">Agent map</a> shows how one conversation connects to others and what work it started. A separate view, the dependency graph, shows which conversations wait on which.</p>
+<p>When you delete a conversation, you can also remove its Git worktree and the files it registered. <a href="/agent-plus-background-and-alerts/">Temporary Claude Code, Codex and OpenCode conversations</a> stop when you close them, and Agent Tower deletes them a few minutes later.</p>
+<p><a href="/agent-tower-scheduled-tasks/">Scheduled tasks</a> send a prompt to a conversation at a set time, even while VS Code is closed. The <a href="/agent-tower-agent-files/">Agent Files sidebar</a> lists rules, commands and prompt files as well as skills. The last post in the series is about which work plan plugin features add text to the agent's context, and how much.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/README.md">Handbook</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/getting-started.md">Getting started</a></p>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-series/">https://xnerv.wang/en/agent-plus-series/</a></p>
 ]]></content>

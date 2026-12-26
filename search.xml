@@ -4139,58 +4139,48 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       </tags>
   </entry>
   <entry>
-    <title>【Agent Tower 系列 ①】在 VS Code 里同时照看多个 AI 编程 agent</title>
+    <title>【Agent Tower 系列 ①】我做 Agent Tower，是为了不再挨个盯对话</title>
     <url>/agent-plus-series/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>AI 编程工具的对话隔一会儿就会停下来，不是问你一个问题，就是等你批准它要做的操作。只开一个对话时这没什么，开到好几个以后，瓶颈就在人这边：一个人照看，同时大约顾得过 3 到 5 个对话，想知道哪个在等你、哪个已经做完了，还得一个个切过去看。</p>
-<p>我做了个 VS Code 扩展，叫 Agent Tower：Claude Code、Codex、Antigravity、OpenCode 这四家的对话都用它的同一种对话页，对话开多了，可以让其中一个当“主管”，照看其余的。你主要跟主管说话，主管只把需要你拿主意的事转给你；批准操作它替不了，还得你自己点。</p>
-<h2 id="主管靠工作计划掌握进度"><a class="header-anchor" href="#主管靠工作计划掌握进度"></a>主管靠工作计划掌握进度</h2>
-<p>对话有活要做时，会自己列一份<a href="/agent-plus-work-plan/">工作计划</a>，一件事一行，每行标着状态；一问一答的对话不用开计划。主管看计划就知道一个对话做到哪了，用不着从头到尾翻它的输出。</p>
-<p>四家的对话都能当<a href="/agent-plus-supervisor/">主管</a>，主管也能照看任意一家的对话。主管读得到每个被照看对话的工作计划和最新回复。</p>
-<p>主管不是一直盯着看。有对话在等你处理，或者有对话已经停了、计划里却还有事标着正在做，Agent Tower 就会通知主管。第二种情形说明计划和对话的实际状态对不上，没有这条通知，半路停下的对话从外面看不出来。主管还能给自己照看的对话发消息，必要时可以替你把话转过去。</p>
-<p><img src="/assets/agent-plus-series/overview.png" alt="VS Code 底部的主管面板：一个 Claude Code 对话当主管，按 agent 分组列出它照看的 13 个对话"></p>
-<h2 id="问题集中在一处回答"><a class="header-anchor" href="#问题集中在一处回答"></a>问题集中在一处回答</h2>
-<p>计划里可以留问题给你。工作区里各个对话在计划里向你提的问题，都列在 VS Code 底部面板的同一处，你在那里直接回答，不用打开提问的对话。回答的时候还能看到提问的那个对话的一段简报，说明它做到哪了。</p>
-<p>四家的对话当主管时，都能先把答案替你拟好，填进回答框，你改一改或者直接发出去。</p>
-<p><img src="/assets/agent-plus-work-plan/suggested.png" alt="底部面板里列着一个对话计划中的四个问题，右侧是其中一个问题和主管拟好的答案"></p>
-<p>截图里那个对话在给一个记账小工具加超预算警告，它问的是：为了让脚本能发现超预算，工具的 report 命令是把警告打到 stderr、用非零状态退出，还是两样都要。</p>
-<p>回答框里是主管 “Release supervisor” 拟好的答案：两样都要，每次都把警告打到 stderr，只有带 --strict 运行时才以状态 1 退出，不加 --strict 时退出状态不变，已有的脚本照常能用。</p>
-<h2 id="批准还得自己点"><a class="header-anchor" href="#批准还得自己点"></a>批准还得自己点</h2>
-<p>对话一开始等你批准，主管马上收到通知；如果等你批准的是 Claude Code 对话，通知里还写着它要用哪个工具、跑什么命令。但你得自己到那个对话里点批准，对话还在等的时候，主管给它发的消息也送不进去。</p>
-<p>VS Code 底部状态栏上显示着这台机器上有几个对话在等你处理，鼠标移上去能看到是哪几个，至少不用挨个去找。</p>
-<h2 id="对话跑在后台，也能互相传话"><a class="header-anchor" href="#对话跑在后台，也能互相传话"></a>对话跑在后台，也能互相传话</h2>
-<p>对话跑在 Agent Tower 自己的后台进程里，不挂在标签页上。关掉标签页，甚至退出 VS Code，正在跑的那一轮照样跑完；没回答的问题、没批准的操作留着，等你回来处理。后台对话与提醒的细节在<a href="/agent-plus-background-and-alerts/">这篇</a>里。</p>
-<p>同一台机器上的对话能互相传递问题、答案和结果，用的 agent、模型不同也可以。对话自己就能给别的对话发消息，对方空着就接着干活，正在跑一轮的话会晚一点处理，消息不会丢。</p>
-<p>还有一种消息来自<a href="/agent-tower-scheduled-tasks/">定时任务</a>，到点给某个对话发一段提示词。VS Code 关着也会发，只有发给 Antigravity 对话时才要开着 VS Code。</p>
-<h2 id="Agent-map、依赖图和-Agent-Files-侧栏"><a class="header-anchor" href="#Agent-map、依赖图和-Agent-Files-侧栏"></a>Agent map、依赖图和 Agent Files 侧栏</h2>
-<p>对话页上，输入框下面有个小按钮，上面的数字是这个对话启动、现在还在跑的子 agent 和后台工作的数量。点它就打开这个对话的 Agent map，显示在对话原来的位置上，输入框还在下面，照样可以写消息；再点一次回到对话。</p>
-<p>Agent map 画的是这个对话连着谁、启动了什么：照看它的主管、计划里有行在等它的对话、最近和它互发过消息的对话，它计划里正在做和在等的行，还有它启动的子 agent、后台工作和定时的提示词。</p>
-<p>依赖图开在一个编辑器标签页里，画的是对话之间谁在等谁。图中间是这个 VS Code 窗口显示的对话，周围是和它们连着的对话。依赖图从侧栏<a href="/agent-plus-session-list/">对话列表</a>标题栏上的层级图标打开，每个编辑器的标题栏上也有同一个图标，Agent map 右边的 Dependencies 按钮也能打开它。Agent map 和依赖图的用法详见 <a href="/agent-tower-agent-map/">Agent map 与依赖图</a>。</p>
-<p>另一样东西在活动栏：点那个一排书的图标，打开 Agent Tower - Agent Files 侧栏。它列出 Claude Code、Codex、Antigravity、OpenCode 四家读的 skill、规则、自定义 agent、命令和提示词文件，按所在的地方分组：家目录、每个工作区文件夹，以及装好的 Claude Code、Codex、Antigravity 插件的文件夹。可以打开这些文件，也可以新建 skill 和规则。这个侧栏单独有一篇：<a href="/agent-tower-agent-files/">Agent Files 侧栏</a>。</p>
-<h2 id="四家的异同和代价"><a class="header-anchor" href="#四家的异同和代价"></a>四家的异同和代价</h2>
-<p>四家用同一种对话页，大部分功能一样，换一家 agent 不用重新熟悉一套界面。模型则各用各家的。各家具体的差别，分别写在 <a href="/claude-code-plus/">Claude Code</a>、<a href="/codex-plus/">Codex</a>、<a href="/agent-tower-antigravity/">Antigravity</a>、<a href="/opencode-agent-plus/">OpenCode</a> 这几篇里。</p>
-<p>Agent Tower 给四家 agent 都装了一个插件，工作计划和主管都靠它；插件会往 agent 的上下文里加文字，所以要多花 token。加多少，第一次在对话页里发消息时选一档；最省的一档什么都不加，但那样工作计划和主管也就用不了。</p>
-<h2 id="上手"><a class="header-anchor" href="#上手"></a>上手</h2>
-<p>在 VS Code 的扩展市场或 Open VSX 搜 Agent Tower 安装，Linux、macOS、Windows 都能用。机器上已经装着官方 Claude Code 或 Codex 扩展时，Agent Tower 直接用扩展自带的命令行程序。找不到某一家的命令行程序时，会问你要不要替你装：Claude Code、Codex、Antigravity 在 VS Code 的一个终端里跑厂商自己的安装脚本，OpenCode 从 GitHub 下载。装完后 Agent Tower 再找一次程序，接着做你原来要做的事，比如开新对话。</p>
-<p>开始用时，在侧栏的<a href="/agent-plus-session-list/">对话列表</a>里选一家 agent，开一个新对话。要用主管的话，把要当主管的那个对话切到前面，在 VS Code 底部的主管面板里勾上要它照看的对话，前台这个对话就成了主管。</p>
-<p>具体的命令和设置都写在 GitHub 上的<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/README.md">说明书</a>里。</p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li>在 VS Code 里同时照看多个 AI 编程 agent</li>
-<li><a href="/claude-code-plus/">Agent Tower 里的 Claude Code 对话</a></li>
-<li><a href="/agent-tower-antigravity/">Agent Tower 里的 Antigravity 对话</a></li>
-<li><a href="/codex-plus/">Agent Tower 里的 Codex 对话</a></li>
-<li><a href="/opencode-agent-plus/">Agent Tower 里的 OpenCode 对话</a></li>
-<li><a href="/agent-plus-supervisor/">主管：让一个对话照看其他对话</a></li>
-<li><a href="/agent-plus-background-and-alerts/">后台对话与提醒：关掉标签页，这一轮照跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">定时任务：按时给对话发提示词</a></li>
-<li><a href="/agent-plus-session-list/">Conversations 侧栏：四家 agent 的对话放在一个列表里</a></li>
-<li><a href="/agent-plus-work-plan/">工作计划：每件事一行带状态，各对话的问题在一处回答</a></li>
-<li><a href="/agent-tower-agent-map/">Agent map 与依赖图：看清对话之间谁在等谁</a></li>
-<li><a href="/agent-tower-agent-files/">Agent Files 侧栏：四家 agent 读的 skill 和规则放在一处</a></li>
-</ol>
+<h2 id="起因"><a class="header-anchor" href="#起因"></a>起因</h2>
+<p>我做 Agent Tower 这个 VS Code 扩展，是因为自己大约只能同时照看三到五个 agent 对话。我得挨个盯着它们，回答它们的问题，工具调用也得一次次等我来批。</p>
+<p>现在我能同时跑几十个对话。我让一个对话当主管，由它把任务分给别的对话，我一天里只跟它说话，需要我拿主意的事由它带回来。</p>
+<h2 id="在同一个侧栏里开四家-agent-的对话"><a class="header-anchor" href="#在同一个侧栏里开四家-agent-的对话"></a>在同一个侧栏里开四家 agent 的对话</h2>
+<p>从 VS Code 活动栏打开 Agent Tower - Conversations，列表里放着当前工作区的 Claude Code、Codex、Antigravity 和 OpenCode 对话。新对话也从这里开。</p>
+<p><img src="/assets/agent-plus-series/conversations.png" alt="列表里有 Claude Code、OpenCode 和 Codex 三家的对话。"></p>
+<p>从列表里打开对话，不论是哪一家的，用的都是 Agent Tower 的同一种对话页。模型由各家提供，合起来能用上几十种。</p>
+<p>点侧栏顶上 New 栏左边那个 agent 图标就能换一家，菜单里只列这台机器上装了的 agent。选好后点 New in tab 或 New in sidebar。</p>
+<p><img src="/assets/agent-plus-series/agents-menu.png" alt="菜单里四家 agent 各带图标，勾着的是 Claude Code。"></p>
+<h2 id="让一个对话当主管"><a class="header-anchor" href="#让一个对话当主管"></a>让一个对话当主管</h2>
+<p>哪一家的对话都能当主管，交给它管的对话不必跟它同一家。</p>
+<p>把打算当主管的对话切到前台，打开 VS Code 底部的 Supervisor 面板，勾上要它管的对话。勾上一个，前台这个对话就成了主管。</p>
+<p><img src="/assets/agent-plus-series/overview.png" alt="上方是主管的 Claude Code 对话页，下方的 Supervisor 面板勾选了它负责的 11 个对话。"></p>
+<p>在主管的对话里说要做什么，剩下的由它分给手下的对话。主管能看到每个手下的工作计划（下一节讲）和最新回复，也能把话转给它们。</p>
+<p>需要另开对话时，主管可以从四家里挑一家，指定起始模型和推理强度。</p>
+<p>同一台机器上的对话之间能互相提问、作答、发结果。</p>
+<p>一旦它管的对话等你批权限、回答问题或批准方案，主管马上就会收到通知。Agent Tower 也会提醒主管留意自己管的对话里那些已经停下来、计划里却还有任务标着在做的。</p>
+<p>对话在等批准或回答时，主管发给它的消息送不进去。工具调用要到那个对话里批准。</p>
+<h2 id="计划里的问题"><a class="header-anchor" href="#计划里的问题"></a>计划里的问题</h2>
+<p>当前工作区各个对话计划中等你回答的问题，都收在 VS Code 底部面板的 Conversations 标签里。</p>
+<p>每个对话都可以有一份工作计划，一问一答就能说完的事不用开计划。在 Work plan 视图里，agent 接下的每件事占一行，行首的图标标着当前状态。</p>
+<p><img src="/assets/agent-plus-series/work-plan.png" alt="一份计划里的各行，带黄色问号的几行在等你回答。"></p>
+<p>在底部 Conversations 标签左边的 Conversations 视图点一个问题，到右边的 Answer 视图填好回答，点 Send 发回去，不用打开提问的对话。</p>
+<p><img src="/assets/agent-plus-series/panel.png" alt="Conversations 标签里一个对话的四个问题和 Answer 视图。"></p>
+<h2 id="对话不挂在标签页上"><a class="header-anchor" href="#对话不挂在标签页上"></a>对话不挂在标签页上</h2>
+<p>关掉普通对话的标签页或者退出 VS Code，正在跑的这一轮照样跑完。默认情况下，四家的对话都跑在 Agent Tower 自己的后台进程里。</p>
+<p>等你回答或批准的事都会留着，重新打开对话就能接着处理。</p>
+<h2 id="安装"><a class="header-anchor" href="#安装"></a>安装</h2>
+<p>从 Visual Studio Marketplace 或 Open VSX 安装 Agent Tower。它不自带 agent，找不到某一家的程序时会问要不要替你装。<a href="/agent-plus-session-list/">在 VS Code 里开第一个对话</a> 写了具体的安装步骤。</p>
+<p>以前用过 Claude Code Plus、Codex Plus 或 OpenCode Agent Plus 的，Agent Tower 会把它们留下的数据和设置搬过来（说明书的<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/migrate.md">从别的扩展迁过来</a>一章）。</p>
+<p>Agent Tower 会自己给四家 agent 装上工作计划插件。这个插件往上下文里加的文字要花 token。装好 Agent Tower 后第一次在对话页发消息时，可以选一种 token 模式，系列最后一篇专讲怎么选。</p>
+<h2 id="系列其余各篇讲什么"><a class="header-anchor" href="#系列其余各篇讲什么"></a>系列其余各篇讲什么</h2>
+<p><a href="/agent-plus-session-list/">在 VS Code 里开第一个对话</a> 里有对话列表每一行上各种标记的说明。代码里有报错时，可以用 Fix with Agent Tower 交给 agent 修，再到 diff 里看它要改哪些文件，操作过程在<a href="/claude-code-plus/">把编辑器里的代码交给 agent，在 diff 里审改动</a>里。</p>
+<p>想看对话自己写的简报、知道它做到哪了，可以读<a href="/agent-plus-work-plan/">不打开每个对话，也能回答计划里的问题</a>。<a href="/agent-plus-supervisor/">让一个主管给不同的 agent 分工</a> 写的是主管怎么派活。<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a> 里有对话页上的 Agent map 和对话之间的依赖图：前者看一个对话连着谁、启动了什么，后者看谁在等谁。</p>
+<p>删对话时怎么连同记在它名下的 worktree 和文件一起清掉，写在《给并行改代码的对话各开一个 worktree》里。<a href="/agent-plus-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a> 还写了临时对话，也就是一关掉就停、过几分钟就删掉的对话。定时任务的用法在<a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a>里：到了设好的时间，VS Code 关着也能把提示词发给对话。</p>
+<p><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a> 讲 Agent Files 侧栏，那里除了 skill 还列着规则、命令和提示词文件。系列最后一篇里写了选不同的 token 模式时，工作计划插件的哪些功能会往上下文里加文字，各加多少。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/README.md">说明书</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/getting-started.md">入门</a></p>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-series/">https://xnerv.wang/agent-plus-series/</a></p>
 ]]></content>
@@ -4199,13 +4189,11 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
       </categories>
       <tags>
         <tag>Agent Tower</tag>
-        <tag>Agent Plus</tag>
         <tag>Claude Code</tag>
         <tag>Codex</tag>
         <tag>Antigravity</tag>
         <tag>OpenCode</tag>
         <tag>Supervisor</tag>
-        <tag>Work plan</tag>
       </tags>
   </entry>
   <entry>
@@ -5766,6 +5754,159 @@ XA 就是 X/Open DTP 定义的交易中间件与数据库之间的接口规范�
       </tags>
   </entry>
   <entry>
+    <title>一些大学常用算法及知识点的回顾</title>
+    <url>/some-knowledge-points-learned-in-university/</url>
+    <content><![CDATA[<p>本文是关于大学时一些常见的数据结构、算法和知识点的总结。其实与其说工作中会用到，不如说面试时被面到的可能性更大一些。不过其中一些特定领域的算法，像银行家算法，BAT的面试中我也还没有遇到过。适当地回顾大学时学到的一些知识点，也许能给自己带来一些快乐吧，一种仅存在于回忆中的快乐。</p>
+<span id="more"></span>
+<h2 id="排序算法"><a class="header-anchor" href="#排序算法"></a>排序算法</h2>
+<h3 id="冒泡排序"><a class="header-anchor" href="#冒泡排序"></a>冒泡排序</h3>
+<p>通过相邻元素的两两比较和swap，每次都将当前子序列中的最大/最小元素交换到当前子序列的最后面。</p>
+<h3 id="快速排序"><a class="header-anchor" href="#快速排序"></a>快速排序</h3>
+<p>选定第一个元素作为中轴，然后当i &lt; j的前提下，指针j从右至左寻找一个比中轴小的元素，指针i从左至右寻找一个比中轴大的元素，然后swap两者。最终i=j，则将i所在元素和中轴再swap。<br>
+这里的重点是j必须先走。举个例子：3、1、2、5、4这个序列，如果i先移动，则最终的结构是5、1、2、3、4，显然是错误的。原因是：中轴选的是左边第一个元素（3），如果左边的指针先移动，极端案例下会使得左边指针停留在一个比中轴大的元素上（这里的5），而右边指针无法在i &lt; j的情况下找到一个比中轴小的元素，导致最终5和3交换而错误。<br>
+的确无法很好地进行证明，只能举个反例来说明。</p>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> a[<span class="number">101</span>],n;<span class="comment">//定义全局变量，这两个变量需要在子函数中使用</span></span><br><span class="line"><span class="type">void</span> <span class="title function_">quicksort</span><span class="params">(<span class="type">int</span> left,<span class="type">int</span> right)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> i,j,t,temp;</span><br><span class="line">    <span class="keyword">if</span>(left&gt;right)</span><br><span class="line">       <span class="keyword">return</span>;</span><br><span class="line"></span><br><span class="line">    temp=a[left]; <span class="comment">//temp中存的就是基准数</span></span><br><span class="line">    i=left;</span><br><span class="line">    j=right;</span><br><span class="line">    <span class="keyword">while</span>(i!=j)</span><br><span class="line">    &#123;</span><br><span class="line">                   <span class="comment">//顺序很重要，要先从右边开始找</span></span><br><span class="line">                   <span class="keyword">while</span>(a[j]&gt;=temp &amp;&amp; i&lt;j)</span><br><span class="line">                            j--;</span><br><span class="line">                   <span class="comment">//再找右边的</span></span><br><span class="line">                   <span class="keyword">while</span>(a[i]&lt;=temp &amp;&amp; i&lt;j)</span><br><span class="line">                            i++;</span><br><span class="line">                   <span class="comment">//交换两个数在数组中的位置</span></span><br><span class="line">                   <span class="keyword">if</span>(i&lt;j)</span><br><span class="line">                   &#123;</span><br><span class="line">                            t=a[i];</span><br><span class="line">                            a[i]=a[j];</span><br><span class="line">                            a[j]=t;</span><br><span class="line">                   &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">//最终将基准数归位</span></span><br><span class="line">    a[left]=a[i];</span><br><span class="line">    a[i]=temp;</span><br><span class="line"></span><br><span class="line">    quicksort(left,i<span class="number">-1</span>);<span class="comment">//继续处理左边的，这里是一个递归的过程</span></span><br><span class="line">    quicksort(i+<span class="number">1</span>,right);<span class="comment">//继续处理右边的 ，这里是一个递归的过程</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="归并排序"><a class="header-anchor" href="#归并排序"></a>归并排序</h3>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">//将有二个有序数列a[first...mid]和a[mid...last]合并。</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">mergearray</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> first, <span class="type">int</span> mid, <span class="type">int</span> last, <span class="type">int</span> temp[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> i = first, j = mid + <span class="number">1</span>;</span><br><span class="line">    <span class="type">int</span> m = mid,   n = last;</span><br><span class="line">    <span class="type">int</span> k = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (i &lt;= m &amp;&amp; j &lt;= n)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (a[i] &lt;= a[j])</span><br><span class="line">            temp[k++] = a[i++];</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            temp[k++] = a[j++];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (i &lt;= m)</span><br><span class="line">        temp[k++] = a[i++];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (j &lt;= n)</span><br><span class="line">        temp[k++] = a[j++];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; k; i++)</span><br><span class="line">        a[first + i] = temp[i];</span><br><span class="line">&#125;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">mergesort</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> first, <span class="type">int</span> last, <span class="type">int</span> temp[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (first &lt; last)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> mid = (first + last) / <span class="number">2</span>;</span><br><span class="line">        <span class="built_in">mergesort</span>(a, first, mid, temp);    <span class="comment">//左边有序</span></span><br><span class="line">        <span class="built_in">mergesort</span>(a, mid + <span class="number">1</span>, last, temp); <span class="comment">//右边有序</span></span><br><span class="line">        <span class="built_in">mergearray</span>(a, first, mid, last, temp); <span class="comment">//再将二个有序数列合并</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">bool</span> <span class="title">MergeSort</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> n)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> *p = <span class="keyword">new</span> <span class="type">int</span>[n];</span><br><span class="line">    <span class="keyword">if</span> (p == <span class="literal">NULL</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    <span class="built_in">mergesort</span>(a, <span class="number">0</span>, n - <span class="number">1</span>, p);</span><br><span class="line">    <span class="keyword">delete</span>[] p;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>注：有的书上是在mergearray()合并有序数列时分配临时数组，但是过多的new操作会非常费时。因此作了下小小的变化。只在MergeSort()中new一个临时数组。后面的操作都共用这一个临时数组。</p>
+<h3 id="鸡尾酒排序"><a class="header-anchor" href="#鸡尾酒排序"></a><a href="https://zh.wikipedia.org/wiki/%E9%B8%A1%E5%B0%BE%E9%85%92%E6%8E%92%E5%BA%8F">鸡尾酒排序</a></h3>
+<p>冒泡排序的变种，也被称作定向冒泡排序，鸡尾酒搅拌排序，搅拌排序（也可以视作选择排序的一种变形），涟漪排序，来回排序或快乐小时排序。<br>
+先找到最小的数字，把他放到第一位，然后找到最大的数字放到最后一位。然后再找到第二小的数字放到第二位，再找到第二大的数字放到倒数第二位。以此类推，直到完成排序。</p>
+<h2 id="二分查找"><a class="header-anchor" href="#二分查找"></a>二分查找</h2>
+<p>递归版本：</p>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">BSearch</span><span class="params">(elemtype a[],elemtype x,<span class="type">int</span> low,<span class="type">int</span> high)</span></span><br><span class="line"><span class="comment">/*在下届为low，上界为high的数组a中折半查找数据元素x*/</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> mid;</span><br><span class="line">    <span class="keyword">if</span>(low &gt; high)</span><br><span class="line">        <span class="keyword">return</span> <span class="number">-1</span>;</span><br><span class="line">    mid=(low + high) / <span class="number">2</span>;</span><br><span class="line">    <span class="keyword">if</span>(x == a[mid])</span><br><span class="line">        <span class="keyword">return</span> mid;</span><br><span class="line">    <span class="keyword">if</span>(x &lt; a[mid])</span><br><span class="line">        <span class="keyword">return</span>(BSearch(a, x, low, mid<span class="number">-1</span>));</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">return</span>(BSearch(a, x, mid+<span class="number">1</span>, high));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>非递归版本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">int binary_search(int* a, int len, int goal)</span><br><span class="line">&#123;</span><br><span class="line">    int low = 0;</span><br><span class="line">    int high = len - 1;</span><br><span class="line">    while(low &lt;= high)</span><br><span class="line">    &#123;</span><br><span class="line">        int middle = (low + high)/2;</span><br><span class="line">        if(a[middle] == goal)</span><br><span class="line">            return middle;</span><br><span class="line">        //在左半边</span><br><span class="line">        else if(a[middle] &gt; goal)</span><br><span class="line">            high = middle - 1;</span><br><span class="line">        //在右半边</span><br><span class="line">        else</span><br><span class="line">            low = middle + 1;</span><br><span class="line">    &#125;</span><br><span class="line">    //没找到</span><br><span class="line">    return -1;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="图的遍历"><a class="header-anchor" href="#图的遍历"></a>图的遍历</h2>
+<h3 id="DFS深度遍历（邻接图）"><a class="header-anchor" href="#DFS深度遍历（邻接图）"></a>DFS深度遍历（邻接图）</h3>
+<p>首先申请一个visted[n]数组，标记每个节点是否已经访问。<br>
+循环这个数组，如果一个节点没有被访问。就对其进行DFS遍历。<br>
+DFS遍历：标记当前节点为已访问。然后从邻接图中获取该节点的第一个未访问的可连通邻居，递归对该邻居进行DFS。然后再获取第二个未访问的可连通邻居，重复这个循环直到所有可连通邻居都处理完。</p>
+<h3 id="BFS广度遍历（邻接图）"><a class="header-anchor" href="#BFS广度遍历（邻接图）"></a>BFS广度遍历（邻接图）</h3>
+<p>首先申请一个visted[n]数组，标记每个节点是否已经访问。<br>
+循环这个数组，如果一个节点没有被访问。就对其进行BFS遍历。<br>
+BFS遍历：标记当前节点为已访问。然后创建一个queue，将当前节点放入queue。然后类似于二叉树的层次遍历，以queue中的当前节点作为种子，在while循环中，每次弹出queue中的一个节点，获取其所有未访问的邻居节点加入到queue中。直到最后queue为空。</p>
+<h2 id="最短路径"><a class="header-anchor" href="#最短路径"></a>最短路径</h2>
+<h3 id="Dijkstra最短路径算法（单源最短路径）"><a class="header-anchor" href="#Dijkstra最短路径算法（单源最短路径）"></a><a href="http://blog.csdn.net/todd911/article/details/9347053">Dijkstra最短路径算法（单源最短路径）</a></h3>
+<p>这个算法既可以被划入到贪心法的范畴，也可以划入到动态规划的范畴。（排序的操作涉及贪心法，而之后的推进过程可看作是动态规划）<br>
+首先算出V0到各点的直连路径，然后从小到大排列，例如是V1、V2、V3……<br>
+建立一个大小为n的数组distances（下标从1开始），表示V0分别到这个n个点的最短距离，初始值就是直连距离。<br>
+首先V0到V1的最短路径一定就是V0到V1的直连路径，因为V1是距离V0最近的点，因此不可能有一条经过第三个点的绕路可以比V0到V1的直连路径更短。<br>
+然后V2则是比较V0-V1和V0-V1-V2，选取最短的那条。更新distances[2]。<br>
+而对于V3，则考察V0-V3直连距离，以及经过V1或V2到达V3的间接距离，选取最短的那条。更新distances[3]。<br>
+……<br>
+这里有个问题，为什么V0到V3的最短距离，一定是从已知点集合U中选择路径，而不是从未知点集合V中选择，例如V0-V4-V3这样的路径?<br>
+这就是一开始对n个直连路径进行排序的原因，V0-V4一定 &gt;= V0-V3，因此V0-V4-V3一定 &gt;= V0-V3。<br>
+另外本算法不能处理负权重边，用上面的例子说明，如果V0-V4是负权重，则有可能V0-V4-V3一定 &lt; V0-V3，因此这种算法就不再使用。（此时有没有其它好的方法？除了各边都加上同一个偏移量，将负权重都转正。）</p>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">/***************************************</span></span><br><span class="line"><span class="comment">* About:    有向图的Dijkstra算法实现</span></span><br><span class="line"><span class="comment">* Author:   Tanky Woo</span></span><br><span class="line"><span class="comment">* Blog:     www.WuTianQi.com</span></span><br><span class="line"><span class="comment">***************************************/</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="type">const</span> <span class="type">int</span> maxnum = <span class="number">100</span>;</span><br><span class="line"><span class="type">const</span> <span class="type">int</span> maxint = <span class="number">999999</span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Dijkstra</span><span class="params">(<span class="type">int</span> n, <span class="type">int</span> v, <span class="type">int</span> *dist, <span class="type">int</span> *prev, <span class="type">int</span> c[maxnum][maxnum])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">bool</span> s[maxnum];    <span class="comment">// 判断是否已存入该点到S集合中</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        dist[i] = c[v][i];</span><br><span class="line">        s[i] = <span class="number">0</span>;     <span class="comment">// 初始都未用过该点</span></span><br><span class="line">        <span class="keyword">if</span>(dist[i] == maxint)</span><br><span class="line">            prev[i] = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            prev[i] = v;</span><br><span class="line">    &#125;</span><br><span class="line">    dist[v] = <span class="number">0</span>;</span><br><span class="line">    s[v] = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 依次将未放入S集合的结点中，取dist[]最小值的结点，放入结合S中</span></span><br><span class="line">    <span class="comment">// 一旦S包含了所有V中顶点，dist就记录了从源点到所有其他顶点之间的最短路径长度</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">2</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> tmp = maxint;</span><br><span class="line">        <span class="type">int</span> u = v;</span><br><span class="line">        <span class="comment">// 找出当前未使用的点j的dist[j]最小值</span></span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="keyword">if</span>((!s[j]) &amp;&amp; dist[j]&lt;tmp)</span><br><span class="line">            &#123;</span><br><span class="line">                u = j;              <span class="comment">// u保存当前邻接点中距离最小的点的号码</span></span><br><span class="line">                tmp = dist[j];</span><br><span class="line">            &#125;</span><br><span class="line">        s[u] = <span class="number">1</span>;    <span class="comment">// 表示u点已存入S集合中</span></span><br><span class="line"></span><br><span class="line">        <span class="comment">// 更新dist</span></span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="keyword">if</span>((!s[j]) &amp;&amp; c[u][j]&lt;maxint)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="type">int</span> newdist = dist[u] + c[u][j];</span><br><span class="line">                <span class="keyword">if</span>(newdist &lt; dist[j])</span><br><span class="line">                &#123;</span><br><span class="line">                    dist[j] = newdist;</span><br><span class="line">                    prev[j] = u;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">searchPath</span><span class="params">(<span class="type">int</span> *prev,<span class="type">int</span> v, <span class="type">int</span> u)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> que[maxnum];</span><br><span class="line">    <span class="type">int</span> tot = <span class="number">1</span>;</span><br><span class="line">    que[tot] = u;</span><br><span class="line">    tot++;</span><br><span class="line">    <span class="type">int</span> tmp = prev[u];</span><br><span class="line">    <span class="keyword">while</span>(tmp != v)</span><br><span class="line">    &#123;</span><br><span class="line">        que[tot] = tmp;</span><br><span class="line">        tot++;</span><br><span class="line">        tmp = prev[tmp];</span><br><span class="line">    &#125;</span><br><span class="line">    que[tot] = v;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=tot; i&gt;=<span class="number">1</span>; --i)</span><br><span class="line">        <span class="keyword">if</span>(i != <span class="number">1</span>)</span><br><span class="line">            cout &lt;&lt; que[i] &lt;&lt; <span class="string">&quot; -&gt; &quot;</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            cout &lt;&lt; que[i] &lt;&lt; endl;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="built_in">freopen</span>(<span class="string">&quot;input.txt&quot;</span>, <span class="string">&quot;r&quot;</span>, stdin);</span><br><span class="line">    <span class="comment">// 各数组都从下标1开始</span></span><br><span class="line">    <span class="type">int</span> dist[maxnum];     <span class="comment">// 表示当前点到源点的最短路径长度</span></span><br><span class="line">    <span class="type">int</span> prev[maxnum];     <span class="comment">// 记录当前点的前一个结点</span></span><br><span class="line">    <span class="type">int</span> c[maxnum][maxnum];   <span class="comment">// 记录图的两点间路径长度</span></span><br><span class="line">    <span class="type">int</span> n, line;             <span class="comment">// 图的结点数和路径数</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 输入结点数</span></span><br><span class="line">    cin &gt;&gt; n;</span><br><span class="line">    <span class="comment">// 输入路径数</span></span><br><span class="line">    cin &gt;&gt; line;</span><br><span class="line">    <span class="type">int</span> p, q, len;          <span class="comment">// 输入p, q两点及其路径长度</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 初始化c[][]为maxint</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            c[i][j] = maxint;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=line; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        cin &gt;&gt; p &gt;&gt; q &gt;&gt; len;</span><br><span class="line">        <span class="keyword">if</span>(len &lt; c[p][q])       <span class="comment">// 有重边</span></span><br><span class="line">        &#123;</span><br><span class="line">            c[p][q] = len;      <span class="comment">// p指向q</span></span><br><span class="line">            c[q][p] = len;      <span class="comment">// q指向p，这样表示无向图</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">        dist[i] = maxint;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="built_in">printf</span>(<span class="string">&quot;%8d&quot;</span>, c[i][j]);</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">Dijkstra</span>(n, <span class="number">1</span>, dist, prev, c);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 最短路径长度</span></span><br><span class="line">    cout &lt;&lt; <span class="string">&quot;源点到最后一个顶点的最短路径长度: &quot;</span> &lt;&lt; dist[n] &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 路径</span></span><br><span class="line">    cout &lt;&lt; <span class="string">&quot;源点到最后一个顶点的路径为: &quot;</span>;</span><br><span class="line">    <span class="built_in">searchPath</span>(prev, <span class="number">1</span>, n);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="Floyd最短路径算法（多源最短路径）"><a class="header-anchor" href="#Floyd最短路径算法（多源最短路径）"></a>Floyd最短路径算法（多源最短路径）</h3>
+<p>Dijkstra算法是用于计算单点到其它点的最短距离，复杂度是O(n<sup>2</sup>)，则计算完n个点的数据的复杂度就是O(n<sup>3</sup>)。而Floyd的算法复杂度也是O(n<sup>3</sup>).<br>
+虽然两者的算法复杂度一样，但是如果依次对某个顶点运用Dijkstra算法,则与Floyd算法相比,很多路径和结果计算是重复的,虽然复杂度相同,但是运算量差了很多。<br>
+此外，Dijkstra算法使用的前提是图中路径长度必须大于等于0，但是Floyd算法则仅仅要求没有总和小于0的环路就可以了。因此Floyd 算法应用范围比Dijkstra算法要广。</p>
+<p>Floyd算法的思路：首先求出各点之间的直连距离矩阵，然后逐步引入1号点、2号点。。。</p>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 经过1号顶点</span></span><br><span class="line"><span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">    <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">        <span class="keyword">if</span> (e[i][j] &gt; e[i][<span class="number">1</span>]+e[<span class="number">1</span>][j])  e[i][j]=e[i][<span class="number">1</span>]+e[<span class="number">1</span>][j];</span><br><span class="line"><span class="comment">// 经过2号顶点</span></span><br><span class="line"><span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">    <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">        <span class="keyword">if</span> (e[i][j] &gt; e[i][<span class="number">2</span>]+e[<span class="number">2</span>][j])  e[i][j]=e[i][<span class="number">2</span>]+e[<span class="number">2</span>][j];</span><br></pre></td></tr></table></figure>
+<p>从而推导出一个三重循环</p>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span>(k=<span class="number">1</span>;k&lt;=n;k++)</span><br><span class="line">    <span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">        <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">            <span class="keyword">if</span>(e[i][j]&gt;e[i][k]+e[k][j])</span><br><span class="line">                e[i][j]=e[i][k]+e[k][j];</span><br></pre></td></tr></table></figure>
+<p>Floyd算法另一种理解DP，为理论爱好者准备的，上面这个形式的算法其实是Floyd算法的精简版，而真正的Floyd算法是一种基于DP(Dynamic Programming)的最短路径算法。设图G中n 个顶点的编号为1到n。令c [i, j, k]表示从i 到j 的最短路径的长度，其中k 表示该路径中的最大顶点，也就是说c[i,j,k]这条最短路径所通过的中间顶点最大不超过k。因此，如果G中包含边&lt; i, j &gt;，则c[i, j, 0] =边&lt; i, j &gt; 的长度；若i= j ，则c[i,j,0]=0；如果G中不包含边&lt; i, j &gt;，则c (i, j, 0)= +∞。c[i, j, n] 则是从i 到j 的最短路径的长度。对于任意的k&gt;0，通过分析可以得到：中间顶点不超过k 的i到j的最短路径有两种可能：该路径含或不含中间顶点k。若不含，则该路径长度应为c[i, j, k-1]，否则长度为 c[i, k, k-1] +c [k, j, k-1]。c[i, j, k]可取两者中的最小值。状态转移方程：c[i, j, k]=min{c[i, j, k-1], c [i, k, k-1]+c [k, j, k-1]}，k＞0。这样，问题便具有了<em><strong>最优子结构性质</strong></em>，可以用动态规划方法来求解。</p>
+<h2 id="最小生成树：Prim算法和Kruskal算法"><a class="header-anchor" href="#最小生成树：Prim算法和Kruskal算法"></a><a href="http://www.cnblogs.com/biyeymyhjob/archive/2012/07/30/2615542.html">最小生成树：Prim算法和Kruskal算法</a></h2>
+<p>网上的Prim实现方法的时间复杂度是O(N<sup>2</sup>)，但实际上先用快速排序对各边进行排序，然后用两个hashset，U和V记录两种点。然后遍历一次边的有序列表进行了，时间复杂度O(logN)。<br>
+Kruskal算法的实现思想是：也是先对所有边排序，然后一开始时将每条边当作一个连通分量。然后循环地遍历边的有序列表，如果边的两个顶点不在同一个连通分量中，就将这两个连通分量合并为同一个（新的连通分量标识选择两者中较小的那个）。<br>
+<span style="color:red">（描述不太清楚，还是不知道两个算法的区别）</span></p>
+<h2 id="KMP算法"><a class="header-anchor" href="#KMP算法"></a><strong>KMP算法</strong></h2>
+<p><em>（待补完）</em></p>
+<h2 id="汉诺塔"><a class="header-anchor" href="#汉诺塔"></a>汉诺塔</h2>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.i = <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">move</span>(<span class="params">self, n, src, dst</span>):</span><br><span class="line">        <span class="variable language_">self</span>.i += <span class="number">1</span></span><br><span class="line">        <span class="built_in">print</span> <span class="string">&quot;the %d step: move dish %d %s to %s.&quot;</span> % (<span class="variable language_">self</span>.i, n, src, dst)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">hanoi</span>(<span class="params">self, n, src, dst, dep</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="number">1</span> == n:</span><br><span class="line">            <span class="variable language_">self</span>.move(<span class="number">1</span>, src, dst)</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="variable language_">self</span>.hanoi(n - <span class="number">1</span>, src, dep, dst)</span><br><span class="line">            <span class="variable language_">self</span>.move(n, src, dst)</span><br><span class="line">            <span class="variable language_">self</span>.hanoi(n - <span class="number">1</span>, dep, dst, src)</span><br></pre></td></tr></table></figure>
+<h2 id="Bloom-Filter"><a class="header-anchor" href="#Bloom-Filter"></a><a href="https://zh.wikipedia.org/zh-sg/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8">Bloom Filter</a></h2>
+<p>Bloom Filter的这种高效是有一定代价的：在判断一个元素是否属于某个集合时，有可能会把不属于这个集合的元素误认为属于这个集合（false positive）。因此，Bloom Filter不适合那些“零错误”的应用场合。而在能容忍低错误率的应用场合下，Bloom Filter通过极少的错误换取了存储空间的极大节省。</p>
+<p>无法从Bloom Filter集合中删除一个元素。因为该元素对应的位会牵动到其他的元素。所以一个简单的改进就是 counting Bloom filter，用一个counter数组代替位数组，就可以支持删除了。 此外，Bloom Filter的hash函数选择会影响算法的效果。</p>
+<h2 id="银行家算法"><a class="header-anchor" href="#银行家算法"></a>银行家算法</h2>
+<p>银行家算法：每个资源申请者要预先填写最大申请额度，然后以后每次能提出额度内的申请，银行家评估如果通过这次申请，那剩余的资源是否能构成安全序列。这里有一个假设是，每一名资源申请者只有在获取到最大额度的申请时，才会释放掉手中的资源。因此关键在于如何判断是否能够构成安全序列。<br>
+安全序列的判定：检查所有申请者，看当前剩余资源能够使得其中至少一个申请者可以满足最大额度申请而释放掉其资源。因为这是一个使得可用资源增长的过程，因此检查的顺序是不会影响最终判定结果的。</p>
+<h2 id="CA工作原理"><a class="header-anchor" href="#CA工作原理"></a><a href="http://my.oschina.net/0757/blog/207487">CA工作原理</a></h2>
+<p>SSL(Secure Socket Layer) 是一种加密技术，可以提供对称加密和非对称加密。由于它在协议层里正好是在传输层与应用层之间，这就决定了上层应用必须经过它，这就是它广泛流行和易于实现的原因。<br>
+对称加密有md5，sha1。由于md5已被学者证明可以计算出加密冲突，即它有一定的不安全性，所以建议用sha1加密。<br>
+非对称性加密有RSA，即密码有一对，一个私钥，一个公钥，公钥可以让所有人知道，私钥只有自己知道。<br>
+这样理解，服务器产生一对密钥，公钥给别人即客户端，客户端用它来加密，加密后发给服务端，服务端用自己的私钥解密后得到数据。<br>
+数字签名就和上面的过程相反，即数据由服务端用私钥加密，客户端用服务端的公钥解密，解得出来就说明这数据包的确是出服务端发过来的。<br>
+数字签名是由服务端自己签的，但没人去验证这个服务端是不是你所要访问的真实的，所以需要第三方来帮忙检验，就和支付宝处于第三方来协调的位置一样。这个第三方就叫CA。<br>
+所以服务器产生的公钥就交给CA，CA用CA自己的私钥加密，即数字签名，加密生会生成证书，证书还是要交给服务端，放在服务端那边。当客户端访问服务端时，服务端就会把这个证书安装到客户端上。<br>
+客户端就会用CA提供的CA自己的公钥来解密这个证书，（当然这个CA是浏览器预装时嵌入的可信的CA，如果不是预装时嵌入的CA，此时就没有CA的公钥，就解不了，就会弹出告警。）解得开就说明这个证书是某个CA认证过了的，是可信的，解开后就会得到数据，而这个数据就是服务端的公钥，此时用这个公钥与服务端进行数据传输。<br>
+数据传输过程中，由于RSA方式加解密速度非常慢，所以会把对称与非对称两者结合起来用，即用RSA把对称加密的密码进行加密传输，再用对称密码进行加解密，这样就可以提高效率，且是安全的。</p>
+<h2 id="B树"><a class="header-anchor" href="#B树"></a>B树</h2>
+<p>B树：分支节点和叶节点均保存记录的关键码和记录的指针<br>
+B+树：分支节点只保存记录关键码的复制，无记录指针。<br>
+所有记录都集中在叶节点一层，并且叶节点可以构成一维线性表，便于连续访问和范围查询。<br>
+两者的插入、删除基本一致。<br>
+对于同样阶的B树和B+树，B+树的树高和平均检索长度均大于B树（因为B+树必须检索到叶节点一层）<br>
+但实际上检索过程中，最耗时间的是…………IO，也就是访盘次数越少越好。<br>
+B+树的分支节点无记录指针，同样一个盘块可以存放的关键码数就更多，所以虽然平均检索长度大，但访盘次数反而少，速度也就比B树快。</p>
+<h2 id="deque、stack、queue、priority-queue，heap"><a class="header-anchor" href="#deque、stack、queue、priority-queue，heap"></a>deque、stack、queue、priority_queue，heap</h2>
+<p>deque和list/vector一样是基本的容器类型。但stack/queue/priority_queue/heap则是抽象容器类型，必须基于一种基本容器类型。<br>
+stack和queue默认是使用deque，而priority_queue默认是使用vector。<br>
+queue是一种单向队列，push类似push_back，pop类似pop_front，其实就是用adapter模式将基本容器类型的接口变化了一下，所以目前看来实际应用的不多。stack也类似。<br>
+priority_queue/heap则是基于基本容器类型，实现了一种高层的抽象数据结构。</p>
+<h2 id="堆算法"><a class="header-anchor" href="#堆算法"></a>堆算法</h2>
+<p>堆中每一个节点的父节点的下标是(i-1)/2, i!=0。<br>
+第一个非叶子结点是size/2。</p>
+<h3 id="堆的建立"><a class="header-anchor" href="#堆的建立"></a>堆的建立</h3>
+<p>从最后一个非叶子结点开始，从后向前推，每次都比较一个非叶子结点和其两个子节点，将最大者交换到该非叶子结点的位置。时间复杂度是O(N)。</p>
+<h3 id="堆的插入"><a class="header-anchor" href="#堆的插入"></a>堆的插入</h3>
+<p>将元素放到最后面，然后逐步与父节点进行调整。<br>
+父节点的下标是(i-1)/2,i!=0，对于大顶堆，如果当前节点比其父节点大，则swap，然后重复这个过程。<br>
+时间复杂度是o(logN)。</p>
+<h3 id="堆的删除"><a class="header-anchor" href="#堆的删除"></a>堆的删除</h3>
+<p>将堆顶元素弹出，然后将最后一个元素填充到堆顶，然后逐步与子节点进行调整。<br>
+子节点的下标是2i+1和2i+2，比较这两个节点与当前节点，将（可能的）最大者与当前节点进行swap，重复这个过程。<br>
+时间复杂度是o(logN)。</p>
+<h3 id="堆排序"><a class="header-anchor" href="#堆排序"></a>堆排序</h3>
+<p>首先需要建立堆。<br>
+然后每次将堆顶的元素与当前子序列中的最后一个元素交换，这样就同时完成了一个元素的直接选择排序，又完成了堆删除中的一步：将最后一个元素填充到堆顶。重复这个过程。<br>
+时间复杂度是O(N)+N<em>log(N)=N</em>log(N)<br>
+另外堆排序是不稳定的排序。（有没有可能规定相等元素在比较、替换等时的一套规则，使得堆排序能够稳定？）</p>
+<h2 id="路由协议"><a class="header-anchor" href="#路由协议"></a>路由协议</h2>
+<h3 id="LS-DV"><a class="header-anchor" href="#LS-DV"></a>LS/DV</h3>
+<p>路由协议分成链路状态协议（LS）、和距离矢量协议（DV）两大类。</p>
+<p>链路状态协议：例如OSPF协议。使用链路状态路由协议时，每台路由创建自己的LSA（链路状态通告），并在路由更新中泛洪（将网络的所有细节通告给其他的所有路由器）LSA给其他的所有路由器。泛洪LSA就是路由器将LSA发给邻居，邻居再将它转发给他的邻居，知道所有的路由器都收到这个LSA，路由器相连的子网也会创建并泛洪链路LSA，最后每台路由器都有所有路由器的LSA和所有链路LSA。</p>
+<p>距离矢量协议：例如RIP协议。它们发送的全部的周期性（默认每隔30秒）的路由更新。更新中只包括子网和各自的距离（即到达目的子网的度量值）。除了邻居路由之外，路由器不了解网络拓扑的细节（因为它之和邻居路由交换数据）。如果到相同的子网有多条路由时，路由器选择最低度量值的路由，如果度量值相同时，就都选择（如rip协议中，有时有2个最佳路由）。</p>
+<h3 id="自治系统AS"><a class="header-anchor" href="#自治系统AS"></a>自治系统AS</h3>
+<p>自治系统AS：每一个AS分配一个16位的ASN号码，中国貌似至少有几十个ASN号码，上海电信、广东电信啥的都有自己独立的ASN号码。<br>
+在互联网中，一个自治系统(AS)是一个有权自主地决定在本系统中应采用何种路由协议的小型单位。这个网络单位可以是一个简单的网络也可以是一个由一个或多个普通的网络管理员来控制的网络群体，它是一个单独的可管理的网络单元（例如一所大学，一个企业或者一个公司个体）。一个自治系统有时也被称为是一个路由选择域（routing domain）。一个自治系统将会分配一个全局的唯一的16位号码，有时我们把这个号码叫做自治系统号（ASN）。</p>
+<h3 id="IGP-EGP"><a class="header-anchor" href="#IGP-EGP"></a>IGP/EGP</h3>
+<p>IGP是内部网关协议，是一类协议的统称，其本身并不是协议。例如OSPF、RIP就属于IGP协议。<br>
+EGP同样，是外部网关协议的统称。而BGP是EGP中一个具体的协议。</p>
+<h3 id="RIP协议"><a class="header-anchor" href="#RIP协议"></a>RIP协议</h3>
+<p>RIP协议被设计用于使用同种技术的中型网络，因此适应于大多数的校园网和使用速率变化不是很大的连续线的地区性网络。对于更复杂的环境，一般不使用RIP协议。<br>
+RIP作为一个系统长驻进程（daemon）而存在于路由器中，负责从网络系统的其它路由器接收路由信息，从而对本地IP层路由表作动态的维护，保证IP层发送报文时选择正确的路由。同时负责广播本路由器的路由信息，通知相邻路由器作相应的修改。RIP协议处于UDP协议的上层，RIP所接收的路由信息都封装在UDP协议的数据报中，RIP在520号UDP端口上接收来自远程路由器的路由修改信息，并对本地的路由表做相应的修改，同时通知其它路由器。<br>
+RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两种分组来传输信息的。每个具有RIP协议功能的路由器每隔30秒用UDP520端口给与之直接相连的机器广播更新信息。更新信息反映了该路由器所有的路由选择信息数据库。路由选择信息数据库的每个条目由“局域网上能达到的IP地址”和“与该网络的距离”两部分组成。请求信息用于寻找网络上能发出RIP报文的其他设备。</p>
+<p>由于RIP的路由条目中并不保存完整路径，因此一旦网络波动，以及通讯延迟，可能会产生技术到无穷的问题。RIP设置最大条数15跳，也是为了避免这个问题。</p>
+<ul>
+<li>水平分割：记录每条最佳路由是从哪个邻居的哪个端口收到的，将不会再通过该端口向该邻居广播这条最佳路由。但是局限是只能在两个路由器时有效，三个及更多的路由器，仍有可能形成环。</li>
+<li>毒化逆转：与水平分割不同，还是会通过该端口向该邻居广播这条路由，但是会设置成距离16：不可达。有可能立刻解决路由选择环路。否则，不正确的路径将在路由表中驻留到超时为止。破坏逆转的缺点是它增加了路由更新的的数据大小，且还是有可能形成环。</li>
+<li>保持定时器法：当一条路由被删除后，一定时间内（如180s）不会再更新该路由。</li>
+<li>触发更新法：毒化逆转将任何两个路由器构成的环路打破，但三个或更多个路由器构成的环路仍会发生，直到无穷（16）时为止。触发式更新法可加速收敛时间，它的工作原理是当某个路径的跳数改变了，路由器立即发出更新信息，不管路由器是否到达常规信息更新时间都发出更新信息。</li>
+</ul>
+<h3 id="OSPF算法"><a class="header-anchor" href="#OSPF算法"></a>OSPF算法</h3>
+<p><em>OSPF算法真的不会成环么？例如A和B，两者交替地到目的IP的延时较短，那packet不就有可能在这两台路由器之间循环么？</em></p>
+<h2 id="海明码"><a class="header-anchor" href="#海明码"></a><a href="http://blog.csdn.net/lycb_gz/article/details/8214961">海明码</a></h2>
+<p><em>（待补完）</em></p>
+<h2 id="欧拉回路-哈密顿回路"><a class="header-anchor" href="#欧拉回路-哈密顿回路"></a>欧拉回路/哈密顿回路</h2>
+<p><strong>欧拉回路</strong>是经过所有边一次然后回到原点，<strong>哈密顿回路</strong>是经过所有节点一次然后回到原点，TSP旅行商问题就是哈密顿回路。<br>
+可见欧拉回路是有可能重复经过一个点的，但哈密顿回路不能重复经过一条边。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/some-knowledge-points-learned-in-university/">https://xnerv.wang/some-knowledge-points-learned-in-university/</a></p>
+]]></content>
+      <categories>
+        <category>数据结构与算法</category>
+      </categories>
+      <tags>
+        <tag>原创</tag>
+        <tag>数据结构与算法</tag>
+        <tag>排序算法</tag>
+        <tag>查找算法</tag>
+        <tag>路由协议</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>白色之章</title>
     <url>/blog-20080912/</url>
     <content><![CDATA[<style type="text/css">
@@ -6287,6 +6428,20 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
+    <title>陌生的天花板</title>
+    <url>/blog-20130801/</url>
+    <content><![CDATA[<p>偶尔空暇时回过头看着一路走过来的自己，才发现现在的自己并不是曾经的自己所希冀成为的自己。</p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20130801/">https://xnerv.wang/blog-20130801/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>白色相簿</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>白色相簿：梦</title>
     <url>/blog-20130825/</url>
     <content><![CDATA[<style type="text/css">
@@ -6454,11 +6609,15 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
-    <title>陌生的天花板</title>
-    <url>/blog-20130801/</url>
-    <content><![CDATA[<p>偶尔空暇时回过头看着一路走过来的自己，才发现现在的自己并不是曾经的自己所希冀成为的自己。</p>
+    <title>未完成的旅途</title>
+    <url>/blog-20140225/</url>
+    <content><![CDATA[<p>他紧闭着双眼，黑暗，仅仅是黑暗，不会再有明天。</p>
+<p>若干年后，我终会前往那个世界，再来与君探讨曾有过的过去，和尚未开始的梦想。</p>
+<p>回忆是无法呼吸的悲痛。<br>
+回忆是止步不前的追寻。<br>
+回忆是笼罩全身的深蓝。</p>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20130801/">https://xnerv.wang/blog-20130801/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20140225/">https://xnerv.wang/blog-20140225/</a></p>
 ]]></content>
       <categories>
         <category>散文随笔</category>
@@ -6500,24 +6659,6 @@ text-indent: 2em; /*首行缩进*/
 </div>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20140405/">https://xnerv.wang/blog-20140405/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>白色相簿</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>未完成的旅途</title>
-    <url>/blog-20140225/</url>
-    <content><![CDATA[<p>他紧闭着双眼，黑暗，仅仅是黑暗，不会再有明天。</p>
-<p>若干年后，我终会前往那个世界，再来与君探讨曾有过的过去，和尚未开始的梦想。</p>
-<p>回忆是无法呼吸的悲痛。<br>
-回忆是止步不前的追寻。<br>
-回忆是笼罩全身的深蓝。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20140225/">https://xnerv.wang/blog-20140225/</a></p>
 ]]></content>
       <categories>
         <category>散文随笔</category>
@@ -6638,180 +6779,6 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
-    <title>论男主在推动剧情中的重要性</title>
-    <url>/blog-20160901/</url>
-    <content><![CDATA[<style type="text/css">
-#textbody p{
-text-indent: 2em; /*首行缩进*/
-}
-</style>
-<div id="textbody">
-<p>女主写的好不一定是好作，但是男主写的出色的一定是好作品。没有灵魂，仅作为一个视角而存在。应该是男主推动剧情发展，而不是剧情牵着男主走。无论是京极夏彦、东野奎吾，正统的作家反而更显苍白。反而是铃鹿美弥、和泉万夜这样不上台面的“编剧”更能让人沉浸在他们所构造的世界中梦回萦绕。</p>
-</div>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20160901/">https://xnerv.wang/blog-20160901/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>彼岸花开</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>一些大学常用算法及知识点的回顾</title>
-    <url>/some-knowledge-points-learned-in-university/</url>
-    <content><![CDATA[<p>本文是关于大学时一些常见的数据结构、算法和知识点的总结。其实与其说工作中会用到，不如说面试时被面到的可能性更大一些。不过其中一些特定领域的算法，像银行家算法，BAT的面试中我也还没有遇到过。适当地回顾大学时学到的一些知识点，也许能给自己带来一些快乐吧，一种仅存在于回忆中的快乐。</p>
-<span id="more"></span>
-<h2 id="排序算法"><a class="header-anchor" href="#排序算法"></a>排序算法</h2>
-<h3 id="冒泡排序"><a class="header-anchor" href="#冒泡排序"></a>冒泡排序</h3>
-<p>通过相邻元素的两两比较和swap，每次都将当前子序列中的最大/最小元素交换到当前子序列的最后面。</p>
-<h3 id="快速排序"><a class="header-anchor" href="#快速排序"></a>快速排序</h3>
-<p>选定第一个元素作为中轴，然后当i &lt; j的前提下，指针j从右至左寻找一个比中轴小的元素，指针i从左至右寻找一个比中轴大的元素，然后swap两者。最终i=j，则将i所在元素和中轴再swap。<br>
-这里的重点是j必须先走。举个例子：3、1、2、5、4这个序列，如果i先移动，则最终的结构是5、1、2、3、4，显然是错误的。原因是：中轴选的是左边第一个元素（3），如果左边的指针先移动，极端案例下会使得左边指针停留在一个比中轴大的元素上（这里的5），而右边指针无法在i &lt; j的情况下找到一个比中轴小的元素，导致最终5和3交换而错误。<br>
-的确无法很好地进行证明，只能举个反例来说明。</p>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> a[<span class="number">101</span>],n;<span class="comment">//定义全局变量，这两个变量需要在子函数中使用</span></span><br><span class="line"><span class="type">void</span> <span class="title function_">quicksort</span><span class="params">(<span class="type">int</span> left,<span class="type">int</span> right)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> i,j,t,temp;</span><br><span class="line">    <span class="keyword">if</span>(left&gt;right)</span><br><span class="line">       <span class="keyword">return</span>;</span><br><span class="line"></span><br><span class="line">    temp=a[left]; <span class="comment">//temp中存的就是基准数</span></span><br><span class="line">    i=left;</span><br><span class="line">    j=right;</span><br><span class="line">    <span class="keyword">while</span>(i!=j)</span><br><span class="line">    &#123;</span><br><span class="line">                   <span class="comment">//顺序很重要，要先从右边开始找</span></span><br><span class="line">                   <span class="keyword">while</span>(a[j]&gt;=temp &amp;&amp; i&lt;j)</span><br><span class="line">                            j--;</span><br><span class="line">                   <span class="comment">//再找右边的</span></span><br><span class="line">                   <span class="keyword">while</span>(a[i]&lt;=temp &amp;&amp; i&lt;j)</span><br><span class="line">                            i++;</span><br><span class="line">                   <span class="comment">//交换两个数在数组中的位置</span></span><br><span class="line">                   <span class="keyword">if</span>(i&lt;j)</span><br><span class="line">                   &#123;</span><br><span class="line">                            t=a[i];</span><br><span class="line">                            a[i]=a[j];</span><br><span class="line">                            a[j]=t;</span><br><span class="line">                   &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">//最终将基准数归位</span></span><br><span class="line">    a[left]=a[i];</span><br><span class="line">    a[i]=temp;</span><br><span class="line"></span><br><span class="line">    quicksort(left,i<span class="number">-1</span>);<span class="comment">//继续处理左边的，这里是一个递归的过程</span></span><br><span class="line">    quicksort(i+<span class="number">1</span>,right);<span class="comment">//继续处理右边的 ，这里是一个递归的过程</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="归并排序"><a class="header-anchor" href="#归并排序"></a>归并排序</h3>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">//将有二个有序数列a[first...mid]和a[mid...last]合并。</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">mergearray</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> first, <span class="type">int</span> mid, <span class="type">int</span> last, <span class="type">int</span> temp[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> i = first, j = mid + <span class="number">1</span>;</span><br><span class="line">    <span class="type">int</span> m = mid,   n = last;</span><br><span class="line">    <span class="type">int</span> k = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (i &lt;= m &amp;&amp; j &lt;= n)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (a[i] &lt;= a[j])</span><br><span class="line">            temp[k++] = a[i++];</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            temp[k++] = a[j++];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (i &lt;= m)</span><br><span class="line">        temp[k++] = a[i++];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (j &lt;= n)</span><br><span class="line">        temp[k++] = a[j++];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; k; i++)</span><br><span class="line">        a[first + i] = temp[i];</span><br><span class="line">&#125;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">mergesort</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> first, <span class="type">int</span> last, <span class="type">int</span> temp[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (first &lt; last)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> mid = (first + last) / <span class="number">2</span>;</span><br><span class="line">        <span class="built_in">mergesort</span>(a, first, mid, temp);    <span class="comment">//左边有序</span></span><br><span class="line">        <span class="built_in">mergesort</span>(a, mid + <span class="number">1</span>, last, temp); <span class="comment">//右边有序</span></span><br><span class="line">        <span class="built_in">mergearray</span>(a, first, mid, last, temp); <span class="comment">//再将二个有序数列合并</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">bool</span> <span class="title">MergeSort</span><span class="params">(<span class="type">int</span> a[], <span class="type">int</span> n)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> *p = <span class="keyword">new</span> <span class="type">int</span>[n];</span><br><span class="line">    <span class="keyword">if</span> (p == <span class="literal">NULL</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    <span class="built_in">mergesort</span>(a, <span class="number">0</span>, n - <span class="number">1</span>, p);</span><br><span class="line">    <span class="keyword">delete</span>[] p;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>注：有的书上是在mergearray()合并有序数列时分配临时数组，但是过多的new操作会非常费时。因此作了下小小的变化。只在MergeSort()中new一个临时数组。后面的操作都共用这一个临时数组。</p>
-<h3 id="鸡尾酒排序"><a class="header-anchor" href="#鸡尾酒排序"></a><a href="https://zh.wikipedia.org/wiki/%E9%B8%A1%E5%B0%BE%E9%85%92%E6%8E%92%E5%BA%8F">鸡尾酒排序</a></h3>
-<p>冒泡排序的变种，也被称作定向冒泡排序，鸡尾酒搅拌排序，搅拌排序（也可以视作选择排序的一种变形），涟漪排序，来回排序或快乐小时排序。<br>
-先找到最小的数字，把他放到第一位，然后找到最大的数字放到最后一位。然后再找到第二小的数字放到第二位，再找到第二大的数字放到倒数第二位。以此类推，直到完成排序。</p>
-<h2 id="二分查找"><a class="header-anchor" href="#二分查找"></a>二分查找</h2>
-<p>递归版本：</p>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">BSearch</span><span class="params">(elemtype a[],elemtype x,<span class="type">int</span> low,<span class="type">int</span> high)</span></span><br><span class="line"><span class="comment">/*在下届为low，上界为high的数组a中折半查找数据元素x*/</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> mid;</span><br><span class="line">    <span class="keyword">if</span>(low &gt; high)</span><br><span class="line">        <span class="keyword">return</span> <span class="number">-1</span>;</span><br><span class="line">    mid=(low + high) / <span class="number">2</span>;</span><br><span class="line">    <span class="keyword">if</span>(x == a[mid])</span><br><span class="line">        <span class="keyword">return</span> mid;</span><br><span class="line">    <span class="keyword">if</span>(x &lt; a[mid])</span><br><span class="line">        <span class="keyword">return</span>(BSearch(a, x, low, mid<span class="number">-1</span>));</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">return</span>(BSearch(a, x, mid+<span class="number">1</span>, high));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>非递归版本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">int binary_search(int* a, int len, int goal)</span><br><span class="line">&#123;</span><br><span class="line">    int low = 0;</span><br><span class="line">    int high = len - 1;</span><br><span class="line">    while(low &lt;= high)</span><br><span class="line">    &#123;</span><br><span class="line">        int middle = (low + high)/2;</span><br><span class="line">        if(a[middle] == goal)</span><br><span class="line">            return middle;</span><br><span class="line">        //在左半边</span><br><span class="line">        else if(a[middle] &gt; goal)</span><br><span class="line">            high = middle - 1;</span><br><span class="line">        //在右半边</span><br><span class="line">        else</span><br><span class="line">            low = middle + 1;</span><br><span class="line">    &#125;</span><br><span class="line">    //没找到</span><br><span class="line">    return -1;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h2 id="图的遍历"><a class="header-anchor" href="#图的遍历"></a>图的遍历</h2>
-<h3 id="DFS深度遍历（邻接图）"><a class="header-anchor" href="#DFS深度遍历（邻接图）"></a>DFS深度遍历（邻接图）</h3>
-<p>首先申请一个visted[n]数组，标记每个节点是否已经访问。<br>
-循环这个数组，如果一个节点没有被访问。就对其进行DFS遍历。<br>
-DFS遍历：标记当前节点为已访问。然后从邻接图中获取该节点的第一个未访问的可连通邻居，递归对该邻居进行DFS。然后再获取第二个未访问的可连通邻居，重复这个循环直到所有可连通邻居都处理完。</p>
-<h3 id="BFS广度遍历（邻接图）"><a class="header-anchor" href="#BFS广度遍历（邻接图）"></a>BFS广度遍历（邻接图）</h3>
-<p>首先申请一个visted[n]数组，标记每个节点是否已经访问。<br>
-循环这个数组，如果一个节点没有被访问。就对其进行BFS遍历。<br>
-BFS遍历：标记当前节点为已访问。然后创建一个queue，将当前节点放入queue。然后类似于二叉树的层次遍历，以queue中的当前节点作为种子，在while循环中，每次弹出queue中的一个节点，获取其所有未访问的邻居节点加入到queue中。直到最后queue为空。</p>
-<h2 id="最短路径"><a class="header-anchor" href="#最短路径"></a>最短路径</h2>
-<h3 id="Dijkstra最短路径算法（单源最短路径）"><a class="header-anchor" href="#Dijkstra最短路径算法（单源最短路径）"></a><a href="http://blog.csdn.net/todd911/article/details/9347053">Dijkstra最短路径算法（单源最短路径）</a></h3>
-<p>这个算法既可以被划入到贪心法的范畴，也可以划入到动态规划的范畴。（排序的操作涉及贪心法，而之后的推进过程可看作是动态规划）<br>
-首先算出V0到各点的直连路径，然后从小到大排列，例如是V1、V2、V3……<br>
-建立一个大小为n的数组distances（下标从1开始），表示V0分别到这个n个点的最短距离，初始值就是直连距离。<br>
-首先V0到V1的最短路径一定就是V0到V1的直连路径，因为V1是距离V0最近的点，因此不可能有一条经过第三个点的绕路可以比V0到V1的直连路径更短。<br>
-然后V2则是比较V0-V1和V0-V1-V2，选取最短的那条。更新distances[2]。<br>
-而对于V3，则考察V0-V3直连距离，以及经过V1或V2到达V3的间接距离，选取最短的那条。更新distances[3]。<br>
-……<br>
-这里有个问题，为什么V0到V3的最短距离，一定是从已知点集合U中选择路径，而不是从未知点集合V中选择，例如V0-V4-V3这样的路径?<br>
-这就是一开始对n个直连路径进行排序的原因，V0-V4一定 &gt;= V0-V3，因此V0-V4-V3一定 &gt;= V0-V3。<br>
-另外本算法不能处理负权重边，用上面的例子说明，如果V0-V4是负权重，则有可能V0-V4-V3一定 &lt; V0-V3，因此这种算法就不再使用。（此时有没有其它好的方法？除了各边都加上同一个偏移量，将负权重都转正。）</p>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">/***************************************</span></span><br><span class="line"><span class="comment">* About:    有向图的Dijkstra算法实现</span></span><br><span class="line"><span class="comment">* Author:   Tanky Woo</span></span><br><span class="line"><span class="comment">* Blog:     www.WuTianQi.com</span></span><br><span class="line"><span class="comment">***************************************/</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="type">const</span> <span class="type">int</span> maxnum = <span class="number">100</span>;</span><br><span class="line"><span class="type">const</span> <span class="type">int</span> maxint = <span class="number">999999</span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Dijkstra</span><span class="params">(<span class="type">int</span> n, <span class="type">int</span> v, <span class="type">int</span> *dist, <span class="type">int</span> *prev, <span class="type">int</span> c[maxnum][maxnum])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">bool</span> s[maxnum];    <span class="comment">// 判断是否已存入该点到S集合中</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        dist[i] = c[v][i];</span><br><span class="line">        s[i] = <span class="number">0</span>;     <span class="comment">// 初始都未用过该点</span></span><br><span class="line">        <span class="keyword">if</span>(dist[i] == maxint)</span><br><span class="line">            prev[i] = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            prev[i] = v;</span><br><span class="line">    &#125;</span><br><span class="line">    dist[v] = <span class="number">0</span>;</span><br><span class="line">    s[v] = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 依次将未放入S集合的结点中，取dist[]最小值的结点，放入结合S中</span></span><br><span class="line">    <span class="comment">// 一旦S包含了所有V中顶点，dist就记录了从源点到所有其他顶点之间的最短路径长度</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">2</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> tmp = maxint;</span><br><span class="line">        <span class="type">int</span> u = v;</span><br><span class="line">        <span class="comment">// 找出当前未使用的点j的dist[j]最小值</span></span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="keyword">if</span>((!s[j]) &amp;&amp; dist[j]&lt;tmp)</span><br><span class="line">            &#123;</span><br><span class="line">                u = j;              <span class="comment">// u保存当前邻接点中距离最小的点的号码</span></span><br><span class="line">                tmp = dist[j];</span><br><span class="line">            &#125;</span><br><span class="line">        s[u] = <span class="number">1</span>;    <span class="comment">// 表示u点已存入S集合中</span></span><br><span class="line"></span><br><span class="line">        <span class="comment">// 更新dist</span></span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="keyword">if</span>((!s[j]) &amp;&amp; c[u][j]&lt;maxint)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="type">int</span> newdist = dist[u] + c[u][j];</span><br><span class="line">                <span class="keyword">if</span>(newdist &lt; dist[j])</span><br><span class="line">                &#123;</span><br><span class="line">                    dist[j] = newdist;</span><br><span class="line">                    prev[j] = u;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">searchPath</span><span class="params">(<span class="type">int</span> *prev,<span class="type">int</span> v, <span class="type">int</span> u)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> que[maxnum];</span><br><span class="line">    <span class="type">int</span> tot = <span class="number">1</span>;</span><br><span class="line">    que[tot] = u;</span><br><span class="line">    tot++;</span><br><span class="line">    <span class="type">int</span> tmp = prev[u];</span><br><span class="line">    <span class="keyword">while</span>(tmp != v)</span><br><span class="line">    &#123;</span><br><span class="line">        que[tot] = tmp;</span><br><span class="line">        tot++;</span><br><span class="line">        tmp = prev[tmp];</span><br><span class="line">    &#125;</span><br><span class="line">    que[tot] = v;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=tot; i&gt;=<span class="number">1</span>; --i)</span><br><span class="line">        <span class="keyword">if</span>(i != <span class="number">1</span>)</span><br><span class="line">            cout &lt;&lt; que[i] &lt;&lt; <span class="string">&quot; -&gt; &quot;</span>;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            cout &lt;&lt; que[i] &lt;&lt; endl;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="built_in">freopen</span>(<span class="string">&quot;input.txt&quot;</span>, <span class="string">&quot;r&quot;</span>, stdin);</span><br><span class="line">    <span class="comment">// 各数组都从下标1开始</span></span><br><span class="line">    <span class="type">int</span> dist[maxnum];     <span class="comment">// 表示当前点到源点的最短路径长度</span></span><br><span class="line">    <span class="type">int</span> prev[maxnum];     <span class="comment">// 记录当前点的前一个结点</span></span><br><span class="line">    <span class="type">int</span> c[maxnum][maxnum];   <span class="comment">// 记录图的两点间路径长度</span></span><br><span class="line">    <span class="type">int</span> n, line;             <span class="comment">// 图的结点数和路径数</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 输入结点数</span></span><br><span class="line">    cin &gt;&gt; n;</span><br><span class="line">    <span class="comment">// 输入路径数</span></span><br><span class="line">    cin &gt;&gt; line;</span><br><span class="line">    <span class="type">int</span> p, q, len;          <span class="comment">// 输入p, q两点及其路径长度</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 初始化c[][]为maxint</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            c[i][j] = maxint;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=line; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        cin &gt;&gt; p &gt;&gt; q &gt;&gt; len;</span><br><span class="line">        <span class="keyword">if</span>(len &lt; c[p][q])       <span class="comment">// 有重边</span></span><br><span class="line">        &#123;</span><br><span class="line">            c[p][q] = len;      <span class="comment">// p指向q</span></span><br><span class="line">            c[q][p] = len;      <span class="comment">// q指向p，这样表示无向图</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">        dist[i] = maxint;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">1</span>; i&lt;=n; ++i)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j=<span class="number">1</span>; j&lt;=n; ++j)</span><br><span class="line">            <span class="built_in">printf</span>(<span class="string">&quot;%8d&quot;</span>, c[i][j]);</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">Dijkstra</span>(n, <span class="number">1</span>, dist, prev, c);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 最短路径长度</span></span><br><span class="line">    cout &lt;&lt; <span class="string">&quot;源点到最后一个顶点的最短路径长度: &quot;</span> &lt;&lt; dist[n] &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 路径</span></span><br><span class="line">    cout &lt;&lt; <span class="string">&quot;源点到最后一个顶点的路径为: &quot;</span>;</span><br><span class="line">    <span class="built_in">searchPath</span>(prev, <span class="number">1</span>, n);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="Floyd最短路径算法（多源最短路径）"><a class="header-anchor" href="#Floyd最短路径算法（多源最短路径）"></a>Floyd最短路径算法（多源最短路径）</h3>
-<p>Dijkstra算法是用于计算单点到其它点的最短距离，复杂度是O(n<sup>2</sup>)，则计算完n个点的数据的复杂度就是O(n<sup>3</sup>)。而Floyd的算法复杂度也是O(n<sup>3</sup>).<br>
-虽然两者的算法复杂度一样，但是如果依次对某个顶点运用Dijkstra算法,则与Floyd算法相比,很多路径和结果计算是重复的,虽然复杂度相同,但是运算量差了很多。<br>
-此外，Dijkstra算法使用的前提是图中路径长度必须大于等于0，但是Floyd算法则仅仅要求没有总和小于0的环路就可以了。因此Floyd 算法应用范围比Dijkstra算法要广。</p>
-<p>Floyd算法的思路：首先求出各点之间的直连距离矩阵，然后逐步引入1号点、2号点。。。</p>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 经过1号顶点</span></span><br><span class="line"><span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">    <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">        <span class="keyword">if</span> (e[i][j] &gt; e[i][<span class="number">1</span>]+e[<span class="number">1</span>][j])  e[i][j]=e[i][<span class="number">1</span>]+e[<span class="number">1</span>][j];</span><br><span class="line"><span class="comment">// 经过2号顶点</span></span><br><span class="line"><span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">    <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">        <span class="keyword">if</span> (e[i][j] &gt; e[i][<span class="number">2</span>]+e[<span class="number">2</span>][j])  e[i][j]=e[i][<span class="number">2</span>]+e[<span class="number">2</span>][j];</span><br></pre></td></tr></table></figure>
-<p>从而推导出一个三重循环</p>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span>(k=<span class="number">1</span>;k&lt;=n;k++)</span><br><span class="line">    <span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">        <span class="keyword">for</span>(j=<span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">            <span class="keyword">if</span>(e[i][j]&gt;e[i][k]+e[k][j])</span><br><span class="line">                e[i][j]=e[i][k]+e[k][j];</span><br></pre></td></tr></table></figure>
-<p>Floyd算法另一种理解DP，为理论爱好者准备的，上面这个形式的算法其实是Floyd算法的精简版，而真正的Floyd算法是一种基于DP(Dynamic Programming)的最短路径算法。设图G中n 个顶点的编号为1到n。令c [i, j, k]表示从i 到j 的最短路径的长度，其中k 表示该路径中的最大顶点，也就是说c[i,j,k]这条最短路径所通过的中间顶点最大不超过k。因此，如果G中包含边&lt; i, j &gt;，则c[i, j, 0] =边&lt; i, j &gt; 的长度；若i= j ，则c[i,j,0]=0；如果G中不包含边&lt; i, j &gt;，则c (i, j, 0)= +∞。c[i, j, n] 则是从i 到j 的最短路径的长度。对于任意的k&gt;0，通过分析可以得到：中间顶点不超过k 的i到j的最短路径有两种可能：该路径含或不含中间顶点k。若不含，则该路径长度应为c[i, j, k-1]，否则长度为 c[i, k, k-1] +c [k, j, k-1]。c[i, j, k]可取两者中的最小值。状态转移方程：c[i, j, k]=min{c[i, j, k-1], c [i, k, k-1]+c [k, j, k-1]}，k＞0。这样，问题便具有了<em><strong>最优子结构性质</strong></em>，可以用动态规划方法来求解。</p>
-<h2 id="最小生成树：Prim算法和Kruskal算法"><a class="header-anchor" href="#最小生成树：Prim算法和Kruskal算法"></a><a href="http://www.cnblogs.com/biyeymyhjob/archive/2012/07/30/2615542.html">最小生成树：Prim算法和Kruskal算法</a></h2>
-<p>网上的Prim实现方法的时间复杂度是O(N<sup>2</sup>)，但实际上先用快速排序对各边进行排序，然后用两个hashset，U和V记录两种点。然后遍历一次边的有序列表进行了，时间复杂度O(logN)。<br>
-Kruskal算法的实现思想是：也是先对所有边排序，然后一开始时将每条边当作一个连通分量。然后循环地遍历边的有序列表，如果边的两个顶点不在同一个连通分量中，就将这两个连通分量合并为同一个（新的连通分量标识选择两者中较小的那个）。<br>
-<span style="color:red">（描述不太清楚，还是不知道两个算法的区别）</span></p>
-<h2 id="KMP算法"><a class="header-anchor" href="#KMP算法"></a><strong>KMP算法</strong></h2>
-<p><em>（待补完）</em></p>
-<h2 id="汉诺塔"><a class="header-anchor" href="#汉诺塔"></a>汉诺塔</h2>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.i = <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">move</span>(<span class="params">self, n, src, dst</span>):</span><br><span class="line">        <span class="variable language_">self</span>.i += <span class="number">1</span></span><br><span class="line">        <span class="built_in">print</span> <span class="string">&quot;the %d step: move dish %d %s to %s.&quot;</span> % (<span class="variable language_">self</span>.i, n, src, dst)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">hanoi</span>(<span class="params">self, n, src, dst, dep</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="number">1</span> == n:</span><br><span class="line">            <span class="variable language_">self</span>.move(<span class="number">1</span>, src, dst)</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="variable language_">self</span>.hanoi(n - <span class="number">1</span>, src, dep, dst)</span><br><span class="line">            <span class="variable language_">self</span>.move(n, src, dst)</span><br><span class="line">            <span class="variable language_">self</span>.hanoi(n - <span class="number">1</span>, dep, dst, src)</span><br></pre></td></tr></table></figure>
-<h2 id="Bloom-Filter"><a class="header-anchor" href="#Bloom-Filter"></a><a href="https://zh.wikipedia.org/zh-sg/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8">Bloom Filter</a></h2>
-<p>Bloom Filter的这种高效是有一定代价的：在判断一个元素是否属于某个集合时，有可能会把不属于这个集合的元素误认为属于这个集合（false positive）。因此，Bloom Filter不适合那些“零错误”的应用场合。而在能容忍低错误率的应用场合下，Bloom Filter通过极少的错误换取了存储空间的极大节省。</p>
-<p>无法从Bloom Filter集合中删除一个元素。因为该元素对应的位会牵动到其他的元素。所以一个简单的改进就是 counting Bloom filter，用一个counter数组代替位数组，就可以支持删除了。 此外，Bloom Filter的hash函数选择会影响算法的效果。</p>
-<h2 id="银行家算法"><a class="header-anchor" href="#银行家算法"></a>银行家算法</h2>
-<p>银行家算法：每个资源申请者要预先填写最大申请额度，然后以后每次能提出额度内的申请，银行家评估如果通过这次申请，那剩余的资源是否能构成安全序列。这里有一个假设是，每一名资源申请者只有在获取到最大额度的申请时，才会释放掉手中的资源。因此关键在于如何判断是否能够构成安全序列。<br>
-安全序列的判定：检查所有申请者，看当前剩余资源能够使得其中至少一个申请者可以满足最大额度申请而释放掉其资源。因为这是一个使得可用资源增长的过程，因此检查的顺序是不会影响最终判定结果的。</p>
-<h2 id="CA工作原理"><a class="header-anchor" href="#CA工作原理"></a><a href="http://my.oschina.net/0757/blog/207487">CA工作原理</a></h2>
-<p>SSL(Secure Socket Layer) 是一种加密技术，可以提供对称加密和非对称加密。由于它在协议层里正好是在传输层与应用层之间，这就决定了上层应用必须经过它，这就是它广泛流行和易于实现的原因。<br>
-对称加密有md5，sha1。由于md5已被学者证明可以计算出加密冲突，即它有一定的不安全性，所以建议用sha1加密。<br>
-非对称性加密有RSA，即密码有一对，一个私钥，一个公钥，公钥可以让所有人知道，私钥只有自己知道。<br>
-这样理解，服务器产生一对密钥，公钥给别人即客户端，客户端用它来加密，加密后发给服务端，服务端用自己的私钥解密后得到数据。<br>
-数字签名就和上面的过程相反，即数据由服务端用私钥加密，客户端用服务端的公钥解密，解得出来就说明这数据包的确是出服务端发过来的。<br>
-数字签名是由服务端自己签的，但没人去验证这个服务端是不是你所要访问的真实的，所以需要第三方来帮忙检验，就和支付宝处于第三方来协调的位置一样。这个第三方就叫CA。<br>
-所以服务器产生的公钥就交给CA，CA用CA自己的私钥加密，即数字签名，加密生会生成证书，证书还是要交给服务端，放在服务端那边。当客户端访问服务端时，服务端就会把这个证书安装到客户端上。<br>
-客户端就会用CA提供的CA自己的公钥来解密这个证书，（当然这个CA是浏览器预装时嵌入的可信的CA，如果不是预装时嵌入的CA，此时就没有CA的公钥，就解不了，就会弹出告警。）解得开就说明这个证书是某个CA认证过了的，是可信的，解开后就会得到数据，而这个数据就是服务端的公钥，此时用这个公钥与服务端进行数据传输。<br>
-数据传输过程中，由于RSA方式加解密速度非常慢，所以会把对称与非对称两者结合起来用，即用RSA把对称加密的密码进行加密传输，再用对称密码进行加解密，这样就可以提高效率，且是安全的。</p>
-<h2 id="B树"><a class="header-anchor" href="#B树"></a>B树</h2>
-<p>B树：分支节点和叶节点均保存记录的关键码和记录的指针<br>
-B+树：分支节点只保存记录关键码的复制，无记录指针。<br>
-所有记录都集中在叶节点一层，并且叶节点可以构成一维线性表，便于连续访问和范围查询。<br>
-两者的插入、删除基本一致。<br>
-对于同样阶的B树和B+树，B+树的树高和平均检索长度均大于B树（因为B+树必须检索到叶节点一层）<br>
-但实际上检索过程中，最耗时间的是…………IO，也就是访盘次数越少越好。<br>
-B+树的分支节点无记录指针，同样一个盘块可以存放的关键码数就更多，所以虽然平均检索长度大，但访盘次数反而少，速度也就比B树快。</p>
-<h2 id="deque、stack、queue、priority-queue，heap"><a class="header-anchor" href="#deque、stack、queue、priority-queue，heap"></a>deque、stack、queue、priority_queue，heap</h2>
-<p>deque和list/vector一样是基本的容器类型。但stack/queue/priority_queue/heap则是抽象容器类型，必须基于一种基本容器类型。<br>
-stack和queue默认是使用deque，而priority_queue默认是使用vector。<br>
-queue是一种单向队列，push类似push_back，pop类似pop_front，其实就是用adapter模式将基本容器类型的接口变化了一下，所以目前看来实际应用的不多。stack也类似。<br>
-priority_queue/heap则是基于基本容器类型，实现了一种高层的抽象数据结构。</p>
-<h2 id="堆算法"><a class="header-anchor" href="#堆算法"></a>堆算法</h2>
-<p>堆中每一个节点的父节点的下标是(i-1)/2, i!=0。<br>
-第一个非叶子结点是size/2。</p>
-<h3 id="堆的建立"><a class="header-anchor" href="#堆的建立"></a>堆的建立</h3>
-<p>从最后一个非叶子结点开始，从后向前推，每次都比较一个非叶子结点和其两个子节点，将最大者交换到该非叶子结点的位置。时间复杂度是O(N)。</p>
-<h3 id="堆的插入"><a class="header-anchor" href="#堆的插入"></a>堆的插入</h3>
-<p>将元素放到最后面，然后逐步与父节点进行调整。<br>
-父节点的下标是(i-1)/2,i!=0，对于大顶堆，如果当前节点比其父节点大，则swap，然后重复这个过程。<br>
-时间复杂度是o(logN)。</p>
-<h3 id="堆的删除"><a class="header-anchor" href="#堆的删除"></a>堆的删除</h3>
-<p>将堆顶元素弹出，然后将最后一个元素填充到堆顶，然后逐步与子节点进行调整。<br>
-子节点的下标是2i+1和2i+2，比较这两个节点与当前节点，将（可能的）最大者与当前节点进行swap，重复这个过程。<br>
-时间复杂度是o(logN)。</p>
-<h3 id="堆排序"><a class="header-anchor" href="#堆排序"></a>堆排序</h3>
-<p>首先需要建立堆。<br>
-然后每次将堆顶的元素与当前子序列中的最后一个元素交换，这样就同时完成了一个元素的直接选择排序，又完成了堆删除中的一步：将最后一个元素填充到堆顶。重复这个过程。<br>
-时间复杂度是O(N)+N<em>log(N)=N</em>log(N)<br>
-另外堆排序是不稳定的排序。（有没有可能规定相等元素在比较、替换等时的一套规则，使得堆排序能够稳定？）</p>
-<h2 id="路由协议"><a class="header-anchor" href="#路由协议"></a>路由协议</h2>
-<h3 id="LS-DV"><a class="header-anchor" href="#LS-DV"></a>LS/DV</h3>
-<p>路由协议分成链路状态协议（LS）、和距离矢量协议（DV）两大类。</p>
-<p>链路状态协议：例如OSPF协议。使用链路状态路由协议时，每台路由创建自己的LSA（链路状态通告），并在路由更新中泛洪（将网络的所有细节通告给其他的所有路由器）LSA给其他的所有路由器。泛洪LSA就是路由器将LSA发给邻居，邻居再将它转发给他的邻居，知道所有的路由器都收到这个LSA，路由器相连的子网也会创建并泛洪链路LSA，最后每台路由器都有所有路由器的LSA和所有链路LSA。</p>
-<p>距离矢量协议：例如RIP协议。它们发送的全部的周期性（默认每隔30秒）的路由更新。更新中只包括子网和各自的距离（即到达目的子网的度量值）。除了邻居路由之外，路由器不了解网络拓扑的细节（因为它之和邻居路由交换数据）。如果到相同的子网有多条路由时，路由器选择最低度量值的路由，如果度量值相同时，就都选择（如rip协议中，有时有2个最佳路由）。</p>
-<h3 id="自治系统AS"><a class="header-anchor" href="#自治系统AS"></a>自治系统AS</h3>
-<p>自治系统AS：每一个AS分配一个16位的ASN号码，中国貌似至少有几十个ASN号码，上海电信、广东电信啥的都有自己独立的ASN号码。<br>
-在互联网中，一个自治系统(AS)是一个有权自主地决定在本系统中应采用何种路由协议的小型单位。这个网络单位可以是一个简单的网络也可以是一个由一个或多个普通的网络管理员来控制的网络群体，它是一个单独的可管理的网络单元（例如一所大学，一个企业或者一个公司个体）。一个自治系统有时也被称为是一个路由选择域（routing domain）。一个自治系统将会分配一个全局的唯一的16位号码，有时我们把这个号码叫做自治系统号（ASN）。</p>
-<h3 id="IGP-EGP"><a class="header-anchor" href="#IGP-EGP"></a>IGP/EGP</h3>
-<p>IGP是内部网关协议，是一类协议的统称，其本身并不是协议。例如OSPF、RIP就属于IGP协议。<br>
-EGP同样，是外部网关协议的统称。而BGP是EGP中一个具体的协议。</p>
-<h3 id="RIP协议"><a class="header-anchor" href="#RIP协议"></a>RIP协议</h3>
-<p>RIP协议被设计用于使用同种技术的中型网络，因此适应于大多数的校园网和使用速率变化不是很大的连续线的地区性网络。对于更复杂的环境，一般不使用RIP协议。<br>
-RIP作为一个系统长驻进程（daemon）而存在于路由器中，负责从网络系统的其它路由器接收路由信息，从而对本地IP层路由表作动态的维护，保证IP层发送报文时选择正确的路由。同时负责广播本路由器的路由信息，通知相邻路由器作相应的修改。RIP协议处于UDP协议的上层，RIP所接收的路由信息都封装在UDP协议的数据报中，RIP在520号UDP端口上接收来自远程路由器的路由修改信息，并对本地的路由表做相应的修改，同时通知其它路由器。<br>
-RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两种分组来传输信息的。每个具有RIP协议功能的路由器每隔30秒用UDP520端口给与之直接相连的机器广播更新信息。更新信息反映了该路由器所有的路由选择信息数据库。路由选择信息数据库的每个条目由“局域网上能达到的IP地址”和“与该网络的距离”两部分组成。请求信息用于寻找网络上能发出RIP报文的其他设备。</p>
-<p>由于RIP的路由条目中并不保存完整路径，因此一旦网络波动，以及通讯延迟，可能会产生技术到无穷的问题。RIP设置最大条数15跳，也是为了避免这个问题。</p>
-<ul>
-<li>水平分割：记录每条最佳路由是从哪个邻居的哪个端口收到的，将不会再通过该端口向该邻居广播这条最佳路由。但是局限是只能在两个路由器时有效，三个及更多的路由器，仍有可能形成环。</li>
-<li>毒化逆转：与水平分割不同，还是会通过该端口向该邻居广播这条路由，但是会设置成距离16：不可达。有可能立刻解决路由选择环路。否则，不正确的路径将在路由表中驻留到超时为止。破坏逆转的缺点是它增加了路由更新的的数据大小，且还是有可能形成环。</li>
-<li>保持定时器法：当一条路由被删除后，一定时间内（如180s）不会再更新该路由。</li>
-<li>触发更新法：毒化逆转将任何两个路由器构成的环路打破，但三个或更多个路由器构成的环路仍会发生，直到无穷（16）时为止。触发式更新法可加速收敛时间，它的工作原理是当某个路径的跳数改变了，路由器立即发出更新信息，不管路由器是否到达常规信息更新时间都发出更新信息。</li>
-</ul>
-<h3 id="OSPF算法"><a class="header-anchor" href="#OSPF算法"></a>OSPF算法</h3>
-<p><em>OSPF算法真的不会成环么？例如A和B，两者交替地到目的IP的延时较短，那packet不就有可能在这两台路由器之间循环么？</em></p>
-<h2 id="海明码"><a class="header-anchor" href="#海明码"></a><a href="http://blog.csdn.net/lycb_gz/article/details/8214961">海明码</a></h2>
-<p><em>（待补完）</em></p>
-<h2 id="欧拉回路-哈密顿回路"><a class="header-anchor" href="#欧拉回路-哈密顿回路"></a>欧拉回路/哈密顿回路</h2>
-<p><strong>欧拉回路</strong>是经过所有边一次然后回到原点，<strong>哈密顿回路</strong>是经过所有节点一次然后回到原点，TSP旅行商问题就是哈密顿回路。<br>
-可见欧拉回路是有可能重复经过一个点的，但哈密顿回路不能重复经过一条边。</p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/some-knowledge-points-learned-in-university/">https://xnerv.wang/some-knowledge-points-learned-in-university/</a></p>
-]]></content>
-      <categories>
-        <category>数据结构与算法</category>
-      </categories>
-      <tags>
-        <tag>原创</tag>
-        <tag>数据结构与算法</tag>
-        <tag>排序算法</tag>
-        <tag>查找算法</tag>
-        <tag>路由协议</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>在美国第一次购买和使用树莓派时遇到的一些问题</title>
     <url>/the-first-time-to-buy-and-use-raspberry-in-usa/</url>
     <content><![CDATA[<p>新买了一个Raspberry Pi 4 Model B，第一次使用树莓派，遇到一些问题，记录下来希望对自己和他人所有帮助。</p>
@@ -6900,6 +6867,44 @@ RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两�
       </tags>
   </entry>
   <entry>
+    <title>论男主在推动剧情中的重要性</title>
+    <url>/blog-20160901/</url>
+    <content><![CDATA[<style type="text/css">
+#textbody p{
+text-indent: 2em; /*首行缩进*/
+}
+</style>
+<div id="textbody">
+<p>女主写的好不一定是好作，但是男主写的出色的一定是好作品。没有灵魂，仅作为一个视角而存在。应该是男主推动剧情发展，而不是剧情牵着男主走。无论是京极夏彦、东野奎吾，正统的作家反而更显苍白。反而是铃鹿美弥、和泉万夜这样不上台面的“编剧”更能让人沉浸在他们所构造的世界中梦回萦绕。</p>
+</div>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20160901/">https://xnerv.wang/blog-20160901/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>彼岸花开</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>还是没能跑起FF8。。。</title>
+    <url>/blog-20160221/</url>
+    <content><![CDATA[<p>各种模拟器一轮下来之后，最终还是以失败告终。后来我也曾在几度在模糊的记忆中仔细追寻，却仍不确定，在03年的那个夏天，看见的究竟是FF8，还是FF10的CG？人们都幻想将来会有那么一条界限，只要跨过那条界限，就可以和过去一切的痛苦诀别，就可以拥抱那不会再有后悔只有幸福充斥的新世界。而生活从来都不会以美满冠名，在灿烂的瞬间过后残留的应是戛然而止的结束，彷如一颗水晶球落地后绽放的满地璀璨。</p>
+<center>
+<img src="/assets/blog-20160221/1.jpg" alt="FF8"/>
+</center>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20160221/">https://xnerv.wang/blog-20160221/</a></p>
+]]></content>
+      <categories>
+        <category>游戏人生</category>
+      </categories>
+      <tags>
+        <tag>彼岸花开</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>【游戏东西】听了无数遍的番茄花园Windows XP开机音乐，原来出自这个游戏</title>
     <url>/winxp-boot-bgm/</url>
     <content><![CDATA[<p><img src="/assets/winxp-boot-bgm/1.jpg" alt=""></p>
@@ -6977,23 +6982,6 @@ RIP路由协议用“更新（UNPDATES）”和“请求（REQUESTS）”这两�
         <tag>Windows XP</tag>
         <tag>番茄花园</tag>
         <tag>音乐</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>还是没能跑起FF8。。。</title>
-    <url>/blog-20160221/</url>
-    <content><![CDATA[<p>各种模拟器一轮下来之后，最终还是以失败告终。后来我也曾在几度在模糊的记忆中仔细追寻，却仍不确定，在03年的那个夏天，看见的究竟是FF8，还是FF10的CG？人们都幻想将来会有那么一条界限，只要跨过那条界限，就可以和过去一切的痛苦诀别，就可以拥抱那不会再有后悔只有幸福充斥的新世界。而生活从来都不会以美满冠名，在灿烂的瞬间过后残留的应是戛然而止的结束，彷如一颗水晶球落地后绽放的满地璀璨。</p>
-<center>
-<img src="/assets/blog-20160221/1.jpg" alt="FF8"/>
-</center>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20160221/">https://xnerv.wang/blog-20160221/</a></p>
-]]></content>
-      <categories>
-        <category>游戏人生</category>
-      </categories>
-      <tags>
-        <tag>彼岸花开</tag>
       </tags>
   </entry>
   <entry>
