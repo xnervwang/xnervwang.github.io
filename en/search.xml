@@ -378,505 +378,164 @@
 ]]></content>
   </entry>
   <entry>
-    <title>[Agent Tower series #10] Work plan: a row for every task, and one place to answer the questions</title>
+    <title>[Agent Tower series #4] Answer plan questions without opening each conversation</title>
     <url>/en/agent-plus-work-plan/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 2.13.0 is a VS Code extension that lets each Claude Code, Codex, Antigravity and OpenCode conversation keep a work plan with one row per task showing its state. When a question interrupts a long conversation, the plan keeps the rest of the work in view after you answer, and when several conversations need answers, you can see what each is waiting for in one place.</p>
-<p>The plan stays outside the conversation, so it survives when a summary replaces older turns. At the start of each turn, Agent Tower reminds the agent of the unfinished rows.</p>
-<p>You can see the plan in the Work plan view in the sidebar, in the plan bar just above the message box on Agent Tower's chat page, and in the Conversations tab of the bottom panel. That tab is separate from the sidebar's <a href="/agent-plus-session-list/">conversation list</a>. It has two views for the work plan: the Conversations view lists the questions each conversation is waiting for you to answer, and the Answer view is where you write your answers.</p>
-<p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="The Work plan view: a plan nested three levels deep, with a yellow question mark on the rows that wait for your answer"></p>
-<h2 id="Where-a-plan-comes-from"><a class="header-anchor" href="#Where-a-plan-comes-from"></a>Where a plan comes from</h2>
-<p>The agent's instructions call for a plan when there's work to record, so a single question and answer gets none. By default, if there's still no plan once you've sent 3 messages and the agent has made 25 tool calls in a single turn, the work plan plugin that Agent Tower installs for the agent offers the agent one chance per conversation to start a plan. You can change the message count with <code>agentTower.chat.workPlanOfferMinTurns</code> and the tool call count with <code>agentTower.chat.workPlanOfferMinToolCalls</code>.</p>
-<p>The plan lives in a file outside the conversation. It carries over between turns and survives compaction, when a summary replaces older turns. At the start of each turn, the plugin reminds the agent about any rows still open in the plan (every row except <code>done</code> ones, which are finished, and <code>dropped</code> ones, which you decided against). If those rows have changed since the plugin last showed them, the reminder lists all open rows with their numbers. Otherwise, it's one line with the file's location.</p>
-<p>As compaction approaches in Claude Code, Codex and Antigravity, the plugin asks the agent to write up each row marked <code>doing</code> (in progress). The note gives the agent that continues after compaction the exact next step, what to avoid and anything you said that isn't written down elsewhere.</p>
-<h3 id="What-each-agent-needs"><a class="header-anchor" href="#What-each-agent-needs"></a>What each agent needs</h3>
-<p>The work plan plugin's hooks and scripts use the Node.js runtime bundled with VS Code. Each turn, an OpenCode conversation gets only the short instructions that come with the plan.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Claude Code</th>
-<th>Codex</th>
-<th>Antigravity</th>
-<th>OpenCode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Extra requirement</td>
-<td>None</td>
-<td>None</td>
-<td>None</td>
-<td>OpenCode 2</td>
-</tr>
-<tr>
-<td>A skill on keeping the plan</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No</td>
-</tr>
-<tr>
-<td>Doing rows written up before compaction</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No</td>
-</tr>
-</tbody>
-</table>
-<p>The token mode is the status bar entry that controls what Agent Tower adds to the agent's context. Plans are on in Essential features and All features and off in Interface features. In Custom, <code>agentTower.chat.workPlan</code> controls whether plans are on.</p>
-<h2 id="Seven-states-and-who-changes-them"><a class="header-anchor" href="#Seven-states-and-who-changes-them"></a>Seven states, and who changes them</h2>
+<h2 id="What-s-in-a-work-plan"><a class="header-anchor" href="#What-s-in-a-work-plan"></a>What's in a work plan</h2>
+<p>Each Claude Code, Codex, Antigravity or OpenCode conversation can keep a work plan. The plan has one row per task the agent takes on, with a state that shows where the task stands. The agent starts a plan when there's work to record; a single question and answer don't need one.</p>
+<p>The plan is a file outside the conversation. It carries over between turns, even through compaction, when a summary replaces older turns.</p>
+<p>Click the Agent Tower icon in the activity bar on the left to open the Work plan view.</p>
+<p><img src="/assets/agent-plus-work-plan/activity-bar.png" alt="The Agent Tower icon in the activity bar, beside the top of the Work plan view."></p>
+<p>You see the plan for the Agent Tower chat page you last brought to the front, either in an editor tab or in the Agent Tower Chat sidebar. Switching to a file or another tab that isn't a conversation leaves that plan in view. The list icon in the view's title bar opens the Conversations panel at the bottom of VS Code.</p>
+<p>Each row shows its number and title, and the shape and colour of its icon tell you its state; the yellow question marks beside 11.1 and 13.1 mark rows waiting for your answer.</p>
+<p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="The Work plan view shows three levels of rows, with yellow question marks on 11.1 and 13.1, a grey pause on row 4, and green checks on finished rows."></p>
 <table>
 <thead>
 <tr>
 <th>State</th>
 <th>Icon</th>
-<th>Meaning</th>
-<th>Who moves a row there</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>discussing</code></td>
+<td>discussing</td>
 <td>Yellow speech bubbles</td>
-<td>You're still discussing the task and haven't agreed to it yet.</td>
-<td>The agent starts a row here for work it proposes or a topic you bring up, unless you ask for it to be done now.</td>
+<td>You're discussing the task and haven't agreed to it yet.</td>
 </tr>
 <tr>
-<td><code>to do</code></td>
+<td>to do</td>
 <td>Purple circle</td>
 <td>You've agreed to the task. Work hasn't started.</td>
-<td>The agent, only when you say so.</td>
 </tr>
 <tr>
-<td><code>doing</code></td>
+<td>doing</td>
 <td>Blue triangle</td>
 <td>Work is under way.</td>
-<td>The agent when it starts the work. Anything you ask it to do now goes straight here.</td>
 </tr>
 <tr>
-<td><code>waiting</code></td>
-<td>Gray clock</td>
-<td>Someone or something is holding up the task.</td>
-<td>The agent when work has to wait.</td>
+<td>waiting</td>
+<td>Grey clock, or yellow question mark for your answer</td>
+<td>The task waits on you, a build or CI, someone else or another conversation.</td>
 </tr>
 <tr>
-<td><code>parked</code></td>
-<td>Faint gray pause</td>
-<td>You've set the task aside for now. The note gives the reason.</td>
-<td>The agent, only when you say so.</td>
+<td>parked</td>
+<td>Faint grey pause</td>
+<td>You've set the task aside for now, with the reason in its note.</td>
 </tr>
 <tr>
-<td><code>done</code></td>
+<td>done</td>
 <td>Green check</td>
-<td>The work is finished.</td>
-<td>The agent when it finishes the work or when you say it's finished.</td>
+<td>The task is finished.</td>
 </tr>
 <tr>
-<td><code>dropped</code></td>
-<td>Faint gray slashed circle</td>
-<td>You've decided against the task. The description gives the reason.</td>
-<td>The agent, only when you say so.</td>
+<td>dropped</td>
+<td>Faint grey slashed circle</td>
+<td>You've decided against the task; its description says why.</td>
 </tr>
 </tbody>
 </table>
-<p>A row stays open, even in <code>parked</code>, until it reaches <code>done</code> or <code>dropped</code>. A <code>waiting</code> row with a question for you shows a yellow question mark in place of the clock.</p>
-<p>Once you agree to a task, the agent can move its row to <code>doing</code>, <code>waiting</code> or <code>done</code> on its own as the work goes. If you ask it to look into something, it adds a <code>doing</code> row while it investigates and marks it <code>done</code> once it answers. Any work it proposes as a result starts in <code>discussing</code>. If a task has a prerequisite, the agent adds a row for it beneath the task.</p>
-<p>At the end of a turn, the agent moves each <code>doing</code> row to <code>done</code> or <code>waiting</code> unless work is still running. For any row it keeps in <code>doing</code>, it adds a note saying what's still running. The work plan plugin tells the agent never to delete a row, and its row command, <code>plan-row.js</code>, has no delete option.</p>
-<p>The command records the time when it changes a row's state. In Codex, Antigravity and OpenCode, the agent uses the plugin's plan tools, which run the same command. If a description exceeds 12 lines or 900 characters, the command refuses the change and leaves the file as it was.</p>
-<h2 id="The-Work-plan-view"><a class="header-anchor" href="#The-Work-plan-view"></a>The Work plan view</h2>
-<p>Click the Agent Tower icon in the activity bar to open the Work plan view. It shows the plan for the Agent Tower chat you last viewed in an editor tab or in the Agent Tower Chat sidebar. If you switch to a file or another tab that isn't a conversation, you'll still see that chat's plan with the agent's name beside the view's title. The number on the Agent Tower icon counts the <code>to do</code> and <code>discussing</code> rows in that plan.</p>
-<h3 id="Reading-the-plan"><a class="header-anchor" href="#Reading-the-plan"></a>Reading the plan</h3>
-<p>Each row has a number, a title and an icon whose shape and color indicate the row's state. Top-level rows are numbered <code>1</code>, <code>2</code> and so on, with <code>2.1</code> as the first row under <code>2</code>. Each level lists open rows before closed rows, with the most recently added rows first in each group. A fully closed branch starts folded.</p>
-<p>Each row shows when it opened. On a closed row, the arrow in <code>12/11 09:30 → 11:05</code> separates the opening and closing times. On a doing or waiting row, <code>for 10m</code> means the row has been in its current state for 10 minutes.</p>
-<p>Hover over a row to see its current state, how long it's been in that state and what it's waiting for, along with its note, question and description. Click the row to open a dialog with the same details, plus its parent rows and the number of rows directly under it.</p>
-<p><img src="/assets/agent-plus-work-plan/row-dialog.png" alt="The details of a parked row: its state, why it is parked, and since when"></p>
-<p>A yellow question mark means the row is waiting for your answer. Clicking that row opens its question in the Answer view instead of the dialog.</p>
-<h3 id="Open-edit-and-repair-the-plan-file"><a class="header-anchor" href="#Open-edit-and-repair-the-plan-file"></a>Open, edit and repair the plan file</h3>
-<p>In the view's title bar, click Agent Tower: Open the Work Plan File to open the plan's JSON file. You can edit it to correct a row the agent got wrong. The view refreshes whenever the file changes and every 30 seconds. Before each change, the row command reads the file and keeps any edits you've saved.</p>
-<p>If the file isn't valid JSON, the view shows <code>This work plan could not be read</code>. Until you fix the file, the row command refuses every change.</p>
-<h3 id="Where-closed-rows-go"><a class="header-anchor" href="#Where-closed-rows-go"></a>Where closed rows go</h3>
-<p>Once a row and every row under it have been closed for more than a day, they move to a file with the same name in a <code>closed</code> folder beside the plan file. A placeholder keeps the row numbers in place. The view reads both files, so the moved rows still appear in their original places.</p>
-<h3 id="Warnings-in-the-view"><a class="header-anchor" href="#Warnings-in-the-view"></a>Warnings in the view</h3>
-<p>When something is wrong with the plan, a row with an orange warning icon appears at the top of the view.</p>
-<ul>
-<li><code>Work plans need OpenCode 2</code>: Click the row to open <code>agentTower.chat.opencode.path</code>, the setting that controls which OpenCode to start.</li>
-<li><code>Another work plan plugin is loaded in Codex</code>: Codex has loaded a second copy of the plugin, for example one an old extension left behind. With both copies loaded, each Codex conversation has two plans. Stop one copy; for Agent Tower's, run Agent Tower: Stop Loading the Work Plan Plugin in Codex.</li>
-</ul>
-<h2 id="Refer-to-rows-by-number-or-start-with-the-pen"><a class="header-anchor" href="#Refer-to-rows-by-number-or-start-with-the-pen"></a>Refer to rows by number, or start with the pen</h2>
-<p>In the conversation, use the number shown on the row: <code>close 3</code> or <code>put 2.1 back to todo</code>. The number is the row's place in the plan file and stays the same after the row closes. Closed rows still count, so the fifth open row might be row 44.</p>
+<p>Done and dropped rows are closed. The other five states, including parked, are open. Rows in doing and waiting show how long they've been in that state, such as <code>for 10m</code>.</p>
+<p>Top-level rows are numbered 1, 2 and so on, and the first row under row 2 is 2.1. A nested row is work that needs to finish before its parent task is complete.</p>
+<p>A row's number comes from its place in the plan file, so it keeps its number after it closes. In the Work plan view, at each level, open rows come before closed ones, and the row added last comes first within each group.</p>
+<p>Hover over a row to read its details. Click it to open a dialog with the same details and its place in the plan. For example, click row 4 to see why the work on <code>README.md</code> is parked.</p>
+<p><img src="/assets/agent-plus-work-plan/work-plan-dialog.png" alt="The dialog for row 4 shows the parked state and its note."></p>
+<p>The dialog shows the row's state and note, what it waits for, its question, and when it opened and closed. Clicking a waiting row with a question for you opens the question instead in Answer, in the Conversations panel.</p>
+<h2 id="Who-changes-a-row-s-state"><a class="header-anchor" href="#Who-changes-a-row-s-state"></a>Who changes a row's state</h2>
+<p>Agent Tower gives the conversation a work plan plugin. While the plan has open rows, the plugin reminds the agent about them at the start of each turn. Claude Code, Codex and Antigravity also get a skill with rules for keeping the plan. OpenCode gets only the shorter instructions that come with the plan each turn.</p>
+<p>Work the agent proposes starts in discussing and stays there until you agree to it or decide against it. The agent puts a row in to do, parked or dropped only when you tell it to. Once you agree to a task, the agent moves its row to doing, waiting or done as work progresses.</p>
+<p>Work you ask the agent to do now starts in doing. When you ask it to look into something, the row stays in doing until the agent answers, then moves to done.</p>
+<p>At the end of a turn, the agent moves a doing row to done or waiting, or leaves it in doing with a note about what's still running. If another task has to finish first, the agent adds that task under the row that needs it.</p>
+<p>The agent's instructions say never to delete a row: finished work stays as done, and work you decide against moves to dropped with the reason.</p>
+<h2 id="One-question-per-row-that-waits-on-you"><a class="header-anchor" href="#One-question-per-row-that-waits-on-you"></a>One question per row that waits on you</h2>
+<p>To move a row to waiting, the agent has to say whom or what it waits on: you, a build, a reviewer, another conversation or something else. Outside the waiting state, only a discussing row can wait on someone, and only for you to decide whether to go ahead.</p>
+<p>A row that waits on you must ask one question, in 200 characters or fewer and with at most one question mark (<code>?</code> or <code>？</code>); no other row can have a question. Each further question gets its own row under the task it belongs to.</p>
+<p>When a discussing row needs your decision, it counts as a question in both places: the plan bar above the message box and the Conversations panel at the bottom of VS Code.</p>
+<p>A waiting row can also point to another conversation, or to another row in the same plan. After its own title, you see <code>waiting for &quot;&lt;title&gt;&quot;</code> or <code>waiting for row 3 &quot;&lt;title&gt;&quot;</code>.</p>
+<h2 id="Refer-to-rows-by-number"><a class="header-anchor" href="#Refer-to-rows-by-number"></a>Refer to rows by number</h2>
+<p>In the conversation, you can say <code>close 3</code> or <code>put 2.1 back to todo</code>. Numbers include closed rows, so the fifth open row may be row 44.</p>
 <p>To answer several rows in one message, put each answer on its own line:</p>
 <figure class="highlight text"><table><tr><td class="code"><pre><span class="line">2.1: not now</span><br><span class="line">3: go ahead</span><br></pre></td></tr></table></figure>
-<p>A pen appears at the end of each row in the Work plan view once you start a conversation in a trusted workspace.</p>
-<p><img src="/assets/agent-plus-work-plan/pen-row.png" alt="The pen at the end of a row in the Work plan view, with the row's details shown on hover"></p>
-<p><img src="/assets/agent-plus-work-plan/pen-input.png" alt="After a click on the pen, the conversation's message box holds the row's number and title"></p>
-<p>Click the pen to bring the conversation's page to the front. Agent Tower opens the page in a tab first if needed; in the message box, <code>About row &lt;N&gt; (&lt;title&gt;): </code> follows any text already there, with the cursor at the end. Nothing is sent. The pen works on the Agent Tower chat pages for all four agents.</p>
-<p>Agent Tower inserts up to 80 characters of the row title and uses Chinese for the surrounding text when VS Code's display language is Simplified Chinese: <code>关于第 2.1 行（Rewrite the parser）：</code>.</p>
-<h2 id="A-row-that-waits-for-you-has-to-ask-one-question"><a class="header-anchor" href="#A-row-that-waits-for-you-has-to-ask-one-question"></a>A row that waits for you has to ask one question</h2>
-<p>When the agent moves a row to waiting, it must say who or what it's waiting for: you, a build or CI, someone such as a reviewer, another conversation, or something else. Only waiting and discussing rows can record who they're waiting for. If a discussing row is waiting, it's waiting for you to make a decision the agent needs before it can continue.</p>
-<p>The question can use up to 200 characters and at most one question mark (<code>?</code> or <code>？</code>). Each additional question goes on its own row under the first.</p>
-<p>The Conversations view uses only two fields to list questions: who the row waits on and what it asks. It doesn't read notes.</p>
+<p>A pen sits at the right end of each row in the Work plan view. It appears in a trusted workspace once the conversation in front has started.</p>
+<p><img src="/assets/agent-plus-work-plan/pen-row.png" alt="Row 11.1, Pick colour or a marker character, has a blue focus outline and a pen at its right end."></p>
+<p>Hover over the pen to see <code>Agent Tower: Write About This Row in Its Conversation</code>. Click it to add <code>About row &lt;N&gt; (&lt;title&gt;): </code> to the conversation's message box, as shown here for row 11.1.</p>
+<p><img src="/assets/agent-plus-work-plan/pen-input.png" alt="The message box below the plan bar holds the text the pen added for row 11.1."></p>
+<p>Agent Tower brings the chat page to the front in this window, opening it in a tab if needed. It adds the text after anything you've already typed and sends nothing.</p>
+<h2 id="The-plan-bar-above-the-message-box"><a class="header-anchor" href="#The-plan-bar-above-the-message-box"></a>The plan bar above the message box</h2>
+<p>On Claude Code, Codex, Antigravity and OpenCode chat pages, the bar shows how many rows are in each state. Rows waiting for your answer count only under the yellow <code>N to decide</code>. Hover over that count to see <code>N questions for you</code>, with each question and its row number.</p>
+<p><img src="/assets/agent-plus-work-plan/plan-bar.png" alt="The plan bar above a Claude Code message box, with the list of four questions under the pointer."></p>
+<p>Click <code>N to decide</code> to open the plan's first question in Answer. To see the plan in the Work plan view, select Plan, a state count or the arrow at the right end.</p>
+<p>The plan bar appears only when the conversation has a plan. To hide it, turn off <code>agentTower.chat.planBar</code>.</p>
+<h2 id="Questions-across-conversations"><a class="header-anchor" href="#Questions-across-conversations"></a>Questions across conversations</h2>
+<p>The Conversations tab in VS Code's bottom panel has two views: Conversations on the left and Answer on the right. Run Agent Tower: Show Conversations or click the list icon in the Work plan view's title bar to open the panel, then click a question on the left to read it in Answer.</p>
+<p><img src="/assets/agent-plus-work-plan/panel.png" alt="The Conversations tab shows 2 conversations waiting for you, and question 13.1 is selected on the left with its question and empty answer box on the right."></p>
+<p>The badge on the Conversations tab tells you how many conversations are waiting for you. The Conversations view lists the conversations working in your workspace folders, or in a folder inside one. These include Agent Tower's Claude Code, Codex, Antigravity and OpenCode conversations, plus conversations that other extensions add.</p>
+<p>Conversations in those folders stay in the panel until they stop, even while idle. A stopped conversation still appears if its plan has open rows and its plan file was written in the last 7 days. The group <code>N not running, with open rows</code> starts collapsed.</p>
+<p>The conversation in front comes first, even if it's stopped. It's the same one you see in the Work plan view. The other conversations that haven't stopped appear in this order: at a permission prompt, needs you, working, replied, not read, then idle. Within each state, the conversation with the most recent activity comes first.</p>
+<p>The needs you state means the plan has a question the conversation asked after your last message. In an Agent Tower conversation, at a permission prompt means the chat is waiting for you to approve a tool, answer a question or review a plan.</p>
+<h2 id="What-each-conversation-s-row-shows"><a class="header-anchor" href="#What-each-conversation-s-row-shows"></a>What each conversation's row shows</h2>
+<p>Each conversation has its agent's letter icon, or a gold crown for a supervisor. A red activity dot means a prompt in the chat or a plan question is waiting for you. A green dot means a turn is running, or only background work is.</p>
+<p>After the title come the number of questions waiting for your answer (<code>N questions</code>), the number of open rows (<code>N open</code>) and the conversation's state. A conversation without a plan shows <code>no work plan</code>.</p>
+<p>Expand a conversation to see its plan questions, followed by the rows it's working on. A conversation that hasn't stopped starts expanded in the needs you, at a permission prompt or working state. Other conversations start collapsed.</p>
+<p>Each question has a yellow question mark, its row number, the question and its age, such as <code>asked 5m ago</code>. Click a question to open it in Answer.</p>
+<p>While a turn runs, each row the conversation is working on shows a blue triangle and <code>doing for &lt;age&gt;</code>. At other times it shows a grey pause icon and <code>doing (conversation idle &lt;age&gt;)</code>. Click one of these rows to go to the conversation.</p>
+<h2 id="Answer-a-plan-question"><a class="header-anchor" href="#Answer-a-plan-question"></a>Answer a plan question</h2>
+<p>In Answer, the conversation's title, <code>Row N: &lt;row title&gt; · asked &lt;age&gt; ago</code> and the question appear above the answer box. Expand Row details to read the row's note or description if it has one. Type your answer and click Send. In an untrusted workspace, you can read questions in Answer but can't send answers.</p>
+<p><img src="/assets/agent-plus-work-plan/answer.png" alt="The answer box holds a typed answer to row 13.1, and Send is enabled."></p>
+<p>The empty answer box reads <code>Your answer. Ctrl+Enter sends it to the conversation.</code> On macOS, press Cmd+Enter to send. To start a new line, press Alt+Enter, or Option+Enter on macOS.</p>
+<p>The conversation receives <code>My answer to row N (&quot;&lt;question&gt;&quot;):</code> with your answer on the next line. If the question contains Chinese, Japanese or Korean characters, the first line is <code>第 N 行的问题「&lt;question&gt;」，我的回答：</code>.</p>
+<p>You can switch questions and come back to what you typed. When the conversation receives your answer, the answer box clears, unless you changed the text after sending it. The status line below the answer box shows the result, for example <code>Sent at 14:05.</code></p>
+<p>If the row stops asking the question, the answer box is disabled and you see <code>This row is no longer asking this. Look at the conversation to see what it needs now.</code></p>
+<p>A supervisor can suggest answers for conversations it leads. The suggestion fills the answer box, with <code>Suggested by supervisor &quot;&lt;title&gt;&quot;.</code> above it until you edit the text. A newer suggestion doesn't replace text you've typed.</p>
+<h2 id="Conversations-in-another-window-or-no-longer-running"><a class="header-anchor" href="#Conversations-in-another-window-or-no-longer-running"></a>Conversations in another window or no longer running</h2>
+<p>Send passes your answer to the VS Code window that has the conversation open in a tab or in its sidebar. That window has 15 seconds to accept it. Answers go only to windows on this machine.</p>
+<p>If no window accepts it in time, Agent Tower copies the answer to the clipboard. The status line reads <code>Not sent: no VS Code window with this conversation open took it. Copied to the clipboard.</code></p>
+<p>For a stopped conversation, Answer says <code>Not running. Send opens the conversation first, then sends the answer.</code> Agent Tower waits up to 120 seconds for the conversation to take messages and sends your answer as soon as it's ready. If another window opens the conversation for you, that window stays in the background.</p>
+<p>If Agent Tower can't open the conversation, the status line tells you why, and your answer is on the clipboard. If no window on this machine has the project open, the reason is <code>no VS Code window on this machine has its project open; open the folder it was started in, then send the answer again</code>.</p>
+<h2 id="Read-a-conversation-s-brief"><a class="header-anchor" href="#Read-a-conversation-s-brief"></a>Read a conversation's brief</h2>
+<p>Click the conversation's own row in Conversations to read its brief: its summary and where it stands. The Answer view changes its title to Brief, with the conversation's title and Go to the conversation at the top.</p>
+<p><img src="/assets/agent-plus-work-plan/brief.png" alt="The selected Claude Code conversation's brief shows a Summary and a Where it stands section, both written 20 minutes ago, with Doing, Latest and Next on separate lines."></p>
+<p>Click Go to the conversation to open its chat page. A conversation added by another extension has a brief only if that extension supports briefs. Otherwise, clicking its row takes you straight to the conversation.</p>
+<p>Under Summary, the conversation describes its work in its own words. Under Where it stands, three lines show current work (Doing), the last task the conversation finished (Latest) and what it plans to do next (Next). Each part the conversation writes shows <code>written &lt;age&gt; ago</code> after its heading.</p>
+<p>If the conversation runs more than 5 minutes after it writes Where it stands, you see <code>May be out of date: the conversation has run since this was written.</code> While a turn is running or the conversation is at a permission prompt, a blue <code>Now:</code> line at the top of the brief lists the rows it's working on.</p>
+<p>If the conversation hasn't written a summary, Summary lists up to six top-level plan rows. If it hasn't written Where it stands, there's one Doing line for each row the conversation is working on, followed by Last active with the time since its last activity. Each part Agent Tower builds this way is marked <code>Put together from the work plan, not written by the conversation.</code></p>
+<h2 id="Which-token-modes-keep-a-plan-and-a-brief"><a class="header-anchor" href="#Which-token-modes-keep-a-plan-and-a-brief"></a>Which token modes keep a plan and a brief</h2>
 <table>
 <thead>
 <tr>
-<th>The row</th>
-<th>What it records</th>
-<th>In the Conversations view</th>
+<th>Token mode</th>
+<th>Work plan</th>
+<th>Brief</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Waiting, on you</td>
-<td>That it waits on you, plus one question</td>
-<td>Listed as a question waiting for your answer</td>
-</tr>
-<tr>
-<td>Discussing, waiting for your decision</td>
-<td>That it waits on you, plus one question</td>
-<td>Listed as a question waiting for your answer</td>
-</tr>
-<tr>
-<td>Waiting on a build or CI, another person, another conversation, or something else</td>
-<td>Only who or what it waits on</td>
-<td>Not listed as a question</td>
-</tr>
-<tr>
-<td>Only a note saying <code>waiting for you to confirm</code></td>
-<td>Neither who it waits on nor a question is set</td>
-<td>Not shown</td>
-</tr>
-</tbody>
-</table>
-<p>The row command rejects rows that break these rules and leaves the file unchanged.</p>
-<p>A waiting row can also point to another conversation or another row in the same plan. In the Work plan view, after the waiting row's title, you'll see <code>waiting for &quot;&lt;title&gt;&quot;</code> for a conversation or <code>waiting for row 3 &quot;&lt;title&gt;&quot;</code> for a row. When row 3 closes, <code>(done)</code> or <code>(dropped)</code> appears after row 3's title on the waiting row. Hover over the waiting row for a link to the conversation or row it waits for.</p>
-<h2 id="The-plan-bar"><a class="header-anchor" href="#The-plan-bar"></a>The plan bar</h2>
-<p>If your conversation has a plan, a bar appears just above the message box. You'll see it in Agent Tower chats for Claude Code, Codex, Antigravity and OpenCode. While you type, you can see how many rows are left in each state and how many questions need your answer. The label on the right names the conversation that looks after yours (your lead <a href="/agent-plus-supervisor/">Supervisor</a>) or, in a supervisor's own chat, shows how many conversations it leads and observes.</p>
-<table>
-<thead>
-<tr>
-<th>Part</th>
-<th>What it counts</th>
-<th>On hover</th>
-<th>On click</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>List icon and <code>Plan</code></td>
-<td>No count</td>
-<td>Lists open rows, with the current <code>doing</code> row (the first one at the deepest level) first if there is one</td>
-<td>Shows the plan in the Work plan view</td>
-</tr>
-<tr>
-<td><code>doing</code> bubble</td>
-<td>Rows being worked on</td>
-<td>Lists those rows</td>
-<td>Shows the plan in the Work plan view</td>
-</tr>
-<tr>
-<td>Bubble with an arrow out of a box</td>
-<td>Rows in <code>waiting</code> that wait for another conversation</td>
-<td>Lists each row with the conversation it waits for</td>
-<td>Shows the plan in the Work plan view</td>
-</tr>
-<tr>
-<td><code>waiting</code> bubble</td>
-<td>Rows in <code>waiting</code>, excluding rows waiting for your answer and rows waiting for another conversation</td>
-<td>Lists the rows in that state</td>
-<td>Shows the plan in the Work plan view</td>
-</tr>
-<tr>
-<td><code>discussing</code> bubble</td>
-<td>Rows in <code>discussing</code>, excluding rows waiting for your answer</td>
-<td>Lists the rows in that state</td>
-<td>Shows the plan in the Work plan view</td>
-</tr>
-<tr>
-<td><code>to do</code> bubble</td>
-<td>Rows in <code>to do</code></td>
-<td>Lists the rows in that state</td>
-<td>Shows the plan in the Work plan view</td>
-</tr>
-<tr>
-<td><code>N to decide</code> (solid yellow capsule)</td>
-<td>Rows waiting for your answer</td>
-<td>Lists each question with its row number</td>
-<td>Opens the plan's first question in the Answer view</td>
-</tr>
-<tr>
-<td>Supervisor label in an ordinary conversation (gray capsule with a compass)</td>
-<td>Names the conversation's lead supervisor</td>
-<td>Lists the supervisors and their roles</td>
-<td>Goes to the lead supervisor's conversation</td>
-</tr>
-<tr>
-<td>Supervisor label in a supervisor's own conversation</td>
-<td>How many conversations it leads and observes</td>
-<td>Lists those conversations</td>
-<td>Opens the Supervisor panel</td>
-</tr>
-<tr>
-<td>Arrow at the right end</td>
-<td>No count</td>
-<td>No list</td>
-<td>Shows the plan in the Work plan view</td>
-</tr>
-</tbody>
-</table>
-<p><img src="/assets/agent-plus-work-plan/plan-bar.png" alt="The plan bar: 11 rows being discussed, 5 to do and 4 questions to decide; the pointer on to decide lists the four questions"></p>
-<p>Parked rows have no bubble. When no row is open, the bar shows a green check followed by <code>All rows done</code>. Hover over the list icon, <code>Plan</code>, a bubble, the <code>N to decide</code> capsule or the supervisor label for 350 ms to see its list. Each list shows up to 30 rows.</p>
-<p><code>Plan</code>, the arrow at the right end and <code>All rows done</code> disappear when the bar is less than 400 pixels wide. The <code>to decide</code> capsule shows only its question mark and number.</p>
-<p>To hide the bar, turn off <code>agentTower.chat.planBar</code>. No reload is needed.</p>
-<h2 id="The-Conversations-panel-and-the-Answer-view"><a class="header-anchor" href="#The-Conversations-panel-and-the-Answer-view"></a>The Conversations panel and the Answer view</h2>
-<h3 id="Find-the-questions-waiting-for-you"><a class="header-anchor" href="#Find-the-questions-waiting-for-you"></a>Find the questions waiting for you</h3>
-<p>Run Agent Tower: Show Conversations or click the list icon in the Work plan view's title bar to open the Conversations tab in the bottom panel. The number on the tab matches the status bar count: how many conversations need you. See <a href="/agent-plus-session-list/">Conversations sidebar</a> for the Resources view, a third view in this tab.</p>
-<p>The Conversations view lists all running conversations in this workspace across all four agents. Expand <code>N not running, with open rows</code> to see stopped conversations whose plans were written in the last 7 days and still have open rows.</p>
-<p>The conversation in front is at the top of the list. The other running conversations follow in this order: <code>at a permission prompt</code>, <code>needs you</code>, <code>working</code>, <code>replied, not read</code>, <code>idle</code>. Within each state, they're sorted by activity, most recent first.</p>
-<p>Expand a conversation to see the questions in its plan that are waiting for your answer. Look for the yellow question mark beside each question, with its row number and its age, such as <code>asked 5m ago</code>. The rows the agent is working on follow the questions.</p>
-<h3 id="Write-an-answer"><a class="header-anchor" href="#Write-an-answer"></a>Write an answer</h3>
-<p>Click a question to open it in the Answer view beside the Conversations view. It shows the conversation's title, <code>Row N: &lt;row title&gt; · asked &lt;age&gt; ago</code>, and the question. Expand <code>Row details</code> for the row's note and description. Below the question you'll find the answer box and the Go to the conversation and Send buttons. Ctrl+Enter sends your answer (Cmd+Enter on macOS). Alt+Enter starts a new line (Option+Enter on macOS).</p>
-<p><img src="/assets/agent-plus-work-plan/panel.png" alt="The Conversations panel: on the left, four questions a conversation is waiting for you to answer; on the right, the Answer view open on one of them"></p>
-<p>You can use Send from another VS Code window because it passes your answer to the window showing the conversation. Your message starts with <code>My answer to row N (&quot;&lt;question&gt;&quot;):</code> and your answer follows on the next line. If the question contains Chinese, Japanese or Korean characters, the first line is <code>第 N 行的问题「&lt;question&gt;」，我的回答：</code>.</p>
-<p>The Answer view keeps drafts for up to 200 questions until you close the window you typed them in.</p>
-<h3 id="When-it-isn-t-delivered-or-the-question-has-changed"><a class="header-anchor" href="#When-it-isn-t-delivered-or-the-question-has-changed"></a>When it isn't delivered, or the question has changed</h3>
-<p>The window showing the conversation has 15 seconds to accept your answer. For a stopped conversation, Send opens it first and waits up to 120 seconds for it to accept messages. If delivery fails, the status line in the Answer view says why and Agent Tower copies your answer to the clipboard.</p>
-<p>Once the row stops asking that question, the answer box is disabled and reads <code>This row is no longer asking this. Look at the conversation to see what it needs now.</code></p>
-<h2 id="A-conversation-s-brief"><a class="header-anchor" href="#A-conversation-s-brief"></a>A conversation's brief</h2>
-<p>Click a conversation's row in the Conversations view. The Answer view changes to Brief, with the conversation's title and a Go to the conversation button at the top.</p>
-<p>The brief has two parts: Summary covers the conversation's work, and Where it stands shows Doing, Latest and Next.</p>
-<p><img src="/assets/agent-plus-work-plan/brief.png" alt="A conversation's brief: its summary, and what it is doing, what it did last and what comes next"></p>
-<table>
-<thead>
-<tr>
-<th>Part</th>
-<th>What it says</th>
-<th>Width limit for the whole part</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Summary</td>
-<td>The conversation's own summary of its work</td>
-<td>400 columns</td>
-</tr>
-<tr>
-<td>Doing</td>
-<td>What the conversation is doing now</td>
-<td>80 columns</td>
-</tr>
-<tr>
-<td>Latest</td>
-<td>Its latest progress</td>
-<td>100 columns</td>
-</tr>
-<tr>
-<td>Next</td>
-<td>Its next step, or whom it waits on</td>
-<td>60 columns</td>
-</tr>
-</tbody>
-</table>
-<p>Chinese, Japanese and Korean characters count as two columns. Agent Tower rejects text over the limit without cutting it.</p>
-<p>For each part the conversation wrote, Brief shows how long ago it was written. If the conversation has been active for more than 5 minutes since it wrote its status (Doing, Latest and Next), Brief shows <code>May be out of date: the conversation has run since this was written.</code></p>
-<p>When Agent Tower fills in a missing part, it adds the label <code>Put together from the work plan, not written by the conversation.</code></p>
-<p>Briefs are on only in the All features token mode or in Custom with both <code>agentTower.chat.workPlan</code> and <code>agentTower.chat.conversationBrief</code> on. Writing the summary and status costs tokens.</p>
-<h2 id="A-supervisor-s-suggested-answer"><a class="header-anchor" href="#A-supervisor-s-suggested-answer"></a>A supervisor's suggested answer</h2>
-<p>While a VS Code window is open, only a conversation's lead supervisor can suggest answers to the questions in that conversation's work plan. Both the lead supervisor and the conversation it leads can use any of the four agents: Claude Code, Codex, Antigravity or OpenCode.</p>
-<p>The Answer view switches to the question and puts the suggestion in the answer box. Above the box, <code>Suggested by supervisor &quot;&lt;title&gt;&quot;.</code> stays visible until you change the text.</p>
-<p><img src="/assets/agent-plus-work-plan/suggested.png" alt="A supervisor's suggested answer: the line above the box names the supervisor, and you can change the text before you send it"></p>
-<p>Read the suggestion and edit it if you like. Nothing is sent until you click Send (or press Ctrl+Enter, Cmd+Enter on macOS).</p>
-<p>A new suggestion replaces the previous one if you left it as written. Once you type in the box or clear the suggestion, later suggestions leave the box as you left it.</p>
-<h2 id="Settings-and-what-it-costs"><a class="header-anchor" href="#Settings-and-what-it-costs"></a>Settings and what it costs</h2>
-<h3 id="Which-token-modes-turn-it-on"><a class="header-anchor" href="#Which-token-modes-turn-it-on"></a>Which token modes turn it on</h3>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Interface features</th>
-<th>Essential features</th>
-<th>All features</th>
-<th>Custom</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Work plan</td>
-<td>Off; no plan tools</td>
+<td>All features (default)</td>
 <td>On</td>
 <td>On</td>
-<td>Follows <code>agentTower.chat.workPlan</code></td>
 </tr>
 <tr>
-<td>Brief</td>
+<td>Essential features</td>
+<td>On</td>
 <td>Off</td>
+</tr>
+<tr>
+<td>Interface features</td>
+<td>Off; this mode unloads the work plan plugin</td>
 <td>Off</td>
-<td>On</td>
-<td>Follows <code>agentTower.chat.conversationBrief</code> when the plan is on</td>
+</tr>
+<tr>
+<td>Custom</td>
+<td>Set <code>agentTower.chat.workPlan</code></td>
+<td>Turn on <code>agentTower.chat.conversationBrief</code> (the work plan must be on too)</td>
 </tr>
 </tbody>
 </table>
-<h3 id="How-much-text-it-adds"><a class="header-anchor" href="#How-much-text-it-adds"></a>How much text it adds</h3>
-<p>For a small plan, the extension's documentation counts the characters in the English text the plugin code adds.</p>
-<table>
-<thead>
-<tr>
-<th>When</th>
-<th style="text-align:right">About how many characters</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>First message or first message after compaction, with open rows in full</td>
-<td style="text-align:right">2,100 to 3,200</td>
-</tr>
-<tr>
-<td>Rows changed</td>
-<td style="text-align:right">900 to 1,200</td>
-</tr>
-<tr>
-<td>Nothing changed, one line</td>
-<td style="text-align:right">350</td>
-</tr>
-<tr>
-<td>Each reminder to update the plan during and at the end of a turn</td>
-<td style="text-align:right">300 to 1,000</td>
-</tr>
-</tbody>
-</table>
-<p>The plan text itself is at most 6,000 characters. After 100 messages with the plan unchanged, the context holds about 35k characters of plan text, close to 9k tokens.</p>
-<h3 id="Settings"><a class="header-anchor" href="#Settings"></a>Settings</h3>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Default</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>agentTower.workPlanView</code></td>
-<td>On</td>
-<td>Shows the Work plan view.</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.workPlan</code></td>
-<td>On</td>
-<td>Keeps a plan in each conversation. Applies only in Custom.</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.conversationBrief</code></td>
-<td>On</td>
-<td>Makes the conversation write a brief. Applies only in Custom.</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.planBar</code></td>
-<td>On</td>
-<td>Shows the plan bar.</td>
-</tr>
-<tr>
-<td><code>agentTower.conversationsView</code></td>
-<td>On</td>
-<td>Shows the Conversations, Answer and Resources views in the bottom panel.</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.workPlanOfferMinTurns</code></td>
-<td>3</td>
-<td>Sets the message threshold for offering a plan. See Where a plan comes from.</td>
-</tr>
-<tr>
-<td><code>agentTower.chat.workPlanOfferMinToolCalls</code></td>
-<td>25</td>
-<td>Sets the tool-call threshold for the same offer.</td>
-</tr>
-</tbody>
-</table>
-<p>With <code>agentTower.conversationsView</code> off, the status bar count appears only while a conversation needs you.</p>
-<h2 id="Coming-from-the-old-Plus-extensions"><a class="header-anchor" href="#Coming-from-the-old-Plus-extensions"></a>Coming from the old Plus extensions</h2>
-<p>Agent Tower replaces Claude Code Plus, Codex Plus, OpenCode Agent Plus and their shared extension, Agent Plus. The first time Agent Tower starts on a machine with data from those extensions, it backs up every file the migration writes to or removes, to <code>~/.agent-tower-migration/&lt;time&gt;/</code>. It then copies the work plans for Claude Code, Codex and OpenCode conversations into its own folders. Within each Codex data folder (<code>CODEX_HOME</code>), Agent Tower copies that folder's Codex plans into Agent Tower's plugin data folder inside it.</p>
-<p>Claude Code Plus changed the Claude Code extension's files to show the plan bar in Claude Code's own panel. Agent Tower leaves the Claude Code extension's files alone and shows the plan bar on its own Claude Code chat page.</p>
-<p>Agent Tower copies settings from the old extensions once, skipping any you've already set in Agent Tower.</p>
-<table>
-<thead>
-<tr>
-<th>Old setting</th>
-<th>New setting</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>claudeCodePlus.workPlan</code></td>
-<td><code>agentTower.chat.workPlan</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.show.planBar</code></td>
-<td><code>agentTower.chat.planBar</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.conversationBrief</code></td>
-<td><code>agentTower.chat.conversationBrief</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.workPlanOfferMinTurns</code></td>
-<td><code>agentTower.chat.workPlanOfferMinTurns</code></td>
-</tr>
-<tr>
-<td><code>claudeCodePlus.workPlanOfferMinToolCalls</code></td>
-<td><code>agentTower.chat.workPlanOfferMinToolCalls</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.workPlan</code></td>
-<td><code>agentTower.chat.workPlan</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.conversationBrief</code></td>
-<td><code>agentTower.chat.conversationBrief</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.workPlanOfferMinTurns</code></td>
-<td><code>agentTower.chat.workPlanOfferMinTurns</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.workPlanOfferMinToolCalls</code></td>
-<td><code>agentTower.chat.workPlanOfferMinToolCalls</code></td>
-</tr>
-<tr>
-<td><code>codexPlus.planBar</code></td>
-<td><code>agentTower.chat.planBar</code></td>
-</tr>
-<tr>
-<td><code>opencodeAgentPlus.*</code>, including <code>opencodeAgentPlus.workPlan</code> and <code>opencodeAgentPlus.planBar</code></td>
-<td>Same name under <code>agentTower.chat.</code>, including <code>agentTower.chat.workPlan</code> and <code>agentTower.chat.planBar</code></td>
-</tr>
-<tr>
-<td><code>agentPlus.*</code>, including <code>agentPlus.workPlanView</code></td>
-<td>Same name under <code>agentTower.</code>, including <code>agentTower.workPlanView</code></td>
-</tr>
-</tbody>
-</table>
-<p>If the old extensions set different values for the same setting the chat pages share, such as the plan bar (<code>agentTower.chat.planBar</code>), Agent Tower uses the first value it finds in this order: Claude Code Plus, Codex Plus, OpenCode Agent Plus. A notice tells you which value it used.</p>
-<h3 id="Work-plan-plugins-the-old-extensions-left-behind"><a class="header-anchor" href="#Work-plan-plugins-the-old-extensions-left-behind"></a>Work plan plugins the old extensions left behind</h3>
-<p>Agent Tower shows a notification when it disables an old extension's copy of the Claude Code work plan plugin because no installed extension keeps that copy up to date. New Claude Code conversations use Agent Tower's plugin.</p>
-<p>If Codex loads an old Codex work plan plugin alongside Agent Tower's copy, the Work plan view shows a warning; follow the steps under Warnings in the view above.</p>
-<p>For the rest of the migration, see the <a href="/agent-plus-series/">overview</a>.</p>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">Agent Tower series overview: one extension for four coding agents</a></li>
-<li><a href="/claude-code-plus/">Claude Code conversations in Agent Tower (formerly Claude Code Plus)</a></li>
-<li><a href="/agent-tower-antigravity/">Antigravity conversations in Agent Tower</a></li>
-<li><a href="/codex-plus/">Codex conversations in Agent Tower (formerly Codex Plus)</a></li>
-<li><a href="/opencode-agent-plus/">OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</a></li>
-<li><a href="/agent-plus-supervisor/">Supervisor: one conversation that looks after the others</a></li>
-<li><a href="/agent-plus-background-and-alerts/">Background conversations and alerts: close the tab, the turn keeps running</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">Scheduled tasks: send a conversation a prompt on a schedule</a></li>
-<li><a href="/agent-plus-session-list/">The Conversations sidebar: all four agents' conversations in one list</a></li>
-<li>Work plan: a row for every task, and one place to answer the questions</li>
-<li><a href="/agent-tower-agent-map/">The Agent map and the dependency graph: who waits on whom</a></li>
-<li><a href="/agent-tower-agent-files/">The Agent Files sidebar: the skills and rules your agents read</a></li>
-</ol>
+<p>On OpenCode, a plan needs OpenCode 2. The last post in the series covers choosing a token mode.</p>
+<p>Open rows and the plugin's instructions use tokens in the agent's context, as does writing the summary and status. Displaying this information in VS Code uses no tokens, and the plan bar sends nothing to the model.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/work-plan.md">Work plan</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/plan-bar.md">Plan bar</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.13.3/docs/conversations-panel.md">Conversations panel</a></p>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-work-plan/">https://xnerv.wang/en/agent-plus-work-plan/</a></p>
 ]]></content>
