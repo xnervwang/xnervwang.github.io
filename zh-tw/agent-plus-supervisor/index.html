@@ -100,7 +100,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 6 / 共 12</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 178</p>
   <h1 class="post-title">【Agent Tower 系列 ⑥】主管：讓一個對話照看其他對話</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:06:00-08:00">2026 年 12 月 21 日 10:06:00</time><span>約 11 分鐘</span><span>3,166 字</span><span>164 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:06:00-08:00">2026 年 12 月 21 日 10:06:00</time><span>約 12 分鐘</span><span>3,378 字</span><span>169 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Agent-Plus/">Agent Plus</a></li>
@@ -139,9 +139,10 @@
 <p>主管看完通知、沒什麼要告訴你，就只回一個短橫線，主管的對話頁會把這樣的輪次折成一行。空閒的主管每收到一條通知就開一輪，每輪都要調一次模型；某個對話的通知不想要了，就在面板裡取消勾選它。</p>
 <h2 id="让主管开新对话"><a class="header-anchor" href="#让主管开新对话"></a>讓主管開新對話</h2>
 <p>新對話預設和主管是同一家，你也可以要四家（Claude Code、Codex、Antigravity、OpenCode）裡的任何一家。可以給新對話選起始模型，選了模型還能再選推理強度。開之前，Agent Tower 先核對那一家在新對話要開的資料夾或 worktree（見下一節）裡列出的模型：你要的模型沒列出，或者模型列了推理強度而你要的不在其中，就拒絕，並在 <code>Not done:</code> 後面列出可以選的。模型本身不列推理強度時，Agent Tower 把推理強度交給 agent，模型收就用。</p>
-<p>主管問你要不要開時，會寫明資料夾、agent、模型和推理強度；你同意了，它只開這一個對話。Antigravity 對話不能是臨時對話（關掉後過一陣就被刪掉的對話），要求開臨時的，主管發請求前就拒絕。</p>
-<p>主管開新對話，要這臺機器上開著一個 VS Code 視窗，它的第一個資料夾正是要求的那個資料夾；要新 worktree 時，同一個倉庫的任何一個工作樹都行。沒有這樣的視窗，Agent Tower 拒絕，讓主管請你先在 VS Code 裡開啟那個資料夾。</p>
-<p>主管開的對話預設不開標籤頁，在後臺程序裡跑，你可以從側欄的對話列表或連結開啟它；你說要去看它時，主管才把它的標籤頁放到前臺。</p>
+<p>我讓主管按任務決定怎麼開對話：開普通對話得先問你，一次性的活就不用問，直接開個臨時對話，一輪結束後，如果沒有標籤頁顯示這個對話，Agent Tower 的後臺程序過一陣就會刪掉它。預設等 10 分鐘，可以在設定裡改。</p>
+<p>刪掉之前，臨時對話還在後臺程序裡跑，照樣能收訊息。只要有新的一輪開始，後臺程序就會取消刪除，等這輪結束再重新計時。Antigravity 對話不能開成臨時對話，你這樣要求時，主管會直接拒絕。</p>
+<p>主管請你確認普通對話時，會寫清楚打算在哪個資料夾裡用哪個 agent，起始模型和推理強度也會列出來，標籤頁要不要開由你定。你同意後，它只開這一個對話。沒開標籤頁的對話在後臺程序裡跑，你可以從側欄的對話列表開啟它；你說要去看它，主管才會給它開標籤頁、放到前臺。</p>
+<p>預設情況下，主管可以在這臺機器上的任何資料夾裡開新對話，也可以讓 Agent Tower 先建一個 worktree，再在裡面開對話，兩種開法都不用開著 VS Code 視窗。要給新對話開標籤頁，得有一個 VS Code 視窗，它的工作區的第一個根資料夾就是新對話所在的資料夾。如果對話開在新建的 worktree 裡，第一個根資料夾是同一倉庫的任意一個 worktree 就行。要標籤頁時找不到這樣的視窗，主管開不了標籤頁，連新對話也不會建。</p>
 <h2 id="给新对话开一个自己的-worktree"><a class="header-anchor" href="#给新对话开一个自己的-worktree"></a>給新對話開一個自己的 worktree</h2>
 <p>同一個倉庫裡已經有別的對話在改檔案時，可以讓主管給新對話開一個它自己的 worktree：兩個對話各有自己的資料夾和分支，改動和提交不會混在一起。想讓新對話直接用你現在的檢出和分支，就不用這麼做。主管提議開這個對話時，會給 worktree 起好名字。</p>
 <p>Agent Tower 在倉庫的主工作樹（倉庫最初檢出的那一份）裡建 <code>.claude/worktrees/&lt;name&gt;</code>，放在一個同名的新分支 <code>&lt;name&gt;</code> 上，這個分支預設從要求的那個資料夾當前檢出的提交（<code>HEAD</code>）開出，也可以指定別的起點，然後在新建的 worktree 裡開對話。倉庫裡還沒有規則忽略 <code>.claude/worktrees/</code> 時，Agent Tower 往 <code>.git/info/exclude</code> 加一行 <code>**/.claude/worktrees/</code>，Claude Code 自己建 worktree 時用的也是這條；這樣在主工作樹裡跑 <code>git status</code>，不會列出這些 worktree。</p>
@@ -164,7 +165,7 @@
 <p>Agent Tower 給主管的說明裡寫著：照你在主管對話裡給的批准辦事，或把這個批准轉給它領著的對話之前，主管先核對計劃和批准所依據的改動是不是還和你當時看到的一樣；變了，就告訴你變了什麼，再問你一次。</p>
 <p>派活之前，主管先看這件活是否合那個對話的標題和簡報裡寫的用途，光是它以前改過同一處程式碼不算合。不合就建議另開一個對話，並給出它的資料夾和用途。</p>
 <p>你說要離開或去睡覺時，能用後臺命令核對的工作，主管就等著，不每隔幾分鐘醒一次；計劃裡某一行在等的事沒法用命令核對（比如一次構建）時，才定一個 15 到 30 分鐘的鬧鐘叫醒自己。</p>
-<p>命令、設定和各種細節，都寫在 GitHub 上的說明書裡，分別見<a href="https://github.com/xnervwang/agent-tower/blob/v2.12.0/docs/supervisor.md">主管一章</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.12.0/docs/messages.md">對話之間的訊息一章</a>。</p>
+<p>命令、設定和各種細節，都寫在 GitHub 上的說明書裡，分別見<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/supervisor.md">主管一章</a>和<a href="https://github.com/xnervwang/agent-tower/blob/v2.13.0/docs/messages.md">對話之間的訊息一章</a>。</p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/zh-tw/agent-plus-series/">在 VS Code 裡同時照看多個 AI 程式設計 agent</a></li>

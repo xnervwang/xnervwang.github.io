@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[Agent Tower series #6] Supervisor: one conversation that looks after the others | XNERV JOURNAL</title>
-<meta name="description" content="Supervisor in Agent Tower 2.12.0: one conversation looks after the others, passes your words on and hears when one needs you, with any of the four agents.">
+<meta name="description" content="Supervisor in Agent Tower 2.13.0: one conversation looks after the others, passes your words on and hears when one needs you, with any of the four agents.">
 <script>(function (c) {
   var n = navigator, s = null, saved = null, want = null;
   try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
@@ -41,7 +41,7 @@
 <meta name="google-site-verification" content="google819a2e66056c8144">
 <meta property="og:type" content="article">
 <meta property="og:title" content="[Agent Tower series #6] Supervisor: one conversation that looks after the others">
-<meta property="og:description" content="Supervisor in Agent Tower 2.12.0: one conversation looks after the others, passes your words on and hears when one needs you, with any of the four agents.">
+<meta property="og:description" content="Supervisor in Agent Tower 2.13.0: one conversation looks after the others, passes your words on and hears when one needs you, with any of the four agents.">
 <meta property="og:url" content="https://xnerv.wang/en/agent-plus-supervisor/">
 <meta property="og:site_name" content="XNERV JOURNAL">
 <meta property="og:locale" content="en">
@@ -100,7 +100,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower series · 6 / 12</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 178</p>
   <h1 class="post-title">[Agent Tower series #6] Supervisor: one conversation that looks after the others</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:06:00-08:00">Dec 21, 2026 10:06:00</time><span>28 min read</span><span>5,604 words</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:06:00-08:00">Dec 21, 2026 10:06:00</time><span>29 min read</span><span>5,868 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/en/tags/Agent-Plus/">Agent Plus</a></li>
@@ -119,7 +119,7 @@
   <div class="post-body prose drop-cap"><blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>In Agent Tower 2.12.0, a supervisor is a conversation that manages other conversations on the same machine. The supervisor and each conversation it manages can use any of four agents: Claude Code, Codex, Antigravity or OpenCode.</p>
+<p>In Agent Tower 2.13.0, a supervisor is a conversation that manages other conversations on the same machine. The supervisor and each conversation it manages can use any of four agents: Claude Code, Codex, Antigravity or OpenCode.</p>
 <p>A supervisor can read each managed conversation's <a href="/en/agent-plus-work-plan/">work plan</a> and latest replies, and it can pass your messages on to that conversation. When that conversation needs you, Agent Tower sends the supervisor a notice.</p>
 <p>To start, bring the conversation you want to use as a supervisor to the front. In the Supervisor panel at the bottom of VS Code, tick the conversations you want it to manage.</p>
 <p>How a conversation tracks its tasks is in the <a href="/en/agent-plus-work-plan/">Work plan</a> post, and the <a href="/en/agent-plus-series/">series overview</a> lists the rest of the series.</p>
@@ -347,8 +347,9 @@
 <h3 id="Start-a-new-conversation"><a class="header-anchor" href="#Start-a-new-conversation"></a>Start a new conversation</h3>
 <p>Any supervisor can start a conversation. The new conversation uses the supervisor's agent by default, but you can choose any of the four agents: Claude Code, Codex, Antigravity or OpenCode. You can also choose a starting model. If you do, you can set the thinking effort.</p>
 <p>Agent Tower checks the models and efforts the agent lists in the folder or worktree where the conversation will start. If the agent doesn't list the model you asked for, or if the model lists efforts but yours isn't among them, Agent Tower refuses the request and shows the choices after <code>Not done:</code>. For a model with no listed efforts, Agent Tower passes the effort you asked for to the agent. The agent uses it if the model accepts it.</p>
-<p>The supervisor asks you to confirm the folder, agent, model and effort, along with the name of any worktree it would create (see &quot;Give the new conversation its own worktree&quot;). Saying yes starts only that conversation. Antigravity doesn't support temporary conversations, which Agent Tower deletes a while after you close them. If you ask for a temporary Antigravity conversation, the supervisor refuses before it sends Agent Tower the request.</p>
-<p>The supervisor needs an open VS Code window on this machine whose first folder is exactly the requested folder. For a new worktree, a window on any working tree of the same git repository will do. Without a matching window, Agent Tower refuses the request and tells the supervisor to ask you to open the folder in VS Code first.</p>
+<p>The supervisor starts a temporary conversation for a one-off task without asking you, and the background process deletes it later. For an ordinary conversation, the supervisor names the folder, agent, starting model and thinking effort. It also gives you the name of any worktree it would create (see &quot;Give the new conversation its own worktree&quot;). It asks whether you want to start the conversation and whether you want a tab. Your approval covers just that conversation. It starts without a tab unless you ask for one. If you ask for a temporary Antigravity conversation, the supervisor refuses before it sends Agent Tower the request, because Antigravity doesn't support temporary conversations.</p>
+<p>By default, the supervisor can start a conversation in any folder on this machine without an open VS Code window (see &quot;With every window closed&quot;). The conversation runs in Agent Tower's background process with no tab. The supervisor can also ask Agent Tower to create a worktree and start the conversation there. If the supervisor asks for a tab, the first entry in an open VS Code window's workspace folder list must be the requested folder or, for a new worktree, any working tree of the same git repository. If no window matches, Agent Tower doesn't start the conversation.</p>
+<p>If the supervisor starts a temporary conversation, that conversation can still receive messages until the background process deletes it. Once the last turn has ended and no tab shows the conversation, the background process waits for the grace period set by <code>agentTower.temporaryConversations.deleteAfterMinutes</code> before deleting it. The default is 10 minutes. A new message or turn cancels the countdown. A message to an idle conversation starts a turn, so in either case the countdown starts again when the turn ends.</p>
 <p>When a supervisor starts or resumes a conversation or passes a message to it, no tab opens unless the supervisor asks for a background tab or a tab in front.</p>
 <table>
 <thead>
@@ -544,7 +545,8 @@
 <h3 id="When-a-message-can-t-get-in"><a class="header-anchor" href="#When-a-message-can-t-get-in"></a>When a message can't get in</h3>
 <p>If Agent Tower refuses to deliver a message, it tells the sender why. It never places the incoming text in the recipient's message box.</p>
 <p>Tool permissions don't change message delivery, even with Claude Code in <code>Bypass permissions</code> mode, Codex in <code>Full access</code> or OpenCode set to run tools without asking. The first line still reads <code>Message from &quot;&lt;title&gt;&quot; (&lt;key&gt;), not from the user:</code>.</p>
-<p>A conversation can list up to 100 other conversations on this machine that are running or shown in a VS Code window. Only a conversation running in a VS Code window or in Agent Tower's background process can receive messages. If the receiving conversation isn't running, Agent Tower doesn't open it or keep the message for later.</p>
+<p>A conversation can list up to 100 other conversations on this machine that are running or shown in a VS Code window. The receiving conversation can get the message in a VS Code window or in Agent Tower's background process. If the receiving conversation isn't running, the background process starts it again without opening a tab, then delivers the message. It won't restart an archived conversation or a temporary conversation whose tab has closed. For Claude Code, two other conditions prevent a restart: the conversation's <code>crossSessionInbound</code> setting refuses or holds messages from other conversations (see the <code>crossSessionInbound</code> table below), or another program, such as a terminal, has the conversation open. The sender gets the reason if the message can't be delivered.</p>
+<p>If the background process isn't running, a VS Code window handles the message. The window can deliver it only to a conversation that's already running.</p>
 <table>
 <thead>
 <tr>
@@ -608,7 +610,7 @@
 <p><code>agentTower.chat.runInBackground</code> is on by default, so conversations in Agent Tower's own chat pages run in the background process. See <a href="/en/agent-plus-background-and-alerts/">Background conversations and alerts</a>.</p>
 <p>When every conversation listed on this machine uses one of those chat pages, the background process takes over supervisor requests, notices and messages between conversations. The Supervisor panel still works. If the background process stops, the VS Code windows take over again.</p>
 <p>The background process handles requests, notices and messages for every supervisor it runs, even after the last VS Code window closes. A supervisor can still wake on a timer and message the conversations it leads. Closing a conversation's tab doesn't cut it off: while it keeps running in the background, its supervisor can still message it, and the tab stays closed.</p>
-<p>Starting a conversation requires the VS Code window described in &quot;Ask the supervisor to do things&quot;. The supervisor also needs an open window to close a tab, put a suggested answer on a plan row or archive a conversation. Without one, the background process skips the request and tells the supervisor why.</p>
+<p>When the supervisor starts or resumes a conversation or passes a message to it, a matching VS Code window is needed only if the supervisor asks for a tab (see &quot;Ask the supervisor to do things&quot;). Closing a tab, putting a suggested answer on a plan row or archiving a conversation requires an open window. Without one, the background process skips the request and tells the supervisor why.</p>
 <h2 id="Coming-from-Claude-Code-Plus"><a class="header-anchor" href="#Coming-from-Claude-Code-Plus"></a>Coming from Claude Code Plus</h2>
 <p>In Agent Tower, you can make a Claude Code, Codex, Antigravity or OpenCode conversation a supervisor or put it under one. In Claude Code Plus 1.13.0, the supervisor had to be a Claude Code conversation. It could manage OpenCode Agent Plus conversations but could send them only plain messages. Codex conversations couldn't take either role.</p>
 <p>Old supervisors wrote conversation links in the form <code>vscode://xnervwang.claude-code-plus/open?session=&lt;session id&gt;</code>.</p>
