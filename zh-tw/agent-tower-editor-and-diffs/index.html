@@ -98,7 +98,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 3 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 175</p>
   <h1 class="post-title">【Agent Tower 系列 ③】把編輯器裡的程式碼交給 agent，在 diff 裡審改動</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>約 13 分鐘</span><span>3,104 字</span><span>469 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>約 14 分鐘</span><span>3,564 字</span><span>504 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Claude-Code/">Claude Code</a></li>
@@ -201,17 +201,21 @@
 <h2 id="选模型和推理强度"><a class="header-anchor" href="#选模型和推理强度"></a>選模型和推理強度</h2>
 <p>在 Claude Code 對話裡可以輸入 <code>/model</code> 換模型、輸入 <code>/effort</code> 調推理強度，也可以點輸入框下方顯示模型和推理強度的按鈕。推理強度在 Model 列表底部的 Effort 一行裡選，點 <code>Effort (&lt;档位&gt;)</code> 就換到下一檔。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/claude-model-menu.png" alt="Claude Code 的 Model 列表，下面是推理強度滑塊。"></p>
-<p>這裡選的模型會存進 Claude Code 的使用者設定，新對話就用它，和 Claude Code 自己的面板一樣。除最高一檔 Max 外，推理強度也會存成這個模型開新對話的預設值。</p>
+<p>Claude Code 的新對話模型設定空著時（預設），這裡選的模型會存進 Claude Code 使用者設定裡的 <code>model</code>，新對話就用它，和 Claude Code 自己的面板一樣。新對話的推理強度設定也預設空著，這時選的推理強度會存成這個模型開新對話的預設值，最高一檔 Max 除外。</p>
 <p>重新開啟已有對話時，預設還用那次對話自己的模型和推理強度，不受其他對話影響。對應的兩個設定是 <code>agentTower.chat.rememberModelPerConversation</code> 和 <code>agentTower.chat.rememberEffortPerConversation</code>，預設都開著。</p>
 <p>Codex 對話裡，點模型按鈕或按 Ctrl+Shift+M 開啟 Model 列表，名稱沿用 Codex 自己的叫法，實驗模型列在 Experiments 下。Effort 一行列出當前模型支援的推理強度；用 ChatGPT 或 Amazon Bedrock 登入時，還可以在 Speed 一行選速度，或輸入 <code>/fast</code>、<code>/ultrafast</code>。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/codex-model-list.png" alt="Codex 的 Model 列表。"></p>
-<p>Codex 的模型和推理強度跟著對話走。在 Agent Tower 裡換模型，模型和推理強度都會寫進 Codex 的 <code>config.toml</code> 給以後的對話用，跟在 Codex 擴充套件裡換模型一樣。</p>
+<p>Codex 的模型和推理強度跟著對話走。在 Agent Tower 裡換模型時，新對話的模型設定空著就把模型寫進 Codex 的 <code>config.toml</code>，推理強度設定空著就把所選模型的推理強度也寫進去，跟在 Codex 擴充套件裡換模型一樣。</p>
 <p>OpenCode 模型列表最上面是 Connect a provider… 和 Reload the model list，沒接別的模型提供商時，下面列的是 OpenCode 自己的免費模型。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/opencode-model-menu.png" alt="OpenCode 的 Model 列表，還沒接別的模型提供商。"></p>
-<p>在 OpenCode 對話裡選過模型以後，列表裡會多出 Recent models，保留最近選過的最多三組模型和推理強度，點一行就能在當前對話裡用那一組。兩家模型提供商都有同一個模型時會分兩行列出，各自標著提供商。</p>
+<p>在 OpenCode 對話裡選過模型以後，列表裡會多出 Recent models，保留最近選過的最多三組模型和推理強度，第一行就是上次用的模型，點一行就能在當前對話裡用那一組。兩家模型提供商都有同一個模型時會分兩行列出，各自標著提供商。</p>
 <p>Antigravity 能選的模型取決於登入 agy 時用的 Google 賬號或 API key。模型按鈕上並排顯示模型名和當前推理強度，點開可以換模型，也可以換推理強度。</p>
-<p>命令面板裡的 Choose Model for New Conversations 把四家的模型列在一起。從列表裡選一個，<code>agentTower.chat.model</code> 就會記下它，以後用那家 agent 開新對話就用這個模型。如果選的不是 New 當前顯示的那家 agent 的模型，Conversations 側欄頂部的 New 也會換成所選模型的那家 agent。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/antigravity.md">Antigravity</a></p>
+<p>Claude Code、Codex、OpenCode、Antigravity 各有兩項新對話設定，分別定模型和推理強度，例如 Codex 的 <code>agentTower.chat.codexNewConversationModel</code> 和 <code>agentTower.chat.codexNewConversationEffort</code>。兩項預設都空著，跟各家自己的擴充套件一樣：新對話沿用上次的模型，推理強度按模型分別記，取上次用這個模型時選的值。在哪個視窗的對話頁上選都算，標籤頁和側欄也不分。</p>
+<p>哪一項填了值，這家 agent 的每個新對話就從這個值開始；在對話頁上換這一項只改當前對話，不算上次用的，也不改 Claude Code 的 <code>settings.json</code> 或 Codex 的 <code>config.toml</code>。這臺機器上的 agent 沒列出填的模型，或者新對話的模型不支援填的推理強度，對應的那一項就按空著處理，對話頁上會有一行灰字說明。不管從哪裡開新對話，都按這兩項設定，主管和定時任務開新對話也一樣。主管或定時任務單獨指定的模型和推理強度只對那個對話生效，不算上次用的。</p>
+<p>前面三張圖裡，Model 列表的最後一項都是 Set as default for new conversations。點一下就把當前對話的模型和推理強度寫進這家 agent 的兩項新對話設定；每一項都寫到已有該項的工作區設定裡，工作區沒設的就寫進使用者設定，模型沒有推理強度時清掉推理強度那項。點完看對話頁最後一行灰字，裡面寫著這家 agent 的新對話從哪個模型、哪檔推理強度開始，以及寫進了哪兩項設定。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-model-default.png" alt="在 Codex 對話裡點了 Set as default for new conversations 之後，計劃欄上方多出的一行灰字。"></p>
+<p>命令面板裡的 Choose Model for New Conversations 按 Claude Code、Codex、Antigravity、OpenCode 的順序列出四家的模型。選好後，只會改那家 agent 在 Agent Tower 裡的新對話模型設定，Claude Code 和 Codex 自己的配置檔案都不會動。選的模型不屬於 New 欄當前顯示的那家 agent 時，New 欄也會換成所選模型的那家 agent。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.15.0/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.15.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.15.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.15.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.15.0/docs/antigravity.md">Antigravity</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/zh-tw/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
