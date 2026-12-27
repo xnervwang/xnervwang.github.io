@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Agent Tower series #3] Hand editor code to an agent and review its changes in a diff | XNERV JOURNAL</title>
+<meta name="description" content="Use Agent Tower in VS Code to send code and test failures, review plans and file changes, choose when agents ask for approval, and select a model and effort level.">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/agent-tower-editor-and-diffs/","zh-TW":"/zh-tw/agent-tower-editor-and-diffs/","en":"/en/agent-tower-editor-and-diffs/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/en/agent-tower-editor-and-diffs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/agent-tower-editor-and-diffs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/agent-tower-editor-and-diffs/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/agent-tower-editor-and-diffs/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/agent-tower-editor-and-diffs/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="[Agent Tower series #3] Hand editor code to an agent and review its changes in a diff">
+<meta property="og:description" content="Use Agent Tower in VS Code to send code and test failures, review plans and file changes, choose when agents ask for approval, and select a model and effort level.">
+<meta property="og:url" content="https://xnerv.wang/en/agent-tower-editor-and-diffs/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-editor-and-diffs/editor-add-menu.png">
+<meta property="article:published_time" content="2026-12-21T10:03:00-08:00">
+<meta property="article:tag" content="Agent Tower">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="Language"><a href="/agent-tower-editor-and-diffs/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/agent-tower-editor-and-diffs/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="en" title="English" aria-current="true">EN</span></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/en/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/en/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/en/">Home</a>
+    <a href="/en/tech/" class="active">Tech</a>
+    <a href="/en/life/">Life</a>
+    <a href="/en/essays/">Essays</a>
+    <a href="/en/acg/">ACG</a>
+    <a href="/en/tags/">Tags</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <button type="button" class="nav-search" data-search-open aria-label="Search" title="Search">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><span class="series-note">Agent Tower series · 3 / 11</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 175</p>
+  <h1 class="post-title">[Agent Tower series #3] Hand editor code to an agent and review its changes in a diff</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">Dec 21, 2026 10:03:00</time><span>12 min read</span><span>2,485 words</span></p>
+    <ul class="post-info-tags" aria-label="Tags">
+      <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
+      <li><a href="/en/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/en/tags/Codex/">Codex</a></li>
+      <li><a href="/en/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/en/tags/OpenCode/">OpenCode</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>Contents</summary>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Add-code-and-files-to-a-message"><span class="toc-text">Add code and files to a message</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Send-an-error-or-a-failed-test-to-the-agent"><span class="toc-text">Send an error or a failed test to the agent</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Review-a-Claude-Code-edit-one-change-at-a-time"><span class="toc-text">Review a Claude Code edit one change at a time</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Answer-OpenCode-and-Codex-file-requests"><span class="toc-text">Answer OpenCode and Codex file requests</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Review-changes-after-an-edit-or-turn"><span class="toc-text">Review changes after an edit or turn</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choose-when-Claude-Code-asks-first"><span class="toc-text">Choose when Claude Code asks first</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choose-how-Codex-handles-approvals"><span class="toc-text">Choose how Codex handles approvals</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choose-an-OpenCode-or-Antigravity-mode"><span class="toc-text">Choose an OpenCode or Antigravity mode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Get-a-plan-before-editing"><span class="toc-text">Get a plan before editing</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choose-a-model-and-effort"><span class="toc-text">Choose a model and effort</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="Add-code-and-files-to-a-message"><a class="header-anchor" href="#Add-code-and-files-to-a-message"></a>Add code and files to a message</h2>
+<p>Select lines in the editor and choose Add to Conversation from the right-click menu, or press Alt+K to run Insert @-Mention Reference.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-add-menu.png" alt="The editor menu is open on lines 24 to 30 of format_table in expenses/report.py."></p>
+<p>If the last chat tab you used is a Codex conversation, the menu has Add to Codex Chat instead. It adds the selected lines to the message box as a card.</p>
+<p>In a Claude Code conversation, the message box then holds <code>@</code> followed by the file's workspace path and the selected line range, here <code>@expenses/report.py#24-30</code>, with a <code>7 lines</code> pill underneath.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-add-box.png" alt="A Claude Code message box holds the reference."></p>
+<p>Nothing is sent. If no chat tab is open, Add to Conversation and Alt+K open a new conversation in a tab, using the agent on the New bar at the top of the Conversations sidebar.</p>
+<p>You can also right-click a file in the Explorer, as shown here, or a changed file in Source Control and choose Add to Conversation.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-explorer-menu.png" alt="The Explorer shows the right-click menu of report.py."></p>
+<p>Select several files in the Explorer to add them together. A folder goes into the message box as <code>@&lt;folder&gt;/</code>.</p>
+<p>With <code>agentTower.chat.attachSelection</code> on, each message includes your editor selection. If you turn it off, you can still add the selection by clicking the pill under the message box that shows your selection, or by pressing Alt+K.</p>
+<p>The <code>agentTower.chat.attachOpenFile</code> setting includes a reference to the open file with your messages. Both settings are on by default.</p>
+<p>Before you send a message or allow a request, Agent Tower saves your edited files so the agent works with the text you see in the editor. The setting for this, <code>agentTower.chat.autosave</code>, is on by default.</p>
+<h2 id="Send-an-error-or-a-failed-test-to-the-agent"><a class="header-anchor" href="#Send-an-error-or-a-failed-test-to-the-agent"></a>Send an error or a failed test to the agent</h2>
+<p>Open Quick Fix on a VS Code error or warning and choose Fix with Agent Tower. In <code>expenses/rules.json</code>, the missing comma at the end of line 7 puts the red squiggle on line 8.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-fix-menu.png" alt="The quick fixes appear beside the underlined error in the editor."></p>
+<p>In the last chat tab you used, the message box now reads <code>Fix this problem in @expenses/rules.json#L8</code>, with a <code>Problem: Expected comma</code> card above it.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-fix-draft.png" alt="The draft and its card wait in the message box, unsent."></p>
+<p>Nothing is sent until you check the draft, make any edits and send it. If you already have text in the box, the request goes after it.</p>
+<p>When a test fails, the failure details open under the test in the editor. In <code>tests/test_report.py</code>, the failure on line 30 reads <code>AssertionError: '(no expenses this month)' != '(no expenses)'</code>; look to the right of the expected and actual values for Fix with Agent Tower.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-test-fix.png" alt="The failure details are open below the red cross beside test_empty_table."></p>
+<p>For this test, the request reads <code>Fix this test failure in @tests/test_report.py#L30-31</code> and the card is named <code>Failed test: test_empty_table</code>.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-test-draft.png" alt="The test failure and its source lines are ready to send together."></p>
+<p><code>agentTower.chat.showFixActions</code> is on by default. Turn it off to hide Fix with Agent Tower.</p>
+<h2 id="Review-a-Claude-Code-edit-one-change-at-a-time"><a class="header-anchor" href="#Review-a-Claude-Code-edit-one-change-at-a-time"></a>Review a Claude Code edit one change at a time</h2>
+<p>Claude Code shows permission requests and questions on cards just above the message box. For an edit the card asks <code>Make this edit to &lt;file&gt;?</code> (for a write that replaces the whole file, <code>Allow write to &lt;file&gt;?</code>). The card shows the folder, the change and the counts of lines added and removed. You can answer a file change request from its diff, too.</p>
+<p>In this Python expense tracker, the request <code>Leave refunds out of both totals in the report.</code> (the category totals and the monthly totals) leads to two proposed changes in <code>expenses/report.py</code>.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-edit-request.png" alt="The pending edit and its two changes are open side by side."></p>
+<p>In the diff's title bar, the check is Accept Proposed Changes and the revert icon is Reject Proposed Changes. They answer the whole request, like Yes and No on the card. The bar under each change has the same icons for that change alone: Accept this change and Reject this change.</p>
+<p>Reject the first change on its bar to restore the original lines in <code>category_totals</code>. The card now says <code>You rejected 1 of 2 changes in the diff tab. Choosing Yes applies the rest.</code> Choose Yes to apply just the two added lines in <code>monthly_totals</code>.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-edit-rejected.png" alt="The card and the diff show the first change rejected."></p>
+<p>After you reject a change, choose Show Claude’s version on the card to see the original edit request. A change you accept in the diff gets a green border on the left and a green check in the line number gutter.</p>
+<p>The diff opens automatically while the conversation page is visible. Its tab, here <code>report.py · Claude Code</code>, opens outside the conversation's editor group. If several requests are waiting, only the first diff opens. Answer it and the next one opens.</p>
+<p>Choose View diff on a request card to open its diff or bring it to the front; if you already answered the request, the diff has no answer buttons. After a window reload, use View diff on the first waiting edit because only Claude Code's own panel reopens it automatically.</p>
+<h2 id="Answer-OpenCode-and-Codex-file-requests"><a class="header-anchor" href="#Answer-OpenCode-and-Codex-file-requests"></a>Answer OpenCode and Codex file requests</h2>
+<p>For an OpenCode or Codex file edit, the diff's title bar offers the same answers as the request card: Allow Once, Allow in This Project and Deny. On the OpenCode card, Allow in this project works like OpenCode's own Always allow: similar requests in the same project go through without asking.</p>
+<p>Enter your instructions in Tell OpenCode what to do instead. This denies the request, and OpenCode receives your instructions as your next message. For Codex, the diff opens beside the conversation, and the card has the same box, Tell Codex what to do instead.</p>
+<h2 id="Review-changes-after-an-edit-or-turn"><a class="header-anchor" href="#Review-changes-after-an-edit-or-turn"></a>Review changes after an edit or turn</h2>
+<p>After Claude Code or OpenCode edits or writes a file successfully, choose Open diff on the row of that edit in the conversation to see the change in VS Code's diff editor.</p>
+<p>To review a whole Claude Code conversation, click the <code>+N −M</code> count (the lines its file tools added and removed) to the right of its title.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-session-changes.png" alt="The pictured conversation's five new files open in one diff tab."></p>
+<p>The <code>Changes: &lt;title&gt;</code> tab compares each file now with its version just before the conversation first edited it. The count covers lines added and removed with Claude Code's file tools. It excludes changes made only by shell commands. If the files change again, choose Show Latest Changes in the diff's title bar to reopen it.</p>
+<p>After an OpenCode conversation's first turn, Review changes is the first button at the top right of the tab's header. It opens a <code>Changes: &lt;title&gt;</code> diff that includes shell command changes and covers only files inside the conversation's folder. The folder must be in a Git repository, and OpenCode's <code>snapshot</code> setting must not be <code>false</code>.</p>
+<p>Each Codex turn ends with a change card listing the files it changed and the lines added and removed. View changes opens that turn's files in VS Code's multi-file diff.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-undo.png" alt="The Codex turn shows 54 added lines and 20 removed lines, with counts for each file."></p>
+<p>Undo takes back all the turn's file changes at once, without asking. <code>Changes reverted</code> appears at the top of the page, and Undo changes to Reapply. Undo is disabled if the folder is outside a Git repository, a changed file is outside the repository, or the changes are too large.</p>
+<h2 id="Choose-when-Claude-Code-asks-first"><a class="header-anchor" href="#Choose-when-Claude-Code-asks-first"></a>Choose when Claude Code asks first</h2>
+<p>Click the mode pill under the message box to open the Mode menu for this conversation, or press Shift+Tab in the message box to move to the next mode.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-mode-menu.png" alt="Claude Code's Mode menu has Manual selected."></p>
+<ul>
+<li>Manual: asks before edits and most commands.</li>
+<li>Accept edits: edits and deletes project files without asking.</li>
+<li>Plan: explores and presents a plan before editing.</li>
+<li>Auto: runs actions Claude Code judges lower-risk, blocks the rest and rarely asks.</li>
+<li>Bypass permissions: runs even dangerous commands without asking.</li>
+<li>Don’t ask: denies actions that need approval.</li>
+</ul>
+<p>The menu shows only modes the conversation can use. Don’t ask is absent in this example. Auto appears only if Claude Code lists at least one model that supports it.</p>
+<p>The first time you choose Bypass permissions in a conversation, you see a warning titled Enter Bypass permissions? In this mode, Claude Code runs every command without asking, including editing or deleting files, running scripts and using the internet. It also carries out requests that other conversations send to this one without asking you. The mode changes only when you choose Enter.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-bypass-warning.png" alt="This warning appears before a switch to Bypass permissions."></p>
+<p>Shift+Tab skips Bypass permissions until the conversation has used it once. After that, switching back to it skips the warning.</p>
+<p><code>agentTower.chat.claude.initialPermissionMode</code> sets the starting mode for new conversations. Leave it empty, the default, to use your last choice other than Plan or Bypass permissions. With no earlier choice, Claude Code uses its own default, usually Auto.</p>
+<p>When you reopen a conversation after closing its tab or reloading the window, you see its saved mode immediately, and Claude Code starts in that mode even if you have since changed the default.</p>
+<p>Type <code>/permissions</code> to open Claude Code's own Permission rules dialog. It groups Allow, Ask and Deny rules by the settings file they come from. You can add or remove a rule there.</p>
+<h2 id="Choose-how-Codex-handles-approvals"><a class="header-anchor" href="#Choose-how-Codex-handles-approvals"></a>Choose how Codex handles approvals</h2>
+<p>Use the approval mode menu under the message box to choose how much Codex can do before it asks you, or press Shift+Tab to move to the next mode.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-permissions.png" alt="The approval menu shows automatic review selected for this conversation."></p>
+<p>New Codex conversations in every VS Code window start in the mode you last chose. With Approve for me, Codex reviews requests automatically and asks you only about actions it detects as potentially unsafe.</p>
+<p>Full access gives Codex unrestricted access to the internet and any file on your computer. Choosing it first opens a confirmation, Turn on Full Access?, and the mode changes only when you choose Confirm.</p>
+<p>In Ask for approval, the Want fewer approval prompts? card replaces the message box after your third manual approval in a conversation.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-approve-nudge.png" alt="The card has taken the message box's place."></p>
+<p>Choose Approve for me to switch this conversation to automatic review. If you choose Keep manual approvals, the card closes and the question won't appear again in any conversation.</p>
+<h2 id="Choose-an-OpenCode-or-Antigravity-mode"><a class="header-anchor" href="#Choose-an-OpenCode-or-Antigravity-mode"></a>Choose an OpenCode or Antigravity mode</h2>
+<p>In OpenCode, use the Mode menu under the message box to choose whether edits need approval or to switch to Plan.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/opencode-mode-menu.png" alt="OpenCode's Mode menu has Ask before edits selected."></p>
+<p>In Ask before edits, OpenCode skips the prompt for requests you have already allowed with Allow in this project. With Edit automatically, OpenCode can change files in this folder without asking, but it still asks before running commands.</p>
+<p>With <code>agentTower.chat.opencode.askPermissions</code> on (the default), your chosen mode overrides the permission rules in your OpenCode configuration. Agent Tower uses that mode to decide whether to ask before OpenCode edits files, runs commands, fetches web pages, or reads or writes files outside the project.</p>
+<p>Turn the setting off to use OpenCode's own rules. Bypass permissions then replaces Ask before edits and Edit automatically.</p>
+<p>In OpenCode 2.0.29 or later, type <code>/permissions</code> in a conversation to see the rules you saved with Allow in this project. Remove a rule and OpenCode asks again before that action, including in conversations that are already open.</p>
+<p>Antigravity's mode picker next to the send button lists the modes its <code>agy</code> CLI offers: Default, Accept edits, Auto and Plan. Shift+Tab moves to the next mode. If you change the mode during a turn, it applies from your next message.</p>
+<h2 id="Get-a-plan-before-editing"><a class="header-anchor" href="#Get-a-plan-before-editing"></a>Get a plan before editing</h2>
+<p>In Claude Code, type <code>/plan</code> to turn on plan mode. When Claude asks you to approve a plan, it opens in a tab beside the conversation without taking focus. Select text in the plan to add a comment; the request card lists your comments. Approving the plan closes the tab.</p>
+<p>In Codex, choose Turn plan mode on in the <code>/</code> menu. For the request <code>Plan the --dry-run flag for import before changing any code.</code>, click the title in the row labelled Codex’s plan to read the four steps in their own tab. The Implement this plan? card replaces the message box.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-plan.png" alt="The import plan is open beside the conversation and its implementation request."></p>
+<p>Press 1 to have Codex implement the plan, or type what you want instead in the box of the card's second answer.</p>
+<p>In OpenCode's Plan mode, Implement this plan? appears above the message box when a turn ends with a reply. Yes restores the mode you used before Plan and sends <code>Please implement the plan.</code> No dismisses the question. You don't get the question after a turn you stopped or one that ended in an error.</p>
+<h2 id="Choose-a-model-and-effort"><a class="header-anchor" href="#Choose-a-model-and-effort"></a>Choose a model and effort</h2>
+<p>In Claude Code, the model pill under the message box shows the model and effort. Click it or type <code>/model</code> or <code>/effort</code> to open the Model list. Click a level in the effort row at the bottom, or click Effort (Extra high) to move from the displayed level to the next.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-model-menu.png" alt="Claude Code's Model list has an effort slider at the bottom."></p>
+<p>When you pick a model on a Claude Code chat page, Agent Tower saves it in Claude Code's user settings, just as the native panel does. New conversations start with that model. Any effort you choose except the top level, Max, becomes the default for new conversations on that model.</p>
+<p>Reopening a conversation restores its own model and effort, even if you have chosen others elsewhere. The settings are <code>agentTower.chat.rememberModelPerConversation</code> and <code>agentTower.chat.rememberEffortPerConversation</code>, both on by default.</p>
+<p>In Codex, click the model button or press Ctrl+Shift+M to open the Model list. It uses Codex's model names, groups experimental models under Experiments and shows one step in the effort row for each effort the selected model offers.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-model-list.png" alt="Codex's Model list is open."></p>
+<p>With a ChatGPT or Amazon Bedrock sign-in, you can choose a speed in the Speed row or use <code>/fast</code> or <code>/ultrafast</code>. Each Codex conversation keeps its own model and effort. When you choose another model, Agent Tower saves it and its effort in Codex's <code>config.toml</code> for later conversations, as the Codex extension does.</p>
+<p>At the top of OpenCode's Model list are Connect a provider… and Reload the model list. With no other provider connected, the list shows OpenCode's own free models.</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/opencode-model-menu.png" alt="OpenCode's free models appear between the provider controls and the effort slider."></p>
+<p>After you pick models in OpenCode conversations, Recent models lists up to three model and effort combinations, most recent first. Pick a row to use that combination in this conversation. The same model from two providers gets a row for each, with the provider named.</p>
+<p>Antigravity's available models depend on the Google account or API key you use with <code>agy</code>. Its model button shows the model and thinking level side by side. Click it to change either.</p>
+<p>In the Command Palette, Choose Model for New Conversations lists models from all four agents. It saves your choice in <code>agentTower.chat.model</code> for new conversations with that agent. If you pick a model from a different agent than the one on the New bar, the bar switches to that agent.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/chat.md">Chat pages</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity.md">Antigravity</a></p>
+<p><strong>In this series</strong></p>
+<ol>
+<li><a href="/en/agent-tower-overview/">I built Agent Tower so I could stop watching each conversation myself</a></li>
+<li><a href="/en/agent-tower-first-conversation/">Start your first conversation in VS Code</a></li>
+<li>Hand editor code to an agent and review its changes in a diff</li>
+<li><a href="/en/agent-tower-work-plan/">Answer plan questions without opening each conversation</a></li>
+<li><a href="/en/agent-tower-supervisor/">Let one supervisor assign work to different agents</a></li>
+<li><a href="/en/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a></li>
+<li><a href="/en/agent-tower-worktrees/">Give each parallel coding conversation its own worktree</a></li>
+<li><a href="/en/agent-tower-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
+<li><a href="/en/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
+<li><a href="/en/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
+<li><a href="/en/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
+</ol>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-editor-and-diffs/">https://xnerv.wang/en/agent-tower-editor-and-diffs/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/en/agent-tower-first-conversation/" rel="prev">
+      <span class="post-nav-label">Previous<span class="sep" aria-hidden="true">·</span>No. 174</span>
+      <span class="post-nav-title">[Agent Tower series #2] Start your first conversation in VS Code</span>
+    </a>
+    <a class="post-nav-newer" href="/en/agent-tower-work-plan/" rel="next">
+      <span class="post-nav-label">Next<span class="sep" aria-hidden="true">·</span>No. 176</span>
+      <span class="post-nav-title">[Agent Tower series #4] Answer plan questions without opening each conversation</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">Powered by <a href="https://hexo.io/">Hexo</a><span class="sep" aria-hidden="true">·</span>Theme <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search posts" aria-label="Search posts">
+      <button type="button" class="search-close" data-search-close>Close</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"Copy","copied":"Copied","failed":"Copy failed"},"search":{"path":"/en/search.xml","hotkey":true,"limit":30,"loading":"Loading…","empty":"No matching posts","hits":"Results: %s","failed":"Could not load the search index"},"top":{"label":"Back to top"},"toc":{"label":"Table of contents","close":"Close"},"zoom":{"close":"Close"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

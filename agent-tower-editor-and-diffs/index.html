@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【Agent Tower 系列 ③】把编辑器里的代码交给 agent，在 diff 里审改动 | XNERV JOURNAL</title>
+<meta name="description" content="用 Agent Tower 把代码和报错带进对话，设定哪些操作要先问，在 diff 里逐处审改动。">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-CN","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/agent-tower-editor-and-diffs/","zh-TW":"/zh-tw/agent-tower-editor-and-diffs/","en":"/en/agent-tower-editor-and-diffs/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/agent-tower-editor-and-diffs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/agent-tower-editor-and-diffs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/agent-tower-editor-and-diffs/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/agent-tower-editor-and-diffs/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/agent-tower-editor-and-diffs/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【Agent Tower 系列 ③】把编辑器里的代码交给 agent，在 diff 里审改动">
+<meta property="og:description" content="用 Agent Tower 把代码和报错带进对话，设定哪些操作要先问，在 diff 里逐处审改动。">
+<meta property="og:url" content="https://xnerv.wang/agent-tower-editor-and-diffs/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-editor-and-diffs/editor-add-menu.png">
+<meta property="article:published_time" content="2026-12-21T10:03:00-08:00">
+<meta property="article:tag" content="Agent Tower">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="语言"><span class="is-current" lang="zh-Hans" title="简体中文" aria-current="true">简</span><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/agent-tower-editor-and-diffs/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><a href="/en/agent-tower-editor-and-diffs/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/">首页</a>
+    <a href="/tech/" class="active">技术</a>
+    <a href="/life/">生活</a>
+    <a href="/essays/">随笔</a>
+    <a href="/acg/">ACG</a>
+    <a href="/tags/">标签</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜索" title="搜索">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 3 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 175</p>
+  <h1 class="post-title">【Agent Tower 系列 ③】把编辑器里的代码交给 agent，在 diff 里审改动</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>约 12 分钟</span><span>3,019 字</span><span>457 词</span></p>
+    <ul class="post-info-tags" aria-label="标签">
+      <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
+      <li><a href="/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/tags/Codex/">Codex</a></li>
+      <li><a href="/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/tags/OpenCode/">OpenCode</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目录</summary>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E7%BC%96%E8%BE%91%E5%99%A8%E9%87%8C%E7%9A%84%E4%BB%A3%E7%A0%81%E5%92%8C%E6%96%87%E4%BB%B6%E6%94%BE%E8%BF%9B%E8%BE%93%E5%85%A5%E6%A1%86"><span class="toc-text">把编辑器里的代码和文件放进输入框</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E6%8A%A5%E9%94%99%E5%92%8C%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%B5%8B%E8%AF%95%E4%BA%A4%E7%BB%99-agent"><span class="toc-text">把报错和失败的测试交给 agent</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8-diff-%E9%87%8C%E9%80%90%E5%A4%84%E5%AE%A1-Claude-Code-%E7%9A%84%E6%94%B9%E5%8A%A8"><span class="toc-text">在 diff 里逐处审 Claude Code 的改动</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#OpenCode-%E5%92%8C-Codex-%E7%9A%84%E6%94%B9%E6%96%87%E4%BB%B6%E8%AF%B7%E6%B1%82"><span class="toc-text">OpenCode 和 Codex 的改文件请求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9E%E5%A4%B4%E7%9C%8B%E5%AF%B9%E8%AF%9D%E6%94%B9%E4%BA%86%E4%BB%80%E4%B9%88"><span class="toc-text">回头看对话改了什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E5%AE%9A-Claude-Code-%E5%93%AA%E4%BA%9B%E5%8A%A8%E4%BD%9C%E8%A6%81%E5%85%88%E9%97%AE"><span class="toc-text">设定 Claude Code 哪些动作要先问</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E5%AE%9A-Codex-%E7%9A%84%E5%AE%A1%E6%89%B9%E6%96%B9%E5%BC%8F"><span class="toc-text">设定 Codex 的审批方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E5%AE%9A-OpenCode-%E5%92%8C-Antigravity-%E7%9A%84%E6%9D%83%E9%99%90%E6%A8%A1%E5%BC%8F"><span class="toc-text">设定 OpenCode 和 Antigravity 的权限模式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E8%AE%A9-agent-%E6%8B%BF%E5%87%BA%E8%AE%A1%E5%88%92"><span class="toc-text">先让 agent 拿出计划</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%89%E6%A8%A1%E5%9E%8B%E5%92%8C%E6%8E%A8%E7%90%86%E5%BC%BA%E5%BA%A6"><span class="toc-text">选模型和推理强度</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><blockquote>
+<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="把编辑器里的代码和文件放进输入框"><a class="header-anchor" href="#把编辑器里的代码和文件放进输入框"></a>把编辑器里的代码和文件放进输入框</h2>
+<p>在 VS Code 编辑器里选中要讨论的几行代码，右键选 Add to Conversation，就能把文件和行号一起放进最近用过的那个对话页的输入框。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-add-menu.png" alt="在 expenses/report.py 里选中 format_table 的第 24 到 30 行后，右键菜单里有 Add to Conversation。"></p>
+<p>上图右键菜单上的 Add to Conversation 会随最近用过的对话页变化：如果是 Codex 对话，这里显示的就是 Add to Codex Chat。选中的代码会按 Codex 自己的方式加进对话，显示成一张卡片。</p>
+<p>按 Alt+K（命令 Insert @-Mention Reference）也一样，引用不会直接发送。下图里的 Claude Code 输入框多了 <code>@expenses/report.py#24-30</code>，用的是文件相对工作区的路径，下面的 7 lines 对应编辑器里还选着的七行。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-add-box.png" alt="Claude Code 输入框里放进了 report.py 第 24 到 30 行的引用。"></p>
+<p>一个对话页都没开时，这两个命令会新开一个标签页，用 Conversations 侧栏顶部 New 那里显示的 agent 开对话。</p>
+<p>要讨论整个文件，在 Explorer 或 Source Control 里右键选 Add to Conversation。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-explorer-menu.png" alt="资源管理器里 report.py 的右键菜单。"></p>
+<p>Explorer 里可以一次选几个文件，选文件夹得到的引用是 <code>@&lt;文件夹&gt;/</code>。</p>
+<p><code>agentTower.chat.attachSelection</code> 和 <code>agentTower.chat.attachOpenFile</code> 默认都开着，每条消息会带上编辑器里的选区，以及当前编辑器里打开的那个文件的引用。想自己决定哪条消息带选区，可以关掉前一个设置，需要时点输入框下方的选区标签，或按 Alt+K。</p>
+<p>发消息或批准请求前会先保存改过的文件，agent 读到的就是编辑器里的内容。这个设置叫 <code>agentTower.chat.autosave</code>，默认开着。</p>
+<h2 id="把报错和失败的测试交给-agent"><a class="header-anchor" href="#把报错和失败的测试交给-agent"></a>把报错和失败的测试交给 agent</h2>
+<p>在编辑器的错误或警告上打开快速修复（Quick Fix）菜单，选 Fix with Agent Tower。下图里的 <code>expenses/rules.json</code> 第 7 行末尾少了逗号，报错位置在第 8 行。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-fix-menu.png" alt="rules.json 报错处弹出的 Quick Fix 菜单。"></p>
+<p>输入框里会填好 <code>Fix this problem in @expenses/rules.json#L8</code>，上方的卡片写着报错 <code>Problem: Expected comma</code>。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-fix-draft.png" alt="修复请求和报错卡片都放进了输入框。"></p>
+<p>消息还没发出，可以改完再发；输入框里原先有字，就接在已有文字后面。</p>
+<p>测试失败时，编辑器里那个测试下面会展开失败详情，右边有 Fix with Agent Tower 按钮。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-test-fix.png" alt="test_report.py 里 test_empty_table 没通过，下面展开了详情。"></p>
+<p>测试的修复请求以 <code>Fix this test failure in</code> 开头，下图里放失败详情的卡片叫 <code>Failed test: test_empty_table</code>。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/editor-test-draft.png" alt="输入框顶部是 Failed test 卡片。"></p>
+<p>关掉默认开启的 <code>agentTower.chat.showFixActions</code>，快速修复和失败详情里就不再显示 Fix with Agent Tower。</p>
+<h2 id="在-diff-里逐处审-Claude-Code-的改动"><a class="header-anchor" href="#在-diff-里逐处审-Claude-Code-的改动"></a>在 diff 里逐处审 Claude Code 的改动</h2>
+<p>Claude Code 请求改文件时，改动会在 VS Code 的 diff 里打开，可以一处一处决定留不留。权限请求和提问都显示在输入框正上方的卡片里。卡片上写着 <code>Make this edit to &lt;文件&gt;?</code>（覆盖写入则是 <code>Allow write to &lt;文件&gt;?</code>），回答前就能看到文件在哪个文件夹、增删了多少行、具体改了什么。</p>
+<p>下图是演示用的 Python 记账工具 <code>expense-tracker</code>，对话里请 Claude Code 把退款排除在分类合计和月度合计之外。它请求改 <code>expenses/report.py</code>，右边自动打开的 diff 里有两处改动。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-edit-request.png" alt="Claude Code 请求改 report.py：左边是请求卡片，右边是自动打开的 diff。"></p>
+<p>上图 diff 标题栏右边的对勾和撤销图标，是 Accept Proposed Changes 和 Reject Proposed Changes，分别对应卡片上的 Yes 和 No。每处改动下面的横栏上也有这两个图标（Accept this change 和 Reject this change），只管这一处改动。点第一处的撤销图标，<code>category_totals</code> 就变回原样；这时在卡片上选 Yes，只会把剩下的两行加进 <code>monthly_totals</code>。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-edit-rejected.png" alt="拒掉第一处改动之后的请求卡片和 diff。"></p>
+<p>拒掉一部分后，点卡片上的 Show Claude’s version 还能看原来的提议。逐处接受的改动左边有绿色竖线，行号栏里有绿色对勾。</p>
+<p>diff 只在对话页可见时自动打开，开在对话所在编辑器组以外的组里，标签页名形如 <code>report.py · Claude Code</code>。几个请求一起等着时，答完一个才打开下一个；想看指定的请求，点它的 View diff 就能打开 diff 或切到已打开的标签页。</p>
+<p>重新加载窗口后，第一个还在等的请求要手动点 View diff。已经回答过的请求也能点 View diff 查看，但没有回答按钮。</p>
+<h2 id="OpenCode-和-Codex-的改文件请求"><a class="header-anchor" href="#OpenCode-和-Codex-的改文件请求"></a>OpenCode 和 Codex 的改文件请求</h2>
+<p>OpenCode 和 Codex 请求改文件时，diff 标题栏里有 Allow Once、Allow in This Project 和 Deny，跟请求卡片上的按钮一样。</p>
+<p>卡片上的 Allow in this project 就是 OpenCode 自己的 Always allow，以后在这个项目里遇到同类请求就不再问。</p>
+<p>想让 OpenCode 换个改法，在 Tell OpenCode what to do instead 里写具体要求。当前请求会被拒绝，写下的内容作为下一条消息发给 OpenCode；Codex 卡片上也有这样一个框，叫 Tell Codex what to do instead。Codex 的 diff 开在对话旁边。</p>
+<h2 id="回头看对话改了什么"><a class="header-anchor" href="#回头看对话改了什么"></a>回头看对话改了什么</h2>
+<p>Claude Code 或 OpenCode 成功改完文件后，点对话里那条改文件的工具调用记录上的 Open diff，就能在 VS Code 里看具体改了什么。</p>
+<p>点 Claude Code 对话页标题右边的 <code>+N −M</code>（这个对话用文件工具增删的行数），会打开 <code>Changes: &lt;标题&gt;</code> 多文件 diff。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-session-changes.png" alt="Claude Code 对话旁边打开的多文件 diff。"></p>
+<p>每个文件都拿现在的内容和这个对话第一次改它之前的内容比。标题旁的行数只算 Claude Code 用文件工具改的，只用 shell 命令改的不算。文件后来又变了，可以点 <code>Changes:</code> 标签页标题栏里的 Show Latest Changes 重新打开。</p>
+<p>OpenCode 对话跑完第一轮后，标签页标题栏右上角第一个按钮是 Review changes，点开也是 <code>Changes: &lt;标题&gt;</code>。OpenCode 的 diff 只看对话文件夹里的改动，用 shell 命令改的文件也会列出来。对话文件夹要在 Git 仓库里，OpenCode 给文件夹拍快照用的 <code>snapshot</code> 设置不能是 <code>false</code>。</p>
+<p>Codex 每轮结束后的卡片上有文件名和增删行数，点 View changes 看这一轮的多文件 diff。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-undo.png" alt="Codex 一轮结束后的改动卡片。"></p>
+<p>Undo 会撤回这一轮的所有文件改动，没有第二次确认。页面顶部显示 Changes reverted 后，Undo 会换成 Reapply，可以再恢复回来。对话文件夹不在 Git 仓库里、改过的文件在仓库外，或改动太大时，Undo 都是灰的。</p>
+<h2 id="设定-Claude-Code-哪些动作要先问"><a class="header-anchor" href="#设定-Claude-Code-哪些动作要先问"></a>设定 Claude Code 哪些动作要先问</h2>
+<p>点 Claude Code 输入框下方的模式按钮，在 Mode 菜单里选当前对话的权限模式，也可以在输入框里按 Shift+Tab 换到下一项。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-mode-menu.png" alt="Claude Code 的 Mode 菜单，当前是 Manual。"></p>
+<ul>
+<li>Manual：改文件和运行大多数命令前先问。</li>
+<li>Accept edits：修改和删除项目文件不用问。</li>
+<li>Plan：先读代码、给出计划，再动手改，见后面「先让 agent 拿出计划」一节。</li>
+<li>Auto：运行它判断风险较低的动作，拦下其余动作，很少提问。Claude Code 列出至少一个支持 Auto 的模型时，菜单里才有这一项。</li>
+<li>Bypass permissions：危险命令也不用问。</li>
+<li>Don’t ask：需要批准的动作直接拒绝；菜单只列当前对话能选的模式，图里就没有这一项。</li>
+</ul>
+<p>每个对话第一次切到 Bypass permissions 时，都会先弹出 Enter Bypass permissions? 这个警告。切过去后，改文件、删文件、跑脚本、上网都不会再问，别的对话发给这个对话的请求也会不问就照办；选 Enter 才会切换。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-bypass-warning.png" alt="切到 Bypass permissions 之前弹出的警告框。"></p>
+<p>Shift+Tab 会跳过当前对话还没用过的 Bypass permissions，手动切进去一次，以后这个对话再切就不弹警告了。</p>
+<p>要指定新对话从哪个模式开始，可以设 <code>agentTower.chat.claude.initialPermissionMode</code>。按默认设置，新对话会沿用上次选的模式（Plan 和 Bypass permissions 不算）；从没选过模式就用 Claude Code 自己的默认值，一般是 Auto。</p>
+<p>已有对话记着自己的模式。关标签页或重新加载窗口后再打开，页面马上显示上次的模式，Claude Code 也按它启动，不受后来更改的默认设置影响。</p>
+<p><code>/permissions</code> 打开 Claude Code 自己的 Permission rules，按设置文件列出 Allow、Ask、Deny 规则，可以在这里加、删。</p>
+<h2 id="设定-Codex-的审批方式"><a class="header-anchor" href="#设定-Codex-的审批方式"></a>设定 Codex 的审批方式</h2>
+<p>点 Codex 输入框下方的审批模式按钮选审批方式，也可以按 Shift+Tab 切换。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-permissions.png" alt="Codex 的审批模式菜单，当前是 Approve for me。"></p>
+<p>上次选的模式会成为新 Codex 对话的默认值，换个 VS Code 窗口也一样。选 Approve for me 就把审批交给 Codex 自动审查，只有它判断可能不安全的动作才会问你。Full access 可以访问网络和电脑上的任何文件，切换前会弹出 Turn on Full Access?，选 Confirm 才生效。</p>
+<p>在 Ask for approval 下，同一对话里手动批准到第三次，输入框的位置会出现 Want fewer approval prompts? 卡片。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-approve-nudge.png" alt="输入框位置上的这张卡片和它的两个按钮。"></p>
+<p>点 Approve for me 可以把当前对话改成自动审查。想继续手动批准就点 Keep manual approvals，以后所有对话都不会再弹这张卡片。</p>
+<h2 id="设定-OpenCode-和-Antigravity-的权限模式"><a class="header-anchor" href="#设定-OpenCode-和-Antigravity-的权限模式"></a>设定 OpenCode 和 Antigravity 的权限模式</h2>
+<p>在 OpenCode 输入框下方的 Mode 菜单里选 Ask before edits 时，用 Allow in this project 放行过的同类改动不用再批准，其余改文件的请求都要等你回答。切到 Edit automatically 后，改文件夹里的文件不再问，跑命令仍要问。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/opencode-mode-menu.png" alt="OpenCode 的 Mode 菜单，当前是 Ask before edits。"></p>
+<p><code>agentTower.chat.opencode.askPermissions</code> 默认开着，OpenCode 改文件、跑命令、抓网页或读写项目外文件前要不要问，由 Agent Tower 按选中的模式决定。关掉后就用 OpenCode 自己配置里的权限规则，菜单里的 Ask before edits 和 Edit automatically 会换成 Bypass permissions。</p>
+<p>输入 <code>/permissions</code> 可以按项目查看用 Allow in this project 存下的规则（要 OpenCode 2.0.29 或更新版本）。删掉一条规则后，OpenCode 做同类动作前会重新问，已经开着的对话也一样。</p>
+<p>Antigravity 发送按钮旁的模式选择器列着它的命令行程序 agy 提供的 Default、Accept edits、Auto 和 Plan，Shift+Tab 换到下一项。一轮还在跑时切换模式，要等下一条消息才生效。</p>
+<h2 id="先让-agent-拿出计划"><a class="header-anchor" href="#先让-agent-拿出计划"></a>先让 agent 拿出计划</h2>
+<p>在 Claude Code 对话里输入 <code>/plan</code> 进入 Plan 模式。需要批准时，计划会在对话旁边的标签页里打开，不抢焦点。对计划哪一段有意见，可以选中那段文字写评论，写好的评论都列在请求卡片上。计划一经批准，标签页就会关掉。</p>
+<p>Codex 对话里，在 <code>/</code> 菜单里选 Turn plan mode on。计划在对话里显示为一行 Codex’s plan，点标题可以单独打开读。输入框换成 Implement this plan? 卡片后，按 1 就照计划做，有别的要求就写在第二项的框里。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-plan.png" alt="Codex 提出的计划：对话里的计划行和回答卡片，旁边标签页里是计划全文。"></p>
+<p>在 OpenCode 的 Mode 菜单里选了 Plan 以后，一轮正常结束时输入框上方会问 Implement this plan?：不打算照计划做，点 No 关掉问题就行；点 Yes 则会切回进入 Plan 前的模式，再发一条 <code>Please implement the plan.</code>。一轮中途停下或出错时不会弹出这个问题。</p>
+<h2 id="选模型和推理强度"><a class="header-anchor" href="#选模型和推理强度"></a>选模型和推理强度</h2>
+<p>在 Claude Code 对话里可以输入 <code>/model</code> 换模型、输入 <code>/effort</code> 调推理强度，也可以点输入框下方显示模型和推理强度的按钮。推理强度在 Model 列表底部的 Effort 一行里选，点 <code>Effort (&lt;档位&gt;)</code> 就换到下一档。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/claude-model-menu.png" alt="Claude Code 的 Model 列表，下面是推理强度滑块。"></p>
+<p>这里选的模型会存进 Claude Code 的用户设置，新对话就用它，和 Claude Code 自己的面板一样。除最高一档 Max 外，推理强度也会存成这个模型开新对话的默认值。</p>
+<p>重新打开已有对话时，默认还用那次对话自己的模型和推理强度，不受其他对话影响。对应的两个设置是 <code>agentTower.chat.rememberModelPerConversation</code> 和 <code>agentTower.chat.rememberEffortPerConversation</code>，默认都开着。</p>
+<p>Codex 对话里，点模型按钮或按 Ctrl+Shift+M 打开 Model 列表，名称沿用 Codex 自己的叫法，实验模型列在 Experiments 下。Effort 一行列出当前模型支持的推理强度；用 ChatGPT 或 Amazon Bedrock 登录时，还可以在 Speed 一行选速度，或输入 <code>/fast</code>、<code>/ultrafast</code>。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/codex-model-list.png" alt="Codex 的 Model 列表。"></p>
+<p>Codex 的模型和推理强度跟着对话走。在 Agent Tower 里换模型，模型和推理强度都会写进 Codex 的 <code>config.toml</code> 给以后的对话用，跟在 Codex 扩展里换模型一样。</p>
+<p>OpenCode 模型列表最上面是 Connect a provider… 和 Reload the model list，没接别的模型提供商时，下面列的是 OpenCode 自己的免费模型。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/opencode-model-menu.png" alt="OpenCode 的 Model 列表，还没接别的模型提供商。"></p>
+<p>在 OpenCode 对话里选过模型以后，列表里会多出 Recent models，保留最近选过的最多三组模型和推理强度，点一行就能在当前对话里用那一组。两家模型提供商都有同一个模型时会分两行列出，各自标着提供商。</p>
+<p>Antigravity 能选的模型取决于登录 agy 时用的 Google 账号或 API key。模型按钮上并排显示模型名和当前推理强度，点开可以换模型，也可以换推理强度。</p>
+<p>命令面板里的 Choose Model for New Conversations 把四家的模型列在一起。从列表里选一个，<code>agentTower.chat.model</code> 就会记下它，以后用那家 agent 开新对话就用这个模型。如果选的不是 New 当前显示的那家 agent 的模型，Conversations 侧栏顶部的 New 也会换成所选模型的那家 agent。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/chat.md">对话页</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity.md">Antigravity</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
+<li><a href="/agent-tower-first-conversation/">在 VS Code 里开第一个对话</a></li>
+<li>把编辑器里的代码交给 agent，在 diff 里审改动</li>
+<li><a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a></li>
+<li><a href="/agent-tower-supervisor/">让一个主管给不同的 agent 分工</a></li>
+<li><a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a></li>
+<li><a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a></li>
+<li><a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a></li>
+<li><a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-editor-and-diffs/">https://xnerv.wang/agent-tower-editor-and-diffs/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/agent-tower-first-conversation/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 174</span>
+      <span class="post-nav-title">【Agent Tower 系列 ②】在 VS Code 里开第一个对话</span>
+    </a>
+    <a class="post-nav-newer" href="/agent-tower-work-plan/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 176</span>
+      <span class="post-nav-title">【Agent Tower 系列 ④】不打开每个对话，也能回答计划里的问题</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驱动<span class="sep" aria-hidden="true">·</span>主题 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜索文章" aria-label="搜索文章">
+      <button type="button" class="search-close" data-search-close>关闭</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"加载中…","empty":"没有找到相关文章","hits":"找到 %s 篇文章","failed":"搜索数据加载失败"},"top":{"label":"回到顶部"},"toc":{"label":"文章目录","close":"关闭"},"zoom":{"close":"关闭"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

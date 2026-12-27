@@ -134,7 +134,7 @@
 <p>在側欄篩選選單裡勾上 Scheduled，就只看這些對話。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/alarm-filter.png" alt="Conversations 側欄勾上 Scheduled 後，列表裡只剩標題前帶鬧鐘的 Expense tracker upkeep。"></p>
 <p>對話收到的訊息第一行是 <code>[Scheduled task &quot;&lt;name&gt;&quot;: sent by its schedule, not by the user, and not an answer to anything waiting for one.]</code>，下一行才是提示詞。Codex、Antigravity 和 OpenCode 的對話頁把訊息折成一行，露出 Scheduled task 和提示詞開頭幾個詞；Claude Code 放在單獨的框裡，標題是 <code>Scheduled task &quot;&lt;name&gt;&quot;</code>。</p>
-<p>由定時訊息開始的一輪，結束時不響提示音，也不為回覆發通知。只要還有任務會叫醒這個對話，即使對話停下時計劃裡還有進行中的一項，負責這個對話的<a href="/zh-tw/agent-plus-supervisor/">主管</a>也不會為此收到通知。</p>
+<p>由定時訊息開始的一輪，結束時不響提示音，也不為回覆發通知。只要還有任務會叫醒這個對話，即使對話停下時計劃裡還有進行中的一項，負責這個對話的<a href="/zh-tw/agent-tower-supervisor/">主管</a>也不會為此收到通知。</p>
 <h2 id="每次从新对话开始"><a class="header-anchor" href="#每次从新对话开始"></a>每次從新對話開始</h2>
 <p>每次都想從頭做，就在 Conversation 列表末尾的 Each time 下選 Start a new conversation 或 Start a new temporary conversation。選好後，在多出來的欄位裡指定資料夾和 agent。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/form-new.png" alt="新對話的設定裡，模型、推理強度和模式都留著 Codex 的預設值。"></p>
@@ -142,7 +142,7 @@
 <p>開普通對話時，Agent 可以選四家中的任意一家；開臨時對話只能選 Claude Code、Codex 或 OpenCode，Antigravity 不支援。Model、Effort、Mode 留空就用所選 agent 開新對話的預設值。</p>
 <p>Mode 選了跑任何工具都不問的模式，比如 Claude Code 的 Bypass permissions 或 Codex 的 Full access，點 Create 或 Save 時還要確認，選 Create Anyway 才儲存。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/unasked.png" alt="Morning triage 的工具許可權確認框。"></p>
-<p>到點後，<a href="/zh-tw/agent-plus-background-and-alerts/">後臺程序</a>在指定資料夾裡開新對話，不開標籤頁。這一輪結束後，對話以任務名加執行日期命名，比如 <code>Morning triage 2026-12-21</code>。在開著這個資料夾的窗口裡可以從 Conversations 找到普通對話，也可以在 Scheduled tasks 裡展開任務，點那次執行下面的 Open Conversation。</p>
+<p>到點後，<a href="/zh-tw/agent-tower-background-and-alerts/">後臺程序</a>在指定資料夾裡開新對話，不開標籤頁。這一輪結束後，對話以任務名加執行日期命名，比如 <code>Morning triage 2026-12-21</code>。在開著這個資料夾的窗口裡可以從 Conversations 找到普通對話，也可以在 Scheduled tasks 裡展開任務，點那次執行下面的 Open Conversation。</p>
 <p>上次開的對話如果還在跑一輪，這次就跳過，記為 Skipped；對話停在工具批准請求或問題上，或者還有後臺工作沒跑完，也一樣。普通對話只留這個任務最近 20 次開的，到了上限再開，最早的那個就歸檔，在 Archived 下面還能找到。</p>
 <p>只想看執行結果，可以選臨時對話，它不進 Conversations 列表。沒從執行記錄裡開啟過的臨時對話預設在這一輪結束 10 分鐘後刪除，保留多久由 <code>agentTower.temporaryConversations.deleteAfterMinutes</code> 設定。對話刪掉後，在 Scheduled tasks 裡還能看到執行結果和摘要。</p>
 <h2 id="到点时的几种情况"><a class="header-anchor" href="#到点时的几种情况"></a>到點時的幾種情況</h2>
@@ -194,14 +194,14 @@
 <p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/scheduled-tasks.md">定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/scheduled-tasks-manage.md">管理定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/scheduled-tasks-runs.md">定時任務怎麼執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/scheduled-tasks-new-conversations.md">每次新開對話的任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/scheduled-tasks-closed.md">關著 VS Code 時執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/scheduled-tasks-models.md">模型申請的任務</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
-<li><a href="/zh-tw/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
-<li><a href="/zh-tw/agent-plus-session-list/">在 VS Code 裡開第一個對話</a></li>
-<li><a href="/zh-tw/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
-<li><a href="/zh-tw/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
-<li><a href="/zh-tw/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
+<li><a href="/zh-tw/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
+<li><a href="/zh-tw/agent-tower-first-conversation/">在 VS Code 裡開第一個對話</a></li>
+<li><a href="/zh-tw/agent-tower-editor-and-diffs/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
+<li><a href="/zh-tw/agent-tower-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
+<li><a href="/zh-tw/agent-tower-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/zh-tw/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
 <li><a href="/zh-tw/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
-<li><a href="/zh-tw/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
+<li><a href="/zh-tw/agent-tower-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li>把提示詞定在工作日早上發出去</li>
 <li><a href="/zh-tw/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
 <li><a href="/zh-tw/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
@@ -210,7 +210,7 @@
 <p class="source-note">本文地址：<a href="https://xnerv.wang/zh-tw/agent-tower-scheduled-tasks/">https://xnerv.wang/zh-tw/agent-tower-scheduled-tasks/</a></p>
 </div>
   <nav class="post-nav">
-    <a class="post-nav-older" href="/zh-tw/agent-plus-background-and-alerts/" rel="prev">
+    <a class="post-nav-older" href="/zh-tw/agent-tower-background-and-alerts/" rel="prev">
       <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 180</span>
       <span class="post-nav-title">【Agent Tower 系列 ⑧】關掉標籤頁以後，哪些對話繼續跑</span>
     </a>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【Agent Tower 系列 ①】我做 Agent Tower，是为了不再挨个盯对话 | XNERV JOURNAL</title>
+<meta name="description" content="我做了一个 VS Code 扩展，可以从 Claude Code、Codex、Antigravity 和 OpenCode 的对话里挑一个当主管，只让它把需要我拿主意的事带回来。">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-CN","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/agent-tower-overview/","zh-TW":"/zh-tw/agent-tower-overview/","en":"/en/agent-tower-overview/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/agent-tower-overview/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/agent-tower-overview/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/agent-tower-overview/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/agent-tower-overview/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/agent-tower-overview/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【Agent Tower 系列 ①】我做 Agent Tower，是为了不再挨个盯对话">
+<meta property="og:description" content="我做了一个 VS Code 扩展，可以从 Claude Code、Codex、Antigravity 和 OpenCode 的对话里挑一个当主管，只让它把需要我拿主意的事带回来。">
+<meta property="og:url" content="https://xnerv.wang/agent-tower-overview/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-overview/conversations.png">
+<meta property="article:published_time" content="2026-12-21T10:01:00-08:00">
+<meta property="article:tag" content="Agent Tower">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
+<meta property="article:tag" content="Supervisor">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="语言"><span class="is-current" lang="zh-Hans" title="简体中文" aria-current="true">简</span><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/agent-tower-overview/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><a href="/en/agent-tower-overview/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/">首页</a>
+    <a href="/tech/" class="active">技术</a>
+    <a href="/life/">生活</a>
+    <a href="/essays/">随笔</a>
+    <a href="/acg/">ACG</a>
+    <a href="/tags/">标签</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜索" title="搜索">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 1 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 173</p>
+  <h1 class="post-title">【Agent Tower 系列 ①】我做 Agent Tower，是为了不再挨个盯对话</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-12-21T10:01:00-08:00">2026 年 12 月 21 日 10:01:00</time><span>约 5 分钟</span><span>1,364 字</span><span>114 词</span></p>
+    <ul class="post-info-tags" aria-label="标签">
+      <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
+      <li><a href="/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/tags/Codex/">Codex</a></li>
+      <li><a href="/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/tags/OpenCode/">OpenCode</a></li>
+      <li><a href="/tags/Supervisor/">Supervisor</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目录</summary>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%B7%E5%9B%A0"><span class="toc-text">起因</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E5%90%8C%E4%B8%80%E4%B8%AA%E4%BE%A7%E6%A0%8F%E9%87%8C%E5%BC%80%E5%9B%9B%E5%AE%B6-agent-%E7%9A%84%E5%AF%B9%E8%AF%9D"><span class="toc-text">在同一个侧栏里开四家 agent 的对话</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A9%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%AF%9D%E5%BD%93%E4%B8%BB%E7%AE%A1"><span class="toc-text">让一个对话当主管</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E9%87%8C%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-text">计划里的问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%AF%9D%E4%B8%8D%E6%8C%82%E5%9C%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E4%B8%8A"><span class="toc-text">对话不挂在标签页上</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E5%88%97%E5%85%B6%E4%BD%99%E5%90%84%E7%AF%87%E8%AE%B2%E4%BB%80%E4%B9%88"><span class="toc-text">系列其余各篇讲什么</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><blockquote>
+<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="起因"><a class="header-anchor" href="#起因"></a>起因</h2>
+<p>我做 Agent Tower 这个 VS Code 扩展，是因为自己大约只能同时照看三到五个 agent 对话。我得挨个盯着它们，回答它们的问题，工具调用也得一次次等我来批。</p>
+<p>现在我能同时跑几十个对话。我让一个对话当主管，由它把任务分给别的对话，我一天里只跟它说话，需要我拿主意的事由它带回来。</p>
+<h2 id="在同一个侧栏里开四家-agent-的对话"><a class="header-anchor" href="#在同一个侧栏里开四家-agent-的对话"></a>在同一个侧栏里开四家 agent 的对话</h2>
+<p>从 VS Code 活动栏打开 Agent Tower - Conversations，列表里放着当前工作区的 Claude Code、Codex、Antigravity 和 OpenCode 对话。新对话也从这里开。</p>
+<p><img src="/assets/agent-tower-overview/conversations.png" alt="列表里有 Claude Code、OpenCode 和 Codex 三家的对话。"></p>
+<p>从列表里打开对话，不论是哪一家的，用的都是 Agent Tower 的同一种对话页。模型由各家提供，合起来能用上几十种。</p>
+<p>点侧栏顶上 New 栏左边那个 agent 图标就能换一家，菜单里只列这台机器上装了的 agent。选好后点 New in tab 或 New in sidebar。</p>
+<p><img src="/assets/agent-tower-overview/agents-menu.png" alt="菜单里四家 agent 各带图标，勾着的是 Claude Code。"></p>
+<h2 id="让一个对话当主管"><a class="header-anchor" href="#让一个对话当主管"></a>让一个对话当主管</h2>
+<p>哪一家的对话都能当主管，交给它管的对话不必跟它同一家。</p>
+<p>把打算当主管的对话切到前台，打开 VS Code 底部的 Supervisor 面板，勾上要它管的对话。勾上一个，前台这个对话就成了主管。</p>
+<p><img src="/assets/agent-tower-overview/overview.png" alt="上方是主管的 Claude Code 对话页，下方的 Supervisor 面板勾选了它负责的 11 个对话。"></p>
+<p>在主管的对话里说要做什么，剩下的由它分给手下的对话。主管能看到每个手下的工作计划（下一节讲）和最新回复，也能把话转给它们。</p>
+<p>需要另开对话时，主管可以从四家里挑一家，指定起始模型和推理强度。</p>
+<p>同一台机器上的对话之间能互相提问、作答、发结果。</p>
+<p>一旦它管的对话等你批权限、回答问题或批准方案，主管马上就会收到通知。Agent Tower 也会提醒主管留意自己管的对话里那些已经停下来、计划里却还有任务标着在做的。</p>
+<p>对话在等批准或回答时，主管发给它的消息送不进去。工具调用要到那个对话里批准。</p>
+<h2 id="计划里的问题"><a class="header-anchor" href="#计划里的问题"></a>计划里的问题</h2>
+<p>当前工作区各个对话计划中等你回答的问题，都收在 VS Code 底部面板的 Conversations 标签里。</p>
+<p>每个对话都可以有一份工作计划，一问一答就能说完的事不用开计划。在 Work plan 视图里，agent 接下的每件事占一行，行首的图标标着当前状态。</p>
+<p><img src="/assets/agent-tower-overview/work-plan.png" alt="一份计划里的各行，带黄色问号的几行在等你回答。"></p>
+<p>在底部 Conversations 标签左边的 Conversations 视图点一个问题，到右边的 Answer 视图填好回答，点 Send 发回去，不用打开提问的对话。</p>
+<p><img src="/assets/agent-tower-overview/panel.png" alt="Conversations 标签里一个对话的四个问题和 Answer 视图。"></p>
+<h2 id="对话不挂在标签页上"><a class="header-anchor" href="#对话不挂在标签页上"></a>对话不挂在标签页上</h2>
+<p>关掉普通对话的标签页或者退出 VS Code，正在跑的这一轮照样跑完。默认情况下，四家的对话都跑在 Agent Tower 自己的后台进程里。</p>
+<p>等你回答或批准的事都会留着，重新打开对话就能接着处理。</p>
+<h2 id="安装"><a class="header-anchor" href="#安装"></a>安装</h2>
+<p>从 Visual Studio Marketplace 或 Open VSX 安装 Agent Tower。它不自带 agent，找不到某一家的程序时会问要不要替你装。<a href="/agent-tower-first-conversation/">在 VS Code 里开第一个对话</a> 写了具体的安装步骤。</p>
+<p>Agent Tower 会自己给四家 agent 装上工作计划插件。这个插件往上下文里加的文字要花 token。装好 Agent Tower 后第一次在对话页发消息时，可以选一种 token 模式，系列最后一篇专讲怎么选。</p>
+<h2 id="系列其余各篇讲什么"><a class="header-anchor" href="#系列其余各篇讲什么"></a>系列其余各篇讲什么</h2>
+<p><a href="/agent-tower-first-conversation/">在 VS Code 里开第一个对话</a> 里有对话列表每一行上各种标记的说明。代码里有报错时，可以用 Fix with Agent Tower 交给 agent 修，再到 diff 里看它要改哪些文件，操作过程在<a href="/agent-tower-editor-and-diffs/">把编辑器里的代码交给 agent，在 diff 里审改动</a>里。</p>
+<p>想看对话自己写的简报、知道它做到哪了，可以读<a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a>。<a href="/agent-tower-supervisor/">让一个主管给不同的 agent 分工</a> 写的是主管怎么派活。<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a> 里有对话页上的 Agent map 和对话之间的依赖图：前者看一个对话连着谁、启动了什么，后者看谁在等谁。</p>
+<p>删对话时怎么连同记在它名下的 worktree 和文件一起清掉，写在<a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a>里。<a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a> 还写了临时对话，也就是一关掉就停、过几分钟就删掉的对话。定时任务的用法在<a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a>里：到了设好的时间，VS Code 关着也能把提示词发给对话。</p>
+<p><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a> 讲 Agent Files 侧栏，那里除了 skill 还列着规则、命令和提示词文件。<a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a> 里写了选不同的 token 模式时，工作计划插件的哪些功能会往上下文里加文字，各加多少。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/README.md">说明书</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/getting-started.md">入门</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li>我做 Agent Tower，是为了不再挨个盯对话</li>
+<li><a href="/agent-tower-first-conversation/">在 VS Code 里开第一个对话</a></li>
+<li><a href="/agent-tower-editor-and-diffs/">把编辑器里的代码交给 agent，在 diff 里审改动</a></li>
+<li><a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a></li>
+<li><a href="/agent-tower-supervisor/">让一个主管给不同的 agent 分工</a></li>
+<li><a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a></li>
+<li><a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a></li>
+<li><a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a></li>
+<li><a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-overview/">https://xnerv.wang/agent-tower-overview/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/bank-of-america-silent-autopay-cancellation-credit-score-drop/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 172</span>
+      <span class="post-nav-title">BOA的自动还款可能随时无故取消，不会提前通知</span>
+    </a>
+    <a class="post-nav-newer" href="/agent-tower-first-conversation/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 174</span>
+      <span class="post-nav-title">【Agent Tower 系列 ②】在 VS Code 里开第一个对话</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驱动<span class="sep" aria-hidden="true">·</span>主题 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜索文章" aria-label="搜索文章">
+      <button type="button" class="search-close" data-search-close>关闭</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"加载中…","empty":"没有找到相关文章","hits":"找到 %s 篇文章","failed":"搜索数据加载失败"},"top":{"label":"回到顶部"},"toc":{"label":"文章目录","close":"关闭"},"zoom":{"close":"关闭"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

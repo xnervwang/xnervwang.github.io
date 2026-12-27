@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【Agent Tower 系列 ⑧】关掉标签页以后，哪些对话继续跑 | XNERV JOURNAL</title>
+<meta name="description" content="关掉标签页，让 Agent Tower 的普通对话在后台接着跑，收到通知再回来答，不留记录的活用临时对话。">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-CN","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/agent-tower-background-and-alerts/","zh-TW":"/zh-tw/agent-tower-background-and-alerts/","en":"/en/agent-tower-background-and-alerts/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/agent-tower-background-and-alerts/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/agent-tower-background-and-alerts/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/agent-tower-background-and-alerts/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/agent-tower-background-and-alerts/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/agent-tower-background-and-alerts/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【Agent Tower 系列 ⑧】关掉标签页以后，哪些对话继续跑">
+<meta property="og:description" content="关掉标签页，让 Agent Tower 的普通对话在后台接着跑，收到通知再回来答，不留记录的活用临时对话。">
+<meta property="og:url" content="https://xnerv.wang/agent-tower-background-and-alerts/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-background-and-alerts/closed-working.png">
+<meta property="article:published_time" content="2026-12-21T10:08:00-08:00">
+<meta property="article:tag" content="Agent Tower">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="语言"><span class="is-current" lang="zh-Hans" title="简体中文" aria-current="true">简</span><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/agent-tower-background-and-alerts/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><a href="/en/agent-tower-background-and-alerts/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/">首页</a>
+    <a href="/tech/" class="active">技术</a>
+    <a href="/life/">生活</a>
+    <a href="/essays/">随笔</a>
+    <a href="/acg/">ACG</a>
+    <a href="/tags/">标签</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜索" title="搜索">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 8 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 180</p>
+  <h1 class="post-title">【Agent Tower 系列 ⑧】关掉标签页以后，哪些对话继续跑</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-12-21T10:08:00-08:00">2026 年 12 月 21 日 10:08:00</time><span>约 11 分钟</span><span>2,914 字</span><span>252 词</span></p>
+    <ul class="post-info-tags" aria-label="标签">
+      <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
+      <li><a href="/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/tags/Codex/">Codex</a></li>
+      <li><a href="/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/tags/OpenCode/">OpenCode</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目录</summary>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E6%8E%89%E6%A0%87%E7%AD%BE%E9%A1%B5%EF%BC%8C%E8%BF%99%E4%B8%80%E8%BD%AE%E7%85%A7%E8%B7%91"><span class="toc-text">关掉标签页，这一轮照跑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9E%E6%9D%A5%E4%BB%A5%E5%90%8E%E6%8E%A5%E7%9D%80%E7%9C%8B%E3%80%81%E6%8E%A5%E7%9D%80%E7%AD%94"><span class="toc-text">回来以后接着看、接着答</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E6%A0%8F%E4%B8%8A%E7%9A%84%E6%95%B0%E5%AD%97"><span class="toc-text">状态栏上的数字</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%BC%B9%E9%80%9A%E7%9F%A5"><span class="toc-text">什么时候弹通知</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E6%8E%89%E9%80%9A%E7%9F%A5"><span class="toc-text">关掉通知</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E4%B8%80%E4%B8%AA%E4%B8%B4%E6%97%B6%E5%AF%B9%E8%AF%9D"><span class="toc-text">开一个临时对话</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E6%8E%89%E4%B8%B4%E6%97%B6%E5%AF%B9%E8%AF%9D%E4%B9%8B%E5%90%8E"><span class="toc-text">关掉临时对话之后</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%81%9C%E4%B8%8B%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%AF%9D"><span class="toc-text">停下一个对话</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%81%9C%E6%8E%89%E3%80%81%E9%87%8D%E5%90%AF%E5%90%8E%E5%8F%B0%E8%BF%9B%E7%A8%8B"><span class="toc-text">停掉、重启后台进程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0-Agent-Tower-%E4%B9%8B%E5%90%8E"><span class="toc-text">更新 Agent Tower 之后</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E8%AE%A9%E5%AF%B9%E8%AF%9D%E5%9C%A8%E5%90%8E%E5%8F%B0%E8%B7%91"><span class="toc-text">不让对话在后台跑</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><blockquote>
+<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="关掉标签页，这一轮照跑"><a class="header-anchor" href="#关掉标签页，这一轮照跑"></a>关掉标签页，这一轮照跑</h2>
+<p>关掉普通对话（临时对话除外，后面讲）的标签页，Claude Code、Codex、Antigravity 和 OpenCode 正在跑的这一轮不会停下。Agent Tower 默认开着 <code>agentTower.chat.runInBackground</code>，这四种 AI 编程工具的对话都在 Agent Tower 自己的后台进程里跑。</p>
+<p>关掉或重新加载窗口、退出 VS Code、Remote-SSH 断线，也不会打断这一轮；更新 Agent Tower 后的那次重新加载或重启例外，见后文「更新 Agent Tower 之后」。碰到权限请求或问题，对话会停在那里等你；下次打开对话，或者 VS Code 恢复标签页时，就能看到中间的进展，接着回答。</p>
+<p>用 Remote-SSH 时，Agent Tower 装在远端机器上，agent 也在远端启动。连到同一台机器的窗口共用一个后台进程。</p>
+<p>图里的 Importer category assignment 跑到一半就关掉了标签页，它图标上的绿点表示这一轮还在跑，或者这一轮已经结束、只剩它启动的后台命令或子 agent 还在跑。鼠标停在行末的小图标上，会看到 <code>Open in the Agent Tower background process</code>。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/closed-working.png" alt="侧栏 Conversations 列表里，Importer category assignment 带着绿点，上一行的对话带着红点，正在等回答。"></p>
+<p>后台进程还拿着的对话算开着，不进 Recently closed，点侧栏里那一行就在当前窗口重新打开。行上其他标记见<a href="/agent-tower-first-conversation/">在 VS Code 里开第一个对话</a>。</p>
+<p>新对话一条消息都没发就关掉标签页，后台进程会马上停掉它，哪个列表里都看不到它。</p>
+<h2 id="回来以后接着看、接着答"><a class="header-anchor" href="#回来以后接着看、接着答"></a>回来以后接着看、接着答</h2>
+<p>关着标签页的那一轮跑完后，侧栏 Conversations 列表会标出没读的回复。再看 Importer category assignment 那一行，时间前面多了一个铃铛。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/closed-unread.png" alt="侧栏 Conversations 列表，四个对话里有一个带着没读回复的铃铛。"></p>
+<p>等你批准或回答的对话，侧栏图标上有红点；除了正在看的那个对话，行末的时间都会换成 <code>Needs input</code>，比如第一张图里的 Expenses <code>top</code> command plan。重新打开它，标签页关着时问的那个问题还在对话页里，接着回答就行。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/reopen-question.png" alt="对话页里还没回答的问题卡片，下面是输入框。"></p>
+<p>重开窗口时，VS Code 没恢复的对话页标签由 Agent Tower 重新打开，不抢焦点。</p>
+<h2 id="状态栏上的数字"><a class="header-anchor" href="#状态栏上的数字"></a>状态栏上的数字</h2>
+<p>状态栏右边的对话气泡显示有几个对话在等你。连到这台机器的所有 VS Code 窗口、所有项目都算。鼠标移上去就能看见是哪几个。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/status.png" alt="状态栏显示 ，其中两个对话在计划里问了问题，另一个在等回答。"></p>
+<p>对话需要你批准工具调用、回答问题、做选择或看计划时，状态栏就把它算进去。Claude Code 拦下别的对话发来的消息等你看，也算；光有一条没读的回复不算，临时对话也不算。计划里的问题只要出现在你最后一条消息之后，当场就算进去。</p>
+<p>点状态栏这一项会打开底部面板的 Conversations 视图，用法见<a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a>。</p>
+<h2 id="什么时候弹通知"><a class="header-anchor" href="#什么时候弹通知"></a>什么时候弹通知</h2>
+<p>对话开始等你时会弹通知；如果一轮跑完留着没读的回复，一直停着满 5 秒也会弹通知。点 Open 时，如果另一个 VS Code 窗口正显示这个对话，那个窗口会被带到前面；没有窗口显示它，就在它所属项目的窗口里打开。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/notification.png" alt="右下角的通知说 OpenCode 对话有个问题在等回答。"></p>
+<p>通知可以来自连到这台机器的任何窗口和项目，但只弹在有焦点的 VS Code 窗口里。眼前的对话，以及已经开在这个窗口的标签页或 Agent Tower Chat 侧栏里的对话，不弹通知；等你的对话照样算进状态栏，标签页图标也照样显示它在做什么。</p>
+<p>对话已经在等你时关掉标签页，只要 agent 还在后台跑，几秒后就会收到通知。没有 VS Code 窗口有焦点时，通知先留着；第一个拿到焦点的窗口只显示一次。VS Code 外面没有系统通知。</p>
+<p>计划里的问题不会一问出来就弹通知，要等那一轮结束。通知里带着问题原文，同一个问题只弹一次。</p>
+<p>不是手动发消息开始的一轮，跑完不弹没读回复的通知。后台任务结束或子 agent 交回报告后，Claude Code 接着跑的那一轮例外，它做的还是原来交代的事。</p>
+<p>这台机器上没有 VS Code 窗口在标签页或 Agent Tower Chat 侧栏里显示这个对话时，跑完不弹 <code>&quot;&lt;title&gt;&quot; finished.</code> 通知。由<a href="/agent-tower-supervisor/">主管</a>管着的对话和临时对话也不弹。如果这一轮是主管发消息开的，到结束前都没手动输入过文字，也不弹。回复仍算没读；侧栏 Conversations 列表里有这个对话的话，那一行仍带着铃铛。</p>
+<h2 id="关掉通知"><a class="header-anchor" href="#关掉通知"></a>关掉通知</h2>
+<p><code>agentTower.notifications.enabled</code> 是通知总开关。只想少收一种通知，可以关掉 <code>agentTower.notifications.waiting</code>（对话开始等你）或 <code>agentTower.notifications.finished</code>（对话结束时留着没读的回复）。状态栏照常计数，关掉期间的通知直接丢掉，重新打开也不补。</p>
+<h2 id="开一个临时对话"><a class="header-anchor" href="#开一个临时对话"></a>开一个临时对话</h2>
+<p>不打算留下记录的活，可以用 Claude Code、Codex 或 OpenCode 开一个临时对话，默认关掉 10 分钟后删除。点亮侧栏 Conversations 列表顶部 New 栏右边的沙漏，再开一个对话就行，开完沙漏就灭了。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/temp-button.png" alt="New 栏选中了 OpenCode，最右边的沙漏按钮已经点亮。"></p>
+<p>沙漏点亮后，这个窗口里的下一个新对话不论从哪里开，都是临时对话。也可以在命令面板里运行 Agent Tower: New Temporary Conversation。</p>
+<p>临时对话的标签页标题以 ⏳ 开头，见图里的 <code>Find out why test/sum.test.js fails</code> 标签页。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/temp-tab.png" alt="一个临时 OpenCode 对话，这一轮停在一个权限请求上。"></p>
+<p>临时对话不出现在侧栏 Conversations 列表的任何一块里。Claude Code 的临时对话只开在标签页里，从 Agent Tower Chat 侧栏开也一样；Codex 和 OpenCode 还可以选 New in sidebar。</p>
+<p>已经开着的普通对话也能改：在侧栏 Conversations 列表里打开那一行的菜单，选 Make Temporary...，再点 Make Temporary 确认。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/make-temp.png" alt="把 Importer category assignment 改成临时对话之前弹出的确认框。"></p>
+<p>对话马上离开列表，对话页还开着。</p>
+<h2 id="关掉临时对话之后"><a class="header-anchor" href="#关掉临时对话之后"></a>关掉临时对话之后</h2>
+<p>最后一个显示临时对话的标签页或侧栏关掉时，Agent Tower 会停掉正在跑的这一轮，等批准或等回答的一轮也会停。一条消息都没发过的临时对话马上删除，不弹通知。</p>
+<p>关掉发过消息的临时对话时，会弹一条通知，写着几分钟后删除。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/temp-closed.png" alt="关掉临时对话后，通知说会在 10 分钟后删除，并给出 Keep、Delete Now 和 Open 三个按钮。"></p>
+<p>别的 VS Code 窗口、终端或其他程序还开着它，就等到这些地方都不再显示它才开始倒计时。留在后台的命令和子 agent 不推迟倒计时。</p>
+<ul>
+<li>Keep 把临时对话变回普通对话，但不发消息，也不开新的一轮，后台命令照跑；要接着做，从列表打开对话再发消息。</li>
+<li>Delete Now 马上删除对话。</li>
+<li>Open 重新打开对话并取消倒计时。对话仍是临时的，再关掉时重新倒计时。</li>
+</ul>
+<p>通知收进通知中心，或者窗口重新加载后，还能在侧栏 New 栏下面、各块之前找到倒计时和同样的三个按钮。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/temp-line.png" alt="New 栏下面单独列着待删的临时对话、剩余时间和三个按钮，下面的分组里没有这个对话。"></p>
+<p>倒计时期间，临时对话拒收主管、定时唤醒和别的对话发来的消息，这个对话自己开的一轮（比如 Claude Code 自己定的唤醒开的）也会马上停下。选 Keep 后才能再收消息。</p>
+<p><code>agentTower.temporaryConversations.deleteAfterMinutes</code> 可以设成 1 到 1440 分钟。改了只影响之后关掉的临时对话。</p>
+<p>删除临时对话时，会删掉这个对话和子 agent 的记录、工作计划和草稿文件夹。对话登记过的东西里，默认会删的也一起删，见<a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a>。留在后台的命令和子 agent 一起停掉，仓库里的其他文件和 worktree 不动。</p>
+<p>倒计时到了但 VS Code 没开，下次用受信任的 VS Code 窗口打开同一个项目时才删。如果退出 VS Code 时临时对话还开着，重开项目后标签页会回来，对话仍算开着，关掉标签页才开始倒计时。</p>
+<h2 id="停下一个对话"><a class="header-anchor" href="#停下一个对话"></a>停下一个对话</h2>
+<p>想停下某个对话里还在跑的工作，标签页关没关都行，可以在 Agent Tower 侧栏的 Conversations 列表里右键对话所在的那一行，选 Stop...。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/stop-menu.png" alt="Conversations 列表里，带绿点的 Codex 对话展开了右键菜单，Stop... 已高亮。"></p>
+<p>只有一轮还没结束（包括等你批准或回答时），或是有后台命令、子 agent 在跑时，菜单里才有 Stop...；Claude Code 对话只要 <code>claude</code> 进程还在也算。除了 OpenCode，没开标签页、只在 Agent Tower 的后台进程里跑的对话也能这样停。</p>
+<p>确认框会分开列出哪些工作会停、哪些会照常跑，确认后才停。这一轮里发的消息还在排队的话，也会列在里面。默认选中的是 Stop and Keep Messages，按回车就会停下来，保留消息；选 Stop and Discard Messages 会先收回排队的消息再停。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/stop-dialog.png" alt="Codex 对话的 Stop 确认框，里面有一条排队的消息。"></p>
+<p>确认后，Claude Code 会停掉这一轮、后台命令、Monitor 和后台子 agent，最后停掉这个对话的 <code>claude</code> 进程。Codex 和 OpenCode 会停掉这一轮，以及它们能停的后台命令和子 agent；Antigravity 只停这一轮。Codex、OpenCode 和 Antigravity 的程序还有别的对话在用，不会停。</p>
+<p>在 agent 程序之外启动的工作也会照常跑，包括独立挂到后台的命令、用 <code>claude -p</code> 启动的 worker 和用 <code>claude --bg</code> 启动的对话。它们在刚停下的这个对话的 <a href="/agent-tower-agent-map/">Agent map</a> 里各有一张卡片，可以用卡片上的 Stop 单独停掉。</p>
+<h2 id="停掉、重启后台进程"><a class="header-anchor" href="#停掉、重启后台进程"></a>停掉、重启后台进程</h2>
+<p>运行 Agent Tower: Stop Background Conversations。点 Stop 会停掉全部后台对话和后台进程，正在跑的这一轮也会中断。以后再打开这些对话，可以从保存的记录里接着聊。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/stop-background.png" alt="Stop Background Conversations 的确认框列出两个在忙的对话，下面是 Cancel 和 Stop。"></p>
+<p>Windows 上更新 VS Code 之前，先运行一次这个命令。它也会停掉<a href="/agent-tower-scheduled-tasks/">定时任务</a>；要恢复定时任务，打开一个对话，让后台进程重新起来。</p>
+<p>Agent Tower: Restart Background Process 会马上重启后台进程，只有重启会打断手头的工作时才会先问你。比如 OpenCode 有条消息排在当前这一轮后面，重启会停掉这条排着的消息。开着的对话页几秒内会连回来，四家 agent 正在跑的这一轮都不受影响。</p>
+<p>后台进程崩了或被杀，下一个需要它的 VS Code 窗口会另起一个后台进程，接过还在跑的 agent 程序。旧进程停下前还没送到 agent 的消息会丢，要重发。</p>
+<h2 id="更新-Agent-Tower-之后"><a class="header-anchor" href="#更新-Agent-Tower-之后"></a>更新 Agent Tower 之后</h2>
+<p>更新 Agent Tower 后，重新加载窗口或重启 VS Code，窗口就会连到新版本的后台进程，之后开的对话都在新进程里跑。</p>
+<p>新进程一启动就让旧进程停掉所有对话。正在跑的这一轮会停下来，里面还等着回答的权限请求或问题，旧进程都按拒绝回复。对话留在后台的命令和子 agent 也会停。</p>
+<p>新进程会从保存的记录里重新打开这些对话。Codex 关掉一个对话后还会锁住它约 1 分钟，重新打开可能要等这么久。</p>
+<p>排在被停那一轮后面的消息会接着发。那一轮不会自己接上，要接着做，给对话发一条新消息。</p>
+<h2 id="不让对话在后台跑"><a class="header-anchor" href="#不让对话在后台跑"></a>不让对话在后台跑</h2>
+<p>把 <code>agentTower.chat.runInBackground</code> 设成 <code>false</code>，再在右下角的通知里点 Reload Window，对话就改在窗口里跑。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/reload-window.png" alt="关掉后台运行后弹出的通知，按钮是 Reload Window。"></p>
+<p>这时关掉对话的标签页会打断当前这一轮，哪家 agent 都一样。关掉或重新加载 VS Code 窗口时，Codex、Antigravity 和 OpenCode 也会停下来；Claude Code 会接着跑完，重新打开对话就能看到回复。关掉后台运行，所有定时任务都会停跑。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/background.md">后台对话</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/notifications.md">通知与状态栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/temporary-conversations.md">临时对话</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
+<li><a href="/agent-tower-first-conversation/">在 VS Code 里开第一个对话</a></li>
+<li><a href="/agent-tower-editor-and-diffs/">把编辑器里的代码交给 agent，在 diff 里审改动</a></li>
+<li><a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a></li>
+<li><a href="/agent-tower-supervisor/">让一个主管给不同的 agent 分工</a></li>
+<li><a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a></li>
+<li><a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a></li>
+<li>关掉标签页以后，哪些对话继续跑</li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a></li>
+<li><a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-background-and-alerts/">https://xnerv.wang/agent-tower-background-and-alerts/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/agent-tower-worktrees/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 179</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑦】给并行改代码的对话各开一个 worktree</span>
+    </a>
+    <a class="post-nav-newer" href="/agent-tower-scheduled-tasks/" rel="next">
+      <span class="post-nav-label">下一篇<span class="sep" aria-hidden="true">·</span>No. 181</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑨】把提示词定在工作日早上发出去</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驱动<span class="sep" aria-hidden="true">·</span>主题 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜索文章" aria-label="搜索文章">
+      <button type="button" class="search-close" data-search-close>关闭</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"加载中…","empty":"没有找到相关文章","hits":"找到 %s 篇文章","failed":"搜索数据加载失败"},"top":{"label":"回到顶部"},"toc":{"label":"文章目录","close":"关闭"},"zoom":{"close":"关闭"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>
