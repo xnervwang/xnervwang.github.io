@@ -98,7 +98,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 3 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 175</p>
   <h1 class="post-title">【Agent Tower 系列 ③】把編輯器裡的程式碼交給 agent，在 diff 裡審改動</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>約 12 分鐘</span><span>3,019 字</span><span>457 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>約 13 分鐘</span><span>3,104 字</span><span>469 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Claude-Code/">Claude Code</a></li>
@@ -119,7 +119,7 @@
 <p>在 VS Code 編輯器裡選中要討論的幾行程式碼，右鍵選 Add to Conversation，就能把檔案和行號一起放進最近用過的那個對話頁的輸入框。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/editor-add-menu.png" alt="在 expenses/report.py 裡選中 format_table 的第 24 到 30 行後，右鍵選單裡有 Add to Conversation。"></p>
 <p>上圖右鍵選單上的 Add to Conversation 會隨最近用過的對話頁變化：如果是 Codex 對話，這裡顯示的就是 Add to Codex Chat。選中的程式碼會按 Codex 自己的方式加進對話，顯示成一張卡片。</p>
-<p>按 Alt+K（命令 Insert @-Mention Reference）也一樣，引用不會直接傳送。下圖裡的 Claude Code 輸入框多了 <code>@expenses/report.py#24-30</code>，用的是檔案相對工作區的路徑，下面的 7 lines 對應編輯器裡還選著的七行。</p>
+<p>按 Alt+K（命令 Insert @-Mention Reference）也一樣，引用不會直接傳送。下圖裡的 Claude Code 輸入框多了 <code>@expenses/report.py#24-30</code>，用的是檔案相對工作區的路徑，下面的 7 lines selected 對應編輯器裡還選著的七行。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/editor-add-box.png" alt="Claude Code 輸入框裡放進了 report.py 第 24 到 30 行的引用。"></p>
 <p>一個對話頁都沒開時，這兩個命令會新開一個標籤頁，用 Conversations 側欄頂部 New 那裡顯示的 agent 開對話。</p>
 <p>要討論整個檔案，在 Explorer 或 Source Control 裡右鍵選 Add to Conversation。</p>
@@ -148,7 +148,7 @@
 <p>diff 只在對話頁可見時自動開啟，開在對話所在編輯器組以外的組裡，標籤頁名形如 <code>report.py · Claude Code</code>。幾個請求一起等著時，答完一個才打開下一個；想看指定的請求，點它的 View diff 就能開啟 diff 或切到已開啟的標籤頁。</p>
 <p>重新載入視窗後，第一個還在等的請求要手動點 View diff。已經回答過的請求也能點 View diff 檢視，但沒有回答按鈕。</p>
 <h2 id="OpenCode-和-Codex-的改文件请求"><a class="header-anchor" href="#OpenCode-和-Codex-的改文件请求"></a>OpenCode 和 Codex 的改檔案請求</h2>
-<p>OpenCode 和 Codex 請求改檔案時，diff 標題欄裡有 Allow Once、Allow in This Project 和 Deny，跟請求卡片上的按鈕一樣。</p>
+<p>OpenCode 只有在許可權規則或所選模式要求批准時，才會發出改檔案的請求。收到 OpenCode 或 Codex 的請求時，可以直接在 diff 標題欄點 Allow Once、Allow in This Project 或 Deny，跟請求卡片上的按鈕一樣。</p>
 <p>卡片上的 Allow in this project 就是 OpenCode 自己的 Always allow，以後在這個專案裡遇到同類請求就不再問。</p>
 <p>想讓 OpenCode 換個改法，在 Tell OpenCode what to do instead 裡寫具體要求。當前請求會被拒絕，寫下的內容作為下一條訊息發給 OpenCode；Codex 卡片上也有這樣一個框，叫 Tell Codex what to do instead。Codex 的 diff 開在對話旁邊。</p>
 <h2 id="回头看对话改了什么"><a class="header-anchor" href="#回头看对话改了什么"></a>回頭看對話改了什麼</h2>
@@ -185,9 +185,12 @@
 <p><img src="/assets/agent-tower-editor-and-diffs/codex-approve-nudge.png" alt="輸入框位置上的這張卡片和它的兩個按鈕。"></p>
 <p>點 Approve for me 可以把當前對話改成自動審查。想繼續手動批准就點 Keep manual approvals，以後所有對話都不會再彈這張卡片。</p>
 <h2 id="设定-OpenCode-和-Antigravity-的权限模式"><a class="header-anchor" href="#设定-OpenCode-和-Antigravity-的权限模式"></a>設定 OpenCode 和 Antigravity 的許可權模式</h2>
-<p>在 OpenCode 輸入框下方的 Mode 選單裡選 Ask before edits 時，用 Allow in this project 放行過的同類改動不用再批准，其餘改檔案的請求都要等你回答。切到 Edit automatically 後，改資料夾裡的檔案不再問，跑命令仍要問。</p>
-<p><img src="/assets/agent-tower-editor-and-diffs/opencode-mode-menu.png" alt="OpenCode 的 Mode 選單，當前是 Ask before edits。"></p>
-<p><code>agentTower.chat.opencode.askPermissions</code> 預設開著，OpenCode 改檔案、跑命令、抓網頁或讀寫專案外檔案前要不要問，由 Agent Tower 按選中的模式決定。關掉後就用 OpenCode 自己配置裡的許可權規則，選單裡的 Ask before edits 和 Edit automatically 會換成 Bypass permissions。</p>
+<p>OpenCode 輸入框下方的 Mode 選單預設只有 Bypass permissions 和 Plan 兩項。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/opencode-mode-menu.png" alt="預設設定下，OpenCode 對話頁輸入框上方彈出的 Mode 選單。"></p>
+<p>選 Bypass permissions 時，改檔案、跑命令、抓網頁或讀寫專案外的檔案前要不要問，由 OpenCode 自己配置裡的許可權規則決定。沒配這些規則時，OpenCode 只在讀 <code>.env</code> 檔案前問。選 Plan 時，OpenCode 只讀程式碼、做計劃，不改檔案。</p>
+<p><code>agentTower.chat.opencode.askPermissions</code> 預設關著。開啟後，執行這些操作前要不要問，改由 Agent Tower 按選中的模式決定。Mode 選單裡的 Bypass permissions 換成 Ask before edits 和 Edit automatically，Plan 還在。</p>
+<p><img src="/assets/agent-tower-editor-and-diffs/opencode-mode-menu-ask.png" alt="開啟這個設定以後的同一個選單。"></p>
+<p>選 Ask before edits 時，用請求卡片上的 Allow in this project 放行過的同類請求不再問，其餘改檔案的請求都要等你回答。選 Edit automatically 時，改這個資料夾裡的檔案不用問，跑命令仍要問。</p>
 <p>輸入 <code>/permissions</code> 可以按專案檢視用 Allow in this project 存下的規則（要 OpenCode 2.0.29 或更新版本）。刪掉一條規則後，OpenCode 做同類動作前會重新問，已經開著的對話也一樣。</p>
 <p>Antigravity 傳送按鈕旁的模式選擇器列著它的命令列程式 agy 提供的 Default、Accept edits、Auto 和 Plan，Shift+Tab 換到下一項。一輪還在跑時切換模式，要等下一條訊息才生效。</p>
 <h2 id="先让-agent-拿出计划"><a class="header-anchor" href="#先让-agent-拿出计划"></a>先讓 agent 拿出計劃</h2>
@@ -208,7 +211,7 @@
 <p>在 OpenCode 對話裡選過模型以後，列表裡會多出 Recent models，保留最近選過的最多三組模型和推理強度，點一行就能在當前對話裡用那一組。兩家模型提供商都有同一個模型時會分兩行列出，各自標著提供商。</p>
 <p>Antigravity 能選的模型取決於登入 agy 時用的 Google 賬號或 API key。模型按鈕上並排顯示模型名和當前推理強度，點開可以換模型，也可以換推理強度。</p>
 <p>命令面板裡的 Choose Model for New Conversations 把四家的模型列在一起。從列表裡選一個，<code>agentTower.chat.model</code> 就會記下它，以後用那家 agent 開新對話就用這個模型。如果選的不是 New 當前顯示的那家 agent 的模型，Conversations 側欄頂部的 New 也會換成所選模型的那家 agent。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity.md">Antigravity</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.3/docs/antigravity.md">Antigravity</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/zh-tw/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
