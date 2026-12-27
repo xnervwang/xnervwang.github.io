@@ -1,74 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
-    <title>【Agent Tower 系列 ⑦】給並行改程式碼的對話各開一個 worktree</title>
-    <url>/zh-tw/agent-tower-worktrees/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<h2 id="什么时候给新对话开一个-worktree"><a class="header-anchor" href="#什么时候给新对话开一个-worktree"></a>什麼時候給新對話開一個 worktree</h2>
-<p>同一個倉庫裡已經有對話在改檔案時，下一個對話可以沿用現在的檢出和分支，也可以讓主管把它開在新 worktree 裡。另開 worktree 後，兩個對話各用各的資料夾和分支，改動和提交也分開。</p>
-<p>主管提議開新對話時，會寫明資料夾、agent、起始模型和推理強度。要用新 worktree，它會先起好名字寫進去。答應後，主管只開這一個對話。</p>
-<h2 id="Agent-Tower-怎么建-worktree"><a class="header-anchor" href="#Agent-Tower-怎么建-worktree"></a>Agent Tower 怎麼建 worktree</h2>
-<p>Agent Tower 在倉庫的主工作樹裡建 <code>.claude/worktrees/&lt;name&gt;</code>，檢出同名的新分支 <code>&lt;name&gt;</code>，再到裡面開對話。新分支預設從提議裡那個資料夾當前的 <code>HEAD</code> 開出，也可以另指一個起點。</p>
-<p>倉庫還沒忽略 <code>.claude/worktrees/</code> 時，Agent Tower 會往 <code>.git/info/exclude</code> 加一行 <code>**/.claude/worktrees/</code>。這樣在主工作樹裡跑 <code>git status</code> 就不會列出這些 worktree。</p>
-<p>那個資料夾不在 git 倉庫裡、同名的 worktree 資料夾或分支已經存在、起點解析不成一個提交，Agent Tower 都會拒絕這個請求。</p>
-<p>新對話預設不開標籤頁，在 Agent Tower 的後臺程序裡跑，用不著開著 VS Code 視窗。要開標籤頁才需要視窗，工作區裡排第一的根資料夾是同一倉庫的任一工作樹就行；找不到這樣的視窗，新對話就不開了。</p>
-<p>開好後，主管收到的回覆裡有 worktree 的路徑和分支。</p>
-<p><img src="/assets/agent-tower-worktrees/worktree-open.png" alt="主管頁裡點開的 supervise_open 呼叫，回覆寫明新對話開在 export-csv 這個新 worktree 和同名分支上。"></p>
-<p>worktree 建好了但對話沒開起來，Agent Tower 會收回它。分支還指著建立時的提交的話，也一起刪掉。</p>
-<h2 id="侧栏里的-worktree-标记"><a class="header-anchor" href="#侧栏里的-worktree-标记"></a>側欄裡的 worktree 標記</h2>
-<p>Conversations 側欄裡，對話標題後面的標記寫著它用的是哪個 worktree。滑鼠停在那一行上，彈出的詳情裡也有 <code>Worktree: &lt;name&gt;</code>。</p>
-<p><img src="/assets/agent-tower-worktrees/worktree-list.png" alt="Conversations 側欄裡一個開在 worktree 裡的對話。"></p>
-<p>在同一倉庫任一工作樹的窗口裡，點對話那一行都能開啟它。對話所在 worktree 的視窗已經開著，裡面也列著這個對話時，就會轉到那裡開啟；不然就在當前視窗開啟。</p>
-<h2 id="两个对话的改动撞到一起时"><a class="header-anchor" href="#两个对话的改动撞到一起时"></a>兩個對話的改動撞到一起時</h2>
-<p>兩個對話在不同的 worktree 裡改到同一個檔案時，各自標著 Lead 的主管就會收到通知。這條通知不攔任何一方改檔案。</p>
-<p>一個對話每結束一輪，Agent Tower 就把它分支上的全部改動和同一倉庫裡過去一小時活躍過的其他對話比一比。從預設分支岔出來以後，各自分支上已經提交的改動、還沒提交的改動和沒跟蹤的檔案都算。</p>
-<p>圖裡是 <code>main</code> 和 <code>export-csv</code> 兩個分支都改了 <code>expenses/cli.py</code>。</p>
-<p><img src="/assets/agent-tower-worktrees/overlap-notice.png" alt="主管對話頁裡展開的一條改動重疊通知。"></p>
-<p>共用一個工作樹時，只要兩邊過去一小時都改過檔案，就會通知主管，不管改的是不是同一個檔案。這時兩邊的改動混在一個資料夾裡，哪一邊提交都可能帶上對方的改動。</p>
-<p>這兩種通知都只發給負責的主管，和其他通知一起按 <code>agentTower.supervisors.noticeBatchMinutes</code> 的間隔發，預設 10 分鐘一批。</p>
-<h2 id="在-Supervisor-面板上看哪些对话有重叠"><a class="header-anchor" href="#在-Supervisor-面板上看哪些对话有重叠"></a>在 Supervisor 面板上看哪些對話有重疊</h2>
-<p>Supervisor 面板裡，有重疊的對話那一行末尾會出現兩張疊著的紙，旁邊的數字是有幾個對話和它重疊。滑鼠指到疊紙上，就能看到哪些檔案也被別的對話改過，彈框裡和它重疊的每個對話，名字下面寫著所在的 worktree 或分支。</p>
-<p><img src="/assets/agent-tower-worktrees/overlap-mark.png" alt="Supervisor 面板上疊紙彈出的說明。"></p>
-<p>標記只算過去一小時活躍過的對話，通知裡報過的重疊這裡也照樣顯示。Agent map 和依賴圖裡的對話卡片右下角也有這個標記，圖的讀法見<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
-<h2 id="Resources-视图里的登记"><a class="header-anchor" href="#Resources-视图里的登记"></a>Resources 視圖裡的登記</h2>
-<p>主管在新 worktree 裡開對話，Agent Tower 會在發第一條訊息前把 worktree 登記在新對話名下，用哪一家 agent 都一樣。</p>
-<p>Claude Code、Codex、OpenCode 的對話也能自己登記在這臺機器上建的檔案、資料夾和 worktree。只登記專為這次工作建的東西，比如臨時測試資料和構建輸出；專案檔案、要求交付的東西和對話自己的草稿資料夾不登記。Antigravity 的對話不能自己登記。</p>
-<p>在底部面板的 Conversations 標籤裡選中對話，右邊的 Resources 檢視就列出它登記的東西。</p>
-<p><img src="/assets/agent-tower-worktrees/resources.png" alt="Resources 視圖裡列著 Export to CSV 登記的 worktree。"></p>
-<p>只想取消某一項的登記，點那一項上的 Unregister，磁碟上的東西留著。要連東西一起刪，點 Remove Now，再選 Remove 確認；Remove Now 只出現在還在、而且是在這臺機器上建的項上。</p>
-<h2 id="删对话时一起清掉-worktree"><a class="header-anchor" href="#删对话时一起清掉-worktree"></a>刪對話時一起清掉 worktree</h2>
-<p>刪對話時，可以在彈出的清單裡勾上它的 worktree 和本地分支一起刪。從 Conversations 側欄裡對話那一行的選單選 Delete...，對話有草稿資料夾或登記過東西時，就會彈出 <code>Delete “&lt;title&gt;”?</code> 清單。worktree 下面一項是它檢出的本地分支。圖裡 <code>export-csv</code> 分支那一項沒勾，那一項後面寫著原因。</p>
-<p><img src="/assets/agent-tower-worktrees/delete-list.png" alt="刪除 Export to CSV 時彈出的清單，列著它的 worktree 和本地分支。"></p>
-<p>在這臺機器上建的 worktree，git 還把它列為 worktree、登記時的資料夾也沒被換掉，就會預設勾上；別的對話也登記著它，或者它本身是工作區資料夾、裡面有工作區資料夾時除外。</p>
-<p>worktree 預設勾上時，已經合進預設分支的本地分支也跟著勾上，通過 squash 合併或 cherry-pick 合進去的也能認出來。</p>
-<p>沒合過的分支也可以手動勾上。勾上後，預設分支缺它的改動也不妨礙刪除。</p>
-<p>按 Enter、選 OK 或點清單標題欄的 Delete 都能確認。不想刪就直接關掉清單，按 Escape 也行，什麼都不會刪。</p>
-<p>刪臨時對話時（見<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a>），以及按 <code>agentTower.sessions.deleteAfterDays</code> 自動刪除已歸檔的對話時，都不彈清單，只清理預設會勾上的項。</p>
-<h2 id="确认之后先删什么"><a class="header-anchor" href="#确认之后先删什么"></a>確認之後先刪什麼</h2>
-<p>Agent Tower 等這個對話所用的 agent 把它刪掉，再清理勾選的項。刪 worktree 時交給 git，不強制刪；裡面還有改動或沒跟蹤的檔案，git 就會留下 worktree，Agent Tower 會顯示原因。</p>
-<p>勾選的本地分支在 worktree 刪掉之後才刪；清單彈出後分支又指向了別的提交，分支也留著。遠端分支和 <code>origin/&lt;branch&gt;</code> 這樣的遠端跟蹤分支不動。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/resources.md">登記的檔案與 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/archive-and-delete.md">歸檔與刪除</a></p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
-<li><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a></li>
-<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
-<li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
-<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
-<li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
-<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
-<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
-<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-worktrees/">https://xnerv.wang/agent-tower-worktrees/</a></p>
-]]></content>
-  </entry>
-  <entry>
     <title>【Agent Tower 系列 ⑪】怎麼選 Agent Tower 裡哪些功能可以用 token</title>
     <url>/zh-tw/agent-tower-token-modes/</url>
     <content><![CDATA[<blockquote>
@@ -247,260 +179,6 @@
 </ol>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-agent-files/">https://xnerv.wang/agent-tower-agent-files/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>【Agent Tower 系列 ⑥】從一個對話出發，看清誰在等誰</title>
-    <url>/zh-tw/agent-tower-agent-map/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<h2 id="从输入框下方打开-Agent-map"><a class="header-anchor" href="#从输入框下方打开-Agent-map"></a>從輸入框下方開啟 Agent map</h2>
-<p>Agent map 把一個對話和別的對話之間的關係、它啟動的工作畫在一張圖裡，在 Claude Code、Codex 或 OpenCode 的對話頁點輸入框下方的後臺按鈕就能看。</p>
-<p>按鈕上能看到這個對話啟動的子 agent 和後臺工作各有多少還在跑，其中包括這一輪正在跑的命令。圖裡的 <code>2 agents · 1 task</code> 旁邊是綠點，表示還有工作在跑；對話在等你時，點是紅的。</p>
-<p><img src="/assets/agent-tower-agent-map/pill.png" alt="Claude Code 對話的 Ask Claude 輸入框下方，後臺按鈕帶著綠點，顯示 2 agents · 1 task。"></p>
-<p>開啟後，Agent map 佔了原來顯示對話的位置，後臺按鈕看起來是按下去的。輸入框還在下面，可以照常發訊息。</p>
-<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="Agent map 左欄有主管和等待當前對話的 Codex 對話，中欄是當前對話和九行計劃，右欄列出兩個子 agent、一個後臺任務和計劃正在等的物件。"></p>
-<p>點圖裡右邊緣那列按鈕最上面的 Back to conversation，或者再點一次後臺按鈕，都能回到對話。焦點不在輸入框時，按 Esc 也能回來。</p>
-<p>每個對話都單獨記著 Agent map 開沒開、上次看的是圖（Graph）還是表格（Table），關掉標籤頁或過載視窗後也照舊。</p>
-<h2 id="Agent-map-的三栏"><a class="header-anchor" href="#Agent-map-的三栏"></a>Agent map 的三欄</h2>
-<p>順著中欄當前對話的連線，可以找到跟它有關的對話和工作。</p>
-<p>左欄的 Supervised by 是<a href="/agent-plus-supervisor/">照看當前對話的主管</a>，Waiting on this 裡的對話都至少有一行計劃在等當前對話。在 Messages 裡能找到過去 10 分鐘內跟當前對話互發過訊息的其他對話，替你給當前對話轉過話的主管則會在這裡保留一小時。和同一個對話來往的訊息超過一條時，連線上會標出條數。</p>
-<p>中欄 This conversation 下面的 Under way 列著它<a href="/agent-plus-work-plan/">計劃</a>里正在做的行和在等的行。點一行計劃，對應的連線就會高亮。順著線看右欄的 Waits on，可以分清這行是在等另一個對話，還是在等你；問號表示這行沒寫明等哪個對話。</p>
-<p>當前對話啟動的子 agent、後臺工作，以及定時提示詞、喚醒、定時任務這類定時器，在右欄的 Started here 裡，要看它照看哪些對話就看 Manages。已經結束的工作收在一張卡片裡，點 Agent map 頂上的 Show ended 才會展開。在 macOS 和 Windows 上，圖裡看不到用 <code>nohup</code> 或 <code>setsid</code> 掛到後臺的命令。</p>
-<p>其他對話的卡片點開就進了那個對話，子 agent 和後臺工作的卡片點開後還留在圖裡，詳情顯示在旁邊。</p>
-<h2 id="换成表格看每一项工作"><a class="header-anchor" href="#换成表格看每一项工作"></a>換成表格看每一項工作</h2>
-<p>點 Table，每個有內容的分割槽就換成表格，Started here 按工作型別拆成 Subagents、Background tasks 和 Timers。Under way 這張表比別的表多一列 Waits on，寫著每一行計劃在等什麼。</p>
-<p><img src="/assets/agent-tower-agent-map/agent-map-table.png" alt="Table 中的 Under way 列出每行計劃的狀態和等待物件，Subagents 和 Background tasks 列出已經跑了多久，行尾有 Show in conversation 和停止按鈕。"></p>
-<p>除了當前對話自己的卡片，圖上的每張卡片、計劃裡的每一項，在表裡各佔一行。要是某行計劃在等你回答，把滑鼠放在這一行的任一格上，就能看到問的是什麼、從什麼時候開始等。</p>
-<p>子 agent 和後臺任務都能看到已經跑了多久，Background tasks 還列出程序號（PID）和開始時間（Started）。</p>
-<p>點行尾的 Open 可以開啟其他對話；要停下還在跑的工作，子 agent 用 Stop agent，後臺工作用 Stop。Timers 表裡，喚醒點 Remove 就刪掉，定時任務則有 Pause 和 Resume。</p>
-<p>表裡任何一項，只要啟動它的那次工具呼叫就在當前對話裡，行尾還會有 Show in conversation。點它會關掉 Agent map，跳到那次呼叫。</p>
-<h2 id="在依赖图里看整个窗口"><a class="header-anchor" href="#在依赖图里看整个窗口"></a>在依賴圖裡看整個視窗</h2>
-<p>在 Agent map 右邊緣點 Dependencies，會開啟 Conversation dependencies 標籤頁，當前對話的卡片已經選中，放在中間。</p>
-<p>不開啟 Agent map，也可以點 Conversations 側欄標題欄或任一編輯器標題欄裡的層級圖示，或執行命令 Agent Tower: Show Conversation Dependencies。每個視窗只有一個依賴圖標籤頁，重複執行命令會回到已經開啟的圖。</p>
-<p>中欄是這個視窗顯示著的對話，緊挨著中欄，左邊是它們的主管，右邊是它們照看的對話。</p>
-<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="依賴圖把當前視窗的兩個對話放在中間，兩側卡片的邊框各不相同，中間一個對話和 Review: currency rounding 這個對話之間連著兩條紅線。"></p>
-<p>箭頭從等的一方指向被等的對話，上面的數字是有幾行計劃在等。兩個對話互相等時，兩條線都是紅的。主管和它照看的對話之間用細虛線連線，可以用 Supervisor links 切換顯示。</p>
-<p>卡片上黃色的 <code>waits on you n</code> 表示有幾行在等你，<code>?: n</code> 表示有幾行在等一個沒寫明的對話。</p>
-<p>看邊框就知道對話開在哪兒：藍色實線是當前視窗，灰色實線是其他視窗，虛線表示在 Agent Tower 的後臺程序裡跑，點線表示沒開著。</p>
-<p>右欄下方的 <code>N more</code> 數的是這臺機器上還沒畫出來的對話：計劃裡有行正在做或正在等，就算一個；有別的對話在等它，也算在內。點這個框或勾上 Show all，這些對話就會出現在更右邊。</p>
-<p>只想看計數時，在 Conversations 側欄就能讀到。圖裡第一行黃色的 <code>5</code> 是這個對話裡等你的 5 行計劃；它有 3 行在等別的對話（<code>→3</code>），別的對話也共有 3 行在等它（<code>←3</code>）。</p>
-<p><img src="/assets/agent-tower-agent-map/list-counts.png" alt="Conversations 側欄第一行顯示黃色的 5、→3 和 ←3，另外兩行各顯示 →1。"></p>
-<h2 id="点开卡片，挪动位置"><a class="header-anchor" href="#点开卡片，挪动位置"></a>點開卡片，挪動位置</h2>
-<p>在依賴圖裡點一張卡片，就能讀到對話最新回覆的第一行，看到它在等什麼、有幾個子 agent 在跑。詳情底部有 Open conversation 和 Show agent map 兩個按鈕。</p>
-<p><img src="/assets/agent-tower-agent-map/dependencies-card.png" alt="Claude Code 卡片的詳情列出最新回覆的第一行、正在等的物件和兩個子 agent，底部可以開啟對話或 Agent map。"></p>
-<p>滑鼠停在卡片上時會顯示完整標題、當前狀態和最新一條訊息，雙擊卡片就直接進入對話。</p>
-<p>拖著背景可以平移整張圖，再用滾輪調大小；想看全圖時點 Fit，整張圖就能放進標籤頁。</p>
-<p>卡片可以拖動，拖過的位置按工作區儲存，關掉標籤頁或過載視窗後還在。重新整理時只把新卡片放進空位，原來的位置不動；要把整張圖排回自動佈局，點 Reset layout。</p>
-<h2 id="找出改动重叠的对话"><a class="header-anchor" href="#找出改动重叠的对话"></a>找出改動重疊的對話</h2>
-<p>同一個 Git 倉庫裡，改動和其他對話有重疊時，Agent map 和依賴圖的卡片右下角都會多出兩張疊著的紙。旁邊的數字表示過去一小時裡活動過的其他對話中，有幾個和它改動重疊。把滑鼠放上去，就能看到對話名、重疊的檔案，以及雙方共用一個工作樹還是在不同分支上。</p>
-<p><img src="/assets/agent-tower-agent-map/overlap.png" alt="疊紙標記上的數字是 2，滑鼠停在上面時列出同一工作樹裡重疊的 expenses/report.py，以及和 fix-flaky-dates 分支重疊的 expenses/models.py。"></p>
-<p>圖裡的 Expenses <code>top</code> command plan 這個對話和當前對話在同一個工作樹裡，都改了 <code>expenses/report.py</code>。就算各改不同的子資料夾，改動也混在一起，哪一方提交都可能帶上對方的改動。</p>
-<p><code>expenses/models.py</code> 的兩份改動要等到合併分支時才會碰上：一份來自當前對話，另一份來自 Fix flaky date test，它在另一個工作樹的 <code>fix-flaky-dates</code> 分支上。</p>
-<p>負責這幾個對話的主管會收到通知，裡面列著重疊的檔案，但不會攔住或推遲任何改動。通知和 worktree 的用法放在第 7 篇：<a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md#see-who-waits-on-whom">依賴圖</a></p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
-<li><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a></li>
-<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
-<li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
-<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
-<li>從一個對話出發，看清誰在等誰</li>
-<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
-<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
-<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
-<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-agent-map/">https://xnerv.wang/agent-tower-agent-map/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>【Agent Tower 系列 ④】不開啟每個對話，也能回答計劃裡的問題</title>
-    <url>/zh-tw/agent-plus-work-plan/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<h2 id="工作计划里记着什么"><a class="header-anchor" href="#工作计划里记着什么"></a>工作計劃裡記著什麼</h2>
-<p>在 Agent Tower 裡，Claude Code、Codex、Antigravity、OpenCode 的對話都可以帶一份工作計劃。AI 程式設計工具（agent）接下的每件事在計劃裡佔一行，每行都有狀態。計劃存在對話之外的檔案裡，一輪接一輪留著。對話壓縮時，較早的幾輪會換成一段摘要，計劃原樣保留。</p>
-<p>有活要記時 agent 才開計劃，一問一答用不著。</p>
-<p>點活動欄裡的 Agent Tower 圖示，開啟 Work plan 檢視。裡面是最後切到前臺的 Agent Tower 對話頁的計劃。切去看普通檔案，視圖裡還是這份計劃。</p>
-<p><img src="/assets/agent-plus-work-plan/activity-bar.png" alt="活動欄裡的 Agent Tower 圖示和 Work plan 檢視的標題欄。"></p>
-<p>在 Work plan 視圖裡，每行看編號、標題和前面的狀態圖示。</p>
-<p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="Work plan 視圖裡展開了一份三層工作計劃，第 11.1 和 13.1 行前面是黃色問號，表示在等你回答。"></p>
-<ul>
-<li>discussing，黃色對話氣泡：還在商量。</li>
-<li>to do，紫色圓圈：說定了，還沒開始。</li>
-<li>doing，藍色三角：正在做。</li>
-<li>waiting，灰色時鐘：在等人或等別的事；等你回答時換成黃色問號。</li>
-<li>parked，淺灰色暫停符號：先放著，原因在備註裡。</li>
-<li>done，綠色對勾：做完了。</li>
-<li>dropped，淺灰色帶斜槓的圓：決定不做，原因在描述裡。</li>
-</ul>
-<p>只有 done 和 dropped 算關了，parked 也算沒關。每一層都把沒關的行排在關了的行前面，兩組各自按新增時間倒排。doing 和 waiting 的行後面還寫著在這個狀態裡待了多久，例如 <code>for 10m</code>。</p>
-<p>編號按行在計劃檔案裡的位置來，頂層是 1、2……，第 2 行的第一個子行是 2.1，關了也不改號。子行是做完上一級之前要先做的事。</p>
-<p>把滑鼠停在一行上可以看詳情，點一行可以開啟對話方塊，看它在計劃裡的位置。比如點圖裡的第 4 行，就能在備註裡看到為什麼 README 先放著。</p>
-<p><img src="/assets/agent-plus-work-plan/work-plan-dialog.png" alt="parked 的第 4 行的對話方塊。"></p>
-<p>對話方塊裡能看到這行在等什麼、問了什麼，也能查到開始和關閉的時間。點在等回答的 waiting 行則不開對話方塊，會在 VS Code 底部面板的 Answer 視圖裡開啟問題。</p>
-<h2 id="状态由谁来改"><a class="header-anchor" href="#状态由谁来改"></a>狀態由誰來改</h2>
-<p>agent 自己提的事先記成 discussing，等你明確說了要做、先放著還是不做，才改成 to do、parked 或 dropped。說定之後，doing、waiting、done 由 agent 按進度改；讓它馬上做的事，直接記成 doing。</p>
-<p>讓 agent 查一件事，查的時候記 doing，答完標 done。查到的其他待商量的事另記一行 discussing。當前這件事要先完成的步驟，記在它下面當子行。</p>
-<p>一輪結束時，agent 要把還在 doing 的行改成 done 或 waiting。還有東西在跑才留在 doing，備註裡寫明在跑什麼。做完的留成 done，否掉的改成 dropped 並寫明原因，agent 不刪行。</p>
-<p>Agent Tower 給對話裝了工作計劃外掛。有沒關的行時，外掛在每輪開頭提醒 agent。Claude Code、Codex、Antigravity 還會收到一份講怎麼維護計劃的 skill，OpenCode 只有每輪跟著計劃來的簡短說明。</p>
-<h2 id="等你的事要写成一个问题"><a class="header-anchor" href="#等你的事要写成一个问题"></a>等你的事要寫成一個問題</h2>
-<p>一行改成 waiting 時，必須寫明在等誰或等什麼，例如你、構建或 CI、審閱人。除了 waiting，能等人的只有 discussing：事情還沒說定時，可以留在這裡等你拍板，不能用來等別人。</p>
-<p>等你答覆的行必須寫一個問題，其他行不能提問。每個問題最多 200 個字元，問號（<code>?</code> 或 <code>？</code>）最多一個。別的問題各寫成這一行下面的子行。輸入框上方的計劃欄和 VS Code 底部的 Conversations 面板都會把在等你決定的 discussing 行算進問題數。</p>
-<p>waiting 也能等另一個對話，或等同一份計劃裡的另一行。這一行的標題後面會寫 <code>waiting for &quot;&lt;title&gt;&quot;</code> 或 <code>waiting for row 3 &quot;&lt;title&gt;&quot;</code>。</p>
-<h2 id="在对话里按行号说"><a class="header-anchor" href="#在对话里按行号说"></a>在對話裡按行號說</h2>
-<p>直接在對話裡說 <code>close 3</code> 或 <code>put 2.1 back to todo</code>，agent 就知道要改哪一行。用行上顯示的編號，關了的行也佔號，螢幕上第五個沒關的行可能是第 44 行。一條訊息答幾行，就把答案分行寫：</p>
-<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">2.1: not now</span><br><span class="line">3: go ahead</span><br></pre></td></tr></table></figure>
-<p>不想抄編號和標題，可以點 Work plan 視圖裡行末的筆。在受信任的工作區裡，等前臺對話開始，行末才會出現筆圖示。把滑鼠停在筆上，會顯示 <code>Agent Tower: Write About This Row in Its Conversation</code>。</p>
-<p><img src="/assets/agent-plus-work-plan/pen-row.png" alt="Work plan 視圖裡，第 11.1 行帶著焦點框，筆在這一行的最右端。"></p>
-<p>點筆後，Agent Tower 在當前視窗切到這個對話頁，需要時先開啟標籤頁，在輸入框裡填入 <code>About row &lt;N&gt; (&lt;title&gt;): </code>。</p>
-<p><img src="/assets/agent-plus-work-plan/pen-input.png" alt="點了筆之後的對話頁底部，輸入框裡有一行 About row 11.1 的文字。"></p>
-<p>輸入框裡原來有字的話，新文字接在後面，不會自動發出去。</p>
-<h2 id="输入框上方的计划栏"><a class="header-anchor" href="#输入框上方的计划栏"></a>輸入框上方的計劃欄</h2>
-<p>四種 agent 的對話頁都把計劃欄放在輸入框正上方。不用離開對話頁，把滑鼠停在 <code>N to decide</code> 上就能看 <code>N questions for you</code> 下面帶行號的問題；點一下，在 Answer 裡開啟計劃裡的第一個問題。</p>
-<p><img src="/assets/agent-plus-work-plan/plan-bar.png" alt="計劃欄和它上方彈出的 4 questions for you 列表。"></p>
-<p>等你回答的行只算在 <code>N to decide</code> 裡。點 Plan、狀態計數或最右邊的箭頭，會在 Work plan 視圖裡顯示這份計劃。</p>
-<p>沒有計劃的對話不顯示計劃欄，關掉 <code>agentTower.chat.planBar</code> 也能把它藏起來。</p>
-<h2 id="在-Conversations-面板里看各个对话的问题"><a class="header-anchor" href="#在-Conversations-面板里看各个对话的问题"></a>在 Conversations 面板裡看各個對話的問題</h2>
-<p>執行 Agent Tower: Show Conversations，或點 Work plan 檢視標題欄上的列表圖示（見第一節的圖），就能在 VS Code 底部開啟 Conversations 面板。展開左邊的對話，點一個帶黃色問號的問題，就在右邊的 Answer 裡開啟它。</p>
-<p><img src="/assets/agent-plus-work-plan/panel.png" alt="Conversations 面板裡的四個對話和右邊的 Answer。"></p>
-<p>Conversations 標籤上的數字是有幾個對話在等你。列表只看工作資料夾在工作區裡的對話，除了 Agent Tower 的四種 agent，也包括別的擴充套件加進來的對話。</p>
-<p>這些資料夾裡沒停的對話都會列出來。停了的對話，如果計劃檔案在 7 天內寫過、還有沒關的行，會收在預設折起的 <code>N not running, with open rows</code> 裡。Work plan 檢視對應的前臺對話固定排第一，停了也一樣。</p>
-<p>其餘沒停的對話按 at a permission prompt、needs you、working、replied, not read、idle 排，同一狀態裡最近有動靜的在前。最後一條使用者訊息之後，計劃裡又問了問題，狀態就是 needs you。對話頁在等你批准工具、回答問題或審計劃時，Agent Tower 把它列為 at a permission prompt。</p>
-<h2 id="每个对话那一行写着什么"><a class="header-anchor" href="#每个对话那一行写着什么"></a>每個對話那一行寫著什麼</h2>
-<p>對話前面是 agent 的字母圖示，主管用金色王冠。旁邊的紅點表示對話頁上有提示等你處理，或者計劃裡有問題在等你；綠點表示一輪正在進行，或者只有後臺工作還在跑。標題後面是 <code>N questions</code>（等你回答的問題數）、<code>N open</code>（沒關的行數）和對話的狀態；沒有計劃的對話寫著 <code>no work plan</code>。</p>
-<p>沒停的對話裡，needs you、at a permission prompt 和 working 預設展開，其餘預設折起。展開後先列問題，每個問題都有行號和提問時間，例如 <code>asked 5m ago</code>。</p>
-<p>問題下面列著 doing 的行。藍色三角旁的 <code>doing for &lt;age&gt;</code> 表示這一輪還在跑。沒有正在跑的一輪時，三角會換成灰色暫停圖示，旁邊的 <code>doing (conversation idle &lt;age&gt;)</code> 寫的是對話空閒了多久。點 doing 的行就去那個對話。</p>
-<h2 id="在-Answer-里回答"><a class="header-anchor" href="#在-Answer-里回答"></a>在 Answer 裡回答</h2>
-<p>在 Answer 裡對好行號和問題原文，在回答框裡寫答案，點 Send 就能發給那個對話。回答框上方有對話標題和 <code>Row N: &lt;row title&gt; · asked &lt;age&gt; ago</code>；想看這一行的備註或描述，可以展開 Row details。</p>
-<p><img src="/assets/agent-plus-work-plan/answer.png" alt="Answer 的回答框裡已經寫好給第 13.1 行的答覆，下面的 Send 按鈕可以點了。"></p>
-<p>空框裡寫著 <code>Your answer. Ctrl+Enter sends it to the conversation.</code>。macOS 上按 Cmd+Enter 傳送。換行用 Alt+Enter，macOS 上用 Option+Enter。要回對話頁，點框下的 Go to the conversation。</p>
-<p>對話收到的第一行是 <code>My answer to row N (&quot;&lt;question&gt;&quot;):</code>，下一行才是回答。問題裡有中文、日文或韓文字元時，第一行換成 <code>第 N 行的问题「&lt;question&gt;」，我的回答：</code>。</p>
-<p>換個問題再回來，打過的字還在。對話收到回答後，結果寫在框下，例如 <code>Sent at 14:05.</code>。回答框會清空，但傳送後又改過的字會留下。</p>
-<p>這一行不再等你回答這個問題時，回答框會停用，上方寫著 <code>This row is no longer asking this. Look at the conversation to see what it needs now.</code>。工作區不受信任時，可以在 Answer 看問題，不能發回答。</p>
-<p>看到回答框上方的 <code>Suggested by supervisor &quot;&lt;title&gt;&quot;.</code>，就說明框裡已經填好了主管替這個對話擬的答案。手動改字後，這行提示就消失；主管後來又擬了新答案，也不會蓋掉已經打過的字。</p>
-<h2 id="对话在别的窗口里或者没在跑"><a class="header-anchor" href="#对话在别的窗口里或者没在跑"></a>對話在別的窗口裡或者沒在跑</h2>
-<p>對話開在本機另一個 VS Code 窗口裡，也可以直接點 Send。哪個視窗的標籤頁或側欄裡開著這個對話，就由哪個視窗代發，不會發到別的機器上。等了 15 秒還沒有視窗響應，回答會複製到剪貼簿，狀態行顯示 <code>Not sent: no VS Code window with this conversation open took it. Copied to the clipboard.</code>。</p>
-<p>對話停了，Answer 會寫 <code>Not running. Send opens the conversation first, then sends the answer.</code>。點 Send 會先開啟對話，最多等 120 秒，一能收訊息就發；如果是另一個視窗替你開啟對話，那個視窗留在後臺。</p>
-<p>狀態行會寫明對話為什麼沒能開啟，沒發出去的回答可以從剪貼簿裡取。這臺機器上沒有視窗開著它的專案時，會顯示 <code>no VS Code window on this machine has its project open; open the folder it was started in, then send the answer again</code>。</p>
-<h2 id="读对话的简报"><a class="header-anchor" href="#读对话的简报"></a>讀對話的簡報</h2>
-<p>想看一個對話進展到哪了，在 Conversations 面板裡點對話本身那一行，右邊的檢視就從 Answer 換成 Brief。Summary 裡是對話自己寫的工作摘要。Where it stands 的 Doing、Latest、Next 三行，寫的是手頭的事、最近做完的事和下一步。</p>
-<p><img src="/assets/agent-plus-work-plan/brief.png" alt="選中 Claude Code 對話那一行之後，右邊換成了 Brief。"></p>
-<p>對話自己寫的部分，標題旁邊有 <code>written &lt;age&gt; ago</code>。寫完 Where it stands 之後又活動了 5 分鐘以上，簡報會加上 <code>May be out of date: the conversation has run since this was written.</code>。一輪還在跑或停在許可權確認上時，簡報頂上多一行藍字 <code>Now:</code>，列出它正在做的行。</p>
-<p>Summary 沒有現成的摘要時，會從計劃裡取最多 6 個頂層行列在這裡。Where it stands 也可以從計劃裡讀進度：對話沒寫狀態時，每個正在做的行各佔一條 Doing，Last active 寫的是距上次活動過了多久。從計劃拼出來的部分標著 <code>Put together from the work plan, not written by the conversation.</code>。</p>
-<p>點簡報上方的 Go to the conversation 可以去對話頁。別的擴充套件加進來的對話不支援簡報時，點它那一行直接去對話頁。</p>
-<h2 id="什么情况下有计划和简报"><a class="header-anchor" href="#什么情况下有计划和简报"></a>什麼情況下有計劃和簡報</h2>
-<p>預設的 token 模式 All features 帶計劃和簡報，Essential features 只帶計劃。選 Interface features 會卸掉工作計劃外掛，兩樣都沒有。用 Custom 可以單獨設定：<code>agentTower.chat.workPlan</code> 管計劃，開著計劃再開啟 <code>agentTower.chat.conversationBrief</code> 才有簡報。OpenCode 對話要用 OpenCode 2 才能帶計劃。各模式怎麼選，見<a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a>。</p>
-<p>沒關的行和外掛說明要放進 agent 的上下文，對話寫摘要和狀態也要花 token。Agent Tower 在 VS Code 裡顯示計劃、問題和簡報不花 token，計劃欄也不往模型發任何東西。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/work-plan.md">工作計劃</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/plan-bar.md">計劃欄</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations-panel.md">Conversations 面板</a></p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
-<li><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a></li>
-<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
-<li>不開啟每個對話，也能回答計劃裡的問題</li>
-<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
-<li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
-<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
-<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
-<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-work-plan/">https://xnerv.wang/agent-plus-work-plan/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>【Agent Tower 系列 ②】在 VS Code 裡開第一個對話</title>
-    <url>/zh-tw/agent-plus-session-list/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<h2 id="安装-Agent-Tower"><a class="header-anchor" href="#安装-Agent-Tower"></a>安裝 Agent Tower</h2>
-<p>在 Visual Studio Marketplace 或 Open VSX 搜尋 Agent Tower 安裝，也可以在命令列執行 <code>code --install-extension xnervwang.agent-tower</code>。Agent Tower 需要 Linux、macOS 或 Windows 上的 VS Code 1.96 或更新版本。</p>
-<p>用 Remote-SSH 時，把 Agent Tower 裝在遠端機器上，AI 程式設計工具（agent）也在那臺機器上跑。裝好後在 Command Palette 裡執行 Agent Tower: Show Status，就能核對它找到了哪些程式。OpenCode 要換成執行 Agent Tower: Test OpenCode Connection。</p>
-<h2 id="装上要用的-agent"><a class="header-anchor" href="#装上要用的-agent"></a>裝上要用的 agent</h2>
-<p>Agent Tower 不自帶 agent，開對話時用的是各家自己的程式。Claude Code 和 Codex 的程式名分別是 <code>claude</code> 和 <code>codex</code>。Antigravity 用的是 Google 的命令列程式 <code>agy</code>；開 OpenCode 對話需要 1.19.6 或更新版本的 <code>opencode</code>。</p>
-<p>在 Command Palette 裡執行 Agent Tower: Install an Agent…，看每家名字後面的 <code>Installed</code> 或 <code>Not installed</code>，選要裝的那一家。</p>
-<p><img src="/assets/agent-plus-session-list/install-agent.png" alt="Install an Agent 列表裡，Claude Code、Codex 和 OpenCode 已安裝，Antigravity 未安裝。"></p>
-<p>一家都沒裝時，Agent Tower 側欄頂部 New 旁邊用來選 agent 的字母圖示是灰的，這時點 New in tab 或 New in sidebar 開對話，會彈出 <code>&lt;Agent&gt; is not installed.</code> 對話方塊。</p>
-<p><img src="/assets/agent-plus-session-list/not-installed.png" alt="Antigravity 沒裝時彈出的對話方塊。"></p>
-<p>點 Install Antigravity CLI，命令會在一個 VS Code 終端裡執行，結束後 Agent Tower 找到程式就會接著開剛才那個對話。其他幾家也有對應的安裝按鈕，OpenCode 的叫 Download OpenCode。</p>
-<p>也可以點 Copy Install Command 複製命令，自己裝完再點 Installed, Check Again。每次開新對話前也會再查一次，不用重新載入視窗。</p>
-<p>Claude Code、Codex 和 Antigravity 還可以裝各家自己的 VS Code 擴充套件，Agent Tower 能用擴充套件自帶的程式。Claude Code 和 Codex 都可以在第一個對話裡登入；Claude Code 要是已經在終端或它自己的 VS Code 面板裡登入過，就直接用那次登入。</p>
-<p>在這個窗口裡新建或開啟過 Antigravity 對話、而找不到 <code>agy</code> 時，對話列表上方會給出 Install Antigravity CLI 和 Open Settings。</p>
-<p><img src="/assets/agent-plus-session-list/missing-note.png" alt="對話列表上方那條找不到 agy 的提示。"></p>
-<h2 id="信任工作区后再开对话"><a class="header-anchor" href="#信任工作区后再开对话"></a>信任工作區後再開對話</h2>
-<p>工作區處在受限模式（Restricted Mode）時，Agent Tower 的對話頁不會啟動。點列表上方提示旁邊的 Manage Workspace Trust，信任這個工作區。</p>
-<p><img src="/assets/agent-plus-session-list/restricted.png" alt="受限模式下的對話列表。"></p>
-<p>沒信任之前，列表不顯示 Claude Code、Codex、Antigravity 和 OpenCode 的對話，後面講的自動歸檔和自動刪除也不會執行。</p>
-<h2 id="在-New-栏开第一个对话"><a class="header-anchor" href="#在-New-栏开第一个对话"></a>在 New 欄開第一個對話</h2>
-<p>在活動欄點圖裡的 Agent Tower - Conversations 圖示開啟對話列表，圖示上的數字表示當前專案裡有幾個對話在等你。</p>
-<p><img src="/assets/agent-plus-session-list/activity-bar.png" alt="活動欄上 Agent Tower - Conversations 的圖示和它的提示。"></p>
-<p>點側欄頂部 New 旁邊的字母圖示，選新對話要用的 agent。</p>
-<p><img src="/assets/agent-plus-session-list/new-bar.png" alt="側欄頂部的 New 欄，agent 選單展開著。"></p>
-<p>菜單隻列 Agent Tower 所在機器上已經裝好、而且在 <code>agentTower.sessions.newConversationAgents</code> 裡勾選的 agent；預設四家都勾著。在選單裡選的 agent 對所有 VS Code 視窗都生效。</p>
-<p>點 New in tab 會在新的編輯器標籤頁裡開對話，想在 Agent Tower Chat 視圖裡聊就點 New in sidebar。</p>
-<p>在新對話頁底部的輸入框裡打字，按 Enter 發出第一條訊息。</p>
-<p><img src="/assets/agent-plus-session-list/new-page.png" alt="新開的 Claude Code 對話頁。"></p>
-<p>新對話頁上的 Recent sessions 裡列著當前資料夾最近的三個對話，點一行就換成那個對話。</p>
-<p>agent 標誌和名字下面那一行是當天的小提示，每天介紹一個功能。點提示末尾的 Learn more，會在瀏覽器裡開啟裝著的這一版 Agent Tower 英文說明書裡講這個功能的那一節；不想看小提示，可以關掉 <code>agentTower.chat.dailyTip</code>。</p>
-<p><img src="/assets/agent-plus-session-list/daily-tip.png" alt="當天的小提示和它末尾的 Learn more。"></p>
-<h2 id="看懂对话列表里的一行"><a class="header-anchor" href="#看懂对话列表里的一行"></a>看懂對話列表裡的一行</h2>
-<p>列表裡是這四家 agent 的對話，工作資料夾得在當前視窗的工作區資料夾裡，或在同一個 Git 倉庫的另一個 worktree 裡。列表介面只有英文，不隨 VS Code 的顯示語言切換。</p>
-<p>列表最左邊的豎條表示對話開在哪裡，旁邊的字母圖標表示用的是哪家 agent、程式還在不在跑。圖裡前兩行的藍豎條都是實心的，這兩個對話都開在當前視窗的標籤頁或側欄裡；旁邊的字母圖示也都是實心的，說明程式還在跑。</p>
-<p><img src="/assets/agent-plus-session-list/marks.png" alt="列表裡四個對話的豎條、字母圖示和右上角的圓點各不相同，行末是時間或 Needs input。"></p>
-<p>豎條是藍色描邊的，對話開在別處，比如另一個 VS Code 視窗、終端或其他程式；沒有豎條，就是沒有標籤頁或視窗顯示它。字母圖示只剩輪廓時，程式就沒在跑，即使標籤頁還開著也是如此。</p>
-<p>圖示右上角的紅點表示對話在等你：有對話方塊要批准或回答，有其他對話發來的訊息要看過再放行，或是在你最後一條訊息之後，它的工作計劃裡又有了要你回答的問題。綠點表示一輪正在跑，或只剩後臺工作在跑。</p>
-<h2 id="标题、图钉、铃铛和行右边的数"><a class="header-anchor" href="#标题、图钉、铃铛和行右边的数"></a>標題、圖釘、鈴鐺和行右邊的數</h2>
-<p>當前顯示的對話標題加粗，整行帶底色。右鍵點對話所在的行，在 Title Color 裡選標題顏色。</p>
-<p><img src="/assets/agent-plus-session-list/row-menu.png" alt="對話行的右鍵選單裡展開了 Title Color，Green 旁邊打著勾。"></p>
-<p>滑鼠停在行上時點行末的圖釘按鈕，或右鍵選 Pin，就能置頂。置頂後，行末會顯示紫色圖釘，自動歸檔和自動刪除都會跳過這個對話。</p>
-<p>時間前面的鈴鐺表示有未讀回覆，也可以右鍵選 Mark as Unread 或 Mark as Read 手動改。</p>
-<p>行右邊的黃色數字表示這個對話的工作計劃裡有多少行在等你，<code>→n</code> 表示同一份計劃裡有多少行在等別的對話，<code>←n</code> 表示別的對話的計劃裡有多少行在等這個對話。回答計劃裡的問題，見<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>；要看誰在等誰，見<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
-<p>行末的時間是距最後一條訊息過了多久。對話在等你時，這裡會換成 <code>Needs input</code>，當前顯示的對話除外。</p>
-<p>滑鼠停在一行上，彈出的詳情裡寫著那個圓點是什麼意思、對話開在哪裡，行末也會換成 Pin、Rename、Archive 三個按鈕。用方向鍵選中一行也會出現這三個按鈕。</p>
-<p><img src="/assets/agent-plus-session-list/hover.png" alt="滑鼠停在一行上時彈出的詳情和行末的三個按鈕。"></p>
-<h2 id="把对话归档，再移回列表"><a class="header-anchor" href="#把对话归档，再移回列表"></a>把對話歸檔，再移回列表</h2>
-<p>點行末的 Archive，或右鍵選 Archive，就能把對話移進 Archived sessions。點標題展開預設折起的這一塊，最近歸檔的在最上面，點進去照樣能開啟。</p>
-<p><img src="/assets/agent-plus-session-list/archived.png" alt="歸檔後的 Expenses 對話在展開的 ARCHIVED SESSIONS 裡，行末的 90d left 是離自動刪除還剩的天數。"></p>
-<p>歸檔會把對話移出它所在的分組、去掉置頂，而且只在 Agent Tower 的列表裡算數，agent 自己的應用裡不會跟著歸檔。</p>
-<p>歸檔不會關掉對話或停下程式，開著的、正在跑的對話照樣能歸檔。</p>
-<p>開啟已歸檔的對話，它還留在 Archived sessions。在受信任的工作區裡給它發一條訊息，它就回到 Ungrouped，也就是沒分組的那一塊；不打算發訊息，點行末的 Unarchive 也能移回來。</p>
-<h2 id="自动归档和删除的期限"><a class="header-anchor" href="#自动归档和删除的期限"></a>自動歸檔和刪除的期限</h2>
-<p>預設 14 天沒有新訊息，對話就會自動歸檔。天數在 <code>agentTower.sessions.archiveAfterDays</code> 裡改，設為 0 就不自動歸檔。取消歸檔，或發訊息讓對話回到列表後，自動歸檔的天數從頭算。</p>
-<p>已歸檔的對話預設 90 天后自動從存著記錄的那臺機器上刪掉，從歸檔那天和最後一條訊息裡較晚的那個算起。要關掉自動刪除，就關 <code>agentTower.sessions.deleteArchived</code>；天數在 <code>agentTower.sessions.deleteAfterDays</code> 裡。</p>
-<p>開在任何視窗、終端或其他程式裡的，正在跑的，或者有對話方塊等你批准或回答的，都不會被自動歸檔或自動刪除。</p>
-<p>分組裡的對話不會被自動歸檔。有未讀回覆或計劃裡有問題等著回答，也不會自動歸檔，不過已經歸檔的（比如手動歸檔的）到期照樣刪除。Agent Tower 能刪除 Claude Code、Codex 和 OpenCode 對話，刪不了 Antigravity 對話。</p>
-<p>自動歸檔和刪除都不發通知。要核對清理結果，看 Output 面板的 Agent Tower 通道，裡面有 <code>session list: archived 3 conversations inactive for 14 days or more</code> 這樣的記錄。</p>
-<h2 id="删除之前"><a class="header-anchor" href="#删除之前"></a>刪除之前</h2>
-<p>Archived sessions 的行末寫著離刪除還剩多久，比如 <code>23d left</code>。滑鼠停在行上，詳情裡會給出刪除日期和計算依據。</p>
-<p><img src="/assets/agent-plus-session-list/archived-hover.png" alt="已歸檔對話的詳情框裡寫著刪除日期。"></p>
-<p>Claude Code 預設會刪掉 30 天沒改過的對話記錄。列表裡還要留著的記錄，Agent Tower 會幫忙保住，內容不動。前提是在 Claude Code 刪除之前的 14 天裡，存放記錄的機器上開過裝有 Agent Tower 的 VS Code 視窗。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/getting-started.md">開始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/install-agents.md">安裝 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md">對話列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/archive-and-delete.md">歸檔和刪除</a></p>
-<p><strong>本系列文章</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
-<li>在 VS Code 裡開第一個對話</li>
-<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
-<li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
-<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
-<li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
-<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
-<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
-<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
-</ol>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-session-list/">https://xnerv.wang/agent-plus-session-list/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -706,6 +384,143 @@
 ]]></content>
   </entry>
   <entry>
+    <title>【Agent Tower 系列 ⑦】給並行改程式碼的對話各開一個 worktree</title>
+    <url>/zh-tw/agent-tower-worktrees/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="什么时候给新对话开一个-worktree"><a class="header-anchor" href="#什么时候给新对话开一个-worktree"></a>什麼時候給新對話開一個 worktree</h2>
+<p>同一個倉庫裡已經有對話在改檔案時，下一個對話可以沿用現在的檢出和分支，也可以讓主管把它開在新 worktree 裡。另開 worktree 後，兩個對話各用各的資料夾和分支，改動和提交也分開。</p>
+<p>主管提議開新對話時，會寫明資料夾、agent、起始模型和推理強度。要用新 worktree，它會先起好名字寫進去。答應後，主管只開這一個對話。</p>
+<h2 id="Agent-Tower-怎么建-worktree"><a class="header-anchor" href="#Agent-Tower-怎么建-worktree"></a>Agent Tower 怎麼建 worktree</h2>
+<p>Agent Tower 在倉庫的主工作樹裡建 <code>.claude/worktrees/&lt;name&gt;</code>，檢出同名的新分支 <code>&lt;name&gt;</code>，再到裡面開對話。新分支預設從提議裡那個資料夾當前的 <code>HEAD</code> 開出，也可以另指一個起點。</p>
+<p>倉庫還沒忽略 <code>.claude/worktrees/</code> 時，Agent Tower 會往 <code>.git/info/exclude</code> 加一行 <code>**/.claude/worktrees/</code>。這樣在主工作樹裡跑 <code>git status</code> 就不會列出這些 worktree。</p>
+<p>那個資料夾不在 git 倉庫裡、同名的 worktree 資料夾或分支已經存在、起點解析不成一個提交，Agent Tower 都會拒絕這個請求。</p>
+<p>新對話預設不開標籤頁，在 Agent Tower 的後臺程序裡跑，用不著開著 VS Code 視窗。要開標籤頁才需要視窗，工作區裡排第一的根資料夾是同一倉庫的任一工作樹就行；找不到這樣的視窗，新對話就不開了。</p>
+<p>開好後，主管收到的回覆裡有 worktree 的路徑和分支。</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-open.png" alt="主管頁裡點開的 supervise_open 呼叫，回覆寫明新對話開在 export-csv 這個新 worktree 和同名分支上。"></p>
+<p>worktree 建好了但對話沒開起來，Agent Tower 會收回它。分支還指著建立時的提交的話，也一起刪掉。</p>
+<h2 id="侧栏里的-worktree-标记"><a class="header-anchor" href="#侧栏里的-worktree-标记"></a>側欄裡的 worktree 標記</h2>
+<p>Conversations 側欄裡，對話標題後面的標記寫著它用的是哪個 worktree。滑鼠停在那一行上，彈出的詳情裡也有 <code>Worktree: &lt;name&gt;</code>。</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-list.png" alt="Conversations 側欄裡一個開在 worktree 裡的對話。"></p>
+<p>在同一倉庫任一工作樹的窗口裡，點對話那一行都能開啟它。對話所在 worktree 的視窗已經開著，裡面也列著這個對話時，就會轉到那裡開啟；不然就在當前視窗開啟。</p>
+<h2 id="两个对话的改动撞到一起时"><a class="header-anchor" href="#两个对话的改动撞到一起时"></a>兩個對話的改動撞到一起時</h2>
+<p>兩個對話在不同的 worktree 裡改到同一個檔案時，各自標著 Lead 的主管就會收到通知。這條通知不攔任何一方改檔案。</p>
+<p>一個對話每結束一輪，Agent Tower 就把它分支上的全部改動和同一倉庫裡過去一小時活躍過的其他對話比一比。從預設分支岔出來以後，各自分支上已經提交的改動、還沒提交的改動和沒跟蹤的檔案都算。</p>
+<p>圖裡是 <code>main</code> 和 <code>export-csv</code> 兩個分支都改了 <code>expenses/cli.py</code>。</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-notice.png" alt="主管對話頁裡展開的一條改動重疊通知。"></p>
+<p>共用一個工作樹時，只要兩邊過去一小時都改過檔案，就會通知主管，不管改的是不是同一個檔案。這時兩邊的改動混在一個資料夾裡，哪一邊提交都可能帶上對方的改動。</p>
+<p>這兩種通知都只發給負責的主管，和其他通知一起按 <code>agentTower.supervisors.noticeBatchMinutes</code> 的間隔發，預設 10 分鐘一批。</p>
+<h2 id="在-Supervisor-面板上看哪些对话有重叠"><a class="header-anchor" href="#在-Supervisor-面板上看哪些对话有重叠"></a>在 Supervisor 面板上看哪些對話有重疊</h2>
+<p>Supervisor 面板裡，有重疊的對話那一行末尾會出現兩張疊著的紙，旁邊的數字是有幾個對話和它重疊。滑鼠指到疊紙上，就能看到哪些檔案也被別的對話改過，彈框裡和它重疊的每個對話，名字下面寫著所在的 worktree 或分支。</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-mark.png" alt="Supervisor 面板上疊紙彈出的說明。"></p>
+<p>標記只算過去一小時活躍過的對話，通知裡報過的重疊這裡也照樣顯示。Agent map 和依賴圖裡的對話卡片右下角也有這個標記，圖的讀法見<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
+<h2 id="Resources-视图里的登记"><a class="header-anchor" href="#Resources-视图里的登记"></a>Resources 視圖裡的登記</h2>
+<p>主管在新 worktree 裡開對話，Agent Tower 會在發第一條訊息前把 worktree 登記在新對話名下，用哪一家 agent 都一樣。</p>
+<p>Claude Code、Codex、OpenCode 的對話也能自己登記在這臺機器上建的檔案、資料夾和 worktree。只登記專為這次工作建的東西，比如臨時測試資料和構建輸出；專案檔案、要求交付的東西和對話自己的草稿資料夾不登記。Antigravity 的對話不能自己登記。</p>
+<p>在底部面板的 Conversations 標籤裡選中對話，右邊的 Resources 檢視就列出它登記的東西。</p>
+<p><img src="/assets/agent-tower-worktrees/resources.png" alt="Resources 視圖裡列著 Export to CSV 登記的 worktree。"></p>
+<p>只想取消某一項的登記，點那一項上的 Unregister，磁碟上的東西留著。要連東西一起刪，點 Remove Now，再選 Remove 確認；Remove Now 只出現在還在、而且是在這臺機器上建的項上。</p>
+<h2 id="删对话时一起清掉-worktree"><a class="header-anchor" href="#删对话时一起清掉-worktree"></a>刪對話時一起清掉 worktree</h2>
+<p>刪對話時，可以在彈出的清單裡勾上它的 worktree 和本地分支一起刪。從 Conversations 側欄裡對話那一行的選單選 Delete...，對話有草稿資料夾或登記過東西時，就會彈出 <code>Delete “&lt;title&gt;”?</code> 清單。worktree 下面一項是它檢出的本地分支。圖裡 <code>export-csv</code> 分支那一項沒勾，那一項後面寫著原因。</p>
+<p><img src="/assets/agent-tower-worktrees/delete-list.png" alt="刪除 Export to CSV 時彈出的清單，列著它的 worktree 和本地分支。"></p>
+<p>在這臺機器上建的 worktree，git 還把它列為 worktree、登記時的資料夾也沒被換掉，就會預設勾上；別的對話也登記著它，或者它本身是工作區資料夾、裡面有工作區資料夾時除外。</p>
+<p>worktree 預設勾上時，已經合進預設分支的本地分支也跟著勾上，通過 squash 合併或 cherry-pick 合進去的也能認出來。</p>
+<p>沒合過的分支也可以手動勾上。勾上後，預設分支缺它的改動也不妨礙刪除。</p>
+<p>按 Enter、選 OK 或點清單標題欄的 Delete 都能確認。不想刪就直接關掉清單，按 Escape 也行，什麼都不會刪。</p>
+<p>刪臨時對話時（見<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a>），以及按 <code>agentTower.sessions.deleteAfterDays</code> 自動刪除已歸檔的對話時，都不彈清單，只清理預設會勾上的項。</p>
+<h2 id="确认之后先删什么"><a class="header-anchor" href="#确认之后先删什么"></a>確認之後先刪什麼</h2>
+<p>Agent Tower 等這個對話所用的 agent 把它刪掉，再清理勾選的項。刪 worktree 時交給 git，不強制刪；裡面還有改動或沒跟蹤的檔案，git 就會留下 worktree，Agent Tower 會顯示原因。</p>
+<p>勾選的本地分支在 worktree 刪掉之後才刪；清單彈出後分支又指向了別的提交，分支也留著。遠端分支和 <code>origin/&lt;branch&gt;</code> 這樣的遠端跟蹤分支不動。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/resources.md">登記的檔案與 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/archive-and-delete.md">歸檔與刪除</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
+<li><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a></li>
+<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
+<li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
+<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
+<li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
+<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
+<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-worktrees/">https://xnerv.wang/agent-tower-worktrees/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>【Agent Tower 系列 ⑥】從一個對話出發，看清誰在等誰</title>
+    <url>/zh-tw/agent-tower-agent-map/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="从输入框下方打开-Agent-map"><a class="header-anchor" href="#从输入框下方打开-Agent-map"></a>從輸入框下方開啟 Agent map</h2>
+<p>Agent map 把一個對話和別的對話之間的關係、它啟動的工作畫在一張圖裡，在 Claude Code、Codex 或 OpenCode 的對話頁點輸入框下方的後臺按鈕就能看。</p>
+<p>按鈕上能看到這個對話啟動的子 agent 和後臺工作各有多少還在跑，其中包括這一輪正在跑的命令。圖裡的 <code>2 agents · 1 task</code> 旁邊是綠點，表示還有工作在跑；對話在等你時，點是紅的。</p>
+<p><img src="/assets/agent-tower-agent-map/pill.png" alt="Claude Code 對話的 Ask Claude 輸入框下方，後臺按鈕帶著綠點，顯示 2 agents · 1 task。"></p>
+<p>開啟後，Agent map 佔了原來顯示對話的位置，後臺按鈕看起來是按下去的。輸入框還在下面，可以照常發訊息。</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="Agent map 左欄有主管和等待當前對話的 Codex 對話，中欄是當前對話和九行計劃，右欄列出兩個子 agent、一個後臺任務和計劃正在等的物件。"></p>
+<p>點圖裡右邊緣那列按鈕最上面的 Back to conversation，或者再點一次後臺按鈕，都能回到對話。焦點不在輸入框時，按 Esc 也能回來。</p>
+<p>每個對話都單獨記著 Agent map 開沒開、上次看的是圖（Graph）還是表格（Table），關掉標籤頁或過載視窗後也照舊。</p>
+<h2 id="Agent-map-的三栏"><a class="header-anchor" href="#Agent-map-的三栏"></a>Agent map 的三欄</h2>
+<p>順著中欄當前對話的連線，可以找到跟它有關的對話和工作。</p>
+<p>左欄的 Supervised by 是<a href="/agent-plus-supervisor/">照看當前對話的主管</a>，Waiting on this 裡的對話都至少有一行計劃在等當前對話。在 Messages 裡能找到過去 10 分鐘內跟當前對話互發過訊息的其他對話，替你給當前對話轉過話的主管則會在這裡保留一小時。和同一個對話來往的訊息超過一條時，連線上會標出條數。</p>
+<p>中欄 This conversation 下面的 Under way 列著它<a href="/agent-plus-work-plan/">計劃</a>里正在做的行和在等的行。點一行計劃，對應的連線就會高亮。順著線看右欄的 Waits on，可以分清這行是在等另一個對話，還是在等你；問號表示這行沒寫明等哪個對話。</p>
+<p>當前對話啟動的子 agent、後臺工作，以及定時提示詞、喚醒、定時任務這類定時器，在右欄的 Started here 裡，要看它照看哪些對話就看 Manages。已經結束的工作收在一張卡片裡，點 Agent map 頂上的 Show ended 才會展開。在 macOS 和 Windows 上，圖裡看不到用 <code>nohup</code> 或 <code>setsid</code> 掛到後臺的命令。</p>
+<p>其他對話的卡片點開就進了那個對話，子 agent 和後臺工作的卡片點開後還留在圖裡，詳情顯示在旁邊。</p>
+<h2 id="换成表格看每一项工作"><a class="header-anchor" href="#换成表格看每一项工作"></a>換成表格看每一項工作</h2>
+<p>點 Table，每個有內容的分割槽就換成表格，Started here 按工作型別拆成 Subagents、Background tasks 和 Timers。Under way 這張表比別的表多一列 Waits on，寫著每一行計劃在等什麼。</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map-table.png" alt="Table 中的 Under way 列出每行計劃的狀態和等待物件，Subagents 和 Background tasks 列出已經跑了多久，行尾有 Show in conversation 和停止按鈕。"></p>
+<p>除了當前對話自己的卡片，圖上的每張卡片、計劃裡的每一項，在表裡各佔一行。要是某行計劃在等你回答，把滑鼠放在這一行的任一格上，就能看到問的是什麼、從什麼時候開始等。</p>
+<p>子 agent 和後臺任務都能看到已經跑了多久，Background tasks 還列出程序號（PID）和開始時間（Started）。</p>
+<p>點行尾的 Open 可以開啟其他對話；要停下還在跑的工作，子 agent 用 Stop agent，後臺工作用 Stop。Timers 表裡，喚醒點 Remove 就刪掉，定時任務則有 Pause 和 Resume。</p>
+<p>表裡任何一項，只要啟動它的那次工具呼叫就在當前對話裡，行尾還會有 Show in conversation。點它會關掉 Agent map，跳到那次呼叫。</p>
+<h2 id="在依赖图里看整个窗口"><a class="header-anchor" href="#在依赖图里看整个窗口"></a>在依賴圖裡看整個視窗</h2>
+<p>在 Agent map 右邊緣點 Dependencies，會開啟 Conversation dependencies 標籤頁，當前對話的卡片已經選中，放在中間。</p>
+<p>不開啟 Agent map，也可以點 Conversations 側欄標題欄或任一編輯器標題欄裡的層級圖示，或執行命令 Agent Tower: Show Conversation Dependencies。每個視窗只有一個依賴圖標籤頁，重複執行命令會回到已經開啟的圖。</p>
+<p>中欄是這個視窗顯示著的對話，緊挨著中欄，左邊是它們的主管，右邊是它們照看的對話。</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="依賴圖把當前視窗的兩個對話放在中間，兩側卡片的邊框各不相同，中間一個對話和 Review: currency rounding 這個對話之間連著兩條紅線。"></p>
+<p>箭頭從等的一方指向被等的對話，上面的數字是有幾行計劃在等。兩個對話互相等時，兩條線都是紅的。主管和它照看的對話之間用細虛線連線，可以用 Supervisor links 切換顯示。</p>
+<p>卡片上黃色的 <code>waits on you n</code> 表示有幾行在等你，<code>?: n</code> 表示有幾行在等一個沒寫明的對話。</p>
+<p>看邊框就知道對話開在哪兒：藍色實線是當前視窗，灰色實線是其他視窗，虛線表示在 Agent Tower 的後臺程序裡跑，點線表示沒開著。</p>
+<p>右欄下方的 <code>N more</code> 數的是這臺機器上還沒畫出來的對話：計劃裡有行正在做或正在等，就算一個；有別的對話在等它，也算在內。點這個框或勾上 Show all，這些對話就會出現在更右邊。</p>
+<p>只想看計數時，在 Conversations 側欄就能讀到。圖裡第一行黃色的 <code>5</code> 是這個對話裡等你的 5 行計劃；它有 3 行在等別的對話（<code>→3</code>），別的對話也共有 3 行在等它（<code>←3</code>）。</p>
+<p><img src="/assets/agent-tower-agent-map/list-counts.png" alt="Conversations 側欄第一行顯示黃色的 5、→3 和 ←3，另外兩行各顯示 →1。"></p>
+<h2 id="点开卡片，挪动位置"><a class="header-anchor" href="#点开卡片，挪动位置"></a>點開卡片，挪動位置</h2>
+<p>在依賴圖裡點一張卡片，就能讀到對話最新回覆的第一行，看到它在等什麼、有幾個子 agent 在跑。詳情底部有 Open conversation 和 Show agent map 兩個按鈕。</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies-card.png" alt="Claude Code 卡片的詳情列出最新回覆的第一行、正在等的物件和兩個子 agent，底部可以開啟對話或 Agent map。"></p>
+<p>滑鼠停在卡片上時會顯示完整標題、當前狀態和最新一條訊息，雙擊卡片就直接進入對話。</p>
+<p>拖著背景可以平移整張圖，再用滾輪調大小；想看全圖時點 Fit，整張圖就能放進標籤頁。</p>
+<p>卡片可以拖動，拖過的位置按工作區儲存，關掉標籤頁或過載視窗後還在。重新整理時只把新卡片放進空位，原來的位置不動；要把整張圖排回自動佈局，點 Reset layout。</p>
+<h2 id="找出改动重叠的对话"><a class="header-anchor" href="#找出改动重叠的对话"></a>找出改動重疊的對話</h2>
+<p>同一個 Git 倉庫裡，改動和其他對話有重疊時，Agent map 和依賴圖的卡片右下角都會多出兩張疊著的紙。旁邊的數字表示過去一小時裡活動過的其他對話中，有幾個和它改動重疊。把滑鼠放上去，就能看到對話名、重疊的檔案，以及雙方共用一個工作樹還是在不同分支上。</p>
+<p><img src="/assets/agent-tower-agent-map/overlap.png" alt="疊紙標記上的數字是 2，滑鼠停在上面時列出同一工作樹裡重疊的 expenses/report.py，以及和 fix-flaky-dates 分支重疊的 expenses/models.py。"></p>
+<p>圖裡的 Expenses <code>top</code> command plan 這個對話和當前對話在同一個工作樹裡，都改了 <code>expenses/report.py</code>。就算各改不同的子資料夾，改動也混在一起，哪一方提交都可能帶上對方的改動。</p>
+<p><code>expenses/models.py</code> 的兩份改動要等到合併分支時才會碰上：一份來自當前對話，另一份來自 Fix flaky date test，它在另一個工作樹的 <code>fix-flaky-dates</code> 分支上。</p>
+<p>負責這幾個對話的主管會收到通知，裡面列著重疊的檔案，但不會攔住或推遲任何改動。通知和 worktree 的用法放在第 7 篇：<a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a>。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md#see-who-waits-on-whom">依賴圖</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
+<li><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a></li>
+<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
+<li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
+<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
+<li>從一個對話出發，看清誰在等誰</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
+<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
+<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-agent-map/">https://xnerv.wang/agent-tower-agent-map/</a></p>
+]]></content>
+  </entry>
+  <entry>
     <title>【Agent Tower 系列 ⑤】讓一個主管給不同的 agent 分工</title>
     <url>/zh-tw/agent-plus-supervisor/</url>
     <content><![CDATA[<blockquote>
@@ -807,62 +622,102 @@
 ]]></content>
   </entry>
   <entry>
-    <title>Agent Tower 裡的 OpenCode 對話</title>
-    <url>/zh-tw/opencode-agent-plus/</url>
+    <title>【Agent Tower 系列 ④】不開啟每個對話，也能回答計劃裡的問題</title>
+    <url>/zh-tw/agent-plus-work-plan/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 opencode 看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>，版本要用 1.19.6 或更新。改檔案的請求、許可權模式、計劃模式和模型選擇見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。</p>
-<p>後臺對話和臨時對話見第 8 篇<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/opencode.md">說明書的 OpenCode 一章</a>還講了這些：</p>
+<h2 id="工作计划里记着什么"><a class="header-anchor" href="#工作计划里记着什么"></a>工作計劃裡記著什麼</h2>
+<p>在 Agent Tower 裡，Claude Code、Codex、Antigravity、OpenCode 的對話都可以帶一份工作計劃。AI 程式設計工具（agent）接下的每件事在計劃裡佔一行，每行都有狀態。計劃存在對話之外的檔案裡，一輪接一輪留著。對話壓縮時，較早的幾輪會換成一段摘要，計劃原樣保留。</p>
+<p>有活要記時 agent 才開計劃，一問一答用不著。</p>
+<p>點活動欄裡的 Agent Tower 圖示，開啟 Work plan 檢視。裡面是最後切到前臺的 Agent Tower 對話頁的計劃。切去看普通檔案，視圖裡還是這份計劃。</p>
+<p><img src="/assets/agent-plus-work-plan/activity-bar.png" alt="活動欄裡的 Agent Tower 圖示和 Work plan 檢視的標題欄。"></p>
+<p>在 Work plan 視圖裡，每行看編號、標題和前面的狀態圖示。</p>
+<p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="Work plan 視圖裡展開了一份三層工作計劃，第 11.1 和 13.1 行前面是黃色問號，表示在等你回答。"></p>
 <ul>
-<li>怎麼接模型提供商（包括 Amazon Bedrock）、檢查連線和重啟 OpenCode。</li>
-<li>怎麼喚醒對話。</li>
-<li>掛到後臺的命令結束時會收到什麼通知。</li>
-<li>許可權規則、MCP 伺服器、skills 和說明檔案怎麼配。</li>
-<li>OpenCode 1 和 2 的差別，以及在 Windows、Remote-SSH 上的限制。</li>
+<li>discussing，黃色對話氣泡：還在商量。</li>
+<li>to do，紫色圓圈：說定了，還沒開始。</li>
+<li>doing，藍色三角：正在做。</li>
+<li>waiting，灰色時鐘：在等人或等別的事；等你回答時換成黃色問號。</li>
+<li>parked，淺灰色暫停符號：先放著，原因在備註裡。</li>
+<li>done，綠色對勾：做完了。</li>
+<li>dropped，淺灰色帶斜槓的圓：決定不做，原因在描述裡。</li>
 </ul>
+<p>只有 done 和 dropped 算關了，parked 也算沒關。每一層都把沒關的行排在關了的行前面，兩組各自按新增時間倒排。doing 和 waiting 的行後面還寫著在這個狀態裡待了多久，例如 <code>for 10m</code>。</p>
+<p>編號按行在計劃檔案裡的位置來，頂層是 1、2……，第 2 行的第一個子行是 2.1，關了也不改號。子行是做完上一級之前要先做的事。</p>
+<p>把滑鼠停在一行上可以看詳情，點一行可以開啟對話方塊，看它在計劃裡的位置。比如點圖裡的第 4 行，就能在備註裡看到為什麼 README 先放著。</p>
+<p><img src="/assets/agent-plus-work-plan/work-plan-dialog.png" alt="parked 的第 4 行的對話方塊。"></p>
+<p>對話方塊裡能看到這行在等什麼、問了什麼，也能查到開始和關閉的時間。點在等回答的 waiting 行則不開對話方塊，會在 VS Code 底部面板的 Answer 視圖裡開啟問題。</p>
+<h2 id="状态由谁来改"><a class="header-anchor" href="#状态由谁来改"></a>狀態由誰來改</h2>
+<p>agent 自己提的事先記成 discussing，等你明確說了要做、先放著還是不做，才改成 to do、parked 或 dropped。說定之後，doing、waiting、done 由 agent 按進度改；讓它馬上做的事，直接記成 doing。</p>
+<p>讓 agent 查一件事，查的時候記 doing，答完標 done。查到的其他待商量的事另記一行 discussing。當前這件事要先完成的步驟，記在它下面當子行。</p>
+<p>一輪結束時，agent 要把還在 doing 的行改成 done 或 waiting。還有東西在跑才留在 doing，備註裡寫明在跑什麼。做完的留成 done，否掉的改成 dropped 並寫明原因，agent 不刪行。</p>
+<p>Agent Tower 給對話裝了工作計劃外掛。有沒關的行時，外掛在每輪開頭提醒 agent。Claude Code、Codex、Antigravity 還會收到一份講怎麼維護計劃的 skill，OpenCode 只有每輪跟著計劃來的簡短說明。</p>
+<h2 id="等你的事要写成一个问题"><a class="header-anchor" href="#等你的事要写成一个问题"></a>等你的事要寫成一個問題</h2>
+<p>一行改成 waiting 時，必須寫明在等誰或等什麼，例如你、構建或 CI、審閱人。除了 waiting，能等人的只有 discussing：事情還沒說定時，可以留在這裡等你拍板，不能用來等別人。</p>
+<p>等你答覆的行必須寫一個問題，其他行不能提問。每個問題最多 200 個字元，問號（<code>?</code> 或 <code>？</code>）最多一個。別的問題各寫成這一行下面的子行。輸入框上方的計劃欄和 VS Code 底部的 Conversations 面板都會把在等你決定的 discussing 行算進問題數。</p>
+<p>waiting 也能等另一個對話，或等同一份計劃裡的另一行。這一行的標題後面會寫 <code>waiting for &quot;&lt;title&gt;&quot;</code> 或 <code>waiting for row 3 &quot;&lt;title&gt;&quot;</code>。</p>
+<h2 id="在对话里按行号说"><a class="header-anchor" href="#在对话里按行号说"></a>在對話裡按行號說</h2>
+<p>直接在對話裡說 <code>close 3</code> 或 <code>put 2.1 back to todo</code>，agent 就知道要改哪一行。用行上顯示的編號，關了的行也佔號，螢幕上第五個沒關的行可能是第 44 行。一條訊息答幾行，就把答案分行寫：</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">2.1: not now</span><br><span class="line">3: go ahead</span><br></pre></td></tr></table></figure>
+<p>不想抄編號和標題，可以點 Work plan 視圖裡行末的筆。在受信任的工作區裡，等前臺對話開始，行末才會出現筆圖示。把滑鼠停在筆上，會顯示 <code>Agent Tower: Write About This Row in Its Conversation</code>。</p>
+<p><img src="/assets/agent-plus-work-plan/pen-row.png" alt="Work plan 視圖裡，第 11.1 行帶著焦點框，筆在這一行的最右端。"></p>
+<p>點筆後，Agent Tower 在當前視窗切到這個對話頁，需要時先開啟標籤頁，在輸入框裡填入 <code>About row &lt;N&gt; (&lt;title&gt;): </code>。</p>
+<p><img src="/assets/agent-plus-work-plan/pen-input.png" alt="點了筆之後的對話頁底部，輸入框裡有一行 About row 11.1 的文字。"></p>
+<p>輸入框裡原來有字的話，新文字接在後面，不會自動發出去。</p>
+<h2 id="输入框上方的计划栏"><a class="header-anchor" href="#输入框上方的计划栏"></a>輸入框上方的計劃欄</h2>
+<p>四種 agent 的對話頁都把計劃欄放在輸入框正上方。不用離開對話頁，把滑鼠停在 <code>N to decide</code> 上就能看 <code>N questions for you</code> 下面帶行號的問題；點一下，在 Answer 裡開啟計劃裡的第一個問題。</p>
+<p><img src="/assets/agent-plus-work-plan/plan-bar.png" alt="計劃欄和它上方彈出的 4 questions for you 列表。"></p>
+<p>等你回答的行只算在 <code>N to decide</code> 裡。點 Plan、狀態計數或最右邊的箭頭，會在 Work plan 視圖裡顯示這份計劃。</p>
+<p>沒有計劃的對話不顯示計劃欄，關掉 <code>agentTower.chat.planBar</code> 也能把它藏起來。</p>
+<h2 id="在-Conversations-面板里看各个对话的问题"><a class="header-anchor" href="#在-Conversations-面板里看各个对话的问题"></a>在 Conversations 面板裡看各個對話的問題</h2>
+<p>執行 Agent Tower: Show Conversations，或點 Work plan 檢視標題欄上的列表圖示（見第一節的圖），就能在 VS Code 底部開啟 Conversations 面板。展開左邊的對話，點一個帶黃色問號的問題，就在右邊的 Answer 裡開啟它。</p>
+<p><img src="/assets/agent-plus-work-plan/panel.png" alt="Conversations 面板裡的四個對話和右邊的 Answer。"></p>
+<p>Conversations 標籤上的數字是有幾個對話在等你。列表只看工作資料夾在工作區裡的對話，除了 Agent Tower 的四種 agent，也包括別的擴充套件加進來的對話。</p>
+<p>這些資料夾裡沒停的對話都會列出來。停了的對話，如果計劃檔案在 7 天內寫過、還有沒關的行，會收在預設折起的 <code>N not running, with open rows</code> 裡。Work plan 檢視對應的前臺對話固定排第一，停了也一樣。</p>
+<p>其餘沒停的對話按 at a permission prompt、needs you、working、replied, not read、idle 排，同一狀態裡最近有動靜的在前。最後一條使用者訊息之後，計劃裡又問了問題，狀態就是 needs you。對話頁在等你批准工具、回答問題或審計劃時，Agent Tower 把它列為 at a permission prompt。</p>
+<h2 id="每个对话那一行写着什么"><a class="header-anchor" href="#每个对话那一行写着什么"></a>每個對話那一行寫著什麼</h2>
+<p>對話前面是 agent 的字母圖示，主管用金色王冠。旁邊的紅點表示對話頁上有提示等你處理，或者計劃裡有問題在等你；綠點表示一輪正在進行，或者只有後臺工作還在跑。標題後面是 <code>N questions</code>（等你回答的問題數）、<code>N open</code>（沒關的行數）和對話的狀態；沒有計劃的對話寫著 <code>no work plan</code>。</p>
+<p>沒停的對話裡，needs you、at a permission prompt 和 working 預設展開，其餘預設折起。展開後先列問題，每個問題都有行號和提問時間，例如 <code>asked 5m ago</code>。</p>
+<p>問題下面列著 doing 的行。藍色三角旁的 <code>doing for &lt;age&gt;</code> 表示這一輪還在跑。沒有正在跑的一輪時，三角會換成灰色暫停圖示，旁邊的 <code>doing (conversation idle &lt;age&gt;)</code> 寫的是對話空閒了多久。點 doing 的行就去那個對話。</p>
+<h2 id="在-Answer-里回答"><a class="header-anchor" href="#在-Answer-里回答"></a>在 Answer 裡回答</h2>
+<p>在 Answer 裡對好行號和問題原文，在回答框裡寫答案，點 Send 就能發給那個對話。回答框上方有對話標題和 <code>Row N: &lt;row title&gt; · asked &lt;age&gt; ago</code>；想看這一行的備註或描述，可以展開 Row details。</p>
+<p><img src="/assets/agent-plus-work-plan/answer.png" alt="Answer 的回答框裡已經寫好給第 13.1 行的答覆，下面的 Send 按鈕可以點了。"></p>
+<p>空框裡寫著 <code>Your answer. Ctrl+Enter sends it to the conversation.</code>。macOS 上按 Cmd+Enter 傳送。換行用 Alt+Enter，macOS 上用 Option+Enter。要回對話頁，點框下的 Go to the conversation。</p>
+<p>對話收到的第一行是 <code>My answer to row N (&quot;&lt;question&gt;&quot;):</code>，下一行才是回答。問題裡有中文、日文或韓文字元時，第一行換成 <code>第 N 行的问题「&lt;question&gt;」，我的回答：</code>。</p>
+<p>換個問題再回來，打過的字還在。對話收到回答後，結果寫在框下，例如 <code>Sent at 14:05.</code>。回答框會清空，但傳送後又改過的字會留下。</p>
+<p>這一行不再等你回答這個問題時，回答框會停用，上方寫著 <code>This row is no longer asking this. Look at the conversation to see what it needs now.</code>。工作區不受信任時，可以在 Answer 看問題，不能發回答。</p>
+<p>看到回答框上方的 <code>Suggested by supervisor &quot;&lt;title&gt;&quot;.</code>，就說明框裡已經填好了主管替這個對話擬的答案。手動改字後，這行提示就消失；主管後來又擬了新答案，也不會蓋掉已經打過的字。</p>
+<h2 id="对话在别的窗口里或者没在跑"><a class="header-anchor" href="#对话在别的窗口里或者没在跑"></a>對話在別的窗口裡或者沒在跑</h2>
+<p>對話開在本機另一個 VS Code 窗口裡，也可以直接點 Send。哪個視窗的標籤頁或側欄裡開著這個對話，就由哪個視窗代發，不會發到別的機器上。等了 15 秒還沒有視窗響應，回答會複製到剪貼簿，狀態行顯示 <code>Not sent: no VS Code window with this conversation open took it. Copied to the clipboard.</code>。</p>
+<p>對話停了，Answer 會寫 <code>Not running. Send opens the conversation first, then sends the answer.</code>。點 Send 會先開啟對話，最多等 120 秒，一能收訊息就發；如果是另一個視窗替你開啟對話，那個視窗留在後臺。</p>
+<p>狀態行會寫明對話為什麼沒能開啟，沒發出去的回答可以從剪貼簿裡取。這臺機器上沒有視窗開著它的專案時，會顯示 <code>no VS Code window on this machine has its project open; open the folder it was started in, then send the answer again</code>。</p>
+<h2 id="读对话的简报"><a class="header-anchor" href="#读对话的简报"></a>讀對話的簡報</h2>
+<p>想看一個對話進展到哪了，在 Conversations 面板裡點對話本身那一行，右邊的檢視就從 Answer 換成 Brief。Summary 裡是對話自己寫的工作摘要。Where it stands 的 Doing、Latest、Next 三行，寫的是手頭的事、最近做完的事和下一步。</p>
+<p><img src="/assets/agent-plus-work-plan/brief.png" alt="選中 Claude Code 對話那一行之後，右邊換成了 Brief。"></p>
+<p>對話自己寫的部分，標題旁邊有 <code>written &lt;age&gt; ago</code>。寫完 Where it stands 之後又活動了 5 分鐘以上，簡報會加上 <code>May be out of date: the conversation has run since this was written.</code>。一輪還在跑或停在許可權確認上時，簡報頂上多一行藍字 <code>Now:</code>，列出它正在做的行。</p>
+<p>Summary 沒有現成的摘要時，會從計劃裡取最多 6 個頂層行列在這裡。Where it stands 也可以從計劃裡讀進度：對話沒寫狀態時，每個正在做的行各佔一條 Doing，Last active 寫的是距上次活動過了多久。從計劃拼出來的部分標著 <code>Put together from the work plan, not written by the conversation.</code>。</p>
+<p>點簡報上方的 Go to the conversation 可以去對話頁。別的擴充套件加進來的對話不支援簡報時，點它那一行直接去對話頁。</p>
+<h2 id="什么情况下有计划和简报"><a class="header-anchor" href="#什么情况下有计划和简报"></a>什麼情況下有計劃和簡報</h2>
+<p>預設的 token 模式 All features 帶計劃和簡報，Essential features 只帶計劃。選 Interface features 會卸掉工作計劃外掛，兩樣都沒有。用 Custom 可以單獨設定：<code>agentTower.chat.workPlan</code> 管計劃，開著計劃再開啟 <code>agentTower.chat.conversationBrief</code> 才有簡報。OpenCode 對話要用 OpenCode 2 才能帶計劃。各模式怎麼選，見<a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a>。</p>
+<p>沒關的行和外掛說明要放進 agent 的上下文，對話寫摘要和狀態也要花 token。Agent Tower 在 VS Code 裡顯示計劃、問題和簡報不花 token，計劃欄也不往模型發任何東西。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/work-plan.md">工作計劃</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/plan-bar.md">計劃欄</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations-panel.md">Conversations 面板</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
+<li><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a></li>
+<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
+<li>不開啟每個對話，也能回答計劃裡的問題</li>
+<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
+<li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
+<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
+<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
+</ol>
 <hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/opencode-agent-plus/">https://xnerv.wang/opencode-agent-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>Agent Tower 裡的 Codex 對話</title>
-    <url>/zh-tw/codex-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 codex 和登入看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>。審批方式、改檔案的請求、計劃模式，以及怎麼選模型和推理強度，見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。</p>
-<p>工作計劃見第 4 篇<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>，主管分工見第 5 篇<a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a>；Codex 對話頁輸入框下的後臺按鈕和 Agent map 見第 6 篇<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/codex.md">說明書的 Codex 一章</a>還講了這些：</p>
-<ul>
-<li>Automatic review、Windows 沙箱和 Safety stops。</li>
-<li>Goals 和 Wake-ups 的用法。</li>
-<li>怎麼用 Review changes 審改動，怎麼撤回一輪的改動。</li>
-<li>速度、上下文視窗，以及模型被隱藏或退役後會怎樣。</li>
-<li>Codex Settings 標籤頁。</li>
-</ul>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>Agent Tower 裡的 Antigravity 對話</title>
-    <url>/zh-tw/agent-tower-antigravity/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 Google 的命令列程式 agy 看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>，用個人 Google 賬號、Workspace、Gemini API key 或 gcloud 登入，以及 agy 怎麼啟動，看說明書<a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-setup.md">Antigravity CLI 的安裝與登入</a>。</p>
-<p>許可權模式和模型選擇見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。第 4 篇<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>講工作計劃，第 5 篇<a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a>講主管，兩者都用到 Agent Tower 裝進 Antigravity 外掛目錄的<a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-work-plan.md">工作計劃外掛</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity.md">說明書的 Antigravity 一章</a>還講了這些：</p>
-<ul>
-<li>agy 什麼時候啟動，以及連續 10 分鐘沒有 Antigravity 對話開著時會自動停止。</li>
-<li>一輪還沒結束時發出的訊息怎麼處理。</li>
-<li>Antigravity 對話不能改名、刪除或回退到更早的訊息，也不能用作臨時對話。</li>
-<li>Antigravity 的定時任務只在 VS Code 開著時執行。</li>
-</ul>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-antigravity/">https://xnerv.wang/agent-tower-antigravity/</a></p>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-work-plan/">https://xnerv.wang/agent-plus-work-plan/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -984,6 +839,92 @@
 ]]></content>
   </entry>
   <entry>
+    <title>【Agent Tower 系列 ②】在 VS Code 裡開第一個對話</title>
+    <url>/zh-tw/agent-plus-session-list/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="安装-Agent-Tower"><a class="header-anchor" href="#安装-Agent-Tower"></a>安裝 Agent Tower</h2>
+<p>在 Visual Studio Marketplace 或 Open VSX 搜尋 Agent Tower 安裝，也可以在命令列執行 <code>code --install-extension xnervwang.agent-tower</code>。Agent Tower 需要 Linux、macOS 或 Windows 上的 VS Code 1.96 或更新版本。</p>
+<p>用 Remote-SSH 時，把 Agent Tower 裝在遠端機器上，AI 程式設計工具（agent）也在那臺機器上跑。裝好後在 Command Palette 裡執行 Agent Tower: Show Status，就能核對它找到了哪些程式。OpenCode 要換成執行 Agent Tower: Test OpenCode Connection。</p>
+<h2 id="装上要用的-agent"><a class="header-anchor" href="#装上要用的-agent"></a>裝上要用的 agent</h2>
+<p>Agent Tower 不自帶 agent，開對話時用的是各家自己的程式。Claude Code 和 Codex 的程式名分別是 <code>claude</code> 和 <code>codex</code>。Antigravity 用的是 Google 的命令列程式 <code>agy</code>；開 OpenCode 對話需要 1.19.6 或更新版本的 <code>opencode</code>。</p>
+<p>在 Command Palette 裡執行 Agent Tower: Install an Agent…，看每家名字後面的 <code>Installed</code> 或 <code>Not installed</code>，選要裝的那一家。</p>
+<p><img src="/assets/agent-plus-session-list/install-agent.png" alt="Install an Agent 列表裡，Claude Code、Codex 和 OpenCode 已安裝，Antigravity 未安裝。"></p>
+<p>一家都沒裝時，Agent Tower 側欄頂部 New 旁邊用來選 agent 的字母圖示是灰的，這時點 New in tab 或 New in sidebar 開對話，會彈出 <code>&lt;Agent&gt; is not installed.</code> 對話方塊。</p>
+<p><img src="/assets/agent-plus-session-list/not-installed.png" alt="Antigravity 沒裝時彈出的對話方塊。"></p>
+<p>點 Install Antigravity CLI，命令會在一個 VS Code 終端裡執行，結束後 Agent Tower 找到程式就會接著開剛才那個對話。其他幾家也有對應的安裝按鈕，OpenCode 的叫 Download OpenCode。</p>
+<p>也可以點 Copy Install Command 複製命令，自己裝完再點 Installed, Check Again。每次開新對話前也會再查一次，不用重新載入視窗。</p>
+<p>Claude Code、Codex 和 Antigravity 還可以裝各家自己的 VS Code 擴充套件，Agent Tower 能用擴充套件自帶的程式。Claude Code 和 Codex 都可以在第一個對話裡登入；Claude Code 要是已經在終端或它自己的 VS Code 面板裡登入過，就直接用那次登入。</p>
+<p>在這個窗口裡新建或開啟過 Antigravity 對話、而找不到 <code>agy</code> 時，對話列表上方會給出 Install Antigravity CLI 和 Open Settings。</p>
+<p><img src="/assets/agent-plus-session-list/missing-note.png" alt="對話列表上方那條找不到 agy 的提示。"></p>
+<h2 id="信任工作区后再开对话"><a class="header-anchor" href="#信任工作区后再开对话"></a>信任工作區後再開對話</h2>
+<p>工作區處在受限模式（Restricted Mode）時，Agent Tower 的對話頁不會啟動。點列表上方提示旁邊的 Manage Workspace Trust，信任這個工作區。</p>
+<p><img src="/assets/agent-plus-session-list/restricted.png" alt="受限模式下的對話列表。"></p>
+<p>沒信任之前，列表不顯示 Claude Code、Codex、Antigravity 和 OpenCode 的對話，後面講的自動歸檔和自動刪除也不會執行。</p>
+<h2 id="在-New-栏开第一个对话"><a class="header-anchor" href="#在-New-栏开第一个对话"></a>在 New 欄開第一個對話</h2>
+<p>在活動欄點圖裡的 Agent Tower - Conversations 圖示開啟對話列表，圖示上的數字表示當前專案裡有幾個對話在等你。</p>
+<p><img src="/assets/agent-plus-session-list/activity-bar.png" alt="活動欄上 Agent Tower - Conversations 的圖示和它的提示。"></p>
+<p>點側欄頂部 New 旁邊的字母圖示，選新對話要用的 agent。</p>
+<p><img src="/assets/agent-plus-session-list/new-bar.png" alt="側欄頂部的 New 欄，agent 選單展開著。"></p>
+<p>菜單隻列 Agent Tower 所在機器上已經裝好、而且在 <code>agentTower.sessions.newConversationAgents</code> 裡勾選的 agent；預設四家都勾著。在選單裡選的 agent 對所有 VS Code 視窗都生效。</p>
+<p>點 New in tab 會在新的編輯器標籤頁裡開對話，想在 Agent Tower Chat 視圖裡聊就點 New in sidebar。</p>
+<p>在新對話頁底部的輸入框裡打字，按 Enter 發出第一條訊息。</p>
+<p><img src="/assets/agent-plus-session-list/new-page.png" alt="新開的 Claude Code 對話頁。"></p>
+<p>新對話頁上的 Recent sessions 裡列著當前資料夾最近的三個對話，點一行就換成那個對話。</p>
+<p>agent 標誌和名字下面那一行是當天的小提示，每天介紹一個功能。點提示末尾的 Learn more，會在瀏覽器裡開啟裝著的這一版 Agent Tower 英文說明書裡講這個功能的那一節；不想看小提示，可以關掉 <code>agentTower.chat.dailyTip</code>。</p>
+<p><img src="/assets/agent-plus-session-list/daily-tip.png" alt="當天的小提示和它末尾的 Learn more。"></p>
+<h2 id="看懂对话列表里的一行"><a class="header-anchor" href="#看懂对话列表里的一行"></a>看懂對話列表裡的一行</h2>
+<p>列表裡是這四家 agent 的對話，工作資料夾得在當前視窗的工作區資料夾裡，或在同一個 Git 倉庫的另一個 worktree 裡。列表介面只有英文，不隨 VS Code 的顯示語言切換。</p>
+<p>列表最左邊的豎條表示對話開在哪裡，旁邊的字母圖標表示用的是哪家 agent、程式還在不在跑。圖裡前兩行的藍豎條都是實心的，這兩個對話都開在當前視窗的標籤頁或側欄裡；旁邊的字母圖示也都是實心的，說明程式還在跑。</p>
+<p><img src="/assets/agent-plus-session-list/marks.png" alt="列表裡四個對話的豎條、字母圖示和右上角的圓點各不相同，行末是時間或 Needs input。"></p>
+<p>豎條是藍色描邊的，對話開在別處，比如另一個 VS Code 視窗、終端或其他程式；沒有豎條，就是沒有標籤頁或視窗顯示它。字母圖示只剩輪廓時，程式就沒在跑，即使標籤頁還開著也是如此。</p>
+<p>圖示右上角的紅點表示對話在等你：有對話方塊要批准或回答，有其他對話發來的訊息要看過再放行，或是在你最後一條訊息之後，它的工作計劃裡又有了要你回答的問題。綠點表示一輪正在跑，或只剩後臺工作在跑。</p>
+<h2 id="标题、图钉、铃铛和行右边的数"><a class="header-anchor" href="#标题、图钉、铃铛和行右边的数"></a>標題、圖釘、鈴鐺和行右邊的數</h2>
+<p>當前顯示的對話標題加粗，整行帶底色。右鍵點對話所在的行，在 Title Color 裡選標題顏色。</p>
+<p><img src="/assets/agent-plus-session-list/row-menu.png" alt="對話行的右鍵選單裡展開了 Title Color，Green 旁邊打著勾。"></p>
+<p>滑鼠停在行上時點行末的圖釘按鈕，或右鍵選 Pin，就能置頂。置頂後，行末會顯示紫色圖釘，自動歸檔和自動刪除都會跳過這個對話。</p>
+<p>時間前面的鈴鐺表示有未讀回覆，也可以右鍵選 Mark as Unread 或 Mark as Read 手動改。</p>
+<p>行右邊的黃色數字表示這個對話的工作計劃裡有多少行在等你，<code>→n</code> 表示同一份計劃裡有多少行在等別的對話，<code>←n</code> 表示別的對話的計劃裡有多少行在等這個對話。回答計劃裡的問題，見<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>；要看誰在等誰，見<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
+<p>行末的時間是距最後一條訊息過了多久。對話在等你時，這裡會換成 <code>Needs input</code>，當前顯示的對話除外。</p>
+<p>滑鼠停在一行上，彈出的詳情裡寫著那個圓點是什麼意思、對話開在哪裡，行末也會換成 Pin、Rename、Archive 三個按鈕。用方向鍵選中一行也會出現這三個按鈕。</p>
+<p><img src="/assets/agent-plus-session-list/hover.png" alt="滑鼠停在一行上時彈出的詳情和行末的三個按鈕。"></p>
+<h2 id="把对话归档，再移回列表"><a class="header-anchor" href="#把对话归档，再移回列表"></a>把對話歸檔，再移回列表</h2>
+<p>點行末的 Archive，或右鍵選 Archive，就能把對話移進 Archived sessions。點標題展開預設折起的這一塊，最近歸檔的在最上面，點進去照樣能開啟。</p>
+<p><img src="/assets/agent-plus-session-list/archived.png" alt="歸檔後的 Expenses 對話在展開的 ARCHIVED SESSIONS 裡，行末的 90d left 是離自動刪除還剩的天數。"></p>
+<p>歸檔會把對話移出它所在的分組、去掉置頂，而且只在 Agent Tower 的列表裡算數，agent 自己的應用裡不會跟著歸檔。</p>
+<p>歸檔不會關掉對話或停下程式，開著的、正在跑的對話照樣能歸檔。</p>
+<p>開啟已歸檔的對話，它還留在 Archived sessions。在受信任的工作區裡給它發一條訊息，它就回到 Ungrouped，也就是沒分組的那一塊；不打算發訊息，點行末的 Unarchive 也能移回來。</p>
+<h2 id="自动归档和删除的期限"><a class="header-anchor" href="#自动归档和删除的期限"></a>自動歸檔和刪除的期限</h2>
+<p>預設 14 天沒有新訊息，對話就會自動歸檔。天數在 <code>agentTower.sessions.archiveAfterDays</code> 裡改，設為 0 就不自動歸檔。取消歸檔，或發訊息讓對話回到列表後，自動歸檔的天數從頭算。</p>
+<p>已歸檔的對話預設 90 天后自動從存著記錄的那臺機器上刪掉，從歸檔那天和最後一條訊息裡較晚的那個算起。要關掉自動刪除，就關 <code>agentTower.sessions.deleteArchived</code>；天數在 <code>agentTower.sessions.deleteAfterDays</code> 裡。</p>
+<p>開在任何視窗、終端或其他程式裡的，正在跑的，或者有對話方塊等你批准或回答的，都不會被自動歸檔或自動刪除。</p>
+<p>分組裡的對話不會被自動歸檔。有未讀回覆或計劃裡有問題等著回答，也不會自動歸檔，不過已經歸檔的（比如手動歸檔的）到期照樣刪除。Agent Tower 能刪除 Claude Code、Codex 和 OpenCode 對話，刪不了 Antigravity 對話。</p>
+<p>自動歸檔和刪除都不發通知。要核對清理結果，看 Output 面板的 Agent Tower 通道，裡面有 <code>session list: archived 3 conversations inactive for 14 days or more</code> 這樣的記錄。</p>
+<h2 id="删除之前"><a class="header-anchor" href="#删除之前"></a>刪除之前</h2>
+<p>Archived sessions 的行末寫著離刪除還剩多久，比如 <code>23d left</code>。滑鼠停在行上，詳情裡會給出刪除日期和計算依據。</p>
+<p><img src="/assets/agent-plus-session-list/archived-hover.png" alt="已歸檔對話的詳情框裡寫著刪除日期。"></p>
+<p>Claude Code 預設會刪掉 30 天沒改過的對話記錄。列表裡還要留著的記錄，Agent Tower 會幫忙保住，內容不動。前提是在 Claude Code 刪除之前的 14 天裡，存放記錄的機器上開過裝有 Agent Tower 的 VS Code 視窗。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/getting-started.md">開始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/install-agents.md">安裝 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md">對話列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/archive-and-delete.md">歸檔和刪除</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
+<li>在 VS Code 裡開第一個對話</li>
+<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
+<li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
+<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
+<li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
+<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
+<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-session-list/">https://xnerv.wang/agent-plus-session-list/</a></p>
+]]></content>
+  </entry>
+  <entry>
     <title>【Agent Tower 系列 ①】我做 Agent Tower，是為了不再挨個盯對話</title>
     <url>/zh-tw/agent-plus-series/</url>
     <content><![CDATA[<blockquote>
@@ -1042,6 +983,65 @@
 </ol>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-series/">https://xnerv.wang/agent-plus-series/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>Agent Tower 裡的 OpenCode 對話</title>
+    <url>/zh-tw/opencode-agent-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 opencode 看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>，版本要用 1.19.6 或更新。改檔案的請求、許可權模式、計劃模式和模型選擇見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。</p>
+<p>後臺對話和臨時對話見第 8 篇<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a>。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/opencode.md">說明書的 OpenCode 一章</a>還講了這些：</p>
+<ul>
+<li>怎麼接模型提供商（包括 Amazon Bedrock）、檢查連線和重啟 OpenCode。</li>
+<li>怎麼喚醒對話。</li>
+<li>掛到後臺的命令結束時會收到什麼通知。</li>
+<li>許可權規則、MCP 伺服器、skills 和說明檔案怎麼配。</li>
+<li>OpenCode 1 和 2 的差別，以及在 Windows、Remote-SSH 上的限制。</li>
+</ul>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/opencode-agent-plus/">https://xnerv.wang/opencode-agent-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>Agent Tower 裡的 Codex 對話</title>
+    <url>/zh-tw/codex-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 codex 和登入看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>。審批方式、改檔案的請求、計劃模式，以及怎麼選模型和推理強度，見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。</p>
+<p>工作計劃見第 4 篇<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>，主管分工見第 5 篇<a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a>；Codex 對話頁輸入框下的後臺按鈕和 Agent map 見第 6 篇<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/codex.md">說明書的 Codex 一章</a>還講了這些：</p>
+<ul>
+<li>Automatic review、Windows 沙箱和 Safety stops。</li>
+<li>Goals 和 Wake-ups 的用法。</li>
+<li>怎麼用 Review changes 審改動，怎麼撤回一輪的改動。</li>
+<li>速度、上下文視窗，以及模型被隱藏或退役後會怎樣。</li>
+<li>Codex Settings 標籤頁。</li>
+</ul>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>Agent Tower 裡的 Antigravity 對話</title>
+    <url>/zh-tw/agent-tower-antigravity/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 Google 的命令列程式 agy 看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>，用個人 Google 賬號、Workspace、Gemini API key 或 gcloud 登入，以及 agy 怎麼啟動，看說明書<a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-setup.md">Antigravity CLI 的安裝與登入</a>。</p>
+<p>許可權模式和模型選擇見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。第 4 篇<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>講工作計劃，第 5 篇<a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a>講主管，兩者都用到 Agent Tower 裝進 Antigravity 外掛目錄的<a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-work-plan.md">工作計劃外掛</a>。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity.md">說明書的 Antigravity 一章</a>還講了這些：</p>
+<ul>
+<li>agy 什麼時候啟動，以及連續 10 分鐘沒有 Antigravity 對話開著時會自動停止。</li>
+<li>一輪還沒結束時發出的訊息怎麼處理。</li>
+<li>Antigravity 對話不能改名、刪除或回退到更早的訊息，也不能用作臨時對話。</li>
+<li>Antigravity 的定時任務只在 VS Code 開著時執行。</li>
+</ul>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-antigravity/">https://xnerv.wang/agent-tower-antigravity/</a></p>
 ]]></content>
   </entry>
   <entry>

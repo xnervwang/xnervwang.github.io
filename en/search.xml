@@ -1,74 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
-    <title>[Agent Tower series #7] Give each parallel coding conversation its own worktree</title>
-    <url>/en/agent-tower-worktrees/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<h2 id="When-to-give-a-conversation-its-own-worktree"><a class="header-anchor" href="#When-to-give-a-conversation-its-own-worktree"></a>When to give a conversation its own worktree</h2>
-<p>If one conversation is already changing files in your repository, you can use your current checkout and branch for the next conversation or ask the supervisor to start it in its own worktree. With a worktree, each conversation has its own folder and branch, so their edits and commits stay separate.</p>
-<p>The supervisor lists the folder to start from, the agent, starting model, thinking effort and proposed worktree name, then asks if you want to start the conversation and if you'd like a tab. If you agree to start it, the supervisor starts only that conversation.</p>
-<h2 id="Where-the-worktree-goes"><a class="header-anchor" href="#Where-the-worktree-goes"></a>Where the worktree goes</h2>
-<p>Agent Tower creates <code>.claude/worktrees/&lt;name&gt;</code> in the main work tree and checks out a new branch named <code>&lt;name&gt;</code> there. The branch starts at the requested folder's <code>HEAD</code> unless you give a different starting point.</p>
-<p>If the repository doesn't already ignore <code>.claude/worktrees/</code>, Agent Tower adds <code>**/.claude/worktrees/</code> to <code>.git/info/exclude</code>, so <code>git status</code> in the main work tree leaves the worktree folders out.</p>
-<p>Agent Tower refuses the request before creating anything if the requested folder is outside a Git repository, the worktree folder or branch already exists, or the starting point doesn't resolve to a commit.</p>
-<p>By default, the conversation runs without a tab in Agent Tower's background process, even when no VS Code window is open. If you request a tab, the conversation starts only if an open VS Code window has a working tree of the same repository as its first folder.</p>
-<p>Agent Tower's answer to the supervisor names the worktree's path and branch.</p>
-<p><img src="/assets/agent-tower-worktrees/worktree-open.png" alt="The supervisor's supervise_open call, whose reply says the new conversation works in the new export-csv worktree on a branch of the same name."></p>
-<p>If Agent Tower creates the worktree but the conversation doesn't start, it removes the worktree again, and the branch too if it still points to its starting commit.</p>
-<h2 id="Finding-a-worktree-conversation-in-the-sidebar"><a class="header-anchor" href="#Finding-a-worktree-conversation-in-the-sidebar"></a>Finding a worktree conversation in the sidebar</h2>
-<p>In the Conversations sidebar, look just after the conversation title for its worktree badge. Hover over the row to see <code>Worktree: &lt;name&gt;</code> at the bottom of its details.</p>
-<p><img src="/assets/agent-tower-worktrees/worktree-list.png" alt="The Conversations sidebar shows a conversation that runs in a worktree."></p>
-<p>You can open the conversation from the window of any working tree in the repository. If the worktree's own window is open and lists the conversation, it opens there; otherwise in your current window.</p>
-<h2 id="When-two-conversations-changes-overlap"><a class="header-anchor" href="#When-two-conversations-changes-overlap"></a>When two conversations' changes overlap</h2>
-<p>If two conversations in different worktrees change the same file, Agent Tower notifies their leads. The notice doesn't hold up either conversation.</p>
-<p>Each time a conversation finishes a turn, Agent Tower compares its changes with those of other conversations in the same repository that were active in the past hour. For each branch, the changes that usually count are those committed since it left the default branch, along with uncommitted changes and untracked files in its working tree.</p>
-<p>The notice names the two conversations, their branches and folders, and the files both changed. In the supervisor's notice below, look for <code>expenses/cli.py</code>, which both <code>main</code> and <code>export-csv</code> changed.</p>
-<p><img src="/assets/agent-tower-worktrees/overlap-notice.png" alt="The supervisor's notice lists expenses/cli.py as changed on both branches and says the changes will meet when the branches are merged."></p>
-<p>If two conversations share a working tree, their leads get a notice when both have changed files there in the past hour, whether or not they changed the same files. Their edits mix in that working tree, so either conversation can commit the other's.</p>
-<p>Only the leads receive notices, at the interval set by <code>agentTower.supervisors.noticeBatchMinutes</code> (10 minutes by default).</p>
-<h2 id="Checking-overlaps-in-the-Supervisor-panel"><a class="header-anchor" href="#Checking-overlaps-in-the-Supervisor-panel"></a>Checking overlaps in the Supervisor panel</h2>
-<p>In the Supervisor panel, look for two stacked sheets at the end of a conversation's row. The number beside them tells you how many other conversations have overlapping changes. Point at the sheets to see each of those conversations, its working tree or branch, and the files involved.</p>
-<p><img src="/assets/agent-tower-worktrees/overlap-mark.png" alt="The Supervisor panel shows the box that opens from a row's stacked sheets."></p>
-<p>Only conversations active in the past hour count. Overlaps already reported in a notice still show here. The same mark appears at the bottom right of the conversation's card in the <a href="/agent-tower-agent-map/">Agent map and dependency graph</a>.</p>
-<h2 id="Finding-the-worktree-in-Resources"><a class="header-anchor" href="#Finding-the-worktree-in-Resources"></a>Finding the worktree in Resources</h2>
-<p>Agent Tower registers the worktree under the new conversation before sending its first message, whichever agent you use. Claude Code, Codex and OpenCode conversations can also register what they create on this machine just for their own work, such as temporary test data or build output. Antigravity conversations can't register items themselves.</p>
-<p>These agents are told to register such items as soon as they make them. The instructions leave out your project files, anything you ask the agent to make for you, and the conversation's scratch folder.</p>
-<p>In the Conversations tab of the bottom panel, select the conversation on the left. Resources on the right lists the items registered under that conversation.</p>
-<p><img src="/assets/agent-tower-worktrees/resources.png" alt="The Resources view lists the worktree registered under Export to CSV."></p>
-<p>To stop tracking an item without deleting it, choose Unregister on that item. To delete it from disk as well, choose Remove Now and confirm with Remove; Remove Now appears only for an item that still exists and was made on this machine.</p>
-<h2 id="Choosing-what-to-delete-with-the-conversation"><a class="header-anchor" href="#Choosing-what-to-delete-with-the-conversation"></a>Choosing what to delete with the conversation</h2>
-<p>In the Conversations sidebar, choose Delete... from the conversation's row menu. In the deletion list, you can tick the worktree and its local branch. Look directly below the worktree for the branch and the reason it's unticked.</p>
-<p><img src="/assets/agent-tower-worktrees/delete-list.png" alt="The deletion list for Export to CSV shows its worktree and local branch."></p>
-<p>For a registered worktree created on this machine, Agent Tower ticks the worktree's box by default if Git still lists the worktree and the folder is the same one that was registered. The box stays unticked if another conversation also has the worktree registered or if a workspace folder is the worktree itself or a folder inside it.</p>
-<p>With the worktree ticked by default, a local branch merged into the default branch is ticked too; squash merges and cherry-picks count as merged. You can tick an unmerged branch yourself; changes missing from the default branch don't keep it from being deleted.</p>
-<p>Press Enter, choose OK or select Delete in the list's title bar to confirm. Close the list or press Escape to cancel without deleting anything.</p>
-<p>Deleting a <a href="/agent-plus-background-and-alerts/">temporary conversation</a> skips the list, and so does the automatic deletion of an archived conversation after <code>agentTower.sessions.deleteAfterDays</code>. Then only the items ticked by default are removed.</p>
-<h2 id="What-happens-after-you-confirm"><a class="header-anchor" href="#What-happens-after-you-confirm"></a>What happens after you confirm</h2>
-<p>The conversation's agent deletes it first, then Agent Tower goes through the items you left ticked.</p>
-<p>Agent Tower asks Git to remove the worktree and doesn't force it. If the worktree has changes or untracked files, Git refuses, and the worktree stays, with Git's reason shown.</p>
-<p>A ticked local branch goes only after its worktree. The branch also stays if it moved to a different commit after the list appeared. Remote branches and remote-tracking branches such as <code>origin/&lt;branch&gt;</code> are left alone.</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/supervisor.md">Supervisor</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/resources.md">Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/archive-and-delete.md">Archive and delete</a></p>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
-<li><a href="/agent-plus-session-list/">Start your first conversation in VS Code</a></li>
-<li><a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
-<li><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a></li>
-<li><a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
-<li><a href="/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a></li>
-<li>Give each parallel coding conversation its own worktree</li>
-<li><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
-<li><a href="/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
-<li><a href="/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
-</ol>
-<hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-worktrees/">https://xnerv.wang/en/agent-tower-worktrees/</a></p>
-]]></content>
-  </entry>
-  <entry>
     <title>[Agent Tower series #11] Choose which Agent Tower features can spend tokens</title>
     <url>/en/agent-tower-token-modes/</url>
     <content><![CDATA[<blockquote>
@@ -270,385 +202,6 @@
 </ol>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-agent-files/">https://xnerv.wang/en/agent-tower-agent-files/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>[Agent Tower series #6] Start from one conversation and see who waits on whom</title>
-    <url>/en/agent-tower-agent-map/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<h2 id="Open-the-Agent-map-from-the-message-box"><a class="header-anchor" href="#Open-the-Agent-map-from-the-message-box"></a>Open the Agent map from the message box</h2>
-<p>The Agent map shows how one conversation connects to others and what work it started. On Claude Code, Codex and OpenCode chat pages, click the background pill under the message box to open the map.</p>
-<p>Of the subagents and background work the conversation started, the pill counts those still running. Commands in progress in the current turn count too. The dot is red when the conversation waits for you and green while anything it started is still running. In the picture below, the green dot sits beside <code>2 agents · 1 task</code>.</p>
-<p><img src="/assets/agent-tower-agent-map/pill.png" alt="The pill under Ask Claude shows a green dot and counts two agents and one task."></p>
-<p>The map takes the conversation's place, and the pill looks pressed. The message box stays below the map, so you can still send messages to the conversation.</p>
-<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="The Agent map shows three columns of connected cards, with the view controls on the right edge and the message box below."></p>
-<p>To return, click Back to conversation, the top button on the map's right edge, or click the pill again. Esc also closes the map when the message box does not have focus. Each conversation remembers whether its map is open and whether you last used Graph or Table, even after you close its tab or reload the window.</p>
-<h2 id="The-three-columns"><a class="header-anchor" href="#The-three-columns"></a>The three columns</h2>
-<p>Start at the conversation's own card in the middle and follow its lines.</p>
-<p>On the left, Supervised by shows this conversation's <a href="/agent-plus-supervisor/">supervisors</a>. Under Waiting on this, you can see which other conversations have work plan rows that need something from the conversation in the middle. Messages includes the supervisor that passed a message to this conversation on your behalf in the last hour. It also includes conversations that sent this one a message or received one from it in the last 10 minutes. If a conversation sent or received more than one message, its line shows the count.</p>
-<p>The conversation's <a href="/agent-plus-work-plan/">work plan rows</a> that are in progress or waiting are listed in Under way, below the middle card. Click a row to highlight its lines. For a waiting row, follow its line to Waits on: it leads to another conversation, to you, or to <code>?</code> if the row does not name the conversation.</p>
-<p>Look under Started here on the right for subagents, background work and timers, including scheduled prompts, wake-ups and scheduled tasks. Look under Manages for conversations supervised by the one in the middle. The map groups work that has ended into one card. Click Show ended at the top to see the items. On macOS and Windows, the map leaves out commands detached with <code>nohup</code> or <code>setsid</code>.</p>
-<p>Clicking another conversation's card opens that conversation; clicking a subagent or a piece of background work opens its details beside the map.</p>
-<h2 id="View-each-item-in-a-table"><a class="header-anchor" href="#View-each-item-in-a-table"></a>View each item in a table</h2>
-<p>Click Table and each section that has items becomes a table. Started here splits into Subagents, Background tasks and Timers. In Under way, look beside State for the extra Waits on column.</p>
-<p><img src="/assets/agent-tower-agent-map/agent-map-table.png" alt="The Table view shows what each Under way row waits on and has separate tables for subagents and background tasks."></p>
-<p>The tables have one entry for each work plan row and one for each card in the drawing except the conversation's own. If a row waits for your answer, hover over any cell in it to see the question and when the wait began.</p>
-<p>Subagents and Background tasks show how long each item has run, and the background task table also has PID and Started columns.</p>
-<p>At the right end of a row, Open takes you to another conversation. To stop a running subagent, click Stop agent. For running background work, click Stop. In Timers, use Remove for a wake-up and Pause or Resume for a scheduled task.</p>
-<p>If the conversation contains the call that started an item, click Show in conversation to close the map and go to that call.</p>
-<h2 id="See-dependencies-across-the-window"><a class="header-anchor" href="#See-dependencies-across-the-window"></a>See dependencies across the window</h2>
-<p>Click Dependencies on the map's right edge to open the Conversation dependencies tab with this conversation's card selected in the middle. You can also run Agent Tower: Show Conversation Dependencies or click the hierarchy icon in the title bar of the Conversations sidebar or any editor. Each window has one graph tab; running the command brings it to the front.</p>
-<p>The middle column holds this window's conversations. For each of them, look left for its supervisors and right for the conversations it manages.</p>
-<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="The dependency graph places this window's two conversations in the middle, with their supervisor on the left and two red lines to the Review: currency rounding conversation on the right."></p>
-<p>An arrow points from a conversation with waiting work plan rows to the conversation they wait on. Its number counts those rows. Red lines mean two conversations wait on each other. A thin dashed line joins a supervisor to a conversation it manages; use Supervisor links to show or hide those lines.</p>
-<p>The number on the yellow <code>waits on you n</code> badge tells you how many rows need your input. <code>?: n</code> counts rows waiting on a conversation they do not name.</p>
-<p>Conversations open in a window have solid borders: blue in this window and grey in another window. Cards have dashed borders for conversations running in Agent Tower's background process and dotted borders for conversations that are not open.</p>
-<p>The <code>N more</code> box under the right column counts other conversations on this machine with work plan rows in progress or waiting. A conversation also counts if another conversation waits on it. Click the box or select Show all to see their cards in columns farther right.</p>
-<p>The Conversations sidebar shows the same counts of waiting rows. In the picture below, the first conversation has five rows waiting on you (yellow <code>5</code>) and three waiting on other conversations (<code>→3</code>). Three rows in other conversations wait on this one (<code>←3</code>).</p>
-<p><img src="/assets/agent-tower-agent-map/list-counts.png" alt="The first conversation in the sidebar shows a yellow 5, →3 and ←3, and two other conversations show →1."></p>
-<h2 id="Inspect-and-move-cards"><a class="header-anchor" href="#Inspect-and-move-cards"></a>Inspect and move cards</h2>
-<p>Click a card in the dependency graph to see the first line of the conversation's latest reply, what it waits on and how many subagents are running. Below those details, you can choose Open conversation or Show agent map.</p>
-<p><img src="/assets/agent-tower-agent-map/dependencies-card.png" alt="The selected Claude Code card shows five rows waiting on you, two on Review: currency rounding and one on an unnamed conversation, with Open conversation and Show agent map below."></p>
-<p>Hover over a card for its full title, current state and latest message. Double-click it to open the conversation.</p>
-<p>Drag the background to move the graph, or scroll to zoom. Click Fit to bring the whole graph into view.</p>
-<p>Cards you drag keep their places in the workspace when you close the tab or reload the window. When the graph refreshes, existing cards stay in place and new cards take free spots. Reset layout returns all cards to the automatic layout.</p>
-<h2 id="Find-conversations-whose-changes-overlap"><a class="header-anchor" href="#Find-conversations-whose-changes-overlap"></a>Find conversations whose changes overlap</h2>
-<p>When a conversation's changes overlap other conversations' changes in the same Git repository, a badge with two stacked sheets appears at the bottom right of the card in both the Agent map and the dependency graph. The number tells you how many other conversations active in the past hour have changes that overlap this conversation's changes.</p>
-<p>Hover over the badge to see which conversations changed which files and whether each shares this conversation's working tree or works on another branch.</p>
-<p><img src="/assets/agent-tower-agent-map/overlap.png" alt="The badge lists two conversations with overlapping changes, one in the same working tree and one on the fix-flaky-dates branch."></p>
-<p>Expenses <code>top</code> command plan shares this conversation's working tree, and both changed <code>expenses/report.py</code>. Their edits mix in that tree, so either conversation can commit the other's changes, even if they work from different subfolders.</p>
-<p>Fix flaky date test uses a separate worktree for its branch, <code>fix-flaky-dates</code>. When you merge the two branches, you bring together the changes that Fix flaky date test and this conversation made to <code>expenses/models.py</code>.</p>
-<p>Each conversation's supervisor gets a notice listing the overlapping files. The notice does not block or delay edits. <a href="/agent-tower-worktrees/">Post 7</a> covers these notices in worktrees for conversations that edit code in parallel.</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md#see-who-waits-on-whom">Dependency graph</a></p>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
-<li><a href="/agent-plus-session-list/">Start your first conversation in VS Code</a></li>
-<li><a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
-<li><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a></li>
-<li><a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
-<li>Start from one conversation and see who waits on whom</li>
-<li><a href="/agent-tower-worktrees/">Give each parallel coding conversation its own worktree</a></li>
-<li><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
-<li><a href="/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
-<li><a href="/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
-</ol>
-<hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-agent-map/">https://xnerv.wang/en/agent-tower-agent-map/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>[Agent Tower series #4] Answer plan questions without opening each conversation</title>
-    <url>/en/agent-plus-work-plan/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<h2 id="What-s-in-a-work-plan"><a class="header-anchor" href="#What-s-in-a-work-plan"></a>What's in a work plan</h2>
-<p>Each Claude Code, Codex, Antigravity or OpenCode conversation can keep a work plan. The plan has one row per task the agent takes on, with a state that shows where the task stands. The agent starts a plan when there's work to record; a single question and answer don't need one.</p>
-<p>The plan is a file outside the conversation. It carries over between turns, even through compaction, when a summary replaces older turns.</p>
-<p>Click the Agent Tower icon in the activity bar on the left to open the Work plan view.</p>
-<p><img src="/assets/agent-plus-work-plan/activity-bar.png" alt="The Agent Tower icon in the activity bar, beside the top of the Work plan view."></p>
-<p>You see the plan for the Agent Tower chat page you last brought to the front, either in an editor tab or in the Agent Tower Chat sidebar. Switching to a file or another tab that isn't a conversation leaves that plan in view. The list icon in the view's title bar opens the Conversations panel at the bottom of VS Code.</p>
-<p>Each row shows its number and title, and the shape and colour of its icon tell you its state; the yellow question marks beside 11.1 and 13.1 mark rows waiting for your answer.</p>
-<p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="The Work plan view shows three levels of rows, with yellow question marks on 11.1 and 13.1, a grey pause on row 4, and green checks on finished rows."></p>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Icon</th>
-<th>What it means</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>discussing</td>
-<td>Yellow speech bubbles</td>
-<td>You're discussing the task and haven't agreed to it yet.</td>
-</tr>
-<tr>
-<td>to do</td>
-<td>Purple circle</td>
-<td>You've agreed to the task. Work hasn't started.</td>
-</tr>
-<tr>
-<td>doing</td>
-<td>Blue triangle</td>
-<td>Work is under way.</td>
-</tr>
-<tr>
-<td>waiting</td>
-<td>Grey clock, or yellow question mark for your answer</td>
-<td>The task waits on you, a build or CI, someone else or another conversation.</td>
-</tr>
-<tr>
-<td>parked</td>
-<td>Faint grey pause</td>
-<td>You've set the task aside for now, with the reason in its note.</td>
-</tr>
-<tr>
-<td>done</td>
-<td>Green check</td>
-<td>The task is finished.</td>
-</tr>
-<tr>
-<td>dropped</td>
-<td>Faint grey slashed circle</td>
-<td>You've decided against the task; its description says why.</td>
-</tr>
-</tbody>
-</table>
-<p>Done and dropped rows are closed. The other five states, including parked, are open. Rows in doing and waiting show how long they've been in that state, such as <code>for 10m</code>.</p>
-<p>Top-level rows are numbered 1, 2 and so on, and the first row under row 2 is 2.1. A nested row is work that needs to finish before its parent task is complete.</p>
-<p>A row's number comes from its place in the plan file, so it keeps its number after it closes. In the Work plan view, at each level, open rows come before closed ones, and the row added last comes first within each group.</p>
-<p>Hover over a row to read its details. Click it to open a dialog with the same details and its place in the plan. For example, click row 4 to see why the work on <code>README.md</code> is parked.</p>
-<p><img src="/assets/agent-plus-work-plan/work-plan-dialog.png" alt="The dialog for row 4 shows the parked state and its note."></p>
-<p>The dialog shows the row's state and note, what it waits for, its question, and when it opened and closed. Clicking a waiting row with a question for you opens the question instead in Answer, in the Conversations panel.</p>
-<h2 id="Who-changes-a-row-s-state"><a class="header-anchor" href="#Who-changes-a-row-s-state"></a>Who changes a row's state</h2>
-<p>Agent Tower gives the conversation a work plan plugin. While the plan has open rows, the plugin reminds the agent about them at the start of each turn. Claude Code, Codex and Antigravity also get a skill with rules for keeping the plan. OpenCode gets only the shorter instructions that come with the plan each turn.</p>
-<p>Work the agent proposes starts in discussing and stays there until you agree to it or decide against it. The agent puts a row in to do, parked or dropped only when you tell it to. Once you agree to a task, the agent moves its row to doing, waiting or done as work progresses.</p>
-<p>Work you ask the agent to do now starts in doing. When you ask it to look into something, the row stays in doing until the agent answers, then moves to done.</p>
-<p>At the end of a turn, the agent moves a doing row to done or waiting, or leaves it in doing with a note about what's still running. If another task has to finish first, the agent adds that task under the row that needs it.</p>
-<p>The agent's instructions say never to delete a row: finished work stays as done, and work you decide against moves to dropped with the reason.</p>
-<h2 id="One-question-per-row-that-waits-on-you"><a class="header-anchor" href="#One-question-per-row-that-waits-on-you"></a>One question per row that waits on you</h2>
-<p>To move a row to waiting, the agent has to say whom or what it waits on: you, a build, a reviewer, another conversation or something else. Outside the waiting state, only a discussing row can wait on someone, and only for you to decide whether to go ahead.</p>
-<p>A row that waits on you must ask one question, in 200 characters or fewer and with at most one question mark (<code>?</code> or <code>？</code>); no other row can have a question. Each further question gets its own row under the task it belongs to.</p>
-<p>When a discussing row needs your decision, it counts as a question in both places: the plan bar above the message box and the Conversations panel at the bottom of VS Code.</p>
-<p>A waiting row can also point to another conversation, or to another row in the same plan. After its own title, you see <code>waiting for &quot;&lt;title&gt;&quot;</code> or <code>waiting for row 3 &quot;&lt;title&gt;&quot;</code>.</p>
-<h2 id="Refer-to-rows-by-number"><a class="header-anchor" href="#Refer-to-rows-by-number"></a>Refer to rows by number</h2>
-<p>In the conversation, you can say <code>close 3</code> or <code>put 2.1 back to todo</code>. Numbers include closed rows, so the fifth open row may be row 44.</p>
-<p>To answer several rows in one message, put each answer on its own line:</p>
-<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">2.1: not now</span><br><span class="line">3: go ahead</span><br></pre></td></tr></table></figure>
-<p>A pen sits at the right end of each row in the Work plan view. It appears in a trusted workspace once the conversation in front has started.</p>
-<p><img src="/assets/agent-plus-work-plan/pen-row.png" alt="Row 11.1, Pick colour or a marker character, has a blue focus outline and a pen at its right end."></p>
-<p>Hover over the pen to see <code>Agent Tower: Write About This Row in Its Conversation</code>. Click it to add <code>About row &lt;N&gt; (&lt;title&gt;): </code> to the conversation's message box, as shown here for row 11.1.</p>
-<p><img src="/assets/agent-plus-work-plan/pen-input.png" alt="The message box below the plan bar holds the text the pen added for row 11.1."></p>
-<p>Agent Tower brings the chat page to the front in this window, opening it in a tab if needed. It adds the text after anything you've already typed and sends nothing.</p>
-<h2 id="The-plan-bar-above-the-message-box"><a class="header-anchor" href="#The-plan-bar-above-the-message-box"></a>The plan bar above the message box</h2>
-<p>On Claude Code, Codex, Antigravity and OpenCode chat pages, the bar shows how many rows are in each state. Rows waiting for your answer count only under the yellow <code>N to decide</code>. Hover over that count to see <code>N questions for you</code>, with each question and its row number.</p>
-<p><img src="/assets/agent-plus-work-plan/plan-bar.png" alt="The plan bar above a Claude Code message box, with the list of four questions under the pointer."></p>
-<p>Click <code>N to decide</code> to open the plan's first question in Answer. To see the plan in the Work plan view, select Plan, a state count or the arrow at the right end.</p>
-<p>The plan bar appears only when the conversation has a plan. To hide it, turn off <code>agentTower.chat.planBar</code>.</p>
-<h2 id="Questions-across-conversations"><a class="header-anchor" href="#Questions-across-conversations"></a>Questions across conversations</h2>
-<p>The Conversations tab in VS Code's bottom panel has two views: Conversations on the left and Answer on the right. Run Agent Tower: Show Conversations or click the list icon in the Work plan view's title bar to open the panel, then click a question on the left to read it in Answer.</p>
-<p><img src="/assets/agent-plus-work-plan/panel.png" alt="The Conversations tab shows 2 conversations waiting for you, and question 13.1 is selected on the left with its question and empty answer box on the right."></p>
-<p>The badge on the Conversations tab tells you how many conversations are waiting for you. The Conversations view lists the conversations working in your workspace folders, or in a folder inside one. These include Agent Tower's Claude Code, Codex, Antigravity and OpenCode conversations, plus conversations that other extensions add.</p>
-<p>Conversations in those folders stay in the panel until they stop, even while idle. A stopped conversation still appears if its plan has open rows and its plan file was written in the last 7 days. The group <code>N not running, with open rows</code> starts collapsed.</p>
-<p>The conversation in front comes first, even if it's stopped. It's the same one you see in the Work plan view. The other conversations that haven't stopped appear in this order: at a permission prompt, needs you, working, replied, not read, then idle. Within each state, the conversation with the most recent activity comes first.</p>
-<p>The needs you state means the plan has a question the conversation asked after your last message. In an Agent Tower conversation, at a permission prompt means the chat is waiting for you to approve a tool, answer a question or review a plan.</p>
-<h2 id="What-each-conversation-s-row-shows"><a class="header-anchor" href="#What-each-conversation-s-row-shows"></a>What each conversation's row shows</h2>
-<p>Each conversation has its agent's letter icon, or a gold crown for a supervisor. A red activity dot means a prompt in the chat or a plan question is waiting for you. A green dot means a turn is running, or only background work is.</p>
-<p>After the title come the number of questions waiting for your answer (<code>N questions</code>), the number of open rows (<code>N open</code>) and the conversation's state. A conversation without a plan shows <code>no work plan</code>.</p>
-<p>Expand a conversation to see its plan questions, followed by the rows it's working on. A conversation that hasn't stopped starts expanded in the needs you, at a permission prompt or working state. Other conversations start collapsed.</p>
-<p>Each question has a yellow question mark, its row number, the question and its age, such as <code>asked 5m ago</code>. Click a question to open it in Answer.</p>
-<p>While a turn runs, each row the conversation is working on shows a blue triangle and <code>doing for &lt;age&gt;</code>. At other times it shows a grey pause icon and <code>doing (conversation idle &lt;age&gt;)</code>. Click one of these rows to go to the conversation.</p>
-<h2 id="Answer-a-plan-question"><a class="header-anchor" href="#Answer-a-plan-question"></a>Answer a plan question</h2>
-<p>In Answer, the conversation's title, <code>Row N: &lt;row title&gt; · asked &lt;age&gt; ago</code> and the question appear above the answer box. Expand Row details to read the row's note or description if it has one. Type your answer and click Send. In an untrusted workspace, you can read questions in Answer but can't send answers.</p>
-<p><img src="/assets/agent-plus-work-plan/answer.png" alt="The answer box holds a typed answer to row 13.1, and Send is enabled."></p>
-<p>The empty answer box reads <code>Your answer. Ctrl+Enter sends it to the conversation.</code> On macOS, press Cmd+Enter to send. To start a new line, press Alt+Enter, or Option+Enter on macOS.</p>
-<p>The conversation receives <code>My answer to row N (&quot;&lt;question&gt;&quot;):</code> with your answer on the next line. If the question contains Chinese, Japanese or Korean characters, the first line is <code>第 N 行的问题「&lt;question&gt;」，我的回答：</code>.</p>
-<p>You can switch questions and come back to what you typed. When the conversation receives your answer, the answer box clears, unless you changed the text after sending it. The status line below the answer box shows the result, for example <code>Sent at 14:05.</code></p>
-<p>If the row stops asking the question, the answer box is disabled and you see <code>This row is no longer asking this. Look at the conversation to see what it needs now.</code></p>
-<p>A supervisor can suggest answers for conversations it leads. The suggestion fills the answer box, with <code>Suggested by supervisor &quot;&lt;title&gt;&quot;.</code> above it until you edit the text. A newer suggestion doesn't replace text you've typed.</p>
-<h2 id="Conversations-in-another-window-or-no-longer-running"><a class="header-anchor" href="#Conversations-in-another-window-or-no-longer-running"></a>Conversations in another window or no longer running</h2>
-<p>Send passes your answer to the VS Code window that has the conversation open in a tab or in its sidebar. That window has 15 seconds to accept it. Answers go only to windows on this machine.</p>
-<p>If no window accepts it in time, Agent Tower copies the answer to the clipboard. The status line reads <code>Not sent: no VS Code window with this conversation open took it. Copied to the clipboard.</code></p>
-<p>For a stopped conversation, Answer says <code>Not running. Send opens the conversation first, then sends the answer.</code> Agent Tower waits up to 120 seconds for the conversation to take messages and sends your answer as soon as it's ready. If another window opens the conversation for you, that window stays in the background.</p>
-<p>If Agent Tower can't open the conversation, the status line tells you why, and your answer is on the clipboard. If no window on this machine has the project open, the reason is <code>no VS Code window on this machine has its project open; open the folder it was started in, then send the answer again</code>.</p>
-<h2 id="Read-a-conversation-s-brief"><a class="header-anchor" href="#Read-a-conversation-s-brief"></a>Read a conversation's brief</h2>
-<p>Click the conversation's own row in Conversations to read its brief: its summary and where it stands. The Answer view changes its title to Brief, with the conversation's title and Go to the conversation at the top.</p>
-<p><img src="/assets/agent-plus-work-plan/brief.png" alt="The selected Claude Code conversation's brief shows a Summary and a Where it stands section, both written 20 minutes ago, with Doing, Latest and Next on separate lines."></p>
-<p>Click Go to the conversation to open its chat page. A conversation added by another extension has a brief only if that extension supports briefs. Otherwise, clicking its row takes you straight to the conversation.</p>
-<p>Under Summary, the conversation describes its work in its own words. Under Where it stands, three lines show current work (Doing), the last task the conversation finished (Latest) and what it plans to do next (Next). Each part the conversation writes shows <code>written &lt;age&gt; ago</code> after its heading.</p>
-<p>If the conversation runs more than 5 minutes after it writes Where it stands, you see <code>May be out of date: the conversation has run since this was written.</code> While a turn is running or the conversation is at a permission prompt, a blue <code>Now:</code> line at the top of the brief lists the rows it's working on.</p>
-<p>If the conversation hasn't written a summary, Summary lists up to six top-level plan rows. If it hasn't written Where it stands, there's one Doing line for each row the conversation is working on, followed by Last active with the time since its last activity. Each part Agent Tower builds this way is marked <code>Put together from the work plan, not written by the conversation.</code></p>
-<h2 id="Which-token-modes-keep-a-plan-and-a-brief"><a class="header-anchor" href="#Which-token-modes-keep-a-plan-and-a-brief"></a>Which token modes keep a plan and a brief</h2>
-<table>
-<thead>
-<tr>
-<th>Token mode</th>
-<th>Work plan</th>
-<th>Brief</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All features (default)</td>
-<td>On</td>
-<td>On</td>
-</tr>
-<tr>
-<td>Essential features</td>
-<td>On</td>
-<td>Off</td>
-</tr>
-<tr>
-<td>Interface features</td>
-<td>Off; this mode unloads the work plan plugin</td>
-<td>Off</td>
-</tr>
-<tr>
-<td>Custom</td>
-<td>Set <code>agentTower.chat.workPlan</code></td>
-<td>Turn on <code>agentTower.chat.conversationBrief</code> (the work plan must be on too)</td>
-</tr>
-</tbody>
-</table>
-<p>On OpenCode, a plan needs OpenCode 2. The <a href="/agent-tower-token-modes/">last post in the series</a> covers choosing a token mode.</p>
-<p>Open rows and the plugin's instructions use tokens in the agent's context, as does writing the summary and status. Displaying this information in VS Code uses no tokens, and the plan bar sends nothing to the model.</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/work-plan.md">Work plan</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/plan-bar.md">Plan bar</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations-panel.md">Conversations panel</a></p>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
-<li><a href="/agent-plus-session-list/">Start your first conversation in VS Code</a></li>
-<li><a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
-<li>Answer plan questions without opening each conversation</li>
-<li><a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
-<li><a href="/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a></li>
-<li><a href="/agent-tower-worktrees/">Give each parallel coding conversation its own worktree</a></li>
-<li><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
-<li><a href="/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
-<li><a href="/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
-</ol>
-<hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-work-plan/">https://xnerv.wang/en/agent-plus-work-plan/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>[Agent Tower series #2] Start your first conversation in VS Code</title>
-    <url>/en/agent-plus-session-list/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<h2 id="Install-Agent-Tower"><a class="header-anchor" href="#Install-Agent-Tower"></a>Install Agent Tower</h2>
-<p>You need VS Code 1.96 or later on Linux, macOS or Windows. Install Agent Tower from the Visual Studio Marketplace or Open VSX, or run <code>code --install-extension xnervwang.agent-tower</code>. With Remote-SSH, install it on the remote machine, where the agents run.</p>
-<p>In the Command Palette, run Agent Tower: Show Status. The output lists the agent programs it found. OpenCode has its own check: Agent Tower: Test OpenCode Connection.</p>
-<h2 id="Install-the-agents-you-use"><a class="header-anchor" href="#Install-the-agents-you-use"></a>Install the agents you use</h2>
-<p>Agent Tower doesn't come with any agents. It starts each agent's own program on the machine where Agent Tower runs. In a Remote-SSH window, that's the remote machine.</p>
-<table>
-<thead>
-<tr>
-<th>Agent</th>
-<th>Program</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td><code>claude</code></td>
-</tr>
-<tr>
-<td>Codex</td>
-<td><code>codex</code></td>
-</tr>
-<tr>
-<td>Antigravity</td>
-<td><code>agy</code> (Google's Antigravity CLI)</td>
-</tr>
-<tr>
-<td>OpenCode</td>
-<td><code>opencode</code> (1.19.6 or later)</td>
-</tr>
-</tbody>
-</table>
-<p>Run Agent Tower: Install an Agent… in the Command Palette. Check the status beside each of the four agents and choose the one you want to install.</p>
-<p><img src="/assets/agent-plus-session-list/install-agent.png" alt="The Install an Agent list shows Antigravity as the only agent that isn't installed."></p>
-<p>If you haven't installed any agents, the New bar at the top of the Agent Tower sidebar shows one of them with a grey icon. Start a conversation with New in tab or New in sidebar and you see <code>&lt;Agent&gt; is not installed.</code> with the install command underneath.</p>
-<p><img src="/assets/agent-plus-session-list/not-installed.png" alt="The dialog Agent Tower shows when Antigravity isn't installed."></p>
-<p>Install Antigravity CLI runs the maker's install command for your system in a VS Code terminal. Each agent has its own install button; OpenCode's is Download OpenCode. To run the command yourself, copy it with Copy Install Command and choose Installed, Check Again when you're done.</p>
-<p>When the install command finishes in VS Code, Agent Tower looks for the program again. If it finds the program, Agent Tower picks up where you left off, such as opening the conversation. It also checks before each new conversation, so you don't need to reload the window.</p>
-<p>Claude Code, Codex and Antigravity also have VS Code extensions of their own. If you install one instead, Agent Tower uses the program that comes with it.</p>
-<p>You can sign in to Claude Code or Codex during your first conversation. A Claude Code sign-in from a terminal or Claude Code's own VS Code panel works here too.</p>
-<p>If you've started or opened an Antigravity conversation in this window and Agent Tower can't find <code>agy</code>, look below the New bar for Install Antigravity CLI and Open Settings.</p>
-<p><img src="/assets/agent-plus-session-list/missing-note.png" alt="The note above the conversation list when Agent Tower can't find agy."></p>
-<h2 id="Trust-the-workspace"><a class="header-anchor" href="#Trust-the-workspace"></a>Trust the workspace</h2>
-<p>In Restricted Mode, Agent Tower's chat pages start only after you trust the workspace. At the top of the conversation list, choose Manage Workspace Trust to trust it.</p>
-<p><img src="/assets/agent-plus-session-list/restricted.png" alt="The conversation list in Restricted Mode."></p>
-<p>Until then, the list doesn't show Claude Code, Codex, Antigravity or OpenCode conversations, and the automatic archiving and deletion described below don't run.</p>
-<h2 id="Start-your-first-conversation-from-the-New-bar"><a class="header-anchor" href="#Start-your-first-conversation-from-the-New-bar"></a>Start your first conversation from the New bar</h2>
-<p>Click Agent Tower - Conversations in the activity bar to open the list in the sidebar. The number on the icon shows how many conversations in this project are waiting for you.</p>
-<p><img src="/assets/agent-plus-session-list/activity-bar.png" alt="The Agent Tower - Conversations icon, its badge and its tooltip."></p>
-<p>The New bar at the top of the sidebar starts with the agent's letter; click that letter to pick another agent.</p>
-<p><img src="/assets/agent-plus-session-list/new-bar.png" alt="The New bar's menu shows Claude Code selected, with Codex and OpenCode available."></p>
-<p>The menu lists the agents installed on the machine where Agent Tower runs and turned on in <code>agentTower.sessions.newConversationAgents</code>, which has all four on by default. The agent you pick applies in every VS Code window.</p>
-<p>New in tab opens the conversation in a new editor tab, and New in sidebar in the Agent Tower Chat view. Type your first message in the box at the bottom of the chat page and press Enter to send it.</p>
-<p><img src="/assets/agent-plus-session-list/new-page.png" alt="A new Claude Code tab."></p>
-<p>Recent sessions on the new page lists the folder's three latest conversations; click one to switch to it.</p>
-<p>On a new conversation's page, the tip under the agent's mark and name points out one feature each day. Learn more opens the handbook's section on that feature. To hide the tip, turn off <code>agentTower.chat.dailyTip</code>.</p>
-<p><img src="/assets/agent-plus-session-list/daily-tip.png" alt="The day's tip and its Learn more link."></p>
-<h2 id="Read-a-row-of-the-conversation-list"><a class="header-anchor" href="#Read-a-row-of-the-conversation-list"></a>Read a row of the conversation list</h2>
-<p>The list shows Claude Code, Codex, Antigravity and OpenCode conversations whose working folder is in one of this window's workspace folders or in another worktree of the same Git repository. The list is in English regardless of VS Code's display language.</p>
-<p>In the picture below, look at the first two rows. Each starts with a solid blue stripe because the conversation is open in a tab or the sidebar of this window. The filled letter beside the stripe matches the agent's chat tab and means its program is running.</p>
-<p><img src="/assets/agent-plus-session-list/marks.png" alt="The first two rows have solid blue stripes and filled agent icons: an OpenCode row with a green dot and a Claude Code row with a red dot."></p>
-<p>A blue outline stripe means the conversation is open elsewhere, such as another VS Code window, a terminal or another program. With no stripe, no tab or window shows it. An outline letter shows that nothing runs the conversation, even if its tab is still open.</p>
-<p>A red dot means the conversation is waiting for you. You may have a dialog to approve or answer, a message from another conversation to review, or a question the conversation asked in its own <a href="/agent-plus-work-plan/">work plan</a> after your last message. A green dot means a turn or background work is running.</p>
-<h2 id="More-marks-on-a-row"><a class="header-anchor" href="#More-marks-on-a-row"></a>More marks on a row</h2>
-<p>The conversation in front has a bold title on a tinted row. To colour a title, right-click the row and choose a colour from Title Color.</p>
-<p><img src="/assets/agent-plus-session-list/row-menu.png" alt="The Title Color submenu has Green selected for the Expenses conversation."></p>
-<p>Hover over a row and click the pin button at its end, or choose Pin from its menu. A purple pin marks the conversation, and the list doesn't archive or delete it automatically.</p>
-<p>A bell before the time at the end of the row means you have an unread reply or you marked the conversation unread. Mark as Unread and Mark as Read in the row's menu set it by hand.</p>
-<p>The numbers on the right count rows in work plans:</p>
-<table>
-<thead>
-<tr>
-<th>Mark</th>
-<th>What it counts</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Yellow number</td>
-<td>Rows in this conversation's plan that wait for you</td>
-</tr>
-<tr>
-<td><code>→n</code></td>
-<td>Rows in this conversation's plan that wait for other conversations</td>
-</tr>
-<tr>
-<td><code>←n</code></td>
-<td>Rows in other conversations' plans that wait for this one</td>
-</tr>
-</tbody>
-</table>
-<p>For more on the arrows, see <a href="/agent-tower-agent-map/">who waits on whom</a>. The time at the end of the row shows how long ago the last message arrived. If the conversation is waiting for you, <code>Needs input</code> replaces the time unless the conversation is in front.</p>
-<p>Hover over a row to see its details, including what the dot means and where the conversation is open. Its end then shows Pin, Rename and Archive, as it does when you highlight the row with the arrow keys.</p>
-<p><img src="/assets/agent-plus-session-list/hover.png" alt="A row under the pointer, with its details and its three buttons."></p>
-<h2 id="Archive-a-conversation-and-bring-it-back"><a class="header-anchor" href="#Archive-a-conversation-and-bring-it-back"></a>Archive a conversation and bring it back</h2>
-<p>Click Archive on a row or choose Archive from its menu. Click the Archived sessions header below the list to unfold it; the most recently archived conversation comes first.</p>
-<p><img src="/assets/agent-plus-session-list/archived.png" alt="Expenses after archiving, under Archived sessions, with 90d left until automatic deletion."></p>
-<p>Archiving unpins the conversation and takes it out of any group it's in. It affects only Agent Tower's list, not the agent's own app.</p>
-<p>Archiving doesn't close or stop a conversation, so you can archive one that's open or running.</p>
-<p>Opening an archived conversation leaves it in Archived sessions. In a trusted workspace, sending it a message moves it back to Ungrouped, the section for conversations that aren't in a group. Unarchive on its row does the same without a message.</p>
-<h2 id="Automatic-archiving-and-deletion"><a class="header-anchor" href="#Automatic-archiving-and-deletion"></a>Automatic archiving and deletion</h2>
-<p>By default, the list archives a conversation after 14 days without a message. Set <code>agentTower.sessions.archiveAfterDays</code> to change the wait, or set it to <code>0</code> to turn automatic archiving off. The wait starts over when you unarchive a conversation or a message brings it back to the list.</p>
-<p>Archived conversations are deleted, by default, 90 days after they were archived or after their last message, whichever is later. <code>agentTower.sessions.deleteAfterDays</code> sets that number, and turning off <code>agentTower.sessions.deleteArchived</code> stops automatic deletion.</p>
-<p>The list skips automatic archiving and deletion for conversations that are pinned, running, waiting at a dialog for your answer, or open in any window, terminal or program. Automatic archiving also skips conversations in a group, unread ones and ones with a question for you in their plan.</p>
-<p>If you archive one of these yourself, it's still deleted when due. Deletion removes the conversation from the machine that holds its records; in a Remote-SSH window, that's the remote machine. Agent Tower can delete Claude Code, Codex and OpenCode conversations, but not Antigravity ones.</p>
-<p>You don't get a notification when the list archives or deletes conversations. The Agent Tower channel in the Output panel records the action in a line such as <code>session list: archived 3 conversations inactive for 14 days or more</code>.</p>
-<h2 id="Before-a-conversation-is-deleted"><a class="header-anchor" href="#Before-a-conversation-is-deleted"></a>Before a conversation is deleted</h2>
-<p>The end of an archived row shows the time until deletion, such as <code>23d left</code>. Its details give the deletion date and how it was worked out.</p>
-<p><img src="/assets/agent-plus-session-list/archived-hover.png" alt="The details of an archived row, with its deletion date."></p>
-<p>By default, Claude Code deletes conversation transcripts that haven't changed for 30 days. For conversations the list still holds on to, Agent Tower stops Claude Code from deleting the transcripts. This requires a VS Code window with Agent Tower to run on the machine that holds the transcripts during the 14 days before Claude Code would delete them.</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/getting-started.md">Getting started</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/install-agents.md">Install the agents</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md">Conversations sidebar</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/archive-and-delete.md">Archive and delete conversations</a></p>
-<p><strong>In this series</strong></p>
-<ol>
-<li><a href="/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
-<li>Start your first conversation in VS Code</li>
-<li><a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
-<li><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a></li>
-<li><a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
-<li><a href="/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a></li>
-<li><a href="/agent-tower-worktrees/">Give each parallel coding conversation its own worktree</a></li>
-<li><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
-<li><a href="/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
-<li><a href="/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
-<li><a href="/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
-</ol>
-<hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-session-list/">https://xnerv.wang/en/agent-plus-session-list/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -906,6 +459,142 @@
 ]]></content>
   </entry>
   <entry>
+    <title>[Agent Tower series #7] Give each parallel coding conversation its own worktree</title>
+    <url>/en/agent-tower-worktrees/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="When-to-give-a-conversation-its-own-worktree"><a class="header-anchor" href="#When-to-give-a-conversation-its-own-worktree"></a>When to give a conversation its own worktree</h2>
+<p>If one conversation is already changing files in your repository, you can use your current checkout and branch for the next conversation or ask the supervisor to start it in its own worktree. With a worktree, each conversation has its own folder and branch, so their edits and commits stay separate.</p>
+<p>The supervisor lists the folder to start from, the agent, starting model, thinking effort and proposed worktree name, then asks if you want to start the conversation and if you'd like a tab. If you agree to start it, the supervisor starts only that conversation.</p>
+<h2 id="Where-the-worktree-goes"><a class="header-anchor" href="#Where-the-worktree-goes"></a>Where the worktree goes</h2>
+<p>Agent Tower creates <code>.claude/worktrees/&lt;name&gt;</code> in the main work tree and checks out a new branch named <code>&lt;name&gt;</code> there. The branch starts at the requested folder's <code>HEAD</code> unless you give a different starting point.</p>
+<p>If the repository doesn't already ignore <code>.claude/worktrees/</code>, Agent Tower adds <code>**/.claude/worktrees/</code> to <code>.git/info/exclude</code>, so <code>git status</code> in the main work tree leaves the worktree folders out.</p>
+<p>Agent Tower refuses the request before creating anything if the requested folder is outside a Git repository, the worktree folder or branch already exists, or the starting point doesn't resolve to a commit.</p>
+<p>By default, the conversation runs without a tab in Agent Tower's background process, even when no VS Code window is open. If you request a tab, the conversation starts only if an open VS Code window has a working tree of the same repository as its first folder.</p>
+<p>Agent Tower's answer to the supervisor names the worktree's path and branch.</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-open.png" alt="The supervisor's supervise_open call, whose reply says the new conversation works in the new export-csv worktree on a branch of the same name."></p>
+<p>If Agent Tower creates the worktree but the conversation doesn't start, it removes the worktree again, and the branch too if it still points to its starting commit.</p>
+<h2 id="Finding-a-worktree-conversation-in-the-sidebar"><a class="header-anchor" href="#Finding-a-worktree-conversation-in-the-sidebar"></a>Finding a worktree conversation in the sidebar</h2>
+<p>In the Conversations sidebar, look just after the conversation title for its worktree badge. Hover over the row to see <code>Worktree: &lt;name&gt;</code> at the bottom of its details.</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-list.png" alt="The Conversations sidebar shows a conversation that runs in a worktree."></p>
+<p>You can open the conversation from the window of any working tree in the repository. If the worktree's own window is open and lists the conversation, it opens there; otherwise in your current window.</p>
+<h2 id="When-two-conversations-changes-overlap"><a class="header-anchor" href="#When-two-conversations-changes-overlap"></a>When two conversations' changes overlap</h2>
+<p>If two conversations in different worktrees change the same file, Agent Tower notifies their leads. The notice doesn't hold up either conversation.</p>
+<p>Each time a conversation finishes a turn, Agent Tower compares its changes with those of other conversations in the same repository that were active in the past hour. For each branch, the changes that usually count are those committed since it left the default branch, along with uncommitted changes and untracked files in its working tree.</p>
+<p>The notice names the two conversations, their branches and folders, and the files both changed. In the supervisor's notice below, look for <code>expenses/cli.py</code>, which both <code>main</code> and <code>export-csv</code> changed.</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-notice.png" alt="The supervisor's notice lists expenses/cli.py as changed on both branches and says the changes will meet when the branches are merged."></p>
+<p>If two conversations share a working tree, their leads get a notice when both have changed files there in the past hour, whether or not they changed the same files. Their edits mix in that working tree, so either conversation can commit the other's.</p>
+<p>Only the leads receive notices, at the interval set by <code>agentTower.supervisors.noticeBatchMinutes</code> (10 minutes by default).</p>
+<h2 id="Checking-overlaps-in-the-Supervisor-panel"><a class="header-anchor" href="#Checking-overlaps-in-the-Supervisor-panel"></a>Checking overlaps in the Supervisor panel</h2>
+<p>In the Supervisor panel, look for two stacked sheets at the end of a conversation's row. The number beside them tells you how many other conversations have overlapping changes. Point at the sheets to see each of those conversations, its working tree or branch, and the files involved.</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-mark.png" alt="The Supervisor panel shows the box that opens from a row's stacked sheets."></p>
+<p>Only conversations active in the past hour count. Overlaps already reported in a notice still show here. The same mark appears at the bottom right of the conversation's card in the <a href="/agent-tower-agent-map/">Agent map and dependency graph</a>.</p>
+<h2 id="Finding-the-worktree-in-Resources"><a class="header-anchor" href="#Finding-the-worktree-in-Resources"></a>Finding the worktree in Resources</h2>
+<p>Agent Tower registers the worktree under the new conversation before sending its first message, whichever agent you use. Claude Code, Codex and OpenCode conversations can also register what they create on this machine just for their own work, such as temporary test data or build output. Antigravity conversations can't register items themselves.</p>
+<p>These agents are told to register such items as soon as they make them. The instructions leave out your project files, anything you ask the agent to make for you, and the conversation's scratch folder.</p>
+<p>In the Conversations tab of the bottom panel, select the conversation on the left. Resources on the right lists the items registered under that conversation.</p>
+<p><img src="/assets/agent-tower-worktrees/resources.png" alt="The Resources view lists the worktree registered under Export to CSV."></p>
+<p>To stop tracking an item without deleting it, choose Unregister on that item. To delete it from disk as well, choose Remove Now and confirm with Remove; Remove Now appears only for an item that still exists and was made on this machine.</p>
+<h2 id="Choosing-what-to-delete-with-the-conversation"><a class="header-anchor" href="#Choosing-what-to-delete-with-the-conversation"></a>Choosing what to delete with the conversation</h2>
+<p>In the Conversations sidebar, choose Delete... from the conversation's row menu. In the deletion list, you can tick the worktree and its local branch. Look directly below the worktree for the branch and the reason it's unticked.</p>
+<p><img src="/assets/agent-tower-worktrees/delete-list.png" alt="The deletion list for Export to CSV shows its worktree and local branch."></p>
+<p>For a registered worktree created on this machine, Agent Tower ticks the worktree's box by default if Git still lists the worktree and the folder is the same one that was registered. The box stays unticked if another conversation also has the worktree registered or if a workspace folder is the worktree itself or a folder inside it.</p>
+<p>With the worktree ticked by default, a local branch merged into the default branch is ticked too; squash merges and cherry-picks count as merged. You can tick an unmerged branch yourself; changes missing from the default branch don't keep it from being deleted.</p>
+<p>Press Enter, choose OK or select Delete in the list's title bar to confirm. Close the list or press Escape to cancel without deleting anything.</p>
+<p>Deleting a <a href="/agent-plus-background-and-alerts/">temporary conversation</a> skips the list, and so does the automatic deletion of an archived conversation after <code>agentTower.sessions.deleteAfterDays</code>. Then only the items ticked by default are removed.</p>
+<h2 id="What-happens-after-you-confirm"><a class="header-anchor" href="#What-happens-after-you-confirm"></a>What happens after you confirm</h2>
+<p>The conversation's agent deletes it first, then Agent Tower goes through the items you left ticked.</p>
+<p>Agent Tower asks Git to remove the worktree and doesn't force it. If the worktree has changes or untracked files, Git refuses, and the worktree stays, with Git's reason shown.</p>
+<p>A ticked local branch goes only after its worktree. The branch also stays if it moved to a different commit after the list appeared. Remote branches and remote-tracking branches such as <code>origin/&lt;branch&gt;</code> are left alone.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/supervisor.md">Supervisor</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/resources.md">Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/archive-and-delete.md">Archive and delete</a></p>
+<p><strong>In this series</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
+<li><a href="/agent-plus-session-list/">Start your first conversation in VS Code</a></li>
+<li><a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
+<li><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a></li>
+<li><a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
+<li><a href="/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a></li>
+<li>Give each parallel coding conversation its own worktree</li>
+<li><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
+<li><a href="/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
+<li><a href="/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
+</ol>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-worktrees/">https://xnerv.wang/en/agent-tower-worktrees/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>[Agent Tower series #6] Start from one conversation and see who waits on whom</title>
+    <url>/en/agent-tower-agent-map/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="Open-the-Agent-map-from-the-message-box"><a class="header-anchor" href="#Open-the-Agent-map-from-the-message-box"></a>Open the Agent map from the message box</h2>
+<p>The Agent map shows how one conversation connects to others and what work it started. On Claude Code, Codex and OpenCode chat pages, click the background pill under the message box to open the map.</p>
+<p>Of the subagents and background work the conversation started, the pill counts those still running. Commands in progress in the current turn count too. The dot is red when the conversation waits for you and green while anything it started is still running. In the picture below, the green dot sits beside <code>2 agents · 1 task</code>.</p>
+<p><img src="/assets/agent-tower-agent-map/pill.png" alt="The pill under Ask Claude shows a green dot and counts two agents and one task."></p>
+<p>The map takes the conversation's place, and the pill looks pressed. The message box stays below the map, so you can still send messages to the conversation.</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="The Agent map shows three columns of connected cards, with the view controls on the right edge and the message box below."></p>
+<p>To return, click Back to conversation, the top button on the map's right edge, or click the pill again. Esc also closes the map when the message box does not have focus. Each conversation remembers whether its map is open and whether you last used Graph or Table, even after you close its tab or reload the window.</p>
+<h2 id="The-three-columns"><a class="header-anchor" href="#The-three-columns"></a>The three columns</h2>
+<p>Start at the conversation's own card in the middle and follow its lines.</p>
+<p>On the left, Supervised by shows this conversation's <a href="/agent-plus-supervisor/">supervisors</a>. Under Waiting on this, you can see which other conversations have work plan rows that need something from the conversation in the middle. Messages includes the supervisor that passed a message to this conversation on your behalf in the last hour. It also includes conversations that sent this one a message or received one from it in the last 10 minutes. If a conversation sent or received more than one message, its line shows the count.</p>
+<p>The conversation's <a href="/agent-plus-work-plan/">work plan rows</a> that are in progress or waiting are listed in Under way, below the middle card. Click a row to highlight its lines. For a waiting row, follow its line to Waits on: it leads to another conversation, to you, or to <code>?</code> if the row does not name the conversation.</p>
+<p>Look under Started here on the right for subagents, background work and timers, including scheduled prompts, wake-ups and scheduled tasks. Look under Manages for conversations supervised by the one in the middle. The map groups work that has ended into one card. Click Show ended at the top to see the items. On macOS and Windows, the map leaves out commands detached with <code>nohup</code> or <code>setsid</code>.</p>
+<p>Clicking another conversation's card opens that conversation; clicking a subagent or a piece of background work opens its details beside the map.</p>
+<h2 id="View-each-item-in-a-table"><a class="header-anchor" href="#View-each-item-in-a-table"></a>View each item in a table</h2>
+<p>Click Table and each section that has items becomes a table. Started here splits into Subagents, Background tasks and Timers. In Under way, look beside State for the extra Waits on column.</p>
+<p><img src="/assets/agent-tower-agent-map/agent-map-table.png" alt="The Table view shows what each Under way row waits on and has separate tables for subagents and background tasks."></p>
+<p>The tables have one entry for each work plan row and one for each card in the drawing except the conversation's own. If a row waits for your answer, hover over any cell in it to see the question and when the wait began.</p>
+<p>Subagents and Background tasks show how long each item has run, and the background task table also has PID and Started columns.</p>
+<p>At the right end of a row, Open takes you to another conversation. To stop a running subagent, click Stop agent. For running background work, click Stop. In Timers, use Remove for a wake-up and Pause or Resume for a scheduled task.</p>
+<p>If the conversation contains the call that started an item, click Show in conversation to close the map and go to that call.</p>
+<h2 id="See-dependencies-across-the-window"><a class="header-anchor" href="#See-dependencies-across-the-window"></a>See dependencies across the window</h2>
+<p>Click Dependencies on the map's right edge to open the Conversation dependencies tab with this conversation's card selected in the middle. You can also run Agent Tower: Show Conversation Dependencies or click the hierarchy icon in the title bar of the Conversations sidebar or any editor. Each window has one graph tab; running the command brings it to the front.</p>
+<p>The middle column holds this window's conversations. For each of them, look left for its supervisors and right for the conversations it manages.</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies.png" alt="The dependency graph places this window's two conversations in the middle, with their supervisor on the left and two red lines to the Review: currency rounding conversation on the right."></p>
+<p>An arrow points from a conversation with waiting work plan rows to the conversation they wait on. Its number counts those rows. Red lines mean two conversations wait on each other. A thin dashed line joins a supervisor to a conversation it manages; use Supervisor links to show or hide those lines.</p>
+<p>The number on the yellow <code>waits on you n</code> badge tells you how many rows need your input. <code>?: n</code> counts rows waiting on a conversation they do not name.</p>
+<p>Conversations open in a window have solid borders: blue in this window and grey in another window. Cards have dashed borders for conversations running in Agent Tower's background process and dotted borders for conversations that are not open.</p>
+<p>The <code>N more</code> box under the right column counts other conversations on this machine with work plan rows in progress or waiting. A conversation also counts if another conversation waits on it. Click the box or select Show all to see their cards in columns farther right.</p>
+<p>The Conversations sidebar shows the same counts of waiting rows. In the picture below, the first conversation has five rows waiting on you (yellow <code>5</code>) and three waiting on other conversations (<code>→3</code>). Three rows in other conversations wait on this one (<code>←3</code>).</p>
+<p><img src="/assets/agent-tower-agent-map/list-counts.png" alt="The first conversation in the sidebar shows a yellow 5, →3 and ←3, and two other conversations show →1."></p>
+<h2 id="Inspect-and-move-cards"><a class="header-anchor" href="#Inspect-and-move-cards"></a>Inspect and move cards</h2>
+<p>Click a card in the dependency graph to see the first line of the conversation's latest reply, what it waits on and how many subagents are running. Below those details, you can choose Open conversation or Show agent map.</p>
+<p><img src="/assets/agent-tower-agent-map/dependencies-card.png" alt="The selected Claude Code card shows five rows waiting on you, two on Review: currency rounding and one on an unnamed conversation, with Open conversation and Show agent map below."></p>
+<p>Hover over a card for its full title, current state and latest message. Double-click it to open the conversation.</p>
+<p>Drag the background to move the graph, or scroll to zoom. Click Fit to bring the whole graph into view.</p>
+<p>Cards you drag keep their places in the workspace when you close the tab or reload the window. When the graph refreshes, existing cards stay in place and new cards take free spots. Reset layout returns all cards to the automatic layout.</p>
+<h2 id="Find-conversations-whose-changes-overlap"><a class="header-anchor" href="#Find-conversations-whose-changes-overlap"></a>Find conversations whose changes overlap</h2>
+<p>When a conversation's changes overlap other conversations' changes in the same Git repository, a badge with two stacked sheets appears at the bottom right of the card in both the Agent map and the dependency graph. The number tells you how many other conversations active in the past hour have changes that overlap this conversation's changes.</p>
+<p>Hover over the badge to see which conversations changed which files and whether each shares this conversation's working tree or works on another branch.</p>
+<p><img src="/assets/agent-tower-agent-map/overlap.png" alt="The badge lists two conversations with overlapping changes, one in the same working tree and one on the fix-flaky-dates branch."></p>
+<p>Expenses <code>top</code> command plan shares this conversation's working tree, and both changed <code>expenses/report.py</code>. Their edits mix in that tree, so either conversation can commit the other's changes, even if they work from different subfolders.</p>
+<p>Fix flaky date test uses a separate worktree for its branch, <code>fix-flaky-dates</code>. When you merge the two branches, you bring together the changes that Fix flaky date test and this conversation made to <code>expenses/models.py</code>.</p>
+<p>Each conversation's supervisor gets a notice listing the overlapping files. The notice does not block or delay edits. <a href="/agent-tower-worktrees/">Post 7</a> covers these notices in worktrees for conversations that edit code in parallel.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md#see-who-waits-on-whom">Dependency graph</a></p>
+<p><strong>In this series</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
+<li><a href="/agent-plus-session-list/">Start your first conversation in VS Code</a></li>
+<li><a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
+<li><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a></li>
+<li><a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
+<li>Start from one conversation and see who waits on whom</li>
+<li><a href="/agent-tower-worktrees/">Give each parallel coding conversation its own worktree</a></li>
+<li><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
+<li><a href="/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
+<li><a href="/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
+</ol>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-agent-map/">https://xnerv.wang/en/agent-tower-agent-map/</a></p>
+]]></content>
+  </entry>
+  <entry>
     <title>[Agent Tower series #5] Let one supervisor assign work to different agents</title>
     <url>/en/agent-plus-supervisor/</url>
     <content><![CDATA[<blockquote>
@@ -1006,63 +695,180 @@
 ]]></content>
   </entry>
   <entry>
-    <title>OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</title>
-    <url>/en/opencode-agent-plus/</url>
+    <title>[Agent Tower series #4] Answer plan questions without opening each conversation</title>
+    <url>/en/agent-plus-work-plan/</url>
     <content><![CDATA[<blockquote>
 <p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
-<p>In the 11-post Agent Tower series, <a href="/agent-plus-session-list/">Start your first conversation in VS Code</a> covers installing <code>opencode</code> 1.19.6 or later and using the New bar to open the same kind of chat page you use for Claude Code, Codex and Antigravity. For file change requests, permission modes, plan mode and how to choose a model, see <a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a>.</p>
-<p><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a> covers background and temporary conversations.</p>
-<p>The <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/opencode.md">OpenCode chapter</a> also covers:</p>
-<ul>
-<li>Connecting a model provider, including Amazon Bedrock, checking the connection and restarting OpenCode</li>
-<li>Wake-ups</li>
-<li>The notice you get when a detached command ends</li>
-<li>Permission rules, MCP servers, skills and instructions</li>
-<li>Differences between OpenCode 1 and 2, and limits on Windows and with Remote-SSH</li>
-</ul>
+<h2 id="What-s-in-a-work-plan"><a class="header-anchor" href="#What-s-in-a-work-plan"></a>What's in a work plan</h2>
+<p>Each Claude Code, Codex, Antigravity or OpenCode conversation can keep a work plan. The plan has one row per task the agent takes on, with a state that shows where the task stands. The agent starts a plan when there's work to record; a single question and answer don't need one.</p>
+<p>The plan is a file outside the conversation. It carries over between turns, even through compaction, when a summary replaces older turns.</p>
+<p>Click the Agent Tower icon in the activity bar on the left to open the Work plan view.</p>
+<p><img src="/assets/agent-plus-work-plan/activity-bar.png" alt="The Agent Tower icon in the activity bar, beside the top of the Work plan view."></p>
+<p>You see the plan for the Agent Tower chat page you last brought to the front, either in an editor tab or in the Agent Tower Chat sidebar. Switching to a file or another tab that isn't a conversation leaves that plan in view. The list icon in the view's title bar opens the Conversations panel at the bottom of VS Code.</p>
+<p>Each row shows its number and title, and the shape and colour of its icon tell you its state; the yellow question marks beside 11.1 and 13.1 mark rows waiting for your answer.</p>
+<p><img src="/assets/agent-plus-work-plan/work-plan.png" alt="The Work plan view shows three levels of rows, with yellow question marks on 11.1 and 13.1, a grey pause on row 4, and green checks on finished rows."></p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Icon</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>discussing</td>
+<td>Yellow speech bubbles</td>
+<td>You're discussing the task and haven't agreed to it yet.</td>
+</tr>
+<tr>
+<td>to do</td>
+<td>Purple circle</td>
+<td>You've agreed to the task. Work hasn't started.</td>
+</tr>
+<tr>
+<td>doing</td>
+<td>Blue triangle</td>
+<td>Work is under way.</td>
+</tr>
+<tr>
+<td>waiting</td>
+<td>Grey clock, or yellow question mark for your answer</td>
+<td>The task waits on you, a build or CI, someone else or another conversation.</td>
+</tr>
+<tr>
+<td>parked</td>
+<td>Faint grey pause</td>
+<td>You've set the task aside for now, with the reason in its note.</td>
+</tr>
+<tr>
+<td>done</td>
+<td>Green check</td>
+<td>The task is finished.</td>
+</tr>
+<tr>
+<td>dropped</td>
+<td>Faint grey slashed circle</td>
+<td>You've decided against the task; its description says why.</td>
+</tr>
+</tbody>
+</table>
+<p>Done and dropped rows are closed. The other five states, including parked, are open. Rows in doing and waiting show how long they've been in that state, such as <code>for 10m</code>.</p>
+<p>Top-level rows are numbered 1, 2 and so on, and the first row under row 2 is 2.1. A nested row is work that needs to finish before its parent task is complete.</p>
+<p>A row's number comes from its place in the plan file, so it keeps its number after it closes. In the Work plan view, at each level, open rows come before closed ones, and the row added last comes first within each group.</p>
+<p>Hover over a row to read its details. Click it to open a dialog with the same details and its place in the plan. For example, click row 4 to see why the work on <code>README.md</code> is parked.</p>
+<p><img src="/assets/agent-plus-work-plan/work-plan-dialog.png" alt="The dialog for row 4 shows the parked state and its note."></p>
+<p>The dialog shows the row's state and note, what it waits for, its question, and when it opened and closed. Clicking a waiting row with a question for you opens the question instead in Answer, in the Conversations panel.</p>
+<h2 id="Who-changes-a-row-s-state"><a class="header-anchor" href="#Who-changes-a-row-s-state"></a>Who changes a row's state</h2>
+<p>Agent Tower gives the conversation a work plan plugin. While the plan has open rows, the plugin reminds the agent about them at the start of each turn. Claude Code, Codex and Antigravity also get a skill with rules for keeping the plan. OpenCode gets only the shorter instructions that come with the plan each turn.</p>
+<p>Work the agent proposes starts in discussing and stays there until you agree to it or decide against it. The agent puts a row in to do, parked or dropped only when you tell it to. Once you agree to a task, the agent moves its row to doing, waiting or done as work progresses.</p>
+<p>Work you ask the agent to do now starts in doing. When you ask it to look into something, the row stays in doing until the agent answers, then moves to done.</p>
+<p>At the end of a turn, the agent moves a doing row to done or waiting, or leaves it in doing with a note about what's still running. If another task has to finish first, the agent adds that task under the row that needs it.</p>
+<p>The agent's instructions say never to delete a row: finished work stays as done, and work you decide against moves to dropped with the reason.</p>
+<h2 id="One-question-per-row-that-waits-on-you"><a class="header-anchor" href="#One-question-per-row-that-waits-on-you"></a>One question per row that waits on you</h2>
+<p>To move a row to waiting, the agent has to say whom or what it waits on: you, a build, a reviewer, another conversation or something else. Outside the waiting state, only a discussing row can wait on someone, and only for you to decide whether to go ahead.</p>
+<p>A row that waits on you must ask one question, in 200 characters or fewer and with at most one question mark (<code>?</code> or <code>？</code>); no other row can have a question. Each further question gets its own row under the task it belongs to.</p>
+<p>When a discussing row needs your decision, it counts as a question in both places: the plan bar above the message box and the Conversations panel at the bottom of VS Code.</p>
+<p>A waiting row can also point to another conversation, or to another row in the same plan. After its own title, you see <code>waiting for &quot;&lt;title&gt;&quot;</code> or <code>waiting for row 3 &quot;&lt;title&gt;&quot;</code>.</p>
+<h2 id="Refer-to-rows-by-number"><a class="header-anchor" href="#Refer-to-rows-by-number"></a>Refer to rows by number</h2>
+<p>In the conversation, you can say <code>close 3</code> or <code>put 2.1 back to todo</code>. Numbers include closed rows, so the fifth open row may be row 44.</p>
+<p>To answer several rows in one message, put each answer on its own line:</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">2.1: not now</span><br><span class="line">3: go ahead</span><br></pre></td></tr></table></figure>
+<p>A pen sits at the right end of each row in the Work plan view. It appears in a trusted workspace once the conversation in front has started.</p>
+<p><img src="/assets/agent-plus-work-plan/pen-row.png" alt="Row 11.1, Pick colour or a marker character, has a blue focus outline and a pen at its right end."></p>
+<p>Hover over the pen to see <code>Agent Tower: Write About This Row in Its Conversation</code>. Click it to add <code>About row &lt;N&gt; (&lt;title&gt;): </code> to the conversation's message box, as shown here for row 11.1.</p>
+<p><img src="/assets/agent-plus-work-plan/pen-input.png" alt="The message box below the plan bar holds the text the pen added for row 11.1."></p>
+<p>Agent Tower brings the chat page to the front in this window, opening it in a tab if needed. It adds the text after anything you've already typed and sends nothing.</p>
+<h2 id="The-plan-bar-above-the-message-box"><a class="header-anchor" href="#The-plan-bar-above-the-message-box"></a>The plan bar above the message box</h2>
+<p>On Claude Code, Codex, Antigravity and OpenCode chat pages, the bar shows how many rows are in each state. Rows waiting for your answer count only under the yellow <code>N to decide</code>. Hover over that count to see <code>N questions for you</code>, with each question and its row number.</p>
+<p><img src="/assets/agent-plus-work-plan/plan-bar.png" alt="The plan bar above a Claude Code message box, with the list of four questions under the pointer."></p>
+<p>Click <code>N to decide</code> to open the plan's first question in Answer. To see the plan in the Work plan view, select Plan, a state count or the arrow at the right end.</p>
+<p>The plan bar appears only when the conversation has a plan. To hide it, turn off <code>agentTower.chat.planBar</code>.</p>
+<h2 id="Questions-across-conversations"><a class="header-anchor" href="#Questions-across-conversations"></a>Questions across conversations</h2>
+<p>The Conversations tab in VS Code's bottom panel has two views: Conversations on the left and Answer on the right. Run Agent Tower: Show Conversations or click the list icon in the Work plan view's title bar to open the panel, then click a question on the left to read it in Answer.</p>
+<p><img src="/assets/agent-plus-work-plan/panel.png" alt="The Conversations tab shows 2 conversations waiting for you, and question 13.1 is selected on the left with its question and empty answer box on the right."></p>
+<p>The badge on the Conversations tab tells you how many conversations are waiting for you. The Conversations view lists the conversations working in your workspace folders, or in a folder inside one. These include Agent Tower's Claude Code, Codex, Antigravity and OpenCode conversations, plus conversations that other extensions add.</p>
+<p>Conversations in those folders stay in the panel until they stop, even while idle. A stopped conversation still appears if its plan has open rows and its plan file was written in the last 7 days. The group <code>N not running, with open rows</code> starts collapsed.</p>
+<p>The conversation in front comes first, even if it's stopped. It's the same one you see in the Work plan view. The other conversations that haven't stopped appear in this order: at a permission prompt, needs you, working, replied, not read, then idle. Within each state, the conversation with the most recent activity comes first.</p>
+<p>The needs you state means the plan has a question the conversation asked after your last message. In an Agent Tower conversation, at a permission prompt means the chat is waiting for you to approve a tool, answer a question or review a plan.</p>
+<h2 id="What-each-conversation-s-row-shows"><a class="header-anchor" href="#What-each-conversation-s-row-shows"></a>What each conversation's row shows</h2>
+<p>Each conversation has its agent's letter icon, or a gold crown for a supervisor. A red activity dot means a prompt in the chat or a plan question is waiting for you. A green dot means a turn is running, or only background work is.</p>
+<p>After the title come the number of questions waiting for your answer (<code>N questions</code>), the number of open rows (<code>N open</code>) and the conversation's state. A conversation without a plan shows <code>no work plan</code>.</p>
+<p>Expand a conversation to see its plan questions, followed by the rows it's working on. A conversation that hasn't stopped starts expanded in the needs you, at a permission prompt or working state. Other conversations start collapsed.</p>
+<p>Each question has a yellow question mark, its row number, the question and its age, such as <code>asked 5m ago</code>. Click a question to open it in Answer.</p>
+<p>While a turn runs, each row the conversation is working on shows a blue triangle and <code>doing for &lt;age&gt;</code>. At other times it shows a grey pause icon and <code>doing (conversation idle &lt;age&gt;)</code>. Click one of these rows to go to the conversation.</p>
+<h2 id="Answer-a-plan-question"><a class="header-anchor" href="#Answer-a-plan-question"></a>Answer a plan question</h2>
+<p>In Answer, the conversation's title, <code>Row N: &lt;row title&gt; · asked &lt;age&gt; ago</code> and the question appear above the answer box. Expand Row details to read the row's note or description if it has one. Type your answer and click Send. In an untrusted workspace, you can read questions in Answer but can't send answers.</p>
+<p><img src="/assets/agent-plus-work-plan/answer.png" alt="The answer box holds a typed answer to row 13.1, and Send is enabled."></p>
+<p>The empty answer box reads <code>Your answer. Ctrl+Enter sends it to the conversation.</code> On macOS, press Cmd+Enter to send. To start a new line, press Alt+Enter, or Option+Enter on macOS.</p>
+<p>The conversation receives <code>My answer to row N (&quot;&lt;question&gt;&quot;):</code> with your answer on the next line. If the question contains Chinese, Japanese or Korean characters, the first line is <code>第 N 行的问题「&lt;question&gt;」，我的回答：</code>.</p>
+<p>You can switch questions and come back to what you typed. When the conversation receives your answer, the answer box clears, unless you changed the text after sending it. The status line below the answer box shows the result, for example <code>Sent at 14:05.</code></p>
+<p>If the row stops asking the question, the answer box is disabled and you see <code>This row is no longer asking this. Look at the conversation to see what it needs now.</code></p>
+<p>A supervisor can suggest answers for conversations it leads. The suggestion fills the answer box, with <code>Suggested by supervisor &quot;&lt;title&gt;&quot;.</code> above it until you edit the text. A newer suggestion doesn't replace text you've typed.</p>
+<h2 id="Conversations-in-another-window-or-no-longer-running"><a class="header-anchor" href="#Conversations-in-another-window-or-no-longer-running"></a>Conversations in another window or no longer running</h2>
+<p>Send passes your answer to the VS Code window that has the conversation open in a tab or in its sidebar. That window has 15 seconds to accept it. Answers go only to windows on this machine.</p>
+<p>If no window accepts it in time, Agent Tower copies the answer to the clipboard. The status line reads <code>Not sent: no VS Code window with this conversation open took it. Copied to the clipboard.</code></p>
+<p>For a stopped conversation, Answer says <code>Not running. Send opens the conversation first, then sends the answer.</code> Agent Tower waits up to 120 seconds for the conversation to take messages and sends your answer as soon as it's ready. If another window opens the conversation for you, that window stays in the background.</p>
+<p>If Agent Tower can't open the conversation, the status line tells you why, and your answer is on the clipboard. If no window on this machine has the project open, the reason is <code>no VS Code window on this machine has its project open; open the folder it was started in, then send the answer again</code>.</p>
+<h2 id="Read-a-conversation-s-brief"><a class="header-anchor" href="#Read-a-conversation-s-brief"></a>Read a conversation's brief</h2>
+<p>Click the conversation's own row in Conversations to read its brief: its summary and where it stands. The Answer view changes its title to Brief, with the conversation's title and Go to the conversation at the top.</p>
+<p><img src="/assets/agent-plus-work-plan/brief.png" alt="The selected Claude Code conversation's brief shows a Summary and a Where it stands section, both written 20 minutes ago, with Doing, Latest and Next on separate lines."></p>
+<p>Click Go to the conversation to open its chat page. A conversation added by another extension has a brief only if that extension supports briefs. Otherwise, clicking its row takes you straight to the conversation.</p>
+<p>Under Summary, the conversation describes its work in its own words. Under Where it stands, three lines show current work (Doing), the last task the conversation finished (Latest) and what it plans to do next (Next). Each part the conversation writes shows <code>written &lt;age&gt; ago</code> after its heading.</p>
+<p>If the conversation runs more than 5 minutes after it writes Where it stands, you see <code>May be out of date: the conversation has run since this was written.</code> While a turn is running or the conversation is at a permission prompt, a blue <code>Now:</code> line at the top of the brief lists the rows it's working on.</p>
+<p>If the conversation hasn't written a summary, Summary lists up to six top-level plan rows. If it hasn't written Where it stands, there's one Doing line for each row the conversation is working on, followed by Last active with the time since its last activity. Each part Agent Tower builds this way is marked <code>Put together from the work plan, not written by the conversation.</code></p>
+<h2 id="Which-token-modes-keep-a-plan-and-a-brief"><a class="header-anchor" href="#Which-token-modes-keep-a-plan-and-a-brief"></a>Which token modes keep a plan and a brief</h2>
+<table>
+<thead>
+<tr>
+<th>Token mode</th>
+<th>Work plan</th>
+<th>Brief</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All features (default)</td>
+<td>On</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Essential features</td>
+<td>On</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Interface features</td>
+<td>Off; this mode unloads the work plan plugin</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Custom</td>
+<td>Set <code>agentTower.chat.workPlan</code></td>
+<td>Turn on <code>agentTower.chat.conversationBrief</code> (the work plan must be on too)</td>
+</tr>
+</tbody>
+</table>
+<p>On OpenCode, a plan needs OpenCode 2. The <a href="/agent-tower-token-modes/">last post in the series</a> covers choosing a token mode.</p>
+<p>Open rows and the plugin's instructions use tokens in the agent's context, as does writing the summary and status. Displaying this information in VS Code uses no tokens, and the plan bar sends nothing to the model.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/work-plan.md">Work plan</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/plan-bar.md">Plan bar</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations-panel.md">Conversations panel</a></p>
+<p><strong>In this series</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
+<li><a href="/agent-plus-session-list/">Start your first conversation in VS Code</a></li>
+<li><a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
+<li>Answer plan questions without opening each conversation</li>
+<li><a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
+<li><a href="/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a></li>
+<li><a href="/agent-tower-worktrees/">Give each parallel coding conversation its own worktree</a></li>
+<li><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
+<li><a href="/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
+<li><a href="/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
+</ol>
 <hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/en/opencode-agent-plus/">https://xnerv.wang/en/opencode-agent-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>Codex conversations in Agent Tower (formerly Codex Plus)</title>
-    <url>/en/codex-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>In the 11-post Agent Tower series, <a href="/agent-plus-session-list/">Start your first conversation in VS Code</a> covers installing <code>codex</code>, signing in and using the New bar to open the same kind of chat page you use for Claude Code, Antigravity and OpenCode. For approvals, file change requests, plan mode and how to choose a model and effort level, see <a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a>.</p>
-<p><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a> covers work plans, <a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a> covers supervisors, and <a href="/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a> covers the background button under the message box and the Agent map.</p>
-<p>The <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/codex.md">Codex chapter</a> also covers:</p>
-<ul>
-<li>Automatic review and the Windows sandbox</li>
-<li>Safety stops</li>
-<li>Goals and Wake-ups</li>
-<li>The Review changes command, and undoing a turn</li>
-<li>Speed, the context window and what happens when a model is hidden or retiring</li>
-<li>The Codex Settings tab</li>
-</ul>
-<hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/en/codex-plus/">https://xnerv.wang/en/codex-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>Antigravity conversations in Agent Tower</title>
-    <url>/en/agent-tower-antigravity/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>In the 11-post Agent Tower series, <a href="/agent-plus-session-list/">Start your first conversation in VS Code</a> covers installing Google's <code>agy</code> command-line program and using the New bar to open the same kind of chat page you use for Claude Code, Codex and OpenCode. The <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-setup.md">Antigravity CLI setup chapter</a> covers how <code>agy</code> starts and how you sign in with a personal Google account, Workspace, a Gemini API key or <code>gcloud</code>; for permission modes and models, see <a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a>.</p>
-<p><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a> covers work plans, and <a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a> covers supervisors. Both use the <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-work-plan.md">work plan plugin</a> that Agent Tower installs in Antigravity's plugins folder.</p>
-<p>The <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity.md">Antigravity chapter</a> also covers:</p>
-<ul>
-<li>When <code>agy</code> starts and stops</li>
-<li>What happens to messages you send while a turn runs</li>
-<li>Conversation limits: you can't rename or delete a conversation, rewind to an earlier message or start a temporary conversation</li>
-<li>Scheduled tasks, which run only while VS Code is open</li>
-</ul>
-<hr>
-<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-antigravity/">https://xnerv.wang/en/agent-tower-antigravity/</a></p>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-work-plan/">https://xnerv.wang/en/agent-plus-work-plan/</a></p>
 ]]></content>
   </entry>
   <entry>
@@ -1190,6 +996,140 @@
 ]]></content>
   </entry>
   <entry>
+    <title>[Agent Tower series #2] Start your first conversation in VS Code</title>
+    <url>/en/agent-plus-session-list/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="Install-Agent-Tower"><a class="header-anchor" href="#Install-Agent-Tower"></a>Install Agent Tower</h2>
+<p>You need VS Code 1.96 or later on Linux, macOS or Windows. Install Agent Tower from the Visual Studio Marketplace or Open VSX, or run <code>code --install-extension xnervwang.agent-tower</code>. With Remote-SSH, install it on the remote machine, where the agents run.</p>
+<p>In the Command Palette, run Agent Tower: Show Status. The output lists the agent programs it found. OpenCode has its own check: Agent Tower: Test OpenCode Connection.</p>
+<h2 id="Install-the-agents-you-use"><a class="header-anchor" href="#Install-the-agents-you-use"></a>Install the agents you use</h2>
+<p>Agent Tower doesn't come with any agents. It starts each agent's own program on the machine where Agent Tower runs. In a Remote-SSH window, that's the remote machine.</p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Program</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td><code>claude</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>codex</code></td>
+</tr>
+<tr>
+<td>Antigravity</td>
+<td><code>agy</code> (Google's Antigravity CLI)</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td><code>opencode</code> (1.19.6 or later)</td>
+</tr>
+</tbody>
+</table>
+<p>Run Agent Tower: Install an Agent… in the Command Palette. Check the status beside each of the four agents and choose the one you want to install.</p>
+<p><img src="/assets/agent-plus-session-list/install-agent.png" alt="The Install an Agent list shows Antigravity as the only agent that isn't installed."></p>
+<p>If you haven't installed any agents, the New bar at the top of the Agent Tower sidebar shows one of them with a grey icon. Start a conversation with New in tab or New in sidebar and you see <code>&lt;Agent&gt; is not installed.</code> with the install command underneath.</p>
+<p><img src="/assets/agent-plus-session-list/not-installed.png" alt="The dialog Agent Tower shows when Antigravity isn't installed."></p>
+<p>Install Antigravity CLI runs the maker's install command for your system in a VS Code terminal. Each agent has its own install button; OpenCode's is Download OpenCode. To run the command yourself, copy it with Copy Install Command and choose Installed, Check Again when you're done.</p>
+<p>When the install command finishes in VS Code, Agent Tower looks for the program again. If it finds the program, Agent Tower picks up where you left off, such as opening the conversation. It also checks before each new conversation, so you don't need to reload the window.</p>
+<p>Claude Code, Codex and Antigravity also have VS Code extensions of their own. If you install one instead, Agent Tower uses the program that comes with it.</p>
+<p>You can sign in to Claude Code or Codex during your first conversation. A Claude Code sign-in from a terminal or Claude Code's own VS Code panel works here too.</p>
+<p>If you've started or opened an Antigravity conversation in this window and Agent Tower can't find <code>agy</code>, look below the New bar for Install Antigravity CLI and Open Settings.</p>
+<p><img src="/assets/agent-plus-session-list/missing-note.png" alt="The note above the conversation list when Agent Tower can't find agy."></p>
+<h2 id="Trust-the-workspace"><a class="header-anchor" href="#Trust-the-workspace"></a>Trust the workspace</h2>
+<p>In Restricted Mode, Agent Tower's chat pages start only after you trust the workspace. At the top of the conversation list, choose Manage Workspace Trust to trust it.</p>
+<p><img src="/assets/agent-plus-session-list/restricted.png" alt="The conversation list in Restricted Mode."></p>
+<p>Until then, the list doesn't show Claude Code, Codex, Antigravity or OpenCode conversations, and the automatic archiving and deletion described below don't run.</p>
+<h2 id="Start-your-first-conversation-from-the-New-bar"><a class="header-anchor" href="#Start-your-first-conversation-from-the-New-bar"></a>Start your first conversation from the New bar</h2>
+<p>Click Agent Tower - Conversations in the activity bar to open the list in the sidebar. The number on the icon shows how many conversations in this project are waiting for you.</p>
+<p><img src="/assets/agent-plus-session-list/activity-bar.png" alt="The Agent Tower - Conversations icon, its badge and its tooltip."></p>
+<p>The New bar at the top of the sidebar starts with the agent's letter; click that letter to pick another agent.</p>
+<p><img src="/assets/agent-plus-session-list/new-bar.png" alt="The New bar's menu shows Claude Code selected, with Codex and OpenCode available."></p>
+<p>The menu lists the agents installed on the machine where Agent Tower runs and turned on in <code>agentTower.sessions.newConversationAgents</code>, which has all four on by default. The agent you pick applies in every VS Code window.</p>
+<p>New in tab opens the conversation in a new editor tab, and New in sidebar in the Agent Tower Chat view. Type your first message in the box at the bottom of the chat page and press Enter to send it.</p>
+<p><img src="/assets/agent-plus-session-list/new-page.png" alt="A new Claude Code tab."></p>
+<p>Recent sessions on the new page lists the folder's three latest conversations; click one to switch to it.</p>
+<p>On a new conversation's page, the tip under the agent's mark and name points out one feature each day. Learn more opens the handbook's section on that feature. To hide the tip, turn off <code>agentTower.chat.dailyTip</code>.</p>
+<p><img src="/assets/agent-plus-session-list/daily-tip.png" alt="The day's tip and its Learn more link."></p>
+<h2 id="Read-a-row-of-the-conversation-list"><a class="header-anchor" href="#Read-a-row-of-the-conversation-list"></a>Read a row of the conversation list</h2>
+<p>The list shows Claude Code, Codex, Antigravity and OpenCode conversations whose working folder is in one of this window's workspace folders or in another worktree of the same Git repository. The list is in English regardless of VS Code's display language.</p>
+<p>In the picture below, look at the first two rows. Each starts with a solid blue stripe because the conversation is open in a tab or the sidebar of this window. The filled letter beside the stripe matches the agent's chat tab and means its program is running.</p>
+<p><img src="/assets/agent-plus-session-list/marks.png" alt="The first two rows have solid blue stripes and filled agent icons: an OpenCode row with a green dot and a Claude Code row with a red dot."></p>
+<p>A blue outline stripe means the conversation is open elsewhere, such as another VS Code window, a terminal or another program. With no stripe, no tab or window shows it. An outline letter shows that nothing runs the conversation, even if its tab is still open.</p>
+<p>A red dot means the conversation is waiting for you. You may have a dialog to approve or answer, a message from another conversation to review, or a question the conversation asked in its own <a href="/agent-plus-work-plan/">work plan</a> after your last message. A green dot means a turn or background work is running.</p>
+<h2 id="More-marks-on-a-row"><a class="header-anchor" href="#More-marks-on-a-row"></a>More marks on a row</h2>
+<p>The conversation in front has a bold title on a tinted row. To colour a title, right-click the row and choose a colour from Title Color.</p>
+<p><img src="/assets/agent-plus-session-list/row-menu.png" alt="The Title Color submenu has Green selected for the Expenses conversation."></p>
+<p>Hover over a row and click the pin button at its end, or choose Pin from its menu. A purple pin marks the conversation, and the list doesn't archive or delete it automatically.</p>
+<p>A bell before the time at the end of the row means you have an unread reply or you marked the conversation unread. Mark as Unread and Mark as Read in the row's menu set it by hand.</p>
+<p>The numbers on the right count rows in work plans:</p>
+<table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yellow number</td>
+<td>Rows in this conversation's plan that wait for you</td>
+</tr>
+<tr>
+<td><code>→n</code></td>
+<td>Rows in this conversation's plan that wait for other conversations</td>
+</tr>
+<tr>
+<td><code>←n</code></td>
+<td>Rows in other conversations' plans that wait for this one</td>
+</tr>
+</tbody>
+</table>
+<p>For more on the arrows, see <a href="/agent-tower-agent-map/">who waits on whom</a>. The time at the end of the row shows how long ago the last message arrived. If the conversation is waiting for you, <code>Needs input</code> replaces the time unless the conversation is in front.</p>
+<p>Hover over a row to see its details, including what the dot means and where the conversation is open. Its end then shows Pin, Rename and Archive, as it does when you highlight the row with the arrow keys.</p>
+<p><img src="/assets/agent-plus-session-list/hover.png" alt="A row under the pointer, with its details and its three buttons."></p>
+<h2 id="Archive-a-conversation-and-bring-it-back"><a class="header-anchor" href="#Archive-a-conversation-and-bring-it-back"></a>Archive a conversation and bring it back</h2>
+<p>Click Archive on a row or choose Archive from its menu. Click the Archived sessions header below the list to unfold it; the most recently archived conversation comes first.</p>
+<p><img src="/assets/agent-plus-session-list/archived.png" alt="Expenses after archiving, under Archived sessions, with 90d left until automatic deletion."></p>
+<p>Archiving unpins the conversation and takes it out of any group it's in. It affects only Agent Tower's list, not the agent's own app.</p>
+<p>Archiving doesn't close or stop a conversation, so you can archive one that's open or running.</p>
+<p>Opening an archived conversation leaves it in Archived sessions. In a trusted workspace, sending it a message moves it back to Ungrouped, the section for conversations that aren't in a group. Unarchive on its row does the same without a message.</p>
+<h2 id="Automatic-archiving-and-deletion"><a class="header-anchor" href="#Automatic-archiving-and-deletion"></a>Automatic archiving and deletion</h2>
+<p>By default, the list archives a conversation after 14 days without a message. Set <code>agentTower.sessions.archiveAfterDays</code> to change the wait, or set it to <code>0</code> to turn automatic archiving off. The wait starts over when you unarchive a conversation or a message brings it back to the list.</p>
+<p>Archived conversations are deleted, by default, 90 days after they were archived or after their last message, whichever is later. <code>agentTower.sessions.deleteAfterDays</code> sets that number, and turning off <code>agentTower.sessions.deleteArchived</code> stops automatic deletion.</p>
+<p>The list skips automatic archiving and deletion for conversations that are pinned, running, waiting at a dialog for your answer, or open in any window, terminal or program. Automatic archiving also skips conversations in a group, unread ones and ones with a question for you in their plan.</p>
+<p>If you archive one of these yourself, it's still deleted when due. Deletion removes the conversation from the machine that holds its records; in a Remote-SSH window, that's the remote machine. Agent Tower can delete Claude Code, Codex and OpenCode conversations, but not Antigravity ones.</p>
+<p>You don't get a notification when the list archives or deletes conversations. The Agent Tower channel in the Output panel records the action in a line such as <code>session list: archived 3 conversations inactive for 14 days or more</code>.</p>
+<h2 id="Before-a-conversation-is-deleted"><a class="header-anchor" href="#Before-a-conversation-is-deleted"></a>Before a conversation is deleted</h2>
+<p>The end of an archived row shows the time until deletion, such as <code>23d left</code>. Its details give the deletion date and how it was worked out.</p>
+<p><img src="/assets/agent-plus-session-list/archived-hover.png" alt="The details of an archived row, with its deletion date."></p>
+<p>By default, Claude Code deletes conversation transcripts that haven't changed for 30 days. For conversations the list still holds on to, Agent Tower stops Claude Code from deleting the transcripts. This requires a VS Code window with Agent Tower to run on the machine that holds the transcripts during the 14 days before Claude Code would delete them.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/getting-started.md">Getting started</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/install-agents.md">Install the agents</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md">Conversations sidebar</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/archive-and-delete.md">Archive and delete conversations</a></p>
+<p><strong>In this series</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
+<li>Start your first conversation in VS Code</li>
+<li><a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
+<li><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a></li>
+<li><a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
+<li><a href="/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a></li>
+<li><a href="/agent-tower-worktrees/">Give each parallel coding conversation its own worktree</a></li>
+<li><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
+<li><a href="/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
+<li><a href="/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
+</ol>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-session-list/">https://xnerv.wang/en/agent-plus-session-list/</a></p>
+]]></content>
+  </entry>
+  <entry>
     <title>[Agent Tower series #1] I built Agent Tower so I could stop watching each conversation myself</title>
     <url>/en/agent-plus-series/</url>
     <content><![CDATA[<blockquote>
@@ -1246,6 +1186,66 @@
 </ol>
 <hr>
 <p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-plus-series/">https://xnerv.wang/en/agent-plus-series/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>OpenCode conversations in Agent Tower (formerly OpenCode Agent Plus)</title>
+    <url>/en/opencode-agent-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>In the 11-post Agent Tower series, <a href="/agent-plus-session-list/">Start your first conversation in VS Code</a> covers installing <code>opencode</code> 1.19.6 or later and using the New bar to open the same kind of chat page you use for Claude Code, Codex and Antigravity. For file change requests, permission modes, plan mode and how to choose a model, see <a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a>.</p>
+<p><a href="/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a> covers background and temporary conversations.</p>
+<p>The <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/opencode.md">OpenCode chapter</a> also covers:</p>
+<ul>
+<li>Connecting a model provider, including Amazon Bedrock, checking the connection and restarting OpenCode</li>
+<li>Wake-ups</li>
+<li>The notice you get when a detached command ends</li>
+<li>Permission rules, MCP servers, skills and instructions</li>
+<li>Differences between OpenCode 1 and 2, and limits on Windows and with Remote-SSH</li>
+</ul>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/opencode-agent-plus/">https://xnerv.wang/en/opencode-agent-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>Codex conversations in Agent Tower (formerly Codex Plus)</title>
+    <url>/en/codex-plus/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>In the 11-post Agent Tower series, <a href="/agent-plus-session-list/">Start your first conversation in VS Code</a> covers installing <code>codex</code>, signing in and using the New bar to open the same kind of chat page you use for Claude Code, Antigravity and OpenCode. For approvals, file change requests, plan mode and how to choose a model and effort level, see <a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a>.</p>
+<p><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a> covers work plans, <a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a> covers supervisors, and <a href="/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a> covers the background button under the message box and the Agent map.</p>
+<p>The <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/codex.md">Codex chapter</a> also covers:</p>
+<ul>
+<li>Automatic review and the Windows sandbox</li>
+<li>Safety stops</li>
+<li>Goals and Wake-ups</li>
+<li>The Review changes command, and undoing a turn</li>
+<li>Speed, the context window and what happens when a model is hidden or retiring</li>
+<li>The Codex Settings tab</li>
+</ul>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/codex-plus/">https://xnerv.wang/en/codex-plus/</a></p>
+]]></content>
+  </entry>
+  <entry>
+    <title>Antigravity conversations in Agent Tower</title>
+    <url>/en/agent-tower-antigravity/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<p>In the 11-post Agent Tower series, <a href="/agent-plus-session-list/">Start your first conversation in VS Code</a> covers installing Google's <code>agy</code> command-line program and using the New bar to open the same kind of chat page you use for Claude Code, Codex and OpenCode. The <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-setup.md">Antigravity CLI setup chapter</a> covers how <code>agy</code> starts and how you sign in with a personal Google account, Workspace, a Gemini API key or <code>gcloud</code>; for permission modes and models, see <a href="/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a>.</p>
+<p><a href="/agent-plus-work-plan/">Answer plan questions without opening each conversation</a> covers work plans, and <a href="/agent-plus-supervisor/">Let one supervisor assign work to different agents</a> covers supervisors. Both use the <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-work-plan.md">work plan plugin</a> that Agent Tower installs in Antigravity's plugins folder.</p>
+<p>The <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity.md">Antigravity chapter</a> also covers:</p>
+<ul>
+<li>When <code>agy</code> starts and stops</li>
+<li>What happens to messages you send while a turn runs</li>
+<li>Conversation limits: you can't rename or delete a conversation, rewind to an earlier message or start a temporary conversation</li>
+<li>Scheduled tasks, which run only while VS Code is open</li>
+</ul>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-antigravity/">https://xnerv.wang/en/agent-tower-antigravity/</a></p>
 ]]></content>
   </entry>
   <entry>
