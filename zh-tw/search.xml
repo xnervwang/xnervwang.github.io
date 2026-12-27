@@ -1,6 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>【Agent Tower 系列 ⑦】給並行改程式碼的對話各開一個 worktree</title>
+    <url>/zh-tw/agent-tower-worktrees/</url>
+    <content><![CDATA[<blockquote>
+<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="什么时候给新对话开一个-worktree"><a class="header-anchor" href="#什么时候给新对话开一个-worktree"></a>什麼時候給新對話開一個 worktree</h2>
+<p>同一個倉庫裡已經有對話在改檔案時，下一個對話可以沿用現在的檢出和分支，也可以讓主管把它開在新 worktree 裡。另開 worktree 後，兩個對話各用各的資料夾和分支，改動和提交也分開。</p>
+<p>主管提議開新對話時，會寫明資料夾、agent、起始模型和推理強度。要用新 worktree，它會先起好名字寫進去。答應後，主管只開這一個對話。</p>
+<h2 id="Agent-Tower-怎么建-worktree"><a class="header-anchor" href="#Agent-Tower-怎么建-worktree"></a>Agent Tower 怎麼建 worktree</h2>
+<p>Agent Tower 在倉庫的主工作樹裡建 <code>.claude/worktrees/&lt;name&gt;</code>，檢出同名的新分支 <code>&lt;name&gt;</code>，再到裡面開對話。新分支預設從提議裡那個資料夾當前的 <code>HEAD</code> 開出，也可以另指一個起點。</p>
+<p>倉庫還沒忽略 <code>.claude/worktrees/</code> 時，Agent Tower 會往 <code>.git/info/exclude</code> 加一行 <code>**/.claude/worktrees/</code>。這樣在主工作樹裡跑 <code>git status</code> 就不會列出這些 worktree。</p>
+<p>那個資料夾不在 git 倉庫裡、同名的 worktree 資料夾或分支已經存在、起點解析不成一個提交，Agent Tower 都會拒絕這個請求。</p>
+<p>新對話預設不開標籤頁，在 Agent Tower 的後臺程序裡跑，用不著開著 VS Code 視窗。要開標籤頁才需要視窗，工作區裡排第一的根資料夾是同一倉庫的任一工作樹就行；找不到這樣的視窗，新對話就不開了。</p>
+<p>開好後，主管收到的回覆裡有 worktree 的路徑和分支。</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-open.png" alt="主管頁裡點開的 supervise_open 呼叫，回覆寫明新對話開在 export-csv 這個新 worktree 和同名分支上。"></p>
+<p>worktree 建好了但對話沒開起來，Agent Tower 會收回它。分支還指著建立時的提交的話，也一起刪掉。</p>
+<h2 id="侧栏里的-worktree-标记"><a class="header-anchor" href="#侧栏里的-worktree-标记"></a>側欄裡的 worktree 標記</h2>
+<p>Conversations 側欄裡，對話標題後面的標記寫著它用的是哪個 worktree。滑鼠停在那一行上，彈出的詳情裡也有 <code>Worktree: &lt;name&gt;</code>。</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-list.png" alt="Conversations 側欄裡一個開在 worktree 裡的對話。"></p>
+<p>在同一倉庫任一工作樹的窗口裡，點對話那一行都能開啟它。對話所在 worktree 的視窗已經開著，裡面也列著這個對話時，就會轉到那裡開啟；不然就在當前視窗開啟。</p>
+<h2 id="两个对话的改动撞到一起时"><a class="header-anchor" href="#两个对话的改动撞到一起时"></a>兩個對話的改動撞到一起時</h2>
+<p>兩個對話在不同的 worktree 裡改到同一個檔案時，各自標著 Lead 的主管就會收到通知。這條通知不攔任何一方改檔案。</p>
+<p>一個對話每結束一輪，Agent Tower 就把它分支上的全部改動和同一倉庫裡過去一小時活躍過的其他對話比一比。從預設分支岔出來以後，各自分支上已經提交的改動、還沒提交的改動和沒跟蹤的檔案都算。</p>
+<p>圖裡是 <code>main</code> 和 <code>export-csv</code> 兩個分支都改了 <code>expenses/cli.py</code>。</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-notice.png" alt="主管對話頁裡展開的一條改動重疊通知。"></p>
+<p>共用一個工作樹時，只要兩邊過去一小時都改過檔案，就會通知主管，不管改的是不是同一個檔案。這時兩邊的改動混在一個資料夾裡，哪一邊提交都可能帶上對方的改動。</p>
+<p>這兩種通知都只發給負責的主管，和其他通知一起按 <code>agentTower.supervisors.noticeBatchMinutes</code> 的間隔發，預設 10 分鐘一批。</p>
+<h2 id="在-Supervisor-面板上看哪些对话有重叠"><a class="header-anchor" href="#在-Supervisor-面板上看哪些对话有重叠"></a>在 Supervisor 面板上看哪些對話有重疊</h2>
+<p>Supervisor 面板裡，有重疊的對話那一行末尾會出現兩張疊著的紙，旁邊的數字是有幾個對話和它重疊。滑鼠指到疊紙上，就能看到哪些檔案也被別的對話改過，彈框裡和它重疊的每個對話，名字下面寫著所在的 worktree 或分支。</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-mark.png" alt="Supervisor 面板上疊紙彈出的說明。"></p>
+<p>標記只算過去一小時活躍過的對話，通知裡報過的重疊這裡也照樣顯示。Agent map 和依賴圖裡的對話卡片右下角也有這個標記，圖的讀法見<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
+<h2 id="Resources-视图里的登记"><a class="header-anchor" href="#Resources-视图里的登记"></a>Resources 視圖裡的登記</h2>
+<p>主管在新 worktree 裡開對話，Agent Tower 會在發第一條訊息前把 worktree 登記在新對話名下，用哪一家 agent 都一樣。</p>
+<p>Claude Code、Codex、OpenCode 的對話也能自己登記在這臺機器上建的檔案、資料夾和 worktree。只登記專為這次工作建的東西，比如臨時測試資料和構建輸出；專案檔案、要求交付的東西和對話自己的草稿資料夾不登記。Antigravity 的對話不能自己登記。</p>
+<p>在底部面板的 Conversations 標籤裡選中對話，右邊的 Resources 檢視就列出它登記的東西。</p>
+<p><img src="/assets/agent-tower-worktrees/resources.png" alt="Resources 視圖裡列著 Export to CSV 登記的 worktree。"></p>
+<p>只想取消某一項的登記，點那一項上的 Unregister，磁碟上的東西留著。要連東西一起刪，點 Remove Now，再選 Remove 確認；Remove Now 只出現在還在、而且是在這臺機器上建的項上。</p>
+<h2 id="删对话时一起清掉-worktree"><a class="header-anchor" href="#删对话时一起清掉-worktree"></a>刪對話時一起清掉 worktree</h2>
+<p>刪對話時，可以在彈出的清單裡勾上它的 worktree 和本地分支一起刪。從 Conversations 側欄裡對話那一行的選單選 Delete...，對話有草稿資料夾或登記過東西時，就會彈出 <code>Delete “&lt;title&gt;”?</code> 清單。worktree 下面一項是它檢出的本地分支。圖裡 <code>export-csv</code> 分支那一項沒勾，那一項後面寫著原因。</p>
+<p><img src="/assets/agent-tower-worktrees/delete-list.png" alt="刪除 Export to CSV 時彈出的清單，列著它的 worktree 和本地分支。"></p>
+<p>在這臺機器上建的 worktree，git 還把它列為 worktree、登記時的資料夾也沒被換掉，就會預設勾上；別的對話也登記著它，或者它本身是工作區資料夾、裡面有工作區資料夾時除外。</p>
+<p>worktree 預設勾上時，已經合進預設分支的本地分支也跟著勾上，通過 squash 合併或 cherry-pick 合進去的也能認出來。</p>
+<p>沒合過的分支也可以手動勾上。勾上後，預設分支缺它的改動也不妨礙刪除。</p>
+<p>按 Enter、選 OK 或點清單標題欄的 Delete 都能確認。不想刪就直接關掉清單，按 Escape 也行，什麼都不會刪。</p>
+<p>刪臨時對話時（見<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a>），以及按 <code>agentTower.sessions.deleteAfterDays</code> 自動刪除已歸檔的對話時，都不彈清單，只清理預設會勾上的項。</p>
+<h2 id="确认之后先删什么"><a class="header-anchor" href="#确认之后先删什么"></a>確認之後先刪什麼</h2>
+<p>Agent Tower 等這個對話所用的 agent 把它刪掉，再清理勾選的項。刪 worktree 時交給 git，不強制刪；裡面還有改動或沒跟蹤的檔案，git 就會留下 worktree，Agent Tower 會顯示原因。</p>
+<p>勾選的本地分支在 worktree 刪掉之後才刪；清單彈出後分支又指向了別的提交，分支也留著。遠端分支和 <code>origin/&lt;branch&gt;</code> 這樣的遠端跟蹤分支不動。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/resources.md">登記的檔案與 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/archive-and-delete.md">歸檔與刪除</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
+<li><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a></li>
+<li><a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a></li>
+<li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
+<li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
+<li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
+<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
+<li><a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-worktrees/">https://xnerv.wang/agent-tower-worktrees/</a></p>
+]]></content>
+  </entry>
+  <entry>
     <title>【Agent Tower 系列 ⑪】怎麼選 Agent Tower 裡哪些功能可以用 token</title>
     <url>/zh-tw/agent-tower-token-modes/</url>
     <content><![CDATA[<blockquote>
@@ -85,7 +153,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
@@ -171,7 +239,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li>在 Agent Files 裡看一份 skill 到底給誰用</li>
@@ -230,7 +298,7 @@
 <p><img src="/assets/agent-tower-agent-map/overlap.png" alt="疊紙標記上的數字是 2，滑鼠停在上面時列出同一工作樹裡重疊的 expenses/report.py，以及和 fix-flaky-dates 分支重疊的 expenses/models.py。"></p>
 <p>圖裡的 Expenses <code>top</code> command plan 這個對話和當前對話在同一個工作樹裡，都改了 <code>expenses/report.py</code>。就算各改不同的子資料夾，改動也混在一起，哪一方提交都可能帶上對方的改動。</p>
 <p><code>expenses/models.py</code> 的兩份改動要等到合併分支時才會碰上：一份來自當前對話，另一份來自 Fix flaky date test，它在另一個工作樹的 <code>fix-flaky-dates</code> 分支上。</p>
-<p>負責這幾個對話的主管會收到通知，裡面列著重疊的檔案，但不會攔住或推遲任何改動。通知和 worktree 的用法放在第 7 篇：《給並行改程式碼的對話各開一個 worktree》。</p>
+<p>負責這幾個對話的主管會收到通知，裡面列著重疊的檔案，但不會攔住或推遲任何改動。通知和 worktree 的用法放在第 7 篇：<a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a>。</p>
 <p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/conversations.md#see-who-waits-on-whom">依賴圖</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
@@ -240,7 +308,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li>從一個對話出發，看清誰在等誰</li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
@@ -339,7 +407,7 @@
 <li>不開啟每個對話，也能回答計劃裡的問題</li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
@@ -425,7 +493,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
@@ -524,7 +592,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li>把提示詞定在工作日早上發出去</li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
@@ -593,7 +661,7 @@
 <p><img src="/assets/agent-plus-background-and-alerts/temp-line.png" alt="New 欄下面單獨列著待刪的臨時對話、剩餘時間和三個按鈕，下面的分組裡沒有這個對話。"></p>
 <p>倒計時期間，臨時對話拒收主管、定時喚醒和別的對話發來的訊息，這個對話自己開的一輪（比如 Claude Code 自己定的喚醒開的）也會馬上停下。選 Keep 後才能再收訊息。</p>
 <p><code>agentTower.temporaryConversations.deleteAfterMinutes</code> 可以設成 1 到 1440 分鐘。改了隻影響之後關掉的臨時對話。</p>
-<p>刪除臨時對話時，會刪掉這個對話和子 agent 的記錄、工作計劃和草稿資料夾。對話登記過的東西里，預設會刪的也一起刪，見《給並行改程式碼的對話各開一個 worktree》。留在後臺的命令和子 agent 一起停掉，倉庫裡的其他檔案和 worktree 不動。</p>
+<p>刪除臨時對話時，會刪掉這個對話和子 agent 的記錄、工作計劃和草稿資料夾。對話登記過的東西里，預設會刪的也一起刪，見<a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a>。留在後臺的命令和子 agent 一起停掉，倉庫裡的其他檔案和 worktree 不動。</p>
 <p>倒計時到了但 VS Code 沒開，下次用受信任的 VS Code 視窗開啟同一個專案時才刪。如果退出 VS Code 時臨時對話還開著，重開專案後標籤頁會回來，對話仍算開著，關掉標籤頁才開始倒計時。</p>
 <h2 id="停下一个对话"><a class="header-anchor" href="#停下一个对话"></a>停下一個對話</h2>
 <p>想停下某個對話裡還在跑的工作，標籤頁關沒關都行，可以在 Agent Tower 側欄的 Conversations 列表裡右鍵對話所在的那一行，選 Stop...。</p>
@@ -627,7 +695,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li>關掉標籤頁以後，哪些對話繼續跑</li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
@@ -728,7 +796,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li>讓一個主管給不同的 agent 分工</li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
@@ -905,7 +973,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>
@@ -955,7 +1023,7 @@
 <h2 id="系列其余各篇讲什么"><a class="header-anchor" href="#系列其余各篇讲什么"></a>系列其餘各篇講什麼</h2>
 <p><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a> 裡有對話列表每一行上各種標記的說明。程式碼裡有報錯時，可以用 Fix with Agent Tower 交給 agent 修，再到 diff 裡看它要改哪些檔案，操作過程在<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>裡。</p>
 <p>想看對話自己寫的簡報、知道它做到哪了，可以讀<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>。<a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a> 寫的是主管怎麼派活。<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a> 裡有對話頁上的 Agent map 和對話之間的依賴圖：前者看一個對話連著誰、啟動了什麼，後者看誰在等誰。</p>
-<p>刪對話時怎麼連同記在它名下的 worktree 和檔案一起清掉，寫在《給並行改程式碼的對話各開一個 worktree》裡。<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a> 還寫了臨時對話，也就是一關掉就停、過幾分鐘就刪掉的對話。定時任務的用法在<a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a>裡：到了設好的時間，VS Code 關著也能把提示詞發給對話。</p>
+<p>刪對話時怎麼連同記在它名下的 worktree 和檔案一起清掉，寫在<a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a>裡。<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a> 還寫了臨時對話，也就是一關掉就停、過幾分鐘就刪掉的對話。定時任務的用法在<a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a>裡：到了設好的時間，VS Code 關著也能把提示詞發給對話。</p>
 <p><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a> 講 Agent Files 側欄，那裡除了 skill 還列著規則、命令和提示詞檔案。<a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a> 裡寫了選不同的 token 模式時，工作計劃外掛的哪些功能會往上下文里加文字，各加多少。</p>
 <p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/README.md">說明書</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/getting-started.md">入門</a></p>
 <p><strong>本系列文章</strong></p>
@@ -966,7 +1034,7 @@
 <li><a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a></li>
 <li><a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a></li>
 <li><a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a></li>
-<li>給並行改程式碼的對話各開一個 worktree</li>
+<li><a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a></li>
 <li><a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a></li>
 <li><a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a></li>
 <li><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a></li>

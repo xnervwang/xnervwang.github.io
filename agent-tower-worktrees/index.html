@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【Agent Tower 系列 ⑦】给并行改代码的对话各开一个 worktree | XNERV JOURNAL</title>
+<meta name="description" content="给并行改代码的对话各开一个 worktree，谁改了同一个文件也能查到。">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"zh-CN","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/agent-tower-worktrees/","zh-TW":"/zh-tw/agent-tower-worktrees/","en":"/en/agent-tower-worktrees/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/agent-tower-worktrees/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/agent-tower-worktrees/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/agent-tower-worktrees/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/agent-tower-worktrees/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/agent-tower-worktrees/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【Agent Tower 系列 ⑦】给并行改代码的对话各开一个 worktree">
+<meta property="og:description" content="给并行改代码的对话各开一个 worktree，谁改了同一个文件也能查到。">
+<meta property="og:url" content="https://xnerv.wang/agent-tower-worktrees/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-worktrees/worktree-open.png">
+<meta property="article:published_time" content="2026-12-26T12:30:00-08:00">
+<meta property="article:tag" content="Agent Tower">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
+<meta property="article:tag" content="Supervisor">
+<meta property="article:tag" content="Git worktree">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="语言"><span class="is-current" lang="zh-Hans" title="简体中文" aria-current="true">简</span><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/agent-tower-worktrees/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><a href="/en/agent-tower-worktrees/" hreflang="en" lang="en" title="English" data-sphene-lang="en">EN</a></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/">首页</a>
+    <a href="/tech/" class="active">技术</a>
+    <a href="/life/">生活</a>
+    <a href="/essays/">随笔</a>
+    <a href="/acg/">ACG</a>
+    <a href="/tags/">标签</a>
+    <a href="/archives/">归档</a>
+    <a href="/about/">关于</a>
+    <button type="button" class="nav-search" data-search-open aria-label="搜索" title="搜索">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 7 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 186</p>
+  <h1 class="post-title">【Agent Tower 系列 ⑦】给并行改代码的对话各开一个 worktree</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-12-26T12:30:00-08:00">2026 年 12 月 26 日 12:30:00</time><span>约 6 分钟</span><span>1,692 字</span><span>136 词</span></p>
+    <ul class="post-info-tags" aria-label="标签">
+      <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
+      <li><a href="/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/tags/Codex/">Codex</a></li>
+      <li><a href="/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/tags/OpenCode/">OpenCode</a></li>
+      <li><a href="/tags/Supervisor/">Supervisor</a></li>
+      <li><a href="/tags/Git-worktree/">Git worktree</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>目录</summary>
+    <nav class="toc-nav" aria-label="目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E7%BB%99%E6%96%B0%E5%AF%B9%E8%AF%9D%E5%BC%80%E4%B8%80%E4%B8%AA-worktree"><span class="toc-text">什么时候给新对话开一个 worktree</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Agent-Tower-%E6%80%8E%E4%B9%88%E5%BB%BA-worktree"><span class="toc-text">Agent Tower 怎么建 worktree</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%A7%E6%A0%8F%E9%87%8C%E7%9A%84-worktree-%E6%A0%87%E8%AE%B0"><span class="toc-text">侧栏里的 worktree 标记</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%A4%E4%B8%AA%E5%AF%B9%E8%AF%9D%E7%9A%84%E6%94%B9%E5%8A%A8%E6%92%9E%E5%88%B0%E4%B8%80%E8%B5%B7%E6%97%B6"><span class="toc-text">两个对话的改动撞到一起时</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8-Supervisor-%E9%9D%A2%E6%9D%BF%E4%B8%8A%E7%9C%8B%E5%93%AA%E4%BA%9B%E5%AF%B9%E8%AF%9D%E6%9C%89%E9%87%8D%E5%8F%A0"><span class="toc-text">在 Supervisor 面板上看哪些对话有重叠</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Resources-%E8%A7%86%E5%9B%BE%E9%87%8C%E7%9A%84%E7%99%BB%E8%AE%B0"><span class="toc-text">Resources 视图里的登记</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%A0%E5%AF%B9%E8%AF%9D%E6%97%B6%E4%B8%80%E8%B5%B7%E6%B8%85%E6%8E%89-worktree"><span class="toc-text">删对话时一起清掉 worktree</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A1%AE%E8%AE%A4%E4%B9%8B%E5%90%8E%E5%85%88%E5%88%A0%E4%BB%80%E4%B9%88"><span class="toc-text">确认之后先删什么</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><blockquote>
+<p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="什么时候给新对话开一个-worktree"><a class="header-anchor" href="#什么时候给新对话开一个-worktree"></a>什么时候给新对话开一个 worktree</h2>
+<p>同一个仓库里已经有对话在改文件时，下一个对话可以沿用现在的检出和分支，也可以让主管把它开在新 worktree 里。另开 worktree 后，两个对话各用各的文件夹和分支，改动和提交也分开。</p>
+<p>主管提议开新对话时，会写明文件夹、agent、起始模型和推理强度。要用新 worktree，它会先起好名字写进去。答应后，主管只开这一个对话。</p>
+<h2 id="Agent-Tower-怎么建-worktree"><a class="header-anchor" href="#Agent-Tower-怎么建-worktree"></a>Agent Tower 怎么建 worktree</h2>
+<p>Agent Tower 在仓库的主工作树里建 <code>.claude/worktrees/&lt;name&gt;</code>，检出同名的新分支 <code>&lt;name&gt;</code>，再到里面开对话。新分支默认从提议里那个文件夹当前的 <code>HEAD</code> 开出，也可以另指一个起点。</p>
+<p>仓库还没忽略 <code>.claude/worktrees/</code> 时，Agent Tower 会往 <code>.git/info/exclude</code> 加一行 <code>**/.claude/worktrees/</code>。这样在主工作树里跑 <code>git status</code> 就不会列出这些 worktree。</p>
+<p>那个文件夹不在 git 仓库里、同名的 worktree 文件夹或分支已经存在、起点解析不成一个提交，Agent Tower 都会拒绝这个请求。</p>
+<p>新对话默认不开标签页，在 Agent Tower 的后台进程里跑，用不着开着 VS Code 窗口。要开标签页才需要窗口，工作区里排第一的根文件夹是同一仓库的任一工作树就行；找不到这样的窗口，新对话就不开了。</p>
+<p>开好后，主管收到的回复里有 worktree 的路径和分支。</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-open.png" alt="主管页里点开的 supervise_open 调用，回复写明新对话开在 export-csv 这个新 worktree 和同名分支上。"></p>
+<p>worktree 建好了但对话没开起来，Agent Tower 会收回它。分支还指着创建时的提交的话，也一起删掉。</p>
+<h2 id="侧栏里的-worktree-标记"><a class="header-anchor" href="#侧栏里的-worktree-标记"></a>侧栏里的 worktree 标记</h2>
+<p>Conversations 侧栏里，对话标题后面的标记写着它用的是哪个 worktree。鼠标停在那一行上，弹出的详情里也有 <code>Worktree: &lt;name&gt;</code>。</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-list.png" alt="Conversations 侧栏里一个开在 worktree 里的对话。"></p>
+<p>在同一仓库任一工作树的窗口里，点对话那一行都能打开它。对话所在 worktree 的窗口已经开着，里面也列着这个对话时，就会转到那里打开；不然就在当前窗口打开。</p>
+<h2 id="两个对话的改动撞到一起时"><a class="header-anchor" href="#两个对话的改动撞到一起时"></a>两个对话的改动撞到一起时</h2>
+<p>两个对话在不同的 worktree 里改到同一个文件时，各自标着 Lead 的主管就会收到通知。这条通知不拦任何一方改文件。</p>
+<p>一个对话每结束一轮，Agent Tower 就把它分支上的全部改动和同一仓库里过去一小时活跃过的其他对话比一比。从默认分支岔出来以后，各自分支上已经提交的改动、还没提交的改动和没跟踪的文件都算。</p>
+<p>图里是 <code>main</code> 和 <code>export-csv</code> 两个分支都改了 <code>expenses/cli.py</code>。</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-notice.png" alt="主管对话页里展开的一条改动重叠通知。"></p>
+<p>共用一个工作树时，只要两边过去一小时都改过文件，就会通知主管，不管改的是不是同一个文件。这时两边的改动混在一个文件夹里，哪一边提交都可能带上对方的改动。</p>
+<p>这两种通知都只发给负责的主管，和其他通知一起按 <code>agentTower.supervisors.noticeBatchMinutes</code> 的间隔发，默认 10 分钟一批。</p>
+<h2 id="在-Supervisor-面板上看哪些对话有重叠"><a class="header-anchor" href="#在-Supervisor-面板上看哪些对话有重叠"></a>在 Supervisor 面板上看哪些对话有重叠</h2>
+<p>Supervisor 面板里，有重叠的对话那一行末尾会出现两张叠着的纸，旁边的数字是有几个对话和它重叠。鼠标指到叠纸上，就能看到哪些文件也被别的对话改过，弹框里和它重叠的每个对话，名字下面写着所在的 worktree 或分支。</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-mark.png" alt="Supervisor 面板上叠纸弹出的说明。"></p>
+<p>标记只算过去一小时活跃过的对话，通知里报过的重叠这里也照样显示。Agent map 和依赖图里的对话卡片右下角也有这个标记，图的读法见<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a>。</p>
+<h2 id="Resources-视图里的登记"><a class="header-anchor" href="#Resources-视图里的登记"></a>Resources 视图里的登记</h2>
+<p>主管在新 worktree 里开对话，Agent Tower 会在发第一条消息前把 worktree 登记在新对话名下，用哪一家 agent 都一样。</p>
+<p>Claude Code、Codex、OpenCode 的对话也能自己登记在这台机器上建的文件、文件夹和 worktree。只登记专为这次工作建的东西，比如临时测试数据和构建输出；项目文件、要求交付的东西和对话自己的草稿文件夹不登记。Antigravity 的对话不能自己登记。</p>
+<p>在底部面板的 Conversations 标签里选中对话，右边的 Resources 视图就列出它登记的东西。</p>
+<p><img src="/assets/agent-tower-worktrees/resources.png" alt="Resources 视图里列着 Export to CSV 登记的 worktree。"></p>
+<p>只想取消某一项的登记，点那一项上的 Unregister，磁盘上的东西留着。要连东西一起删，点 Remove Now，再选 Remove 确认；Remove Now 只出现在还在、而且是在这台机器上建的项上。</p>
+<h2 id="删对话时一起清掉-worktree"><a class="header-anchor" href="#删对话时一起清掉-worktree"></a>删对话时一起清掉 worktree</h2>
+<p>删对话时，可以在弹出的清单里勾上它的 worktree 和本地分支一起删。从 Conversations 侧栏里对话那一行的菜单选 Delete...，对话有草稿文件夹或登记过东西时，就会弹出 <code>Delete “&lt;title&gt;”?</code> 清单。worktree 下面一项是它检出的本地分支。图里 <code>export-csv</code> 分支那一项没勾，那一项后面写着原因。</p>
+<p><img src="/assets/agent-tower-worktrees/delete-list.png" alt="删除 Export to CSV 时弹出的清单，列着它的 worktree 和本地分支。"></p>
+<p>在这台机器上建的 worktree，git 还把它列为 worktree、登记时的文件夹也没被换掉，就会默认勾上；别的对话也登记着它，或者它本身是工作区文件夹、里面有工作区文件夹时除外。</p>
+<p>worktree 默认勾上时，已经合进默认分支的本地分支也跟着勾上，通过 squash 合并或 cherry-pick 合进去的也能认出来。</p>
+<p>没合过的分支也可以手动勾上。勾上后，默认分支缺它的改动也不妨碍删除。</p>
+<p>按 Enter、选 OK 或点清单标题栏的 Delete 都能确认。不想删就直接关掉清单，按 Escape 也行，什么都不会删。</p>
+<p>删临时对话时（见<a href="/agent-plus-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a>），以及按 <code>agentTower.sessions.deleteAfterDays</code> 自动删除已归档的对话时，都不弹清单，只清理默认会勾上的项。</p>
+<h2 id="确认之后先删什么"><a class="header-anchor" href="#确认之后先删什么"></a>确认之后先删什么</h2>
+<p>Agent Tower 等这个对话所用的 agent 把它删掉，再清理勾选的项。删 worktree 时交给 git，不强制删；里面还有改动或没跟踪的文件，git 就会留下 worktree，Agent Tower 会显示原因。</p>
+<p>勾选的本地分支在 worktree 删掉之后才删；清单弹出后分支又指向了别的提交，分支也留着。远端分支和 <code>origin/&lt;branch&gt;</code> 这样的远端跟踪分支不动。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/resources.md">登记的文件与 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/archive-and-delete.md">归档与删除</a></p>
+<p><strong>本系列文章</strong></p>
+<ol>
+<li><a href="/agent-plus-series/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
+<li><a href="/agent-plus-session-list/">在 VS Code 里开第一个对话</a></li>
+<li><a href="/claude-code-plus/">把编辑器里的代码交给 agent，在 diff 里审改动</a></li>
+<li><a href="/agent-plus-work-plan/">不打开每个对话，也能回答计划里的问题</a></li>
+<li><a href="/agent-plus-supervisor/">让一个主管给不同的 agent 分工</a></li>
+<li><a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a></li>
+<li>给并行改代码的对话各开一个 worktree</li>
+<li><a href="/agent-plus-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a></li>
+<li><a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a></li>
+<li><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a></li>
+<li><a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a></li>
+</ol>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-worktrees/">https://xnerv.wang/agent-tower-worktrees/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/agent-tower-token-modes/" rel="prev">
+      <span class="post-nav-label">上一篇<span class="sep" aria-hidden="true">·</span>No. 185</span>
+      <span class="post-nav-title">【Agent Tower 系列 ⑪】怎么选 Agent Tower 里哪些功能可以用 token</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">由 <a href="https://hexo.io/">Hexo</a> 驱动<span class="sep" aria-hidden="true">·</span>主题 <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="搜索文章" aria-label="搜索文章">
+      <button type="button" class="search-close" data-search-close>关闭</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"复制","copied":"已复制","failed":"复制失败"},"search":{"path":"/search.xml","hotkey":true,"limit":30,"loading":"加载中…","empty":"没有找到相关文章","hits":"找到 %s 篇文章","failed":"搜索数据加载失败"},"top":{"label":"回到顶部"},"toc":{"label":"文章目录","close":"关闭"},"zoom":{"close":"关闭"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>

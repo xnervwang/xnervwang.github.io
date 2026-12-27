@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Agent Tower series #7] Give each parallel coding conversation its own worktree | XNERV JOURNAL</title>
+<meta name="description" content="Start conversations in separate Git worktrees to keep their commits apart, see when they edit the same files, and choose what to keep when you delete a conversation.">
+<script>(function (c) {
+  var n = navigator, s = null, saved = null, want = null;
+  try { s = window[c.store]; saved = s.getItem(c.key); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-sphene-lang]') : null;
+    if (a && s) try { s.setItem(c.key, a.getAttribute('data-sphene-lang')); } catch (e2) {}
+  });
+  if (n.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i.test(n.userAgent || '')) return;
+  if (c.langs.indexOf(saved) < 0) saved = null;
+  want = saved;
+  if (!want && c.home) {
+    var first = String((n.languages && n.languages[0]) || n.language || '').toLowerCase();
+    if (first) {
+      want = c.fallback;
+      for (var i = 0; i < c.match.length; i++) {
+        var p = c.match[i][0];
+        if (first === p || first.indexOf(p + '-') === 0) { want = c.match[i][1]; break; }
+      }
+    }
+  }
+  if (want && want !== c.lang && c.urls[want]) location.replace(c.urls[want] + location.search + location.hash);
+})({"lang":"en","langs":["zh-CN","zh-TW","en"],"urls":{"zh-CN":"/agent-tower-worktrees/","zh-TW":"/zh-tw/agent-tower-worktrees/","en":"/en/agent-tower-worktrees/"},"home":false,"match":[["zh-hans","zh-CN"],["zh-hant","zh-TW"],["zh-cn","zh-CN"],["zh-sg","zh-CN"],["zh-tw","zh-TW"],["zh-hk","zh-TW"],["zh-mo","zh-TW"],["zh","zh-CN"],["en","en"]],"fallback":"en","store":"localStorage","key":"sphene-lang"});</script>
+<meta name="keywords" content="xnerv, xnervwang, Xnerv Journal, Xnerv Blog, xnerv.wang">
+<link rel="canonical" href="https://xnerv.wang/en/agent-tower-worktrees/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xnerv.wang/agent-tower-worktrees/">
+<link rel="alternate" hreflang="zh-Hant" href="https://xnerv.wang/zh-tw/agent-tower-worktrees/">
+<link rel="alternate" hreflang="en" href="https://xnerv.wang/en/agent-tower-worktrees/">
+<link rel="alternate" hreflang="x-default" href="https://xnerv.wang/agent-tower-worktrees/">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="google-site-verification" content="google819a2e66056c8144">
+<meta property="og:type" content="article">
+<meta property="og:title" content="[Agent Tower series #7] Give each parallel coding conversation its own worktree">
+<meta property="og:description" content="Start conversations in separate Git worktrees to keep their commits apart, see when they edit the same files, and choose what to keep when you delete a conversation.">
+<meta property="og:url" content="https://xnerv.wang/en/agent-tower-worktrees/">
+<meta property="og:site_name" content="XNERV JOURNAL">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://xnerv.wang/assets/agent-tower-worktrees/worktree-open.png">
+<meta property="article:published_time" content="2026-12-26T12:30:00-08:00">
+<meta property="article:tag" content="Agent Tower">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="Antigravity">
+<meta property="article:tag" content="OpenCode">
+<meta property="article:tag" content="Supervisor">
+<meta property="article:tag" content="Git worktree">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" href="/atom.xml" title="XNERV JOURNAL" type="application/atom+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400;600&amp;family=Noto+Serif+SC:wght@400;600;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/css/sphene.css">
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?fa4c42961138739a56782aee8127449f" async></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+<div class="wrap">
+
+<div class="site-topbar">
+  <span class="nav-lang" role="group" aria-label="Language"><a href="/agent-tower-worktrees/" hreflang="zh-Hans" lang="zh-Hans" title="简体中文" data-sphene-lang="zh-CN">简</a><span class="sep" aria-hidden="true">/</span><a href="/zh-tw/agent-tower-worktrees/" hreflang="zh-Hant" lang="zh-Hant" title="繁體中文" data-sphene-lang="zh-TW">繁</a><span class="sep" aria-hidden="true">/</span><span class="is-current" lang="en" title="English" aria-current="true">EN</span></span>
+</div>
+<header class="site-header">
+  <div class="brand">
+    <a class="brand-logo" href="/en/" tabindex="-1" aria-hidden="true"><img src="/portraits/nerv.png" alt="" width="58" height="58"></a>
+    <div class="brand-text">
+      <p class="brand-title"><a href="/en/">XNERV JOURNAL</a></p>
+      <p class="brand-subtitle">God&#39;s in his heaven. All&#39;s right with the world.</p>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="/en/">Home</a>
+    <a href="/en/tech/" class="active">Tech</a>
+    <a href="/en/life/">Life</a>
+    <a href="/en/essays/">Essays</a>
+    <a href="/en/acg/">ACG</a>
+    <a href="/en/tags/">Tags</a>
+    <a href="/en/archives/">Archives</a>
+    <a href="/en/about/">About</a>
+    <button type="button" class="nav-search" data-search-open aria-label="Search" title="Search">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="main">
+
+<article class="post meta-inline has-toc toc-float">
+  <p class="post-kicker"><span class="series-note">Agent Tower series · 7 / 11</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 186</p>
+  <h1 class="post-title">[Agent Tower series #7] Give each parallel coding conversation its own worktree</h1>
+  <div class="post-info">
+    <p class="post-info-line"><time datetime="2026-12-26T12:30:00-08:00">Dec 26, 2026 12:30:00</time><span>6 min read</span><span>1,194 words</span></p>
+    <ul class="post-info-tags" aria-label="Tags">
+      <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
+      <li><a href="/en/tags/Claude-Code/">Claude Code</a></li>
+      <li><a href="/en/tags/Codex/">Codex</a></li>
+      <li><a href="/en/tags/Antigravity/">Antigravity</a></li>
+      <li><a href="/en/tags/OpenCode/">OpenCode</a></li>
+      <li><a href="/en/tags/Supervisor/">Supervisor</a></li>
+      <li><a href="/en/tags/Git-worktree/">Git worktree</a></li>
+    </ul>
+  </div>
+  <details class="toc-fold">
+    <summary>Contents</summary>
+    <nav class="toc-nav" aria-label="Contents"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#When-to-give-a-conversation-its-own-worktree"><span class="toc-text">When to give a conversation its own worktree</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Where-the-worktree-goes"><span class="toc-text">Where the worktree goes</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Finding-a-worktree-conversation-in-the-sidebar"><span class="toc-text">Finding a worktree conversation in the sidebar</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#When-two-conversations-changes-overlap"><span class="toc-text">When two conversations&#39; changes overlap</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Checking-overlaps-in-the-Supervisor-panel"><span class="toc-text">Checking overlaps in the Supervisor panel</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Finding-the-worktree-in-Resources"><span class="toc-text">Finding the worktree in Resources</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Choosing-what-to-delete-with-the-conversation"><span class="toc-text">Choosing what to delete with the conversation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#What-happens-after-you-confirm"><span class="toc-text">What happens after you confirm</span></a></li></ol></nav>
+  </details>
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  <div class="post-body prose drop-cap"><blockquote>
+<p>Agent Tower source code and install pages: <a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
+</blockquote>
+<h2 id="When-to-give-a-conversation-its-own-worktree"><a class="header-anchor" href="#When-to-give-a-conversation-its-own-worktree"></a>When to give a conversation its own worktree</h2>
+<p>If one conversation is already changing files in your repository, you can use your current checkout and branch for the next conversation or ask the supervisor to start it in its own worktree. With a worktree, each conversation has its own folder and branch, so their edits and commits stay separate.</p>
+<p>The supervisor lists the folder to start from, the agent, starting model, thinking effort and proposed worktree name, then asks if you want to start the conversation and if you'd like a tab. If you agree to start it, the supervisor starts only that conversation.</p>
+<h2 id="Where-the-worktree-goes"><a class="header-anchor" href="#Where-the-worktree-goes"></a>Where the worktree goes</h2>
+<p>Agent Tower creates <code>.claude/worktrees/&lt;name&gt;</code> in the main work tree and checks out a new branch named <code>&lt;name&gt;</code> there. The branch starts at the requested folder's <code>HEAD</code> unless you give a different starting point.</p>
+<p>If the repository doesn't already ignore <code>.claude/worktrees/</code>, Agent Tower adds <code>**/.claude/worktrees/</code> to <code>.git/info/exclude</code>, so <code>git status</code> in the main work tree leaves the worktree folders out.</p>
+<p>Agent Tower refuses the request before creating anything if the requested folder is outside a Git repository, the worktree folder or branch already exists, or the starting point doesn't resolve to a commit.</p>
+<p>By default, the conversation runs without a tab in Agent Tower's background process, even when no VS Code window is open. If you request a tab, the conversation starts only if an open VS Code window has a working tree of the same repository as its first folder.</p>
+<p>Agent Tower's answer to the supervisor names the worktree's path and branch.</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-open.png" alt="The supervisor's supervise_open call, whose reply says the new conversation works in the new export-csv worktree on a branch of the same name."></p>
+<p>If Agent Tower creates the worktree but the conversation doesn't start, it removes the worktree again, and the branch too if it still points to its starting commit.</p>
+<h2 id="Finding-a-worktree-conversation-in-the-sidebar"><a class="header-anchor" href="#Finding-a-worktree-conversation-in-the-sidebar"></a>Finding a worktree conversation in the sidebar</h2>
+<p>In the Conversations sidebar, look just after the conversation title for its worktree badge. Hover over the row to see <code>Worktree: &lt;name&gt;</code> at the bottom of its details.</p>
+<p><img src="/assets/agent-tower-worktrees/worktree-list.png" alt="The Conversations sidebar shows a conversation that runs in a worktree."></p>
+<p>You can open the conversation from the window of any working tree in the repository. If the worktree's own window is open and lists the conversation, it opens there; otherwise in your current window.</p>
+<h2 id="When-two-conversations-changes-overlap"><a class="header-anchor" href="#When-two-conversations-changes-overlap"></a>When two conversations' changes overlap</h2>
+<p>If two conversations in different worktrees change the same file, Agent Tower notifies their leads. The notice doesn't hold up either conversation.</p>
+<p>Each time a conversation finishes a turn, Agent Tower compares its changes with those of other conversations in the same repository that were active in the past hour. For each branch, the changes that usually count are those committed since it left the default branch, along with uncommitted changes and untracked files in its working tree.</p>
+<p>The notice names the two conversations, their branches and folders, and the files both changed. In the supervisor's notice below, look for <code>expenses/cli.py</code>, which both <code>main</code> and <code>export-csv</code> changed.</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-notice.png" alt="The supervisor's notice lists expenses/cli.py as changed on both branches and says the changes will meet when the branches are merged."></p>
+<p>If two conversations share a working tree, their leads get a notice when both have changed files there in the past hour, whether or not they changed the same files. Their edits mix in that working tree, so either conversation can commit the other's.</p>
+<p>Only the leads receive notices, at the interval set by <code>agentTower.supervisors.noticeBatchMinutes</code> (10 minutes by default).</p>
+<h2 id="Checking-overlaps-in-the-Supervisor-panel"><a class="header-anchor" href="#Checking-overlaps-in-the-Supervisor-panel"></a>Checking overlaps in the Supervisor panel</h2>
+<p>In the Supervisor panel, look for two stacked sheets at the end of a conversation's row. The number beside them tells you how many other conversations have overlapping changes. Point at the sheets to see each of those conversations, its working tree or branch, and the files involved.</p>
+<p><img src="/assets/agent-tower-worktrees/overlap-mark.png" alt="The Supervisor panel shows the box that opens from a row's stacked sheets."></p>
+<p>Only conversations active in the past hour count. Overlaps already reported in a notice still show here. The same mark appears at the bottom right of the conversation's card in the <a href="/en/agent-tower-agent-map/">Agent map and dependency graph</a>.</p>
+<h2 id="Finding-the-worktree-in-Resources"><a class="header-anchor" href="#Finding-the-worktree-in-Resources"></a>Finding the worktree in Resources</h2>
+<p>Agent Tower registers the worktree under the new conversation before sending its first message, whichever agent you use. Claude Code, Codex and OpenCode conversations can also register what they create on this machine just for their own work, such as temporary test data or build output. Antigravity conversations can't register items themselves.</p>
+<p>These agents are told to register such items as soon as they make them. The instructions leave out your project files, anything you ask the agent to make for you, and the conversation's scratch folder.</p>
+<p>In the Conversations tab of the bottom panel, select the conversation on the left. Resources on the right lists the items registered under that conversation.</p>
+<p><img src="/assets/agent-tower-worktrees/resources.png" alt="The Resources view lists the worktree registered under Export to CSV."></p>
+<p>To stop tracking an item without deleting it, choose Unregister on that item. To delete it from disk as well, choose Remove Now and confirm with Remove; Remove Now appears only for an item that still exists and was made on this machine.</p>
+<h2 id="Choosing-what-to-delete-with-the-conversation"><a class="header-anchor" href="#Choosing-what-to-delete-with-the-conversation"></a>Choosing what to delete with the conversation</h2>
+<p>In the Conversations sidebar, choose Delete... from the conversation's row menu. In the deletion list, you can tick the worktree and its local branch. Look directly below the worktree for the branch and the reason it's unticked.</p>
+<p><img src="/assets/agent-tower-worktrees/delete-list.png" alt="The deletion list for Export to CSV shows its worktree and local branch."></p>
+<p>For a registered worktree created on this machine, Agent Tower ticks the worktree's box by default if Git still lists the worktree and the folder is the same one that was registered. The box stays unticked if another conversation also has the worktree registered or if a workspace folder is the worktree itself or a folder inside it.</p>
+<p>With the worktree ticked by default, a local branch merged into the default branch is ticked too; squash merges and cherry-picks count as merged. You can tick an unmerged branch yourself; changes missing from the default branch don't keep it from being deleted.</p>
+<p>Press Enter, choose OK or select Delete in the list's title bar to confirm. Close the list or press Escape to cancel without deleting anything.</p>
+<p>Deleting a <a href="/en/agent-plus-background-and-alerts/">temporary conversation</a> skips the list, and so does the automatic deletion of an archived conversation after <code>agentTower.sessions.deleteAfterDays</code>. Then only the items ticked by default are removed.</p>
+<h2 id="What-happens-after-you-confirm"><a class="header-anchor" href="#What-happens-after-you-confirm"></a>What happens after you confirm</h2>
+<p>The conversation's agent deletes it first, then Agent Tower goes through the items you left ticked.</p>
+<p>Agent Tower asks Git to remove the worktree and doesn't force it. If the worktree has changes or untracked files, Git refuses, and the worktree stays, with Git's reason shown.</p>
+<p>A ticked local branch goes only after its worktree. The branch also stays if it moved to a different commit after the list appeared. Remote branches and remote-tracking branches such as <code>origin/&lt;branch&gt;</code> are left alone.</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/supervisor.md">Supervisor</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/resources.md">Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.14.1/docs/archive-and-delete.md">Archive and delete</a></p>
+<p><strong>In this series</strong></p>
+<ol>
+<li><a href="/en/agent-plus-series/">I built Agent Tower so I could stop watching each conversation myself</a></li>
+<li><a href="/en/agent-plus-session-list/">Start your first conversation in VS Code</a></li>
+<li><a href="/en/claude-code-plus/">Hand editor code to an agent and review its changes in a diff</a></li>
+<li><a href="/en/agent-plus-work-plan/">Answer plan questions without opening each conversation</a></li>
+<li><a href="/en/agent-plus-supervisor/">Let one supervisor assign work to different agents</a></li>
+<li><a href="/en/agent-tower-agent-map/">Start from one conversation and see who waits on whom</a></li>
+<li>Give each parallel coding conversation its own worktree</li>
+<li><a href="/en/agent-plus-background-and-alerts/">Which conversations keep running after you close the tab</a></li>
+<li><a href="/en/agent-tower-scheduled-tasks/">Send a prompt on weekday mornings</a></li>
+<li><a href="/en/agent-tower-agent-files/">See which agents use a skill with Agent Files</a></li>
+<li><a href="/en/agent-tower-token-modes/">Choose which Agent Tower features can spend tokens</a></li>
+</ol>
+<hr>
+<p class="source-note">Article link: <a href="https://xnerv.wang/en/agent-tower-worktrees/">https://xnerv.wang/en/agent-tower-worktrees/</a></p>
+</div>
+  <nav class="post-nav">
+    <a class="post-nav-older" href="/en/agent-tower-token-modes/" rel="prev">
+      <span class="post-nav-label">Previous<span class="sep" aria-hidden="true">·</span>No. 185</span>
+      <span class="post-nav-title">[Agent Tower series #11] Choose which Agent Tower features can spend tokens</span>
+    </a>
+  </nav>
+</article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="copyright">© 2008–2026 Xnerv Wang (xnervwang)</p>
+  </div>
+  <div class="footer-side">
+    <p class="powered">Powered by <a href="https://hexo.io/">Hexo</a><span class="sep" aria-hidden="true">·</span>Theme <a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a></p>
+  </div>
+</footer>
+
+</div>
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search posts" aria-label="Search posts">
+      <button type="button" class="search-close" data-search-close>Close</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>
+
+<script type="application/json" id="sphene-config">{"copy":{"copy":"Copy","copied":"Copied","failed":"Copy failed"},"search":{"path":"/en/search.xml","hotkey":true,"limit":30,"loading":"Loading…","empty":"No matching posts","hits":"Results: %s","failed":"Could not load the search index"},"top":{"label":"Back to top"},"toc":{"label":"Table of contents","close":"Close"},"zoom":{"close":"Close"}}</script>
+<script src="/js/sphene.js" defer></script>
+</body>
+</html>
