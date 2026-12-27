@@ -157,7 +157,7 @@
 <p>工作區未受信任、VS Code 處在 Restricted Mode 時，New Skill、New Rule、Rename... 和 Delete 都不能用，只能列出、開啟檔案和複製路徑。</p>
 <h2 id="skill-太多时"><a class="header-anchor" href="#skill-太多时"></a>skill 太多時</h2>
 <p>skill search 讓模型按關鍵詞查當前對話能用的 skill，載入合適的那個。skill 裝得多時，agent 交給模型的列表有時會漏掉 skill，或把描述截短。開啟搜尋時，模型會收到一段說明，裡面寫著完整的搜尋命令，讓它在接新任務或做不熟的流程之前跑一次。</p>
-<p>一次搜尋最多返回 5 個最匹配的 skill，每個結果寫著模型載入它時用的名字、描述和 <code>SKILL.md</code> 的路徑。只查磁碟上有 <code>SKILL.md</code> 的 skill，因此查不到 Claude Code 的內建 skill 和 <code>.claude/commands/</code> 裡的舊式命令。</p>
+<p>一次搜尋最多返回 5 個最匹配的 skill，每個結果寫著模型載入它時用的名字、描述和 <code>SKILL.md</code> 的路徑。只查磁碟上有 <code>SKILL.md</code> 的 skill，因此查不到 Claude Code 的內建 skill 和 <code>.claude/commands/</code> 裡的命令。</p>
 <h2 id="什么时候打开-skill-search"><a class="header-anchor" href="#什么时候打开-skill-search"></a>什麼時候開啟 skill search</h2>
 <p><code>agentTower.skillSearch</code> 預設是 <code>auto</code>，只在 agent 交給模型的列表漏掉 skill 或沒給全描述時開啟搜尋。想讓每個支援的對話都給模型搜尋命令，就設成 <code>on</code>；都不需要就設成 <code>off</code>。這是使用者設定，管 Claude Code、Codex 和 OpenCode 的對話，不能按工作區設。</p>
 <p>Codex 預設只把每個 skill 的名字和路徑給模型，所以 <code>auto</code> 會開啟搜尋。OpenCode 會列出每個 skill 的完整描述，要用就得設成 <code>on</code>；OpenCode 1 不支援 skill search。</p>
@@ -959,7 +959,6 @@
 <p>等你回答或批准的事都會留著，重新開啟對話就能接著處理。</p>
 <h2 id="安装"><a class="header-anchor" href="#安装"></a>安裝</h2>
 <p>從 Visual Studio Marketplace 或 Open VSX 安裝 Agent Tower。它不自帶 agent，找不到某一家的程式時會問要不要替你裝。<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a> 寫了具體的安裝步驟。</p>
-<p>以前用過 Claude Code Plus、Codex Plus 或 OpenCode Agent Plus 的，Agent Tower 會把它們留下的資料和設定搬過來（說明書的<a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/migrate.md">從別的擴充套件遷過來</a>一章）。</p>
 <p>Agent Tower 會自己給四家 agent 裝上工作計劃外掛。這個外掛往上下文里加的文字要花 token。裝好 Agent Tower 後第一次在對話頁發訊息時，可以選一種 token 模式，系列最後一篇專講怎麼選。</p>
 <h2 id="系列其余各篇讲什么"><a class="header-anchor" href="#系列其余各篇讲什么"></a>系列其餘各篇講什麼</h2>
 <p><a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a> 裡有對話列表每一行上各種標記的說明。程式碼裡有報錯時，可以用 Fix with Agent Tower 交給 agent 修，再到 diff 裡看它要改哪些檔案，操作過程在<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>裡。</p>
@@ -983,65 +982,6 @@
 </ol>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/agent-plus-series/">https://xnerv.wang/agent-plus-series/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>Agent Tower 裡的 OpenCode 對話</title>
-    <url>/zh-tw/opencode-agent-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 opencode 看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>，版本要用 1.19.6 或更新。改檔案的請求、許可權模式、計劃模式和模型選擇見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。</p>
-<p>後臺對話和臨時對話見第 8 篇<a href="/agent-plus-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/opencode.md">說明書的 OpenCode 一章</a>還講了這些：</p>
-<ul>
-<li>怎麼接模型提供商（包括 Amazon Bedrock）、檢查連線和重啟 OpenCode。</li>
-<li>怎麼喚醒對話。</li>
-<li>掛到後臺的命令結束時會收到什麼通知。</li>
-<li>許可權規則、MCP 伺服器、skills 和說明檔案怎麼配。</li>
-<li>OpenCode 1 和 2 的差別，以及在 Windows、Remote-SSH 上的限制。</li>
-</ul>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/opencode-agent-plus/">https://xnerv.wang/opencode-agent-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>Agent Tower 裡的 Codex 對話</title>
-    <url>/zh-tw/codex-plus/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 codex 和登入看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>。審批方式、改檔案的請求、計劃模式，以及怎麼選模型和推理強度，見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。</p>
-<p>工作計劃見第 4 篇<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>，主管分工見第 5 篇<a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a>；Codex 對話頁輸入框下的後臺按鈕和 Agent map 見第 6 篇<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/codex.md">說明書的 Codex 一章</a>還講了這些：</p>
-<ul>
-<li>Automatic review、Windows 沙箱和 Safety stops。</li>
-<li>Goals 和 Wake-ups 的用法。</li>
-<li>怎麼用 Review changes 審改動，怎麼撤回一輪的改動。</li>
-<li>速度、上下文視窗，以及模型被隱藏或退役後會怎樣。</li>
-<li>Codex Settings 標籤頁。</li>
-</ul>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/codex-plus/">https://xnerv.wang/codex-plus/</a></p>
-]]></content>
-  </entry>
-  <entry>
-    <title>Agent Tower 裡的 Antigravity 對話</title>
-    <url>/zh-tw/agent-tower-antigravity/</url>
-    <content><![CDATA[<blockquote>
-<p>Agent Tower 的原始碼與安裝頁面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市場</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
-</blockquote>
-<p>Agent Tower 系列改寫成 11 篇後，這頁不再單獨編號；安裝 Google 的命令列程式 agy 看第 2 篇<a href="/agent-plus-session-list/">在 VS Code 裡開第一個對話</a>，用個人 Google 賬號、Workspace、Gemini API key 或 gcloud 登入，以及 agy 怎麼啟動，看說明書<a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-setup.md">Antigravity CLI 的安裝與登入</a>。</p>
-<p>許可權模式和模型選擇見第 3 篇<a href="/claude-code-plus/">把編輯器裡的程式碼交給 agent，在 diff 裡審改動</a>。第 4 篇<a href="/agent-plus-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>講工作計劃，第 5 篇<a href="/agent-plus-supervisor/">讓一個主管給不同的 agent 分工</a>講主管，兩者都用到 Agent Tower 裝進 Antigravity 外掛目錄的<a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity-work-plan.md">工作計劃外掛</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.14.0/docs/antigravity.md">說明書的 Antigravity 一章</a>還講了這些：</p>
-<ul>
-<li>agy 什麼時候啟動，以及連續 10 分鐘沒有 Antigravity 對話開著時會自動停止。</li>
-<li>一輪還沒結束時發出的訊息怎麼處理。</li>
-<li>Antigravity 對話不能改名、刪除或回退到更早的訊息，也不能用作臨時對話。</li>
-<li>Antigravity 的定時任務只在 VS Code 開著時執行。</li>
-</ul>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/agent-tower-antigravity/">https://xnerv.wang/agent-tower-antigravity/</a></p>
 ]]></content>
   </entry>
   <entry>
