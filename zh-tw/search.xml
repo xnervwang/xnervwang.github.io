@@ -76,7 +76,7 @@
 <p>要讓 Claude Code 在任何模式下都不載入工作計劃外掛，執行 Agent Tower: Stop Loading the Work Plan Plugin in Claude Code，在確認框裡選 Stop loading it。</p>
 <p><img src="/assets/agent-tower-token-modes/stop-loading.png" alt="停用外掛前彈出的確認框。"></p>
 <p>Codex 對應的命令是 Agent Tower: Stop Loading the Work Plan Plugin in Codex。用這兩個命令停掉的外掛，切換 token 模式不會裝回來；要恢復，執行 Agent Tower: Install the Work Plan Plugin into Claude Code 或 Agent Tower: Install the Work Plan Plugin into Codex。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/token-costs.md">token 開銷</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/work-plan.md">工作計劃</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/conversations-panel.md">對話面板與簡報</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/token-costs.md">token 開銷</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/work-plan.md">工作計劃</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/conversations-panel.md">對話面板與簡報</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -166,7 +166,7 @@
 <p><code>agentTower.skillSearch</code> 預設是 <code>auto</code>，只在 agent 交給模型的列表漏掉 skill 或沒給全描述時開啟搜尋。想讓每個支援的對話都給模型搜尋命令，就設成 <code>on</code>；都不需要就設成 <code>off</code>。這是使用者設定，管 Claude Code、Codex 和 OpenCode 的對話，不能按工作區設。</p>
 <p>Codex 預設只把每個 skill 的名字和路徑給模型，所以 <code>auto</code> 會開啟搜尋。OpenCode 會列出每個 skill 的完整描述，要用就得設成 <code>on</code>；OpenCode 1 不支援 skill search。</p>
 <p>Claude Code 和 Codex 的對話還要開著<a href="/agent-tower-work-plan/">工作計劃</a>，Agent Tower 才會記下這個對話能搜的 skill。<a href="/agent-tower-token-modes/">token 模式</a>選 Interface features 時，不管 <code>agentTower.skillSearch</code> 怎麼設，搜尋都關著。Antigravity 對話裡由 Antigravity 自己的 <code>agy</code> 程式載入 skill，Agent Tower 不為這類對話記列表，對話裡也沒有 skill search。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/chat.md#which-skills-a-turn-used">一輪用了哪些 skill</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/chat.md#which-skills-a-turn-used">一輪用了哪些 skill</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -235,12 +235,15 @@
 <p><img src="/assets/agent-tower-scheduled-tasks/view.png" alt="Morning triage 展開後列出五次執行，下面的 Weekly dependency check 已暫停。"></p>
 <p>展開後的每條記錄都有時間和結果。有回覆就顯示第一段；看著像金鑰、token 或密碼的內容換成 <code>[redacted]</code>。沒成功的看原因。</p>
 <p>正在跑的記錄顯示藍色的 Running，跑成功是綠色的 Done；沒跑的用黃色標出，跳過是 Skipped，錯過後沒補跑是 Not run；看到紅字就看具體結果是 Failed、Timed out 還是 Result unknown。有哪次執行沒成功，結果又還沒看過，任務行左邊就會多一條警示色豎條；任務自動暫停時也有這條豎條，暫停的條件見「哪些任務會自動暫停」。Scheduled tasks 標籤上的數字，是還沒看過的執行結果有幾條。</p>
+<h2 id="任务编号"><a class="header-anchor" href="#任务编号"></a>任務編號</h2>
+<p>上一節的 Scheduled tasks 截圖裡，每行任務名前都有個編號，檢視窄到要截短任務名時，編號還是能看全。開啟執行記錄，看 <code>Runs of #3 &quot;Morning triage&quot;</code> 這樣的標籤頁標題就能對上列表裡的任務。編輯表單的標題、對話頁 Agent map 裡的任務卡片，還有 Delete 和 Approve 對話方塊，用的都是同一個編號。模型列出當前對話的任務時，每行都以編號開頭，可以讓它按編號修改或暫停任務。</p>
+<p>這臺機器上所有專案的任務共用一套編號，跟它共用家目錄的其他機器上建的任務也算在內。Agent Tower 的後臺程序給新任務分配當前空著的最小編號。編輯、暫停或執行任務都不改編號，刪掉任務才會騰出來。比如從 <code>#1</code>、<code>#2</code>、<code>#3</code> 裡刪掉 <code>#2</code>，下一個新任務就用 <code>#2</code>。只跑一次的任務會在跑完幾天後自動刪除，到時編號也會釋放。</p>
 <h2 id="任务行上的按钮"><a class="header-anchor" href="#任务行上的按钮"></a>任務行上的按鈕</h2>
 <p>上面那張圖裡，Morning triage 那一行右端是 Run now、Pause、Show All Runs、Edit、Delete。滑鼠停在那一行，或者把焦點移過去，這些按鈕才會出現。按鈕是灰的，滑鼠停上去能看原因。</p>
 <p>發給原對話的任務，點任務名下面的對話標題就能開啟它。點頂上的 Pause All 會直接暫停所有生效中的任務，不先問，停完會報數量。</p>
 <p>點 Run now 會直接排隊，不等平時那幾秒；會重複的任務只是額外跑一次，下次預定時間不變，選了 Once 的任務手動跑過就不會到點再跑。</p>
 <h2 id="查全部运行记录"><a class="header-anchor" href="#查全部运行记录"></a>查全部執行記錄</h2>
-<p>點任務行裡時鐘形的 Show All Runs，在編輯器區開啟 <code>Runs of &quot;&lt;task name&gt;&quot;</code>。每頁放 50 條，圖裡 Morning triage 的 105 條記錄佔了三頁。</p>
+<p>點任務行裡時鐘形的 Show All Runs，在編輯器區開啟 <code>Runs of #&lt;编号&gt; &quot;&lt;task name&gt;&quot;</code>。每頁放 50 條，圖裡 Morning triage 的 105 條記錄佔了三頁。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/all-runs.png" alt="Morning triage 的執行記錄裡，Done 後面是回覆摘要，Skipped 後面是跳過原因。"></p>
 <p>每條記錄和展開任務時看到的內容一樣。新執行一開始就出現在第一頁最上面，跑完後結果補在原來那條上。</p>
 <p>只要任務還在，每一次執行的記錄都能查到，沒有條數上限，直到刪任務時才一起刪掉。</p>
@@ -265,7 +268,7 @@
 <p>預設的 <a href="/agent-tower-token-modes/">token 模式</a> All features 提供申請工具，但對話得由 Agent Tower 的後臺程序執行，才能申請任務。終端裡的 <code>claude</code> 不行。Antigravity 的模型不能申請。</p>
 <p>模型建的每個任務最多每 5 分鐘跑一次，每個對話同時最多 5 個，生效、暫停和等批准的都算。預設從申請起 7 天過期。每次新開普通對話或臨時對話的任務，模型申請不了。</p>
 <p>模型要求刪除任務，只會暫停，任務行寫著 <code>Paused: its conversation asked to stop it</code>，之後可以手動恢復或刪除。卡片上的 Approve 只批准眼前這一版；點 Reject 後任務記為 Cancelled，申請它的對話不會收到通知。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/scheduled-tasks.md">定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/scheduled-tasks-manage.md">管理定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/scheduled-tasks-runs.md">定時任務怎麼執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/scheduled-tasks-new-conversations.md">每次新開對話的任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/scheduled-tasks-closed.md">關著 VS Code 時執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/scheduled-tasks-models.md">模型申請的任務</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/scheduled-tasks.md">定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/scheduled-tasks-manage.md">管理定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/scheduled-tasks-runs.md">定時任務怎麼執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/scheduled-tasks-new-conversations.md">每次新開對話的任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/scheduled-tasks-closed.md">關著 VS Code 時執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/scheduled-tasks-models.md">模型申請的任務</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -368,7 +371,7 @@
 <p>把 <code>agentTower.chat.runInBackground</code> 設成 <code>false</code>，再在右下角的通知裡點 Reload Window，對話就改在窗口裡跑。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/reload-window.png" alt="關掉後臺執行後彈出的通知，按鈕是 Reload Window。"></p>
 <p>這時關掉對話的標籤頁會打斷當前這一輪，哪家 agent 都一樣。關掉或重新載入 VS Code 視窗時，Codex、Antigravity 和 OpenCode 也會停下來；Claude Code 會接著跑完，重新開啟對話就能看到回覆。關掉後臺執行，所有定時任務都會停跑。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/background.md">後臺對話</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/notifications.md">通知與狀態列</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/temporary-conversations.md">臨時對話</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/background.md">後臺對話</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/notifications.md">通知與狀態列</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/temporary-conversations.md">臨時對話</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -436,7 +439,7 @@
 <h2 id="确认之后先删什么"><a class="header-anchor" href="#确认之后先删什么"></a>確認之後先刪什麼</h2>
 <p>Agent Tower 等這個對話所用的 agent 把它刪掉，再清理勾選的項。刪 worktree 時交給 git，不強制刪；裡面還有改動或沒跟蹤的檔案，git 就會留下 worktree，Agent Tower 會顯示原因。</p>
 <p>勾選的本地分支在 worktree 刪掉之後才刪；清單彈出後分支又指向了別的提交，分支也留著。遠端分支和 <code>origin/&lt;branch&gt;</code> 這樣的遠端跟蹤分支不動。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/resources.md">登記的檔案與 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/archive-and-delete.md">歸檔與刪除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/resources.md">登記的檔案與 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/archive-and-delete.md">歸檔與刪除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -505,7 +508,7 @@
 <p>圖裡的 Expenses <code>top</code> command plan 這個對話和當前對話在同一個工作樹裡，都改了 <code>expenses/report.py</code>。就算各改不同的子資料夾，改動也混在一起，哪一方提交都可能帶上對方的改動。</p>
 <p><code>expenses/models.py</code> 的兩份改動要等到合併分支時才會碰上：一份來自當前對話，另一份來自 Fix flaky date test，它在另一個工作樹的 <code>fix-flaky-dates</code> 分支上。</p>
 <p>負責這幾個對話的主管會收到通知，裡面列著重疊的檔案，但不會攔住或推遲任何改動。通知和 worktree 的用法放在第 7 篇：<a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/conversations.md#see-who-waits-on-whom">依賴圖</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/conversations.md#see-who-waits-on-whom">依賴圖</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -606,7 +609,7 @@
 <h2 id="关掉所有窗口之后"><a class="header-anchor" href="#关掉所有窗口之后"></a>關掉所有視窗之後</h2>
 <p><code>agentTower.chat.runInBackground</code> 預設開著。如果 Agent Tower 在這臺機器上列出的對話都開在它自己的對話頁裡（而不是 Claude Code 自己的面板這類別的擴充套件裡），後臺程序就會接管主管的請求、通知和對話間訊息。</p>
 <p>所有視窗都關著時，定時器還能叫醒主管，主管也能給它負責的對話發訊息。不過，要關標籤頁、把擬好的答案放到計劃行上或歸檔對話，還得開著一個 VS Code 視窗。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/messages.md">對話間訊息</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/messages.md">對話間訊息</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -715,7 +718,7 @@
 <h2 id="什么情况下有计划和简报"><a class="header-anchor" href="#什么情况下有计划和简报"></a>什麼情況下有計劃和簡報</h2>
 <p>預設的 token 模式 All features 帶計劃和簡報，Essential features 只帶計劃。選 Interface features 會卸掉工作計劃外掛，兩樣都沒有。用 Custom 可以單獨設定：<code>agentTower.chat.workPlan</code> 管計劃，開著計劃再開啟 <code>agentTower.chat.conversationBrief</code> 才有簡報。OpenCode 對話要用 OpenCode 2 才能帶計劃。各模式怎麼選，見<a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a>。</p>
 <p>沒關的行和外掛說明要放進 agent 的上下文，對話寫摘要和狀態也要花 token。Agent Tower 在 VS Code 裡顯示計劃、問題和簡報不花 token，計劃欄也不往模型發任何東西。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/work-plan.md">工作計劃</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/plan-bar.md">計劃欄</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/conversations-panel.md">Conversations 面板</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/work-plan.md">工作計劃</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/plan-bar.md">計劃欄</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/conversations-panel.md">Conversations 面板</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -840,7 +843,7 @@
 <p>前面三張圖裡，Model 列表的最後一項都是 Set as default for new conversations。點一下就把當前對話的模型和推理強度寫進這家 agent 的兩項新對話設定；每一項都寫到已有該項的工作區設定裡，工作區沒設的就寫進使用者設定，模型沒有推理強度時清掉推理強度那項。點完看對話頁最後一行灰字，裡面寫著這家 agent 的新對話從哪個模型、哪檔推理強度開始，以及寫進了哪兩項設定。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/codex-model-default.png" alt="在 Codex 對話裡點了 Set as default for new conversations 之後，計劃欄上方多出的一行灰字。"></p>
 <p>命令面板裡的 Choose Model for New Conversations 按 Claude Code、Codex、Antigravity、OpenCode 的順序列出四家的模型。選好後，只會改那家 agent 在 Agent Tower 裡的新對話模型設定，Claude Code 和 Codex 自己的配置檔案都不會動。選的模型不屬於 New 欄當前顯示的那家 agent 時，New 欄也會換成所選模型的那家 agent。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/antigravity.md">Antigravity</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/antigravity.md">Antigravity</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -926,7 +929,7 @@
 <p>Archived sessions 的行末寫著離刪除還剩多久，比如 <code>23d left</code>。滑鼠停在行上，詳情裡會給出刪除日期和計算依據。</p>
 <p><img src="/assets/agent-tower-first-conversation/archived-hover.png" alt="已歸檔對話的詳情框裡寫著刪除日期。"></p>
 <p>Claude Code 預設會刪掉 30 天沒改過的對話記錄。列表裡還要留著的記錄，Agent Tower 會幫忙保住，內容不動。前提是在 Claude Code 刪除之前的 14 天裡，存放記錄的機器上開過裝有 Agent Tower 的 VS Code 視窗。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/getting-started.md">開始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/install-agents.md">安裝 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/conversations.md">對話列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/archive-and-delete.md">歸檔和刪除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/getting-started.md">開始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/install-agents.md">安裝 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/conversations.md">對話列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/archive-and-delete.md">歸檔和刪除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
@@ -986,7 +989,7 @@
 <p>想看對話自己寫的簡報、知道它做到哪了，可以讀<a href="/agent-tower-work-plan/">不開啟每個對話，也能回答計劃裡的問題</a>。<a href="/agent-tower-supervisor/">讓一個主管給不同的 agent 分工</a> 寫的是主管怎麼派活。<a href="/agent-tower-agent-map/">從一個對話出發，看清誰在等誰</a> 裡有對話頁上的 Agent map 和對話之間的依賴圖：前者看一個對話連著誰、啟動了什麼，後者看誰在等誰。</p>
 <p>刪對話時怎麼連同記在它名下的 worktree 和檔案一起清掉，寫在<a href="/agent-tower-worktrees/">給並行改程式碼的對話各開一個 worktree</a>裡。<a href="/agent-tower-background-and-alerts/">關掉標籤頁以後，哪些對話繼續跑</a> 還寫了臨時對話，也就是一關掉就停、過幾分鐘就刪掉的對話。定時任務的用法在<a href="/agent-tower-scheduled-tasks/">把提示詞定在工作日早上發出去</a>裡：到了設好的時間，VS Code 關著也能把提示詞發給對話。</p>
 <p><a href="/agent-tower-agent-files/">在 Agent Files 裡看一份 skill 到底給誰用</a> 講 Agent Files 側欄，那裡除了 skill 還列著規則、命令和提示詞檔案。<a href="/agent-tower-token-modes/">怎麼選 Agent Tower 裡哪些功能可以用 token</a> 裡寫了選不同的 token 模式時，工作計劃外掛的哪些功能會往上下文里加文字，各加多少。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/README.md">說明書</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.17.0/docs/getting-started.md">入門</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/README.md">說明書</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/getting-started.md">入門</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li>我做 Agent Tower，是為了不再挨個盯對話</li>
