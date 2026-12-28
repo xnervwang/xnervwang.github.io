@@ -98,7 +98,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 3 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 175</p>
   <h1 class="post-title">【Agent Tower 系列 ③】把編輯器裡的程式碼交給 agent，在 diff 裡審改動</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>約 14 分鐘</span><span>3,591 字</span><span>502 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:03:00-08:00">2026 年 12 月 21 日 10:03:00</time><span>約 15 分鐘</span><span>3,642 字</span><span>511 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Claude-Code/">Claude Code</a></li>
@@ -153,9 +153,9 @@
 <p>想讓 OpenCode 換個改法，在 Tell OpenCode what to do instead 裡寫具體要求。當前請求會被拒絕，寫下的內容作為下一條訊息發給 OpenCode；Codex 卡片上也有這樣一個框，叫 Tell Codex what to do instead。Codex 的 diff 開在對話旁邊。</p>
 <h2 id="回头看对话改了什么"><a class="header-anchor" href="#回头看对话改了什么"></a>回頭看對話改了什麼</h2>
 <p>Claude Code 或 OpenCode 成功改完檔案後，點對話裡那條改檔案的工具呼叫記錄上的 Open diff，就能在 VS Code 裡看具體改了什麼。</p>
-<p>點 Claude Code 對話頁標題右邊的 <code>+N −M</code>（這個對話用檔案工具增刪的行數），會開啟 <code>Changes: &lt;标题&gt;</code> 多檔案 diff。</p>
+<p>Claude Code 對話頁標題右邊的 <code>+N −M</code> 顯示這個對話改過的檔案裡新增和刪除的行數。點它就能開啟 <code>Changes: &lt;标题&gt;</code> 多檔案 diff。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/claude-session-changes.png" alt="Claude Code 對話旁邊開啟的多檔案 diff。"></p>
-<p>每個檔案都拿現在的內容和這個對話第一次改它之前的內容比。標題旁的行數只算 Claude Code 用檔案工具改的，只用 shell 命令改的不算。檔案後來又變了，可以點 <code>Changes:</code> 標籤頁標題欄裡的 Show Latest Changes 重新開啟。</p>
+<p>每個檔案都拿現在的內容和這個對話第一次改它之前的內容比。統計行數時，用 Edit、Write、MultiEdit、NotebookEdit 這些檔案工具改過的檔案都算；和 Claude Code 自己的面板一樣，對話資料夾在 Git 倉庫裡、許可權模式是 Auto 或 Bypass permissions 時，Bash 命令改的檔案也算，其他情況下只用 shell 命令改的檔案不算。檔案後來又變了，可以點 <code>Changes:</code> 標籤頁標題欄裡的 Show Latest Changes 重新開啟。</p>
 <p>OpenCode 對話跑完第一輪後，標籤頁標題欄右上角第一個按鈕是 Review changes，點開也是 <code>Changes: &lt;标题&gt;</code>。OpenCode 的 diff 只看對話資料夾裡的改動，用 shell 命令改的檔案也會列出來。對話資料夾要在 Git 倉庫裡，OpenCode 給資料夾拍快照用的 <code>snapshot</code> 設定不能是 <code>false</code>。</p>
 <p>Codex 每輪結束後的卡片上有檔名和增刪行數，點 View changes 看這一輪的多檔案 diff。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/codex-undo.png" alt="Codex 一輪結束後的改動卡片。"></p>
@@ -215,7 +215,7 @@
 <p>前面三張圖裡，Model 列表的最後一項都是 Set as default for new conversations。點一下就把當前對話的模型和推理強度寫進這家 agent 的兩項新對話設定；每一項都寫到已有該項的工作區設定裡，工作區沒設的就寫進使用者設定，模型沒有推理強度時清掉推理強度那項。點完看對話頁最後一行灰字，裡面寫著這家 agent 的新對話從哪個模型、哪檔推理強度開始，以及寫進了哪兩項設定。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/codex-model-default.png" alt="在 Codex 對話裡點了 Set as default for new conversations 之後，計劃欄上方多出的一行灰字。"></p>
 <p>命令面板裡的 Choose Model for New Conversations 按 Claude Code、Codex、Antigravity、OpenCode 的順序列出四家的模型。選好後，只會改那家 agent 在 Agent Tower 裡的新對話模型設定，Claude Code 和 Codex 自己的配置檔案都不會動。選的模型不屬於 New 欄當前顯示的那家 agent 時，New 欄也會換成所選模型的那家 agent。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.19.0/docs/antigravity.md">Antigravity</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.20.0/docs/chat.md">對話頁</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.20.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.20.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.20.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.20.0/docs/antigravity.md">Antigravity</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/zh-tw/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>
