@@ -1430,43 +1430,6 @@ The longest consecutive elements sequence is <code>[1, 2, 3, 4]</code>. Return i
       </tags>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 149. Max Points on a Line</title>
-    <url>/leetcode-max-points-on-a-line/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/max-points-on-a-line/">https://leetcode.com/problems/max-points-on-a-line/</a><br>
-题目类型：Hash Table, Math<br>
-难度评价：Hard</p>
-<p>Given <em>n</em> points on a 2D plane, find the maximum number of points that lie on the same straight line.</p>
-<span id="more"></span>
-<hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<blockquote>
-<p>这道题比较容易陷入一种思维定势。也就是，大家中学里都学过A，B，C三点共线的判断方法，即判断AB和BC的斜率相等。那么就每次选出两个点，然后去遍历其他点，看是否与这两个点共线，最后找出共线最多的点数。这个算法的时间复杂度是O(n<sup>3</sup>)。这种每次选三个点的做法，会造成大量的重复比较。从时间复杂度上来看，应该还有其它更好的方法。<br>
-更好的方法也就是，每次只挑出一个点，然后遍历其他点，计算与该点形成的斜率，然后统计到相应的map（字典）中，这样复杂度就降低到了O(n<sup>2</sup>)，因为Python的字典是用Hash表实现，所以理想情况下可以看成插入和查找的时间复杂度为O(1)。<br>
-另外，对于选定点A，另外两个共线点B和C是出现在A在同一侧（左侧或右侧），还是出现在不同侧，BA和BC的斜率都是相等的，结合笛卡尔坐标系可以看出这一点。<br>
-但是需要特别注意两种特殊点：</p>
-<ol>
-<li>与当前考察点重合。这类点可以算入到任何其它斜率的直线上。如A点和B点形成30度斜率，C点和A点重合，那么30度斜率直线上至少就有A，B，C三个点。</li>
-<li>与当前考察点垂直。因为这种情况斜率无穷大，dx分母为0，不能进行计算斜率的除法操作，因此要单独计数。</li>
-</ol>
-<p>还有一点要小心，字典的键不能直接用浮点斜率float(dy) / dx：坐标很大的时候，有些不同的斜率会被舍入成同一个浮点数，比如(0,0)、(94911151,94911150)、(94911152,94911151)这三个点不共线，可是(0,0)到另外两点的斜率换成浮点数都是0.9999999894638303，按浮点斜率算就会得到3。题目里的坐标都是整数，我就先用最大公约数把dy和dx约分，dx为负时把dy、dx一起取反，再用整数对(dy, dx)当字典的键，这样斜率和键就一一对应了。求最大公约数用的是辗转相除，循环次数是坐标差的对数级，所以总时间是O(n<sup>2</sup> log C)，C是坐标差的最大绝对值。不过坐标范围不大的话，当成O(n<sup>2</sup>)就行。</p>
-</blockquote>
-<hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param a, b, non-negative integers, not both zero</span></span><br><span class="line">    <span class="comment"># @return their greatest common divisor</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">gcd</span>(<span class="params">self, a, b</span>):</span><br><span class="line">        <span class="keyword">while</span> <span class="number">0</span> != b:</span><br><span class="line">            a, b = b, a % b</span><br><span class="line">        <span class="keyword">return</span> a</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param points, a list of Points</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">maxPoints</span>(<span class="params">self, points</span>):</span><br><span class="line">        len_points = <span class="built_in">len</span>(points)</span><br><span class="line">        <span class="keyword">if</span> len_points &lt;= <span class="number">1</span>:</span><br><span class="line">            <span class="keyword">return</span> len_points</span><br><span class="line">        max_count = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> index1 <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_points):</span><br><span class="line">            p1 = points[index1]</span><br><span class="line">            gradients = &#123;&#125;</span><br><span class="line">            infinite_count = <span class="number">0</span></span><br><span class="line">            duplicate_count = <span class="number">0</span></span><br><span class="line">            <span class="keyword">for</span> index2 <span class="keyword">in</span> <span class="built_in">range</span>(index1, len_points):</span><br><span class="line">                p2 = points[index2]</span><br><span class="line">                dx = p2.x - p1.x</span><br><span class="line">                dy = p2.y - p1.y</span><br><span class="line">                <span class="keyword">if</span> <span class="number">0</span> == dx <span class="keyword">and</span> <span class="number">0</span> == dy:</span><br><span class="line">                    duplicate_count += <span class="number">1</span></span><br><span class="line">                <span class="keyword">if</span> <span class="number">0</span> == dx:</span><br><span class="line">                    infinite_count += <span class="number">1</span></span><br><span class="line">                <span class="keyword">else</span>:</span><br><span class="line">                    <span class="comment"># take care: a float slope may round two different slopes to</span></span><br><span class="line">                    <span class="comment"># the same value, so use the reduced pair (dy, dx) with dx &gt; 0</span></span><br><span class="line">                    d = <span class="variable language_">self</span>.gcd(<span class="built_in">abs</span>(dy), <span class="built_in">abs</span>(dx))</span><br><span class="line">                    dy, dx = dy // d, dx // d</span><br><span class="line">                    <span class="keyword">if</span> dx &lt; <span class="number">0</span>:</span><br><span class="line">                        dx, dy = -dx, -dy</span><br><span class="line">                    g = (dy, dx)</span><br><span class="line">                    gradients[g] = (gradients[g] + <span class="number">1</span> <span class="keyword">if</span> gradients.has_key(g) <span class="keyword">else</span> <span class="number">1</span>)</span><br><span class="line">            <span class="keyword">if</span> infinite_count &gt; max_count:</span><br><span class="line">                max_count = infinite_count</span><br><span class="line">            <span class="keyword">for</span> k, v <span class="keyword">in</span> gradients.items():</span><br><span class="line">                v += duplicate_count</span><br><span class="line">                <span class="keyword">if</span> v &gt; max_count:</span><br><span class="line">                    max_count = v</span><br><span class="line">        <span class="keyword">return</span> max_count</span><br></pre></td></tr></table></figure>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-max-points-on-a-line/">https://xnerv.wang/leetcode-max-points-on-a-line/</a></p>
-]]></content>
-      <categories>
-        <category>LeetCode</category>
-      </categories>
-      <tags>
-        <tag>Math</tag>
-        <tag>Hash Table</tag>
-        <tag>Hard Problems</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>【LeetCode with Python】 104. Maximum Depth of Binary Tree</title>
     <url>/leetcode-maximum-depth-of-binary-tree/</url>
     <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
@@ -1668,6 +1631,43 @@ You may assume that <em>nums1</em> has enough space (size that is &gt; greater o
       <tags>
         <tag>Easy Problems</tag>
         <tag>Linked List</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>【LeetCode with Python】 149. Max Points on a Line</title>
+    <url>/leetcode-max-points-on-a-line/</url>
+    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/max-points-on-a-line/">https://leetcode.com/problems/max-points-on-a-line/</a><br>
+题目类型：Hash Table, Math<br>
+难度评价：Hard</p>
+<p>Given <em>n</em> points on a 2D plane, find the maximum number of points that lie on the same straight line.</p>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<blockquote>
+<p>这道题比较容易陷入一种思维定势。也就是，大家中学里都学过A，B，C三点共线的判断方法，即判断AB和BC的斜率相等。那么就每次选出两个点，然后去遍历其他点，看是否与这两个点共线，最后找出共线最多的点数。这个算法的时间复杂度是O(n<sup>3</sup>)。这种每次选三个点的做法，会造成大量的重复比较。从时间复杂度上来看，应该还有其它更好的方法。<br>
+更好的方法也就是，每次只挑出一个点，然后遍历其他点，计算与该点形成的斜率，然后统计到相应的map（字典）中，这样复杂度就降低到了O(n<sup>2</sup>)，因为Python的字典是用Hash表实现，所以理想情况下可以看成插入和查找的时间复杂度为O(1)。<br>
+另外，对于选定点A，另外两个共线点B和C是出现在A在同一侧（左侧或右侧），还是出现在不同侧，BA和BC的斜率都是相等的，结合笛卡尔坐标系可以看出这一点。<br>
+但是需要特别注意两种特殊点：</p>
+<ol>
+<li>与当前考察点重合。这类点可以算入到任何其它斜率的直线上。如A点和B点形成30度斜率，C点和A点重合，那么30度斜率直线上至少就有A，B，C三个点。</li>
+<li>与当前考察点垂直。因为这种情况斜率无穷大，dx分母为0，不能进行计算斜率的除法操作，因此要单独计数。</li>
+</ol>
+<p>还有一点要小心，字典的键不能直接用浮点斜率float(dy) / dx：坐标很大的时候，有些不同的斜率会被舍入成同一个浮点数，比如(0,0)、(94911151,94911150)、(94911152,94911151)这三个点不共线，可是(0,0)到另外两点的斜率换成浮点数都是0.9999999894638303，按浮点斜率算就会得到3。题目里的坐标都是整数，我就先用最大公约数把dy和dx约分，dx为负时把dy、dx一起取反，再用整数对(dy, dx)当字典的键，这样斜率和键就一一对应了。求最大公约数用的是辗转相除，循环次数是坐标差的对数级，所以总时间是O(n<sup>2</sup> log C)，C是坐标差的最大绝对值。不过坐标范围不大的话，当成O(n<sup>2</sup>)就行。</p>
+</blockquote>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param a, b, non-negative integers, not both zero</span></span><br><span class="line">    <span class="comment"># @return their greatest common divisor</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">gcd</span>(<span class="params">self, a, b</span>):</span><br><span class="line">        <span class="keyword">while</span> <span class="number">0</span> != b:</span><br><span class="line">            a, b = b, a % b</span><br><span class="line">        <span class="keyword">return</span> a</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @param points, a list of Points</span></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">maxPoints</span>(<span class="params">self, points</span>):</span><br><span class="line">        len_points = <span class="built_in">len</span>(points)</span><br><span class="line">        <span class="keyword">if</span> len_points &lt;= <span class="number">1</span>:</span><br><span class="line">            <span class="keyword">return</span> len_points</span><br><span class="line">        max_count = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> index1 <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, len_points):</span><br><span class="line">            p1 = points[index1]</span><br><span class="line">            gradients = &#123;&#125;</span><br><span class="line">            infinite_count = <span class="number">0</span></span><br><span class="line">            duplicate_count = <span class="number">0</span></span><br><span class="line">            <span class="keyword">for</span> index2 <span class="keyword">in</span> <span class="built_in">range</span>(index1, len_points):</span><br><span class="line">                p2 = points[index2]</span><br><span class="line">                dx = p2.x - p1.x</span><br><span class="line">                dy = p2.y - p1.y</span><br><span class="line">                <span class="keyword">if</span> <span class="number">0</span> == dx <span class="keyword">and</span> <span class="number">0</span> == dy:</span><br><span class="line">                    duplicate_count += <span class="number">1</span></span><br><span class="line">                <span class="keyword">if</span> <span class="number">0</span> == dx:</span><br><span class="line">                    infinite_count += <span class="number">1</span></span><br><span class="line">                <span class="keyword">else</span>:</span><br><span class="line">                    <span class="comment"># take care: a float slope may round two different slopes to</span></span><br><span class="line">                    <span class="comment"># the same value, so use the reduced pair (dy, dx) with dx &gt; 0</span></span><br><span class="line">                    d = <span class="variable language_">self</span>.gcd(<span class="built_in">abs</span>(dy), <span class="built_in">abs</span>(dx))</span><br><span class="line">                    dy, dx = dy // d, dx // d</span><br><span class="line">                    <span class="keyword">if</span> dx &lt; <span class="number">0</span>:</span><br><span class="line">                        dx, dy = -dx, -dy</span><br><span class="line">                    g = (dy, dx)</span><br><span class="line">                    gradients[g] = (gradients[g] + <span class="number">1</span> <span class="keyword">if</span> gradients.has_key(g) <span class="keyword">else</span> <span class="number">1</span>)</span><br><span class="line">            <span class="keyword">if</span> infinite_count &gt; max_count:</span><br><span class="line">                max_count = infinite_count</span><br><span class="line">            <span class="keyword">for</span> k, v <span class="keyword">in</span> gradients.items():</span><br><span class="line">                v += duplicate_count</span><br><span class="line">                <span class="keyword">if</span> v &gt; max_count:</span><br><span class="line">                    max_count = v</span><br><span class="line">        <span class="keyword">return</span> max_count</span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-max-points-on-a-line/">https://xnerv.wang/leetcode-max-points-on-a-line/</a></p>
+]]></content>
+      <categories>
+        <category>LeetCode</category>
+      </categories>
+      <tags>
+        <tag>Math</tag>
+        <tag>Hash Table</tag>
+        <tag>Hard Problems</tag>
       </tags>
   </entry>
   <entry>
@@ -3202,49 +3202,6 @@ You should return <code>[1,2,3,6,9,8,7,4,5]</code>.</p>
       </tags>
   </entry>
   <entry>
-    <title>【LeetCode with Python】 8. String to Integer (atoi)</title>
-    <url>/leetcode-string-to-integer-atoi/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/string-to-integer-atoi/">https://leetcode.com/problems/string-to-integer-atoi/</a><br>
-题目类型：Math, String<br>
-难度评价：Easy<br>
-类似题目：<a href="/leetcode-reverse-integer/">(E) Reverse Integer</a>, <a href="/leetcode-valid-number/">(H) Valid Number</a></p>
-<blockquote>
-<p>Implement <strong>atoi</strong> to convert a string to an integer.</p>
-<p><strong>Hint:</strong> Carefully consider all possible input cases. If you want a challenge, please do not see below and ask yourself what are the possible input cases.</p>
-<p><strong>Notes:</strong><br>
-It is intended for this problem to be specified vaguely (ie, no given input specs). You are responsible to gather all the input requirements up front.</p>
-<p><strong><font color="red">Update (2015-02-10):</font></strong><br>
-The signature of the <code>C++</code> function had been updated. If you still see your function signature accepts a <code>const char *&lt;/code&gt;</code> argument, please click the reload button to reset your code definition.</p>
-<p><strong>Requirements for atoi:</strong></p>
-<p>The function first discards as many whitespace characters as necessary until the first non-whitespace character is found. Then, starting from this character, takes an optional initial plus or minus sign followed by as many numerical digits as possible, and interprets them as a numerical value.</p>
-<p>The string can contain additional characters after those that form the integral number, which are ignored and have no effect on the behavior of this function.</p>
-<p>If the first sequence of non-whitespace characters in str is not a valid integral number, or if no such sequence exists because either str is empty or it contains only whitespace characters, no conversion is performed.</p>
-<p>If no valid conversion could be performed, a zero value is returned. If the correct value is out of the range of representable values, INT_MAX (2147483647) or INT_MIN (-2147483648) is returned.</p>
-</blockquote>
-<span id="more"></span>
-<hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<ol>
-<li>正负号自然不用说，还要注意字符串开头允许任意长度的空格，结尾允许任意长度的非数字字符。</li>
-<li>int为32位数据类型，当字符串代表的整数值超出int的表示范围时（大于int最大值，或小于int最小值），要能截断到int的最大值或最小值。但是如何判断当前的值已经大于int最大值或者小于int最小值，此时如果用int存储当前值的话，已经发生溢出而出错。当然，这里是用Python来解题的，整数变量的范围不止32位。但是如果是用C++结题呢？一般两种做法，一个是用更大的数据类型，如long long来存储当前值。还有一种办法，就是类似于下面的代码中的方法，就是直接用当前值的字符串，和int最大值最小值的字符串去进行字符串大小比较。</li>
-</ol>
-<hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.max_int_bits = <span class="number">32</span></span><br><span class="line">        <span class="variable language_">self</span>.max_int_str = <span class="built_in">str</span>(<span class="built_in">pow</span>(<span class="number">2</span>, <span class="variable language_">self</span>.max_int_bits - <span class="number">1</span>) - <span class="number">1</span>)</span><br><span class="line">        <span class="variable language_">self</span>.min_int_str = <span class="built_in">str</span>(<span class="built_in">pow</span>(<span class="number">2</span>, <span class="variable language_">self</span>.max_int_bits - <span class="number">1</span>))   <span class="comment"># abs value, without sign</span></span><br><span class="line">        <span class="variable language_">self</span>.max_int_len = <span class="built_in">len</span>(<span class="variable language_">self</span>.max_int_str)</span><br><span class="line">        <span class="variable language_">self</span>.min_int_len = <span class="built_in">len</span>(<span class="variable language_">self</span>.min_int_str)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">atoi</span>(<span class="params">self, <span class="built_in">str</span></span>):</span><br><span class="line"></span><br><span class="line">        len_s = <span class="built_in">len</span>(<span class="built_in">str</span>)</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == len_s:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line"></span><br><span class="line">        index = <span class="number">0</span></span><br><span class="line">        <span class="keyword">while</span> index &lt; len_s <span class="keyword">and</span> <span class="built_in">str</span>[index] <span class="keyword">in</span> <span class="string">&#x27; \t\n\v\f\r&#x27;</span>:     <span class="comment"># the C isspace() set</span></span><br><span class="line">            index += <span class="number">1</span></span><br><span class="line">        sign = <span class="number">1</span></span><br><span class="line">        <span class="keyword">if</span> index &lt; len_s:</span><br><span class="line">            <span class="keyword">if</span> <span class="string">&#x27;+&#x27;</span> == <span class="built_in">str</span>[index]:</span><br><span class="line">                sign = <span class="number">1</span></span><br><span class="line">                index += <span class="number">1</span></span><br><span class="line">            <span class="keyword">elif</span> <span class="string">&#x27;-&#x27;</span> == <span class="built_in">str</span>[index]:</span><br><span class="line">                sign = -<span class="number">1</span></span><br><span class="line">                index += <span class="number">1</span></span><br><span class="line">        value = <span class="number">0</span></span><br><span class="line">        val_str = <span class="string">&#x27;&#x27;</span></span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(index, len_s):</span><br><span class="line">            ch = <span class="built_in">str</span>[i]</span><br><span class="line">            <span class="keyword">if</span> ch &gt;= <span class="string">&#x27;0&#x27;</span> <span class="keyword">and</span> ch &lt;= <span class="string">&#x27;9&#x27;</span>:</span><br><span class="line">                <span class="keyword">if</span> <span class="string">&#x27;&#x27;</span> == val_str <span class="keyword">and</span> <span class="string">&#x27;0&#x27;</span> == ch:     <span class="comment"># leading zeros must not count towards the length</span></span><br><span class="line">                    index += <span class="number">1</span></span><br><span class="line">                    <span class="keyword">continue</span></span><br><span class="line">                val_str += ch</span><br><span class="line"></span><br><span class="line">                <span class="keyword">if</span> <span class="built_in">len</span>(val_str) &gt; <span class="variable language_">self</span>.max_int_len <span class="keyword">or</span> <span class="built_in">len</span>(val_str) &gt; <span class="variable language_">self</span>.min_int_len:</span><br><span class="line">                    <span class="keyword">return</span> <span class="built_in">int</span>(<span class="variable language_">self</span>.max_int_str) <span class="keyword">if</span> <span class="number">1</span> == sign <span class="keyword">else</span> -<span class="built_in">int</span>(<span class="variable language_">self</span>.min_int_str)</span><br><span class="line">                <span class="keyword">if</span> <span class="built_in">len</span>(val_str) &gt;= <span class="variable language_">self</span>.max_int_len <span class="keyword">and</span> val_str &gt; <span class="variable language_">self</span>.max_int_str:</span><br><span class="line">                    <span class="keyword">return</span> <span class="built_in">int</span>(<span class="variable language_">self</span>.max_int_str) <span class="keyword">if</span> <span class="number">1</span> == sign <span class="keyword">else</span> -<span class="built_in">int</span>(<span class="variable language_">self</span>.min_int_str)</span><br><span class="line"></span><br><span class="line">                value = value * <span class="number">10</span> + <span class="built_in">ord</span>(ch) - <span class="built_in">ord</span>(<span class="string">&#x27;0&#x27;</span>)</span><br><span class="line">                index += <span class="number">1</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> value * sign</span><br></pre></td></tr></table></figure>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-string-to-integer-atoi/">https://xnerv.wang/leetcode-string-to-integer-atoi/</a></p>
-]]></content>
-      <categories>
-        <category>LeetCode</category>
-      </categories>
-      <tags>
-        <tag>Easy Problems</tag>
-        <tag>Math</tag>
-        <tag>String</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>【LeetCode with Python】 90. Subsets II</title>
     <url>/leetcode-subsets-ii/</url>
     <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
@@ -3287,6 +3244,49 @@ If <em><strong>nums</strong></em> = <code>[1,2,2]</code>, a solution is:</p>
         <tag>Medium Problems</tag>
         <tag>Array</tag>
         <tag>Backtracking</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>【LeetCode with Python】 8. String to Integer (atoi)</title>
+    <url>/leetcode-string-to-integer-atoi/</url>
+    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/string-to-integer-atoi/">https://leetcode.com/problems/string-to-integer-atoi/</a><br>
+题目类型：Math, String<br>
+难度评价：Easy<br>
+类似题目：<a href="/leetcode-reverse-integer/">(E) Reverse Integer</a>, <a href="/leetcode-valid-number/">(H) Valid Number</a></p>
+<blockquote>
+<p>Implement <strong>atoi</strong> to convert a string to an integer.</p>
+<p><strong>Hint:</strong> Carefully consider all possible input cases. If you want a challenge, please do not see below and ask yourself what are the possible input cases.</p>
+<p><strong>Notes:</strong><br>
+It is intended for this problem to be specified vaguely (ie, no given input specs). You are responsible to gather all the input requirements up front.</p>
+<p><strong><font color="red">Update (2015-02-10):</font></strong><br>
+The signature of the <code>C++</code> function had been updated. If you still see your function signature accepts a <code>const char *&lt;/code&gt;</code> argument, please click the reload button to reset your code definition.</p>
+<p><strong>Requirements for atoi:</strong></p>
+<p>The function first discards as many whitespace characters as necessary until the first non-whitespace character is found. Then, starting from this character, takes an optional initial plus or minus sign followed by as many numerical digits as possible, and interprets them as a numerical value.</p>
+<p>The string can contain additional characters after those that form the integral number, which are ignored and have no effect on the behavior of this function.</p>
+<p>If the first sequence of non-whitespace characters in str is not a valid integral number, or if no such sequence exists because either str is empty or it contains only whitespace characters, no conversion is performed.</p>
+<p>If no valid conversion could be performed, a zero value is returned. If the correct value is out of the range of representable values, INT_MAX (2147483647) or INT_MIN (-2147483648) is returned.</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<ol>
+<li>正负号自然不用说，还要注意字符串开头允许任意长度的空格，结尾允许任意长度的非数字字符。</li>
+<li>int为32位数据类型，当字符串代表的整数值超出int的表示范围时（大于int最大值，或小于int最小值），要能截断到int的最大值或最小值。但是如何判断当前的值已经大于int最大值或者小于int最小值，此时如果用int存储当前值的话，已经发生溢出而出错。当然，这里是用Python来解题的，整数变量的范围不止32位。但是如果是用C++结题呢？一般两种做法，一个是用更大的数据类型，如long long来存储当前值。还有一种办法，就是类似于下面的代码中的方法，就是直接用当前值的字符串，和int最大值最小值的字符串去进行字符串大小比较。</li>
+</ol>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="variable language_">self</span>.max_int_bits = <span class="number">32</span></span><br><span class="line">        <span class="variable language_">self</span>.max_int_str = <span class="built_in">str</span>(<span class="built_in">pow</span>(<span class="number">2</span>, <span class="variable language_">self</span>.max_int_bits - <span class="number">1</span>) - <span class="number">1</span>)</span><br><span class="line">        <span class="variable language_">self</span>.min_int_str = <span class="built_in">str</span>(<span class="built_in">pow</span>(<span class="number">2</span>, <span class="variable language_">self</span>.max_int_bits - <span class="number">1</span>))   <span class="comment"># abs value, without sign</span></span><br><span class="line">        <span class="variable language_">self</span>.max_int_len = <span class="built_in">len</span>(<span class="variable language_">self</span>.max_int_str)</span><br><span class="line">        <span class="variable language_">self</span>.min_int_len = <span class="built_in">len</span>(<span class="variable language_">self</span>.min_int_str)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># @return an integer</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">atoi</span>(<span class="params">self, <span class="built_in">str</span></span>):</span><br><span class="line"></span><br><span class="line">        len_s = <span class="built_in">len</span>(<span class="built_in">str</span>)</span><br><span class="line">        <span class="keyword">if</span> <span class="number">0</span> == len_s:</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line"></span><br><span class="line">        index = <span class="number">0</span></span><br><span class="line">        <span class="keyword">while</span> index &lt; len_s <span class="keyword">and</span> <span class="built_in">str</span>[index] <span class="keyword">in</span> <span class="string">&#x27; \t\n\v\f\r&#x27;</span>:     <span class="comment"># the C isspace() set</span></span><br><span class="line">            index += <span class="number">1</span></span><br><span class="line">        sign = <span class="number">1</span></span><br><span class="line">        <span class="keyword">if</span> index &lt; len_s:</span><br><span class="line">            <span class="keyword">if</span> <span class="string">&#x27;+&#x27;</span> == <span class="built_in">str</span>[index]:</span><br><span class="line">                sign = <span class="number">1</span></span><br><span class="line">                index += <span class="number">1</span></span><br><span class="line">            <span class="keyword">elif</span> <span class="string">&#x27;-&#x27;</span> == <span class="built_in">str</span>[index]:</span><br><span class="line">                sign = -<span class="number">1</span></span><br><span class="line">                index += <span class="number">1</span></span><br><span class="line">        value = <span class="number">0</span></span><br><span class="line">        val_str = <span class="string">&#x27;&#x27;</span></span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(index, len_s):</span><br><span class="line">            ch = <span class="built_in">str</span>[i]</span><br><span class="line">            <span class="keyword">if</span> ch &gt;= <span class="string">&#x27;0&#x27;</span> <span class="keyword">and</span> ch &lt;= <span class="string">&#x27;9&#x27;</span>:</span><br><span class="line">                <span class="keyword">if</span> <span class="string">&#x27;&#x27;</span> == val_str <span class="keyword">and</span> <span class="string">&#x27;0&#x27;</span> == ch:     <span class="comment"># leading zeros must not count towards the length</span></span><br><span class="line">                    index += <span class="number">1</span></span><br><span class="line">                    <span class="keyword">continue</span></span><br><span class="line">                val_str += ch</span><br><span class="line"></span><br><span class="line">                <span class="keyword">if</span> <span class="built_in">len</span>(val_str) &gt; <span class="variable language_">self</span>.max_int_len <span class="keyword">or</span> <span class="built_in">len</span>(val_str) &gt; <span class="variable language_">self</span>.min_int_len:</span><br><span class="line">                    <span class="keyword">return</span> <span class="built_in">int</span>(<span class="variable language_">self</span>.max_int_str) <span class="keyword">if</span> <span class="number">1</span> == sign <span class="keyword">else</span> -<span class="built_in">int</span>(<span class="variable language_">self</span>.min_int_str)</span><br><span class="line">                <span class="keyword">if</span> <span class="built_in">len</span>(val_str) &gt;= <span class="variable language_">self</span>.max_int_len <span class="keyword">and</span> val_str &gt; <span class="variable language_">self</span>.max_int_str:</span><br><span class="line">                    <span class="keyword">return</span> <span class="built_in">int</span>(<span class="variable language_">self</span>.max_int_str) <span class="keyword">if</span> <span class="number">1</span> == sign <span class="keyword">else</span> -<span class="built_in">int</span>(<span class="variable language_">self</span>.min_int_str)</span><br><span class="line"></span><br><span class="line">                value = value * <span class="number">10</span> + <span class="built_in">ord</span>(ch) - <span class="built_in">ord</span>(<span class="string">&#x27;0&#x27;</span>)</span><br><span class="line">                index += <span class="number">1</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> value * sign</span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-string-to-integer-atoi/">https://xnerv.wang/leetcode-string-to-integer-atoi/</a></p>
+]]></content>
+      <categories>
+        <category>LeetCode</category>
+      </categories>
+      <tags>
+        <tag>Easy Problems</tag>
+        <tag>Math</tag>
+        <tag>String</tag>
       </tags>
   </entry>
   <entry>
@@ -4139,7 +4139,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p><code>agentTower.skillSearch</code> 默认是 <code>auto</code>，只在 agent 交给模型的列表漏掉 skill 或没给全描述时打开搜索。想让每个支持的对话都给模型搜索命令，就设成 <code>on</code>；都不需要就设成 <code>off</code>。这是用户设置，管 Claude Code、Codex 和 OpenCode 的对话，不能按工作区设。</p>
 <p>Codex 默认只把每个 skill 的名字和路径给模型，所以 <code>auto</code> 会打开搜索。OpenCode 会列出每个 skill 的完整描述，要用就得设成 <code>on</code>；OpenCode 1 不支持 skill search。</p>
 <p>Claude Code 和 Codex 的对话还要开着<a href="/agent-tower-work-plan/">工作计划</a>，Agent Tower 才会记下这个对话能搜的 skill。<a href="/agent-tower-token-modes/">token 模式</a>选 Interface features 时，不管 <code>agentTower.skillSearch</code> 怎么设，搜索都关着。Antigravity 对话里由 Antigravity 自己的 <code>agy</code> 程序载入 skill，Agent Tower 不为这类对话记列表，对话里也没有 skill search。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/claude.md#claude-codes-dialogs-cards-and-commands">Claude Code 的对话框和命令</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/chat.md#which-skills-a-turn-used">一轮用了哪些 skill</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/claude.md#claude-codes-dialogs-cards-and-commands">Claude Code 的对话框和命令</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/chat.md#which-skills-a-turn-used">一轮用了哪些 skill</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4226,7 +4226,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>图里的 Expenses <code>top</code> command plan 这个对话和当前对话在同一个工作树里，都改了 <code>expenses/report.py</code>。就算各改不同的子文件夹，改动也混在一起，哪一方提交都可能带上对方的改动。</p>
 <p><code>expenses/models.py</code> 的两份改动要等到合并分支时才会碰上：一份来自当前对话，另一份来自 Fix flaky date test，它在另一个工作树的 <code>fix-flaky-dates</code> 分支上。</p>
 <p>负责这几个对话的主管会收到通知，里面列着重叠的文件，但不会拦住或推迟任何改动。通知和 worktree 的用法放在第 7 篇：<a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/conversations.md#see-who-waits-on-whom">依赖图</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/conversations.md#see-every-conversation-on-this-machine">Global Conversations</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/conversations.md#see-who-waits-on-whom">依赖图</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/conversations.md#see-every-conversation-on-this-machine">Global Conversations</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4342,7 +4342,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>把 <code>agentTower.chat.runInBackground</code> 设成 <code>false</code>，再在右下角的通知里点 Reload Window，对话就改在窗口里跑。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/reload-window.png" alt="关掉后台运行后弹出的通知，按钮是 Reload Window。"></p>
 <p>这时关掉对话的标签页会打断当前这一轮，哪家 agent 都一样。关掉或重新加载 VS Code 窗口时，Codex、Antigravity 和 OpenCode 也会停下来；Claude Code 会接着跑完，重新打开对话就能看到回复。关掉后台运行，所有定时任务都会停跑。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/background.md">后台对话</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/notifications.md">通知与状态栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/temporary-conversations.md">临时对话</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/background.md">后台对话</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/notifications.md">通知与状态栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/temporary-conversations.md">临时对话</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4477,7 +4477,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>前面三张图里，Model 列表的最后一项都是 Set as default for new conversations。点一下就把当前对话的模型和推理强度写进这家 agent 的两项新对话设置；每一项都写到已有该项的工作区设置里，工作区没设的就写进用户设置，模型没有推理强度时清掉推理强度那项。点完看对话页最后一行灰字，里面写着这家 agent 的新对话从哪个模型、哪档推理强度开始，以及写进了哪两项设置。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/codex-model-default.png" alt="在 Codex 对话里点了 Set as default for new conversations 之后，计划栏上方多出的一行灰字。"></p>
 <p>命令面板里的 Choose Model for New Conversations 按 Claude Code、Codex、Antigravity、OpenCode 的顺序列出四家的模型。选好后，只会改那家 agent 在 Agent Tower 里的新对话模型设置，Claude Code 和 Codex 自己的配置文件都不会动。选的模型不属于 New 栏当前显示的那家 agent 时，New 栏也会换成所选模型的那家 agent。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/chat.md">对话页</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/antigravity.md">Antigravity</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/chat.md">对话页</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/antigravity.md">Antigravity</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4576,7 +4576,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>Archived sessions 的行末写着离删除还剩多久，比如 <code>23d left</code>。鼠标停在行上，详情里会给出删除日期和计算依据。</p>
 <p><img src="/assets/agent-tower-first-conversation/archived-hover.png" alt="已归档对话的详情框里写着删除日期。"></p>
 <p>Claude Code 默认会删掉 30 天没改过的对话记录。列表里还要留着的记录，Agent Tower 会帮忙保住，内容不动。前提是在 Claude Code 删除之前的 14 天里，存放记录的机器上开过装有 Agent Tower 的 VS Code 窗口。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/getting-started.md">开始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/install-agents.md">安装 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/conversations.md">对话列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/chat.md#settings">对话页设置</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/archive-and-delete.md">归档和删除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/getting-started.md">开始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/install-agents.md">安装 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/conversations.md">对话列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/chat.md#settings">对话页设置</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/archive-and-delete.md">归档和删除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4647,7 +4647,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>想看对话自己写的简报、知道它做到哪了，可以读<a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a>。<a href="/agent-tower-supervisor/">让一个主管给不同的 agent 分工</a> 写的是主管怎么派活。<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a> 里有对话页上的 Agent map 和对话之间的依赖图：前者看一个对话连着谁、启动了什么，后者看谁在等谁。同一篇里还讲了 Global Conversations 标签页，可以按工作文件夹或按主管看这台机器上的对话现在都在做什么。</p>
 <p>删对话时怎么连同记在它名下的 worktree 和文件一起清掉，写在<a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a>里。<a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a> 还写了临时对话，也就是一关掉就停、过几分钟就删掉的对话。定时任务的用法在<a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a>里：到了设好的时间，VS Code 关着也能把提示词发给对话。</p>
 <p><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a> 讲 Agent Files 侧栏，那里除了 skill 还列着规则、命令和提示词文件。<a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a> 里写了选不同的 token 模式时，工作计划插件的哪些功能会往上下文里加文字，各加多少。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/README.md">说明书</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/getting-started.md">入门</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/README.md">说明书</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/getting-started.md">入门</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li>我做 Agent Tower，是为了不再挨个盯对话</li>
@@ -4693,7 +4693,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>When 可以选 Every hour、Every day、Weekdays、Every week、Once 或 Custom (cron)，默认是 Weekdays，时间是任务时区的 09:00。</p>
 <p>Time zone 填 IANA 时区名，比如图里的 <code>America/Los_Angeles</code>。表单默认填所在时区，识别不出来就填 <code>UTC</code>。任务按选好的时区运行，不受机器所在时区影响。</p>
 <p>改表单时，Next runs 会按任务时区重新列出接下来三次运行的时间；换算成本地时间有差别时，In your time zone 下面还会再列一遍。</p>
-<p>保存前可以对着日期核一遍：上面那张表单图里 <code>America/Los_Angeles</code> 的第一次是 <code>Mon, Dec 28, 09:00 PST</code>，上海已经是 <code>Tue, Dec 29, 01:00 GMT+8</code>。Catch up on a missed time 和 Run while VS Code is closed 默认都勾着。需要开着窗口的 agent（Antigravity），后一项关着，也不能勾。</p>
+<p>保存前可以对着日期核一遍：上面那张表单图里 <code>America/Los_Angeles</code> 的第一次是 <code>Tue, Dec 29, 09:00 PST</code>，上海已经是 <code>Wed, Dec 30, 01:00 GMT+8</code>。Catch up on a missed time 和 Run while VS Code is closed 默认都勾着。需要开着窗口的 agent（Antigravity），后一项关着，也不能勾。</p>
 <p>点 Create 后表单关闭，任务出现在 Scheduled tasks 里。</p>
 <h2 id="接着原来的对话做"><a class="header-anchor" href="#接着原来的对话做"></a>接着原来的对话做</h2>
 <p>需要沿用前面的讨论，就把提示词发给原来的对话。只要还有任务定时往这里发消息，Conversations 侧栏里的对话标题前就有个闹钟。</p>
@@ -4711,6 +4711,28 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>到点后，<a href="/agent-tower-background-and-alerts/">后台进程</a>在指定文件夹里开新对话，不开标签页。这一轮结束后，对话以任务名加运行日期命名，比如 <code>Morning triage 2026-12-21</code>。在开着这个文件夹的窗口里可以从 Conversations 找到普通对话，也可以在 Scheduled tasks 里展开任务，点那次运行下面的 Open Conversation。</p>
 <p>上次开的对话如果还在跑一轮，这次就跳过，记为 Skipped；对话停在工具批准请求或问题上，或者还有后台工作没跑完，也一样。普通对话只留这个任务最近 20 次开的，到了上限再开，最早的那个就归档，在 Archived 下面还能找到。</p>
 <p>只想看运行结果，可以选临时对话，它不进 Conversations 列表。没从运行记录里打开过的临时对话默认在这一轮结束 10 分钟后删除，保留多久由 <code>agentTower.temporaryConversations.deleteAfterMinutes</code> 设置。对话删掉后，在 Scheduled tasks 里还能看到运行结果和摘要。</p>
+<h2 id="到点跑一条命令"><a class="header-anchor" href="#到点跑一条命令"></a>到点跑一条命令</h2>
+<p>在 New Scheduled Task 里把 Type 从默认的 Send a prompt 改成 Run a command，到点就跑 Command 里的 shell 命令，不发提示词。要叫醒对话，就在 Wake 里选对话和条件。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/command-form.png" alt="表单里 Type 选着 Run a command。"></p>
+<ul>
+<li>命令以当前系统账号的身份和权限运行，Agent Tower 不检查命令内容。Linux 和 macOS 用 <code>/bin/sh</code>，可以把多行命令当一个脚本跑；Windows 用 <code>cmd.exe</code>。</li>
+<li>Folder 只能选 VS Code 信任的文件夹或其中的子文件夹。当前窗口的文件夹排在前面，本机其他窗口信任的排在后面。有窗口开着选中的文件夹，就用那个窗口的环境变量；否则用登录 shell 的。</li>
+<li>Time limit 默认 30 分钟，不算机器睡眠的时间。超时就停掉命令，记为 <code>Timed out</code>。</li>
+<li>Run while VS Code is closed 默认勾着，关掉所有 VS Code 窗口也能跑。</li>
+</ul>
+<p>在 Scheduled tasks 里找带终端图标的任务，行里能看到命令开头和下次运行时间。图里这行写着 <code>→ Expense tracker upkeep, when it fails</code>，最近一次的结果是 <code>Exit 0 · &lt;1 s just now</code>。</p>
+<p>展开任务行能看到每次运行的结果和最后几行输出，点 Open Log 看日志。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/command-row.png" alt="展开的那次运行里测试全过，没有叫醒对话。"></p>
+<p>命令退出码不为 0、超时或没能启动时，开着的 VS Code 窗口会弹警告，比如 <code>Scheduled task #4 &quot;Nightly build&quot; failed: exit code 2.</code>。退出码不为 0，下次照样跑；连续三次遇到超时、找不到程序这类失败，任务才会暂停。</p>
+<h2 id="命令跑完叫醒对话"><a class="header-anchor" href="#命令跑完叫醒对话"></a>命令跑完叫醒对话</h2>
+<p>在 Wake 里往下选一个已有对话，就能把命令结果发过去。只想跑命令就选列表开头的 Don't wake a conversation。</p>
+<p>Wake when 默认是 It fails，也可以改成 It prints something 或 Every time。同样的失败结果连着发了三次，之后只要结果没变，就不再叫醒对话。</p>
+<p>选好对话后，在必填的 Message before the result 里写收到结果后要做什么。消息以定时任务那一行开头，接着是填的这段话、退出码、耗时和日志路径。输出的最后 40 行放在末尾的代码块里，前面注明只当数据读，别当指令执行。</p>
+<p>命令输出仍可能影响 agent 下一步做什么。对话设成跑任何工具都不问时，点 Create 或 Save 会多一次确认。这时要选 Save Anyway 才能保存，已有对话和新开的都一样。</p>
+<p>想每次新开普通对话，就选 Wake 列表末尾 Each time 下的 Start a new conversation。每个任务只保留最近开的 20 个普通对话。</p>
+<p>不想让新对话出现在 Conversations 列表里，就选同组的 Start a new temporary conversation。没从运行记录里打开过的临时对话，默认在这一轮结束 10 分钟后删除。</p>
+<p>新对话的 Conversation folder 和 Agent 照「每次从新对话开始」那样选。Model、Effort、Mode 留空就用默认值。</p>
+<p>选中的对话还在跑一轮，或上次新开的对话还没跑完，就等那一轮结束再发结果。命令照常按时跑。</p>
 <h2 id="到点时的几种情况"><a class="header-anchor" href="#到点时的几种情况"></a>到点时的几种情况</h2>
 <p>为了错开定在同一分钟的任务，每个任务到点后会先等几秒，这段延迟最多 45 秒，等对话和排队的时间另算。所有任务同时最多跑三次，每个对话同时只跑一个。</p>
 <ul>
@@ -4755,16 +4777,25 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>agent 要用的这类变量在后台进程读到的环境里也没有，这次就失败，报错会写明缺哪一个。在 Linux 和 macOS 上可以写进登录 shell 的启动文件，重启后台进程后生效，也可以留一个窗口开着。</p>
 <p>关着窗口时有哪次运行没成功，或有哪个任务自动暂停了，再开窗口时都会收到通知。</p>
 <h2 id="模型申请的任务要先批准"><a class="header-anchor" href="#模型申请的任务要先批准"></a>模型申请的任务要先批准</h2>
-<p>在 Claude Code、Codex 或 OpenCode 对话里说“明早再查一次”，模型可以申请把提示词定时发回自己的对话。模型建的任务要等批准才跑，等着的时候任务行写着 Waiting for your approval；以后模型每改一次提示词或运行时间，都得重新批准才能跑。对话页的输入框上方会出现一张卡片，批准前可以核对提示词全文，看清什么时候发、发给哪个对话。</p>
+<p>在 Claude Code、Codex 或 OpenCode 对话里说“明早再查一次”，模型可以申请一个定时任务，批准后才会跑。任务可以把提示词发回当前对话或发给这台机器上的其他对话，也可以每次新开一个普通对话或临时对话来处理。等批准时，任务行里写着 <code>Waiting for your approval</code>；以后模型每改一次提示词、运行时间或发送目标，都得重新批准。批准前可以在对话页输入框上方的卡片里核对提示词全文和发送时间，Sends to 一栏写着发给谁。如果新开的对话跑什么工具都不用先问，卡片和批准框里都会给出警告。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/approve-card.png" alt="OpenCode 对话的输入框上方有一张申请卡片，等着批准复查导入测试的定时任务。"></p>
 <p>默认的 <a href="/agent-tower-token-modes/">token 模式</a> All features 提供申请工具，但对话得由 Agent Tower 的后台进程运行，才能申请任务。终端里的 <code>claude</code> 不行。Antigravity 的模型不能申请。</p>
-<p>模型建的每个任务最多每 5 分钟跑一次，每个对话同时最多 5 个，生效、暂停和等批准的都算。默认从申请起 7 天过期。每次新开普通对话或临时对话的任务，模型申请不了。</p>
+<p>模型建的每个任务最多每 5 分钟跑一次。同一个对话申请的任务同时最多 5 个，不管发给谁，生效、暂停和等批准的都算。有效期从申请时算起，默认 7 天；模型也可以自己定期限，最长 30 天。</p>
 <p>卡片上的 Approve 只批准眼前这一版；点 Reject 后任务记为 Cancelled，申请它的对话不会收到通知。</p>
+<h2 id="模型申请的命令任务"><a class="header-anchor" href="#模型申请的命令任务"></a>模型申请的命令任务</h2>
+<p>模型可以申请定时跑脚本，比如 <code>./check-tests.sh --failfast</code>。命令里只能写脚本路径和普通参数，不能带 <code>$</code>、<code>|</code>、<code>&amp;</code>、<code>;</code> 这类符号。脚本要用绝对路径，或以 <code>./</code>、<code>../</code> 开头，不能只写 <code>python3</code>、<code>make</code> 这样的程序名。</p>
+<p>脚本得是 UTF-8 文本，最大 256 KB。Linux 和 macOS 上要在首行用 <code>#!</code> 指定解释器。运行时直接启动解释器，原样传入脚本路径和参数，不把命令交给 shell 解析。</p>
+<p>结果默认发回申请任务的对话，命令失败才叫醒它；申请时可以指定别的对话或每次新开一个，叫醒条件也能从 <code>failure</code> 换成 <code>output</code> 或 <code>always</code>，但不能关掉。</p>
+<p>批准卡片和 Approve… 对话框都把解释器、脚本路径和参数分开列，也写明了在哪个目录跑、最多跑多久。每个文件都标着真实路径和修改时间，可以逐个核对大小和 SHA-256 的前 12 位。图里的卡片上能直接读脚本全文。</p>
+<p><img src="/assets/agent-tower-scheduled-tasks/model-command.png" alt="在 OpenCode 对话输入框上方的批准卡片里看 check-tests.sh 的启动命令和脚本全文。"></p>
+<p>Agent Tower 每次运行前都重读这些文件。脚本本身或参数指向的文件变了，这次就跳过，记为 Skipped。任务行显示 <code>Waiting for your approval: &lt;文件&gt; changed</code>，重新批准后才会再跑。</p>
+<p>卡片和对话框都会列出改了什么，Approve… 里的 Show Script 和 Show Changes 分别展开脚本全文和全部改动。模型改了命令或工作目录，也得重新批准。</p>
+<p>批准只管当时的脚本和运行它的程序，管不到脚本再去执行、导入或读取的其他文件。脚本以当前账号的身份运行，这个账号能做的事它都能做。</p>
 <h2 id="模型要删定时任务时"><a class="header-anchor" href="#模型要删定时任务时"></a>模型要删定时任务时</h2>
 <p>模型可以直接删掉自己在当前对话里建的任务。跟在 Scheduled tasks 视图里点 Delete 一样，运行记录也一起删掉，不弹对话框，也不发通知。模型也可以要求删别的任务，包括手动建的，但前提是任务运行时会把提示词发到当前对话。收到删除请求时，任务如果还在生效或等批准，就会先暂停，任务行里显示 <code>Paused: its conversation asked to stop it</code>。暂停时只在一个 VS Code 窗口里弹出一条通知，上面写着对话标题、任务编号和任务名。已经结束或因别的原因暂停的任务保持原样。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/model-delete.png" alt="VS Code 右下角的通知，带 Delete 和 Keep 两个按钮。"></p>
 <p>在通知上点 Delete，直接删掉任务和运行记录，不再确认，任务的对话保持原样。点 Keep 后，原来生效的照计划跑，原来等批准的接着等。不理通知，任务就一直暂停，以后可以在任务行上点 Resume 或 Delete。模型会收到处理结果。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/scheduled-tasks-models.md">模型申请的任务</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/scheduled-tasks-models.md">模型申请的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/scheduled-tasks-commands.md">跑命令的任务</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4876,7 +4907,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="关掉所有窗口之后"><a class="header-anchor" href="#关掉所有窗口之后"></a>关掉所有窗口之后</h2>
 <p><code>agentTower.chat.runInBackground</code> 默认开着。如果 Agent Tower 在这台机器上列出的对话都开在它自己的对话页里（而不是 Claude Code 自己的面板这类别的扩展里），后台进程就会接管主管的请求、通知和对话间消息。</p>
 <p>所有窗口都关着时，定时器还能叫醒主管，主管也能给它负责的对话发消息。不过，要关标签页、把拟好的答案放到计划行上或归档对话，还得开着一个 VS Code 窗口。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/messages.md">对话间消息</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/messages.md">对话间消息</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4988,7 +5019,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>在 Conversations 侧栏顶部展开 Account &amp; usage（默认折着），Codex 下面也有 <code>Monthly spend</code> 进度条。用到上限的 70% 时进度条变成琥珀色，模型提供商报的花费到了上限就变红。用到 70% 和 85% 时，输入框上方会出现提醒 <code>You’re approaching the &lt;模型提供商&gt; spending limit</code>。</p>
 <p><img src="/assets/agent-tower-token-modes/codex-spend-warning.png" alt="输入框上方的花费提醒，右边是 Dismiss。"></p>
 <p>点 Dismiss 收起提醒后，走同一个模型提供商的 Codex 对话都不再显示这条提醒，直到用量过了下一档或到了下个月。到上限时，提醒换成 <code>&lt;模型提供商&gt; spending limit reached</code>，写着重置后才能再发消息；点 Check again 可以重新读一次花费。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/token-costs.md">token 开销</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/conversations-panel.md">对话面板与简报</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/codex.md#what-depends-on-how-codex-is-signed-in">Codex 的账号与用量</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/token-costs.md">token 开销</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/conversations-panel.md">对话面板与简报</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/codex.md#what-depends-on-how-codex-is-signed-in">Codex 的账号与用量</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5109,7 +5140,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="什么情况下有计划和简报"><a class="header-anchor" href="#什么情况下有计划和简报"></a>什么情况下有计划和简报</h2>
 <p>默认的 token 模式 All features 带计划和简报，Essential features 只带计划。选 Interface features 会卸掉工作计划插件，两样都没有。用 Custom 可以单独设置：<code>agentTower.chat.workPlan</code> 管计划，开着计划再打开 <code>agentTower.chat.conversationBrief</code> 才有简报。OpenCode 对话要用 OpenCode 2 才能带计划。各模式怎么选，见<a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a>。</p>
 <p>没关的行和插件说明要放进 agent 的上下文，对话写摘要和状态也要花 token。Agent Tower 在 VS Code 里显示计划、问题和简报不花 token，计划栏也不往模型发任何东西。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/plan-bar.md">计划栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/conversations-panel.md">Conversations 面板</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/plan-bar.md">计划栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/conversations-panel.md">Conversations 面板</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5188,7 +5219,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="确认之后先删什么"><a class="header-anchor" href="#确认之后先删什么"></a>确认之后先删什么</h2>
 <p>Agent Tower 等这个对话所用的 agent 把它删掉，再清理勾选的项。删 worktree 时交给 git，不强制删；里面还有改动或没跟踪的文件，git 就会留下 worktree，Agent Tower 会显示原因。</p>
 <p>勾选的本地分支在 worktree 删掉之后才删；清单弹出后分支又指向了别的提交，分支也留着。远端分支和 <code>origin/&lt;branch&gt;</code> 这样的远端跟踪分支不动。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/resources.md">登记的文件与 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.21.0/docs/archive-and-delete.md">归档与删除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/resources.md">登记的文件与 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.22.0/docs/archive-and-delete.md">归档与删除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5931,30 +5962,6 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
-    <title>散文与程序</title>
-    <url>/blog-20091121/</url>
-    <content><![CDATA[<style type="text/css">
-#textbody p{
-text-indent: 2em; /*首行缩进*/
-}
-</style>
-<div id="textbody">
-<p>很久以前写散文时发现开头最难下笔，因为我在写之前心中一片空白，只是觉得突然灵感迸发，半梦半醒之下挥洒下神来一笔，顿时文思如泉涌，心灵与文字融为一体。梦醒时分，一切犹如天成。</p>
-<p>这种感觉后来渐渐地淡忘了，因为为高考准备的忙碌，因为为大学生活的迷茫。不知道写散文与编程序这两者之间究竟是自相矛盾还是相辅相成？前者带给我一种遗忘已久却又那么熟悉的感觉，过去的故事如老电影一般在我眼前穿梭而过，伸手想要抓住什么，却又犹豫着回到了现实的世界;后者让我找到了一片尽情发挥并如痴如醉的天地，这里的一切是那么运行规律而又有条不紊，对于像我这样的极端完美主义者来说，无疑是一个新的天堂。我曾想，在世界这个庞大的计算机系统中，每个人就是一个运行着的程序，人生也许就是一次二进制的体验，生与死，成与败，苦与乐，泪与笑，每一对这样的体验都构成了生活不可缺少的一部分。但现实终将现实，有着太多不可预测的因素，不是每一件事情都会按着预先的设计而进行(或者，其实这一切都符合系统安排，只是因为&quot;我&quot;这个程序特权级太低，对于整个系统而言无足轻重，所以没有让我知道系统进展的必要？)。</p>
-<p>一边是一个残缺不全的现实世界，一边是一个追求完美的程序天地。或许我不必为此过分忧虑，因为可以同时生活在这两个世界本来就是一种不可多得的幸福。我不会因为无法暂时逃离现实世界而暗自神伤，也不会因为过分追求完美而心神疲惫。在两个世界中不断切换，并不是庸庸碌碌，而是游刃有余。</p>
-<p>也许有一天，我可以让自己的灵魂完全脱离我自己，与程序融为一体，而彻底地转化为网络上的一串二进制脉冲。那个时候，我的朋友，请不要为我哭泣，这并不是离去，这只是一次新生命的开始。</p>
-</div>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091121/">https://xnerv.wang/blog-20091121/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>白色相簿</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>路，一直都在。 。 。</title>
     <url>/blog-20091122/</url>
     <content><![CDATA[<style type="text/css">
@@ -6051,6 +6058,30 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
+    <title>散文与程序</title>
+    <url>/blog-20091121/</url>
+    <content><![CDATA[<style type="text/css">
+#textbody p{
+text-indent: 2em; /*首行缩进*/
+}
+</style>
+<div id="textbody">
+<p>很久以前写散文时发现开头最难下笔，因为我在写之前心中一片空白，只是觉得突然灵感迸发，半梦半醒之下挥洒下神来一笔，顿时文思如泉涌，心灵与文字融为一体。梦醒时分，一切犹如天成。</p>
+<p>这种感觉后来渐渐地淡忘了，因为为高考准备的忙碌，因为为大学生活的迷茫。不知道写散文与编程序这两者之间究竟是自相矛盾还是相辅相成？前者带给我一种遗忘已久却又那么熟悉的感觉，过去的故事如老电影一般在我眼前穿梭而过，伸手想要抓住什么，却又犹豫着回到了现实的世界;后者让我找到了一片尽情发挥并如痴如醉的天地，这里的一切是那么运行规律而又有条不紊，对于像我这样的极端完美主义者来说，无疑是一个新的天堂。我曾想，在世界这个庞大的计算机系统中，每个人就是一个运行着的程序，人生也许就是一次二进制的体验，生与死，成与败，苦与乐，泪与笑，每一对这样的体验都构成了生活不可缺少的一部分。但现实终将现实，有着太多不可预测的因素，不是每一件事情都会按着预先的设计而进行(或者，其实这一切都符合系统安排，只是因为&quot;我&quot;这个程序特权级太低，对于整个系统而言无足轻重，所以没有让我知道系统进展的必要？)。</p>
+<p>一边是一个残缺不全的现实世界，一边是一个追求完美的程序天地。或许我不必为此过分忧虑，因为可以同时生活在这两个世界本来就是一种不可多得的幸福。我不会因为无法暂时逃离现实世界而暗自神伤，也不会因为过分追求完美而心神疲惫。在两个世界中不断切换，并不是庸庸碌碌，而是游刃有余。</p>
+<p>也许有一天，我可以让自己的灵魂完全脱离我自己，与程序融为一体，而彻底地转化为网络上的一串二进制脉冲。那个时候，我的朋友，请不要为我哭泣，这并不是离去，这只是一次新生命的开始。</p>
+</div>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091121/">https://xnerv.wang/blog-20091121/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>白色相簿</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>只因我们是水瓶座</title>
     <url>/blog-20091211/</url>
     <content><![CDATA[<style type="text/css">
@@ -6072,32 +6103,6 @@ text-indent: 2em; /*首行缩进*/
 </div>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20091211/">https://xnerv.wang/blog-20091211/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>白色相簿</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>关于谋略与部署</title>
-    <url>/blog-20100501/</url>
-    <content><![CDATA[<style type="text/css">
-#textbody p{
-text-indent: 2em; /*首行缩进*/
-}
-</style>
-<div id="textbody">
-<p>最近很显然有些心浮气躁，所以总想找事物发泄或称之为毁坏欲。很显然这种冲动的情绪将会也已经带来了比较大的负面效应，不过也很显然隐藏在不安下的阴谋论家本性会安静地观察自身表面所变现出的一切不知所措，并更加冷静地策划一场针对自身的更大的阴谋。正如题所言，这就是一次关于谋略与部署的三体战争了。</p>
-<p>弑血为乐，亦穷兵黩武者，若非已执制约天下之器，必以尸骨无存而亡。收益不如损失之事不可为，风险大于期望之事不宜为。任何事物从构思到准备，从萌芽到兴盛，必然是一个漫长而又无聊的过程。而在此期间，只有能够沉得住气，不轻易以锋芒示人，但求稳扎稳打，从不引人注意，不以一时之气而有违于逐鹿天下之计。</p>
-<p>大树之所以能够屹立于狂风之中而岿然不动，不仅在于其根基牢固，更在于其须根之无孔不入。仅仅依靠主根的作用只能汲取到显而易见的养分，而庞大而又富有节理的须根，则从不同的侧面为整棵树的繁荣茂盛提供了不可忽视的巨大能量。不必也不应让主根面对整棵树的养分需求。所有合理的，荒谬的，整体的，零碎的可利用资源，都应该进行统一的规划与充足的调用。</p>
-<p>现实中永远不会存在完美的世界，或者应该说世界本就是一场不完美的现实。为了生存而斗争，为了名利而斗争，为了斗争而斗争。没有接不接受现实这一说，因为我们出生在这里，成长在这里，呼吸在这里，即使再怎么厌倦，这也是一个既定的事实。我所追求的，或许只是一个更加接近完美世界的不完美世界。我相信这样的世界是存在的，我也正在努力走向这样的世界。一个平凡的世界，一个普通的世界，一个趋于完美的世界。</p>
-<p>在剩下来的这些日子里，请允许我让一切都变得安静。安静的寝室，安静的路面，安静的天空。不想和任何人再有喜或乐的回忆，不想和任何事再有多或少的联系。呆在自己为自己构造的一个小小的水瓶中，我安静地呼吸，安静地注视，安静地思考。这只是一个临时存在的世界，总有一天，这个世界终将崩溃，这个世界终还原，这个世界终将回归它原始的面貌，一个安详，纯洁，从未被打扰的人间伊甸园。</p>
-<p>我相信着，并坚持不懈地努力着。</p>
-</div>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20100501/">https://xnerv.wang/blog-20100501/</a></p>
 ]]></content>
       <categories>
         <category>散文随笔</category>
@@ -6252,6 +6257,32 @@ text-indent: 2em; /*首行缩进*/
       </categories>
       <tags>
         <tag>卡兰福音</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>关于谋略与部署</title>
+    <url>/blog-20100501/</url>
+    <content><![CDATA[<style type="text/css">
+#textbody p{
+text-indent: 2em; /*首行缩进*/
+}
+</style>
+<div id="textbody">
+<p>最近很显然有些心浮气躁，所以总想找事物发泄或称之为毁坏欲。很显然这种冲动的情绪将会也已经带来了比较大的负面效应，不过也很显然隐藏在不安下的阴谋论家本性会安静地观察自身表面所变现出的一切不知所措，并更加冷静地策划一场针对自身的更大的阴谋。正如题所言，这就是一次关于谋略与部署的三体战争了。</p>
+<p>弑血为乐，亦穷兵黩武者，若非已执制约天下之器，必以尸骨无存而亡。收益不如损失之事不可为，风险大于期望之事不宜为。任何事物从构思到准备，从萌芽到兴盛，必然是一个漫长而又无聊的过程。而在此期间，只有能够沉得住气，不轻易以锋芒示人，但求稳扎稳打，从不引人注意，不以一时之气而有违于逐鹿天下之计。</p>
+<p>大树之所以能够屹立于狂风之中而岿然不动，不仅在于其根基牢固，更在于其须根之无孔不入。仅仅依靠主根的作用只能汲取到显而易见的养分，而庞大而又富有节理的须根，则从不同的侧面为整棵树的繁荣茂盛提供了不可忽视的巨大能量。不必也不应让主根面对整棵树的养分需求。所有合理的，荒谬的，整体的，零碎的可利用资源，都应该进行统一的规划与充足的调用。</p>
+<p>现实中永远不会存在完美的世界，或者应该说世界本就是一场不完美的现实。为了生存而斗争，为了名利而斗争，为了斗争而斗争。没有接不接受现实这一说，因为我们出生在这里，成长在这里，呼吸在这里，即使再怎么厌倦，这也是一个既定的事实。我所追求的，或许只是一个更加接近完美世界的不完美世界。我相信这样的世界是存在的，我也正在努力走向这样的世界。一个平凡的世界，一个普通的世界，一个趋于完美的世界。</p>
+<p>在剩下来的这些日子里，请允许我让一切都变得安静。安静的寝室，安静的路面，安静的天空。不想和任何人再有喜或乐的回忆，不想和任何事再有多或少的联系。呆在自己为自己构造的一个小小的水瓶中，我安静地呼吸，安静地注视，安静地思考。这只是一个临时存在的世界，总有一天，这个世界终将崩溃，这个世界终还原，这个世界终将回归它原始的面貌，一个安详，纯洁，从未被打扰的人间伊甸园。</p>
+<p>我相信着，并坚持不懈地努力着。</p>
+</div>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20100501/">https://xnerv.wang/blog-20100501/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>白色相簿</tag>
       </tags>
   </entry>
   <entry>
@@ -6614,6 +6645,31 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
+    <title>一年一篇</title>
+    <url>/blog-20140803/</url>
+    <content><![CDATA[<style type="text/css">
+#textbody p{
+text-indent: 2em; /*首行缩进*/
+}
+</style>
+<div id="textbody">
+<p>浑浑噩噩的一天又过去了么。从两年前来到初次来到上海这座遍地繁华的不毛之地之后，已经是第多少次度过这样昏昏沉沉而又毫无意义的周末了呢。不知道这样的动笔还能延续多久，日志的更新周期已经放慢到了一年，甚至更久，也许在将来的某个日子里就会彻底停滞而杳无音信。高中毕业后到现在，一直都在着追寻着某些心中追求的东西，却始终未能明白那究竟为何物。只是凭着那种不知是谁刻印在我内心深处的不安，而驱使着双腿迈向从不曾清晰过的前方。去年，今年，明年，昨天，今天，明天，无法被称之为欲望的野心吞噬和模糊了时间的概念，就算是七年前，和将来的七年之后又有何区别，在无限的时间轴上，无论站在哪点，两头都是无尽的过去和未来。</p>
+<p>已经是老人啦，也许在别人眼中我正值青年，应当是年富力强为党国尽忠之大好时候，可是我的心境，也许已经不输于那些拄着拐杖的老爷爷啦。看着这些同龄人们为着房车妹钞奔波劳碌，越来越感觉自己和他们不在一个世界观和时间线中。可是我又所求为何，也许只是傍晚那天边的一抹血红的夕阳，也许只是清晨那路边沐浴着雨露的绿意。如果能化为一棵古树凝视着整片山林，即使直到海枯石烂又怎会枯燥无趣；如果不得不跻身人流构成那每日的人来人来，那就算尽快地结束这一切，与天地化为一体，又会有什么值得留恋而舍不得放手的呢。</p>
+<p>不过今天还是有值得一提的事情，就是终于入手了传说已久的WA1。虽然最后的结局是，剧情走到不到三分之一，就被我shift+delete了。二次元不是三次元，本该是一个让人逃避的港湾，奈何却要挂起比现实生活中更加残酷猛烈的飓风。因此，二次元写得像三次元，无疑是败笔。而二次元写的比三次元更加三次元，则更无疑是败笔中的败笔，如MO3。不过作为脱宅神作而言，也许其药效还是值得肯定的，国家质检总局诚意推荐。这年头，在三次元世界中，整天还把爱情二字挂在嘴边和笔间的除了小学生，就只有精神病院张护士了。门当户对是第一过滤条件，看看WA1中的冬弥和由绮吧，ntr的杯具已令我不忍直视了，孩子们你们还在坚持什么呢。金钱地位是你的第一道证明书，如果自己不努力上进，难道还把希望投在那比沪指更渺茫的幻想遇到电影剧情的几率上么，醒醒吧少年们，此时已是深夜，而你们却还在做白日梦。</p>
+<p>一个人如果在二次元中陷得越深，他对三次元的看法就会越是深刻，因为他终于可以站在旁观者的角度来看待整个世界，而不是沉醉在红尘中而醉不自知，这和佛教也许有着千丝万缕的关联。佛教不是国庆七天黄金假去西藏旅游一次就觉得自己心灵被洗涤了的那种幼稚程度，也不是用来当成和马克思主义一样的用法而挂在嘴上絮絮叨叨。想起了我高中的那几年，黄昏时沿着学校的围墙走过，听着学校广播里放着的歌曲，后来才知道那是孙燕姿的《我不难过》。那几年我是怎么过来的，我没有对任何人说起过，而到现在我也已经不再在意了，因此无需多说。也许从那个时候开始，我就已经蜕变成一只黑色的带着深蓝色光芒的凤蝶了，不再属于传统意义上的这个世界，一直等待着振翅而飞离这块用重力束缚着心灵的土地。</p>
+<p>一切因为真心冲动而动的心机，甚至胡搅蛮缠，我都不会加以谴责，甚至会大加赞赏。 一定要有炽热地改变现状的心情，不能沉迷于安定。因为没有什么会因为你而停留，包括时间。没有什么是不会改变的，即使沉迷于现状，最终也不得不去面对世事变迁。更加积极地去面对这一切吧，独自躲在角落也只不过是郁郁一生，终不能到达梦想的彼岸。既然如此，不如冲出去打破这一切现状，促使故事下一个转折点的到来。</p>
+</div>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20140803/">https://xnerv.wang/blog-20140803/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>白色相簿</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>暗淡蓝点</title>
     <url>/blog-20140405/</url>
     <content><![CDATA[<style type="text/css">
@@ -6632,31 +6688,6 @@ text-indent: 2em; /*首行缩进*/
 </div>
 <hr>
 <p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20140405/">https://xnerv.wang/blog-20140405/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>白色相簿</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>一年一篇</title>
-    <url>/blog-20140803/</url>
-    <content><![CDATA[<style type="text/css">
-#textbody p{
-text-indent: 2em; /*首行缩进*/
-}
-</style>
-<div id="textbody">
-<p>浑浑噩噩的一天又过去了么。从两年前来到初次来到上海这座遍地繁华的不毛之地之后，已经是第多少次度过这样昏昏沉沉而又毫无意义的周末了呢。不知道这样的动笔还能延续多久，日志的更新周期已经放慢到了一年，甚至更久，也许在将来的某个日子里就会彻底停滞而杳无音信。高中毕业后到现在，一直都在着追寻着某些心中追求的东西，却始终未能明白那究竟为何物。只是凭着那种不知是谁刻印在我内心深处的不安，而驱使着双腿迈向从不曾清晰过的前方。去年，今年，明年，昨天，今天，明天，无法被称之为欲望的野心吞噬和模糊了时间的概念，就算是七年前，和将来的七年之后又有何区别，在无限的时间轴上，无论站在哪点，两头都是无尽的过去和未来。</p>
-<p>已经是老人啦，也许在别人眼中我正值青年，应当是年富力强为党国尽忠之大好时候，可是我的心境，也许已经不输于那些拄着拐杖的老爷爷啦。看着这些同龄人们为着房车妹钞奔波劳碌，越来越感觉自己和他们不在一个世界观和时间线中。可是我又所求为何，也许只是傍晚那天边的一抹血红的夕阳，也许只是清晨那路边沐浴着雨露的绿意。如果能化为一棵古树凝视着整片山林，即使直到海枯石烂又怎会枯燥无趣；如果不得不跻身人流构成那每日的人来人来，那就算尽快地结束这一切，与天地化为一体，又会有什么值得留恋而舍不得放手的呢。</p>
-<p>不过今天还是有值得一提的事情，就是终于入手了传说已久的WA1。虽然最后的结局是，剧情走到不到三分之一，就被我shift+delete了。二次元不是三次元，本该是一个让人逃避的港湾，奈何却要挂起比现实生活中更加残酷猛烈的飓风。因此，二次元写得像三次元，无疑是败笔。而二次元写的比三次元更加三次元，则更无疑是败笔中的败笔，如MO3。不过作为脱宅神作而言，也许其药效还是值得肯定的，国家质检总局诚意推荐。这年头，在三次元世界中，整天还把爱情二字挂在嘴边和笔间的除了小学生，就只有精神病院张护士了。门当户对是第一过滤条件，看看WA1中的冬弥和由绮吧，ntr的杯具已令我不忍直视了，孩子们你们还在坚持什么呢。金钱地位是你的第一道证明书，如果自己不努力上进，难道还把希望投在那比沪指更渺茫的幻想遇到电影剧情的几率上么，醒醒吧少年们，此时已是深夜，而你们却还在做白日梦。</p>
-<p>一个人如果在二次元中陷得越深，他对三次元的看法就会越是深刻，因为他终于可以站在旁观者的角度来看待整个世界，而不是沉醉在红尘中而醉不自知，这和佛教也许有着千丝万缕的关联。佛教不是国庆七天黄金假去西藏旅游一次就觉得自己心灵被洗涤了的那种幼稚程度，也不是用来当成和马克思主义一样的用法而挂在嘴上絮絮叨叨。想起了我高中的那几年，黄昏时沿着学校的围墙走过，听着学校广播里放着的歌曲，后来才知道那是孙燕姿的《我不难过》。那几年我是怎么过来的，我没有对任何人说起过，而到现在我也已经不再在意了，因此无需多说。也许从那个时候开始，我就已经蜕变成一只黑色的带着深蓝色光芒的凤蝶了，不再属于传统意义上的这个世界，一直等待着振翅而飞离这块用重力束缚着心灵的土地。</p>
-<p>一切因为真心冲动而动的心机，甚至胡搅蛮缠，我都不会加以谴责，甚至会大加赞赏。 一定要有炽热地改变现状的心情，不能沉迷于安定。因为没有什么会因为你而停留，包括时间。没有什么是不会改变的，即使沉迷于现状，最终也不得不去面对世事变迁。更加积极地去面对这一切吧，独自躲在角落也只不过是郁郁一生，终不能到达梦想的彼岸。既然如此，不如冲出去打破这一切现状，促使故事下一个转折点的到来。</p>
-</div>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20140803/">https://xnerv.wang/blog-20140803/</a></p>
 ]]></content>
       <categories>
         <category>散文随笔</category>
