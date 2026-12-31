@@ -99,7 +99,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 9 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 181</p>
   <h1 class="post-title">【Agent Tower 系列 ⑨】把提示词定在工作日早上发出去</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:09:00-08:00">2026 年 12 月 21 日 10:09:00</time><span>约 19 分钟</span><span>4,807 字</span><span>561 词</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:09:00-08:00">2026 年 12 月 21 日 10:09:00</time><span>约 19 分钟</span><span>4,963 字</span><span>591 词</span></p>
     <ul class="post-info-tags" aria-label="标签">
       <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/tags/Claude-Code/">Claude Code</a></li>
@@ -182,7 +182,7 @@
 <p>Scheduled tasks 列出这台机器上所有项目的任务，按文件夹分组，这个窗口的文件夹排在前面。点任务左边的箭头能看最近五次运行，展开后这几条就算看过了。图里 Morning triage 有四次 Done，12 月 23 日那次是 Skipped，对话当时停在 Bash 的批准请求上。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/view.png" alt="Morning triage 展开后列出五次运行，下面的 Weekly dependency check 已暂停。"></p>
 <p>展开后的每条记录都有时间和结果。有回复就显示第一段；看着像密钥、token 或密码的内容换成 <code>[redacted]</code>。没成功的看原因。</p>
-<p>正在跑的记录显示蓝色的 Running，跑成功是绿色的 Done；没跑的用黄色标出，跳过是 Skipped，错过后没补跑是 Not run；看到红字就看具体结果是 Failed、Timed out 还是 Result unknown。有哪次运行没成功，结果又还没看过，任务行左边就会多一条警示色竖条；任务自动暂停时也有这条竖条，暂停的条件见「哪些任务会自动暂停」。Scheduled tasks 标签上的数字，是还没看过的运行结果有几条。</p>
+<p>正在跑的记录显示蓝色的 Running，跑成功是绿色的 Done；没跑的用黄色标出，跳过是 Skipped，错过后没补跑是 Not run；看到红字就看具体结果是 Failed、Timed out 还是 Result unknown。有哪次运行没成功，结果又还没看过，任务行左边就会多一条警示色竖条；任务自动暂停时也有这条竖条，暂停的条件见「哪些任务会自动暂停」。Scheduled tasks 标签上的数字，算的是等你批准的任务和还没看过的运行结果。</p>
 <h2 id="收起一个文件夹的任务"><a class="header-anchor" href="#收起一个文件夹的任务"></a>收起一个文件夹的任务</h2>
 <p>在 Scheduled tasks 视图里点组头就能收起或展开这个文件夹的任务，焦点在组头上时按 Enter 或空格也行。各组默认展开，收起状态按文件夹记在当前 VS Code 窗口里，重载后也保留。文件夹名左边的箭头朝右是收起，朝下是展开；图里 expense-tracker 收起后，组头右边的 <code>3 tasks</code> 是任务数；有东西要看时，任务数后面会多一个徽标，图里是 <code>3</code>。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/view-folded.png" alt="expense-tracker 那一组收起了，下面的 expense-site 那一组展开着。"></p>
@@ -216,6 +216,7 @@
 <p>关着窗口时有哪次运行没成功，或有哪个任务自动暂停了，再开窗口时都会收到通知。</p>
 <h2 id="模型申请的任务要先批准"><a class="header-anchor" href="#模型申请的任务要先批准"></a>模型申请的任务要先批准</h2>
 <p>在 Claude Code、Codex 或 OpenCode 对话里说“明早再查一次”，模型可以申请一个定时任务，批准后才会跑。任务可以把提示词发回当前对话或发给这台机器上的其他对话，也可以每次新开一个普通对话或临时对话来处理。等批准时，任务行里写着 <code>Waiting for your approval</code>；以后模型每改一次提示词、运行时间、发送目标或截止日期，都得重新批准。批准前可以在对话页输入框上方的卡片里核对提示词全文和发送时间，Sends to 一栏写着发给谁。如果新开的对话跑什么工具都不用先问，卡片和批准框里都会给出警告。</p>
+<p>任务开始等批准时，Agent Tower 在这台机器上只弹一次通知，弹在有焦点的 VS Code 窗口里，没有就等下一个拿到焦点的窗口；如果窗口里看的正是申请任务的对话或要接收提示词的对话，就不弹，只在输入框上方显示卡片。单个任务的通知里写着编号和名字，比如 <code>The conversation &quot;Budget desk&quot; asked for the scheduled task #3 &quot;Morning triage&quot;. It does not run until you approve it.</code>，几个任务同时开始等批准时只写个数。点通知上的 Show Task 会打开 Scheduled tasks 视图，自动展开对应的任务并滚到它的位置，在那里可以点 Approve… 或 Reject。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/approve-card.png" alt="OpenCode 对话的输入框上方有一张申请卡片，等着批准复查导入测试的定时任务。"></p>
 <p>默认的 <a href="/agent-tower-token-modes/">token 模式</a> All features 提供申请工具，但对话得由 Agent Tower 的后台进程运行，才能申请任务。终端里的 <code>claude</code> 不行。Antigravity 的模型不能申请。</p>
 <p>模型建的任务两次运行至少隔 5 分钟。同一个对话申请的任务最多同时挂 5 个，不管发给谁，生效、暂停和等批准的都占名额。批准框里的 Ends 默认写着 <code>never</code>，也就是没设截止日期。模型也可以按天设期限，任务过了框里写的截止时间（UTC）就停，状态变成 Expired。</p>
@@ -233,7 +234,7 @@
 <p>模型可以直接删掉自己在当前对话里建的任务。跟在 Scheduled tasks 视图里点 Delete 一样，运行记录也一起删掉，不弹对话框，也不发通知。模型也可以要求删别的任务，包括手动建的，但前提是任务运行时会把提示词发到当前对话。收到删除请求时，任务如果还在生效或等批准，就会先暂停，任务行里显示 <code>Paused: its conversation asked to stop it</code>。暂停时只在一个 VS Code 窗口里弹出一条通知，上面写着对话标题、任务编号和任务名。已经结束或因别的原因暂停的任务保持原样。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/model-delete.png" alt="VS Code 右下角的通知，带 Delete 和 Keep 两个按钮。"></p>
 <p>在通知上点 Delete，直接删掉任务和运行记录，不再确认，任务的对话保持原样。点 Keep 后，原来生效的照计划跑，原来等批准的接着等。不理通知，任务就一直暂停，以后可以在任务行上点 Resume 或 Delete。模型会收到处理结果。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-models.md">模型申请的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-commands.md">跑命令的任务</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/scheduled-tasks-models.md">模型申请的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/scheduled-tasks-commands.md">跑命令的任务</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
