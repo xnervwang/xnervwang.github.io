@@ -2103,6 +2103,62 @@ Given the below binary tree and <code>sum = 22</code>,</p>
       </tags>
   </entry>
   <entry>
+    <title>【LeetCode with Python】 117. Populating Next Right Pointers in Each Node II</title>
+    <url>/leetcode-populating-next-right-pointers-in-each-node-ii/</url>
+    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
+<p>原题页面：<a href="https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/">https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/</a><br>
+题目类型：Tree, Depth-first SearchTwo Pointers<br>
+难度评价：Hard<br>
+类似题目：<a href="/leetcode-populating-next-right-pointers-in-each-node/">(M) Populating Next Right Pointers in Each Node</a></p>
+<blockquote>
+<p>Follow up for problem &quot;<em>Populating Next Right Pointers in Each Node</em>&quot;.</p>
+<p>What if the given tree could be any binary tree? Would your previous solution still work?</p>
+<p><strong>Note:</strong></p>
+<ul>
+<li>You may only use constant extra space.</li>
+</ul>
+<p>For example,<br>
+Given the following binary tree,</p>
+<pre><code>         1
+       /  \
+      2    3
+     / \    \
+    4   5    7
+</code></pre>
+<p>After calling your function, the tree should look like:</p>
+<pre><code>         1 -&gt; NULL
+       /  \
+      2 -&gt; 3 -&gt; NULL
+     / \    \
+    4-&gt; 5 -&gt; 7 -&gt; NULL
+</code></pre>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
+<p>和<a href="/leetcode-populating-next-right-pointers-in-each-node/">Populating Next Right Pointers in Each Node</a>的区别是，这道题的树不保证是满二叉树，结点可能缺孩子。题目同样要求只能用常量额外空间。<br>
+那道题的写法用cur.right.next = cur.next.left（cur是上一层当前的结点）去连相邻的两个孩子。这道题里下一层挨着的两个结点，它们的父结点在上一层可能隔着几个没有孩子的结点。题目样例里结点3就没有左孩子，那段代码还要用cur.left.next = cur.right去连它的两个孩子，到这里就出错了。<br>
+思路还是一层一层地连，从只有根结点、不用连的第一层开始。上一层的next已经连好了，沿着它从左往右走，每走到一个结点，就把它的左孩子、右孩子（有的话）依次接到下一层链表的末尾。<br>
+我用一个哑结点dummy当下一层链表的头，tail指向当前的末尾，这样第一个孩子也只是接到tail后面。<br>
+走完上一层以后，把cur设成dummy.next。每一层开始前要先把dummy.next清成None，不然到了最底下一层，dummy.next还留着上一轮的值，cur变不成None，一层接一层的循环就停不下来。链表末尾那个结点的next不用管，初始就是NULL。<br>
+时间O(n)，每个结点走到一次，根以外的结点还会被接进链表一次。额外空间只有dummy、tail、cur这三个变量，是O(1)。</p>
+<hr>
+<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="comment"># Definition for a  binary tree node</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TreeNode</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, x</span>):</span><br><span class="line">        <span class="variable language_">self</span>.val = x</span><br><span class="line">        <span class="variable language_">self</span>.left = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.right = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @return nothing</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">connect</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span> [ ]</span><br><span class="line">        dummy = TreeNode(-<span class="number">1</span>)</span><br><span class="line">        cur = root</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">            dummy.<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line">            tail = dummy</span><br><span class="line">            <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">                <span class="keyword">if</span> <span class="literal">None</span> != cur.left:</span><br><span class="line">                    tail.<span class="built_in">next</span> = cur.left</span><br><span class="line">                    tail = tail.<span class="built_in">next</span></span><br><span class="line">                <span class="keyword">if</span> <span class="literal">None</span> != cur.right:</span><br><span class="line">                    tail.<span class="built_in">next</span> = cur.right</span><br><span class="line">                    tail = tail.<span class="built_in">next</span></span><br><span class="line">                cur = cur.<span class="built_in">next</span></span><br><span class="line">            cur = dummy.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-populating-next-right-pointers-in-each-node-ii/">https://xnerv.wang/leetcode-populating-next-right-pointers-in-each-node-ii/</a></p>
+]]></content>
+      <categories>
+        <category>LeetCode</category>
+      </categories>
+      <tags>
+        <tag>Tree</tag>
+        <tag>Depth-first Search</tag>
+        <tag>Hard Problems</tag>
+        <tag>todo</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>【LeetCode with Python】 116. Populating Next Right Pointers in Each Node</title>
     <url>/leetcode-populating-next-right-pointers-in-each-node/</url>
     <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
@@ -2311,62 +2367,6 @@ Given input array <em>nums</em> = <code>[1,1,2]</code>,</p>
         <tag>Easy Problems</tag>
         <tag>Array</tag>
         <tag>Two Pointers</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>【LeetCode with Python】 117. Populating Next Right Pointers in Each Node II</title>
-    <url>/leetcode-populating-next-right-pointers-in-each-node-ii/</url>
-    <content><![CDATA[<h2 id="题目"><a class="header-anchor" href="#题目"></a>题目</h2>
-<p>原题页面：<a href="https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/">https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/</a><br>
-题目类型：Tree, Depth-first SearchTwo Pointers<br>
-难度评价：Hard<br>
-类似题目：<a href="/leetcode-populating-next-right-pointers-in-each-node/">(M) Populating Next Right Pointers in Each Node</a></p>
-<blockquote>
-<p>Follow up for problem &quot;<em>Populating Next Right Pointers in Each Node</em>&quot;.</p>
-<p>What if the given tree could be any binary tree? Would your previous solution still work?</p>
-<p><strong>Note:</strong></p>
-<ul>
-<li>You may only use constant extra space.</li>
-</ul>
-<p>For example,<br>
-Given the following binary tree,</p>
-<pre><code>         1
-       /  \
-      2    3
-     / \    \
-    4   5    7
-</code></pre>
-<p>After calling your function, the tree should look like:</p>
-<pre><code>         1 -&gt; NULL
-       /  \
-      2 -&gt; 3 -&gt; NULL
-     / \    \
-    4-&gt; 5 -&gt; 7 -&gt; NULL
-</code></pre>
-</blockquote>
-<span id="more"></span>
-<hr>
-<h2 id="分析"><a class="header-anchor" href="#分析"></a>分析</h2>
-<p>和<a href="/leetcode-populating-next-right-pointers-in-each-node/">Populating Next Right Pointers in Each Node</a>的区别是，这道题的树不保证是满二叉树，结点可能缺孩子。题目同样要求只能用常量额外空间。<br>
-那道题的写法用cur.right.next = cur.next.left（cur是上一层当前的结点）去连相邻的两个孩子。这道题里下一层挨着的两个结点，它们的父结点在上一层可能隔着几个没有孩子的结点。题目样例里结点3就没有左孩子，那段代码还要用cur.left.next = cur.right去连它的两个孩子，到这里就出错了。<br>
-思路还是一层一层地连，从只有根结点、不用连的第一层开始。上一层的next已经连好了，沿着它从左往右走，每走到一个结点，就把它的左孩子、右孩子（有的话）依次接到下一层链表的末尾。<br>
-我用一个哑结点dummy当下一层链表的头，tail指向当前的末尾，这样第一个孩子也只是接到tail后面。<br>
-走完上一层以后，把cur设成dummy.next。每一层开始前要先把dummy.next清成None，不然到了最底下一层，dummy.next还留着上一轮的值，cur变不成None，一层接一层的循环就停不下来。链表末尾那个结点的next不用管，初始就是NULL。<br>
-时间O(n)，每个结点走到一次，根以外的结点还会被接进链表一次。额外空间只有dummy、tail、cur这三个变量，是O(1)。</p>
-<hr>
-<h2 id="代码"><a class="header-anchor" href="#代码"></a>代码</h2>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="comment"># Definition for a  binary tree node</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TreeNode</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, x</span>):</span><br><span class="line">        <span class="variable language_">self</span>.val = x</span><br><span class="line">        <span class="variable language_">self</span>.left = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.right = <span class="literal">None</span></span><br><span class="line">        <span class="variable language_">self</span>.<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span>:</span><br><span class="line">    <span class="comment"># @param root, a tree node</span></span><br><span class="line">    <span class="comment"># @return nothing</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">connect</span>(<span class="params">self, root</span>):</span><br><span class="line">        <span class="keyword">if</span> <span class="literal">None</span> == root:</span><br><span class="line">            <span class="keyword">return</span> [ ]</span><br><span class="line">        dummy = TreeNode(-<span class="number">1</span>)</span><br><span class="line">        cur = root</span><br><span class="line">        <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">            dummy.<span class="built_in">next</span> = <span class="literal">None</span></span><br><span class="line">            tail = dummy</span><br><span class="line">            <span class="keyword">while</span> <span class="literal">None</span> != cur:</span><br><span class="line">                <span class="keyword">if</span> <span class="literal">None</span> != cur.left:</span><br><span class="line">                    tail.<span class="built_in">next</span> = cur.left</span><br><span class="line">                    tail = tail.<span class="built_in">next</span></span><br><span class="line">                <span class="keyword">if</span> <span class="literal">None</span> != cur.right:</span><br><span class="line">                    tail.<span class="built_in">next</span> = cur.right</span><br><span class="line">                    tail = tail.<span class="built_in">next</span></span><br><span class="line">                cur = cur.<span class="built_in">next</span></span><br><span class="line">            cur = dummy.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/leetcode-populating-next-right-pointers-in-each-node-ii/">https://xnerv.wang/leetcode-populating-next-right-pointers-in-each-node-ii/</a></p>
-]]></content>
-      <categories>
-        <category>LeetCode</category>
-      </categories>
-      <tags>
-        <tag>Tree</tag>
-        <tag>Depth-first Search</tag>
-        <tag>Hard Problems</tag>
-        <tag>todo</tag>
       </tags>
   </entry>
   <entry>
@@ -4139,7 +4139,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p><code>agentTower.skillSearch</code> 默认是 <code>auto</code>，只在 agent 交给模型的列表漏掉 skill 或没给全描述时打开搜索。想让每个支持的对话都给模型搜索命令，就设成 <code>on</code>；都不需要就设成 <code>off</code>。这是用户设置，管 Claude Code、Codex 和 OpenCode 的对话，不能按工作区设。</p>
 <p>Codex 默认只把每个 skill 的名字和路径给模型，所以 <code>auto</code> 会打开搜索。OpenCode 会列出每个 skill 的完整描述，要用就得设成 <code>on</code>；OpenCode 1 不支持 skill search。</p>
 <p>Claude Code 和 Codex 的对话还要开着<a href="/agent-tower-work-plan/">工作计划</a>，Agent Tower 才会记下这个对话能搜的 skill。<a href="/agent-tower-token-modes/">token 模式</a>选 Interface features 时，不管 <code>agentTower.skillSearch</code> 怎么设，搜索都关着。Antigravity 对话里由 Antigravity 自己的 <code>agy</code> 程序载入 skill，Agent Tower 不为这类对话记列表，对话里也没有 skill search。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/claude.md#claude-codes-dialogs-cards-and-commands">Claude Code 的对话框和命令</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/chat.md#which-skills-a-turn-used">一轮用了哪些 skill</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/claude.md#claude-codes-dialogs-cards-and-commands">Claude Code 的对话框和命令</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/chat.md#which-skills-a-turn-used">一轮用了哪些 skill</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4226,7 +4226,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>图里的 Expenses <code>top</code> command plan 这个对话和当前对话在同一个工作树里，都改了 <code>expenses/report.py</code>。就算各改不同的子文件夹，改动也混在一起，哪一方提交都可能带上对方的改动。</p>
 <p><code>expenses/models.py</code> 的两份改动要等到合并分支时才会碰上：一份来自当前对话，另一份来自 Fix flaky date test，它在另一个工作树的 <code>fix-flaky-dates</code> 分支上。</p>
 <p>负责这几个对话的主管会收到通知，里面列着重叠的文件，但不会拦住或推迟任何改动。通知和 worktree 的用法放在第 7 篇：<a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/conversations.md#see-who-waits-on-whom">依赖图</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/conversations.md#see-every-conversation-on-this-machine">Global Conversations</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/conversations.md#see-who-waits-on-whom">依赖图</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/conversations.md#see-every-conversation-on-this-machine">Global Conversations</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4339,12 +4339,12 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>更新 Agent Tower 后，重新加载窗口或重启 VS Code，窗口就会连到新版本的后台进程，之后开的对话都在新进程里跑。</p>
 <p>新进程一启动就让旧进程停掉所有对话。正在跑的这一轮会停下来，里面还等着回答的权限请求或问题，旧进程都按拒绝回复。对话留在后台的命令和子 agent 也会停。</p>
 <p>新进程会从保存的记录里重新打开这些对话。Codex 关掉一个对话后还会锁住它约 1 分钟，重新打开可能要等这么久。</p>
-<p>被打断的那一轮不会自己接上，排在后面的消息照常发。主管下次拿到对话列表时，从开头那一行就能看到哪些对话被停了，会主动给当时还在做事的那些补条消息。没有主管，就得自己再发一条。</p>
+<p>被打断的那一轮不会自己接上，排在后面的消息照常发。主管下次拿到对话列表时，看第一行就知道哪些对话被停了。手头哪个对话当时还在做事，主管就给哪个补一条消息。对话没交给主管，默认得手动再发一条。在用户设置里打开 <code>agentTower.chat.resumeInterruptedTurns</code> 后，这类对话停下时要是还有活在跑，后台进程就会发一条通知，让它接着做。这个设置只在 <code>agentTower.chat.runInBackground</code> 开着时生效。</p>
 <h2 id="不让对话在后台跑"><a class="header-anchor" href="#不让对话在后台跑"></a>不让对话在后台跑</h2>
 <p>把 <code>agentTower.chat.runInBackground</code> 设成 <code>false</code>，再在右下角的通知里点 Reload Window，对话就改在窗口里跑。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/reload-window.png" alt="关掉后台运行后弹出的通知，按钮是 Reload Window。"></p>
 <p>这时关掉对话的标签页会打断当前这一轮，哪家 agent 都一样。关掉或重新加载 VS Code 窗口时，Codex、Antigravity 和 OpenCode 也会停下来；Claude Code 会接着跑完，重新打开对话就能看到回复。关掉后台运行，所有定时任务都会停跑。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/background.md">后台对话</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/notifications.md">通知与状态栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/temporary-conversations.md">临时对话</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/background.md">后台对话</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/background.md#resume-stopped-turns">续上被打断的一轮</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/notifications.md">通知与状态栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/temporary-conversations.md">临时对话</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4486,7 +4486,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>前面三张图里，Model 列表的最后一项都是 Set as default for new conversations。点一下就把当前对话的模型和推理强度写进这家 agent 的两项新对话设置；每一项都写到已有该项的工作区设置里，工作区没设的就写进用户设置，模型没有推理强度时清掉推理强度那项。点完看对话页最后一行灰字，里面写着这家 agent 的新对话从哪个模型、哪档推理强度开始，以及写进了哪两项设置。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/codex-model-default.png" alt="在 Codex 对话里点了 Set as default for new conversations 之后，计划栏上方多出的一行灰字。"></p>
 <p>命令面板里的 Choose Model for New Conversations 按 Claude Code、Codex、Antigravity、OpenCode 的顺序列出四家的模型。选好后，只会改那家 agent 在 Agent Tower 里的新对话模型设置，Claude Code 和 Codex 自己的配置文件都不会动。选的模型不属于 New 栏当前显示的那家 agent 时，New 栏也会换成所选模型的那家 agent。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/chat.md">对话页</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/antigravity.md">Antigravity</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/chat.md">对话页</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/antigravity.md">Antigravity</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4585,7 +4585,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>Archived sessions 的行末写着离删除还剩多久，比如 <code>23d left</code>。鼠标停在行上，详情里会给出删除日期和计算依据。</p>
 <p><img src="/assets/agent-tower-first-conversation/archived-hover.png" alt="已归档对话的详情框里写着删除日期。"></p>
 <p>Claude Code 默认会删掉 30 天没改过的对话记录。列表里还要留着的记录，Agent Tower 会帮忙保住，内容不动。前提是在 Claude Code 删除之前的 14 天里，存放记录的机器上开过装有 Agent Tower 的 VS Code 窗口。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/getting-started.md">开始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/install-agents.md">安装 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/conversations.md">对话列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/chat.md#settings">对话页设置</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/archive-and-delete.md">归档和删除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/getting-started.md">开始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/install-agents.md">安装 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/conversations.md">对话列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/chat.md#settings">对话页设置</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/archive-and-delete.md">归档和删除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4656,7 +4656,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>想看对话自己写的简报、知道它做到哪了，可以读<a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a>。<a href="/agent-tower-supervisor/">让一个主管给不同的 agent 分工</a> 写的是主管怎么派活。<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a> 里有对话页上的 Agent map 和对话之间的依赖图：前者看一个对话连着谁、启动了什么，后者看谁在等谁。同一篇里还讲了 Global Conversations 标签页，可以按工作文件夹或按主管看这台机器上的对话现在都在做什么。</p>
 <p>删对话时怎么连同记在它名下的 worktree 和文件一起清掉，写在<a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a>里。<a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a> 还写了临时对话，也就是一关掉就停、过几分钟就删掉的对话。定时任务的用法在<a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a>里：到了设好的时间，VS Code 关着也能把提示词发给对话。</p>
 <p><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a> 讲 Agent Files 侧栏，那里除了 skill 还列着规则、命令和提示词文件。<a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a> 里写了选不同的 token 模式时，工作计划插件的哪些功能会往上下文里加文字，各加多少。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/README.md">说明书</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/getting-started.md">入门</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/README.md">说明书</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/getting-started.md">入门</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li>我做 Agent Tower，是为了不再挨个盯对话</li>
@@ -4808,7 +4808,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>模型可以直接删掉自己在当前对话里建的任务。跟在 Scheduled tasks 视图里点 Delete 一样，运行记录也一起删掉，不弹对话框，也不发通知。模型也可以要求删别的任务，包括手动建的，但前提是任务运行时会把提示词发到当前对话。收到删除请求时，任务如果还在生效或等批准，就会先暂停，任务行里显示 <code>Paused: its conversation asked to stop it</code>。暂停时只在一个 VS Code 窗口里弹出一条通知，上面写着对话标题、任务编号和任务名。已经结束或因别的原因暂停的任务保持原样。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/model-delete.png" alt="VS Code 右下角的通知，带 Delete 和 Keep 两个按钮。"></p>
 <p>在通知上点 Delete，直接删掉任务和运行记录，不再确认，任务的对话保持原样。点 Keep 后，原来生效的照计划跑，原来等批准的接着等。不理通知，任务就一直暂停，以后可以在任务行上点 Resume 或 Delete。模型会收到处理结果。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/scheduled-tasks-models.md">模型申请的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/scheduled-tasks-commands.md">跑命令的任务</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-models.md">模型申请的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/scheduled-tasks-commands.md">跑命令的任务</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4925,7 +4925,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="关掉所有窗口之后"><a class="header-anchor" href="#关掉所有窗口之后"></a>关掉所有窗口之后</h2>
 <p><code>agentTower.chat.runInBackground</code> 默认开着。如果 Agent Tower 在这台机器上列出的对话都开在它自己的对话页里（而不是 Claude Code 自己的面板这类别的扩展里），后台进程就会接管主管的请求、通知和对话间消息。</p>
 <p>所有窗口都关着时，定时器还能叫醒主管，主管也能给它负责的对话发消息。不过，要关标签页、把拟好的答案放到计划行上或归档对话，还得开着一个 VS Code 窗口。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/messages.md">对话间消息</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/messages.md">对话间消息</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5037,7 +5037,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>在 Conversations 侧栏顶部展开 Account &amp; usage（默认折着），Codex 下面也有 <code>Monthly spend</code> 进度条。用到上限的 70% 时进度条变成琥珀色，模型提供商报的花费到了上限就变红。用到 70% 和 85% 时，输入框上方会出现提醒 <code>You’re approaching the &lt;模型提供商&gt; spending limit</code>。</p>
 <p><img src="/assets/agent-tower-token-modes/codex-spend-warning.png" alt="输入框上方的花费提醒，右边是 Dismiss。"></p>
 <p>点 Dismiss 收起提醒后，走同一个模型提供商的 Codex 对话都不再显示这条提醒，直到用量过了下一档或到了下个月。到上限时，提醒换成 <code>&lt;模型提供商&gt; spending limit reached</code>，写着重置后才能再发消息；点 Check again 可以重新读一次花费。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/token-costs.md">token 开销</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/conversations-panel.md">对话面板与简报</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/codex.md#what-depends-on-how-codex-is-signed-in">Codex 的账号与用量</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/token-costs.md">token 开销</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/conversations-panel.md">对话面板与简报</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/codex.md#what-depends-on-how-codex-is-signed-in">Codex 的账号与用量</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5158,7 +5158,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="什么情况下有计划和简报"><a class="header-anchor" href="#什么情况下有计划和简报"></a>什么情况下有计划和简报</h2>
 <p>默认的 token 模式 All features 带计划和简报，Essential features 只带计划。选 Interface features 会卸掉工作计划插件，两样都没有。用 Custom 可以单独设置：<code>agentTower.chat.workPlan</code> 管计划，开着计划再打开 <code>agentTower.chat.conversationBrief</code> 才有简报。OpenCode 对话要用 OpenCode 2 才能带计划。各模式怎么选，见<a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a>。</p>
 <p>没关的行和插件说明要放进 agent 的上下文，对话写摘要和状态也要花 token。Agent Tower 在 VS Code 里显示计划、问题和简报不花 token，计划栏也不往模型发任何东西。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/plan-bar.md">计划栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/conversations-panel.md">Conversations 面板</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/plan-bar.md">计划栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/conversations-panel.md">Conversations 面板</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5237,7 +5237,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="确认之后先删什么"><a class="header-anchor" href="#确认之后先删什么"></a>确认之后先删什么</h2>
 <p>Agent Tower 等这个对话所用的 agent 把它删掉，再清理勾选的项。删 worktree 时交给 git，不强制删；里面还有改动或没跟踪的文件，git 就会留下 worktree，Agent Tower 会显示原因。</p>
 <p>勾选的本地分支在 worktree 删掉之后才删；清单弹出后分支又指向了别的提交，分支也留着。远端分支和 <code>origin/&lt;branch&gt;</code> 这样的远端跟踪分支不动。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/resources.md">登记的文件与 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.26.4/docs/archive-and-delete.md">归档与删除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/resources.md">登记的文件与 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.27.0/docs/archive-and-delete.md">归档与删除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -6329,6 +6329,30 @@ text-indent: 2em; /*首行缩进*/
       </tags>
   </entry>
   <entry>
+    <title>暗与帽子与书之旅人</title>
+    <url>/blog-20111024/</url>
+    <content><![CDATA[<style type="text/css">
+#textbody p{
+text-indent: 2em; /*首行缩进*/
+}
+</style>
+<div id="textbody">
+<p>每一本书，就是一个世界；而每一个世界，却存在着无数个可能。</p>
+<p>执着于过去，执着于现在，执着于未来。生命本是一个广袤到可以容纳一切的图书馆，然而在当前所在世界的这本书中，我却倾注了全部。翻阅着走过的的这一路笔迹，一直而来的迷惘，一直而来的困惑，转瞬间瓦解崩溃。没有什么是绝对的，一切都只是故事的一种分支，选择了其中的一种可能，便放弃了其它所有的可能。局限于所在的故事，因每次的抉择而犹豫，因每次的前进而彷徨。创造出属于自己的世界，也就将自己囚禁在这个世界之中。走出紧锁着自己的这本书，这个世界，这个牢笼，环顾围绕在身边的无限的书林，为五彩斑斓的无限可能而与生命的创世主相视释然而笑。</p>
+<p>在荒诞的故事和不可思议的幻想海洋之中，我畅怀而饮并醉生梦死。戴上那顶奇怪的宽边大帽子，在一个一个离奇却又真实的世界中穿梭来回。不必局限于自己所在的时代和位置，不必在意于当前短暂的得失与离别，悲或喜本不属于生命的一部分，流淌过眼前的一行行文字，构建着我们脆弱的情感。闯进了在瞳孔中的迷宫，遗忘了自己最初的目的，徘徊在这亦幻亦真的魔法世界。在这趟不知道目的，也许并没有目的的旅途中，重要的只是记忆，不重要的也是记忆。一切皆可拥有，一切皆可抛弃。在每一个时空留下我们的足迹，在每一本书中写下我们的一笔。</p>
+<p>无需浓重笔墨，无需轻描淡写，在这趟前往寻找真正自己的旅途中。</p>
+</div>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20111024/">https://xnerv.wang/blog-20111024/</a></p>
+]]></content>
+      <categories>
+        <category>散文随笔</category>
+      </categories>
+      <tags>
+        <tag>白色相簿</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>卡兰福音：一些随笔与感想</title>
     <url>/blog-20120425/</url>
     <content><![CDATA[<ul>
@@ -6395,30 +6419,6 @@ text-indent: 2em; /*首行缩进*/
       </categories>
       <tags>
         <tag>卡兰福音</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>暗与帽子与书之旅人</title>
-    <url>/blog-20111024/</url>
-    <content><![CDATA[<style type="text/css">
-#textbody p{
-text-indent: 2em; /*首行缩进*/
-}
-</style>
-<div id="textbody">
-<p>每一本书，就是一个世界；而每一个世界，却存在着无数个可能。</p>
-<p>执着于过去，执着于现在，执着于未来。生命本是一个广袤到可以容纳一切的图书馆，然而在当前所在世界的这本书中，我却倾注了全部。翻阅着走过的的这一路笔迹，一直而来的迷惘，一直而来的困惑，转瞬间瓦解崩溃。没有什么是绝对的，一切都只是故事的一种分支，选择了其中的一种可能，便放弃了其它所有的可能。局限于所在的故事，因每次的抉择而犹豫，因每次的前进而彷徨。创造出属于自己的世界，也就将自己囚禁在这个世界之中。走出紧锁着自己的这本书，这个世界，这个牢笼，环顾围绕在身边的无限的书林，为五彩斑斓的无限可能而与生命的创世主相视释然而笑。</p>
-<p>在荒诞的故事和不可思议的幻想海洋之中，我畅怀而饮并醉生梦死。戴上那顶奇怪的宽边大帽子，在一个一个离奇却又真实的世界中穿梭来回。不必局限于自己所在的时代和位置，不必在意于当前短暂的得失与离别，悲或喜本不属于生命的一部分，流淌过眼前的一行行文字，构建着我们脆弱的情感。闯进了在瞳孔中的迷宫，遗忘了自己最初的目的，徘徊在这亦幻亦真的魔法世界。在这趟不知道目的，也许并没有目的的旅途中，重要的只是记忆，不重要的也是记忆。一切皆可拥有，一切皆可抛弃。在每一个时空留下我们的足迹，在每一本书中写下我们的一笔。</p>
-<p>无需浓重笔墨，无需轻描淡写，在这趟前往寻找真正自己的旅途中。</p>
-</div>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/blog-20111024/">https://xnerv.wang/blog-20111024/</a></p>
-]]></content>
-      <categories>
-        <category>散文随笔</category>
-      </categories>
-      <tags>
-        <tag>白色相簿</tag>
       </tags>
   </entry>
   <entry>
