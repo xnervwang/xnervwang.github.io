@@ -98,7 +98,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 8 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 180</p>
   <h1 class="post-title">【Agent Tower 系列 ⑧】關掉標籤頁以後，哪些對話繼續跑</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:08:00-08:00">2026 年 12 月 21 日 10:08:00</time><span>約 12 分鐘</span><span>3,278 字</span><span>272 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:08:00-08:00">2026 年 12 月 21 日 10:08:00</time><span>約 13 分鐘</span><span>3,467 字</span><span>307 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Claude-Code/">Claude Code</a></li>
@@ -121,11 +121,11 @@
 <p>用 Remote-SSH 時，Agent Tower 裝在遠端機器上，agent 也在遠端啟動。連到同一臺機器的視窗共用一個後臺程序。</p>
 <p>圖裡的 Importer category assignment 跑到一半就關掉了標籤頁，它圖示上的綠點表示這一輪還在跑，或者這一輪已經結束、只剩它啟動的後臺命令或子 agent 還在跑。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/closed-working.png" alt="側欄 Conversations 列表裡，Importer category assignment 帶著綠點，上一行的對話帶著紅點，正在等回答。"></p>
-<p>後臺程序還拿著的對話算開著，不進 Recently closed，點側欄裡那一行就在當前視窗重新開啟。行上其他標記見<a href="/zh-tw/agent-tower-first-conversation/">在 VS Code 裡開第一個對話</a>。</p>
+<p>這一輪還在跑，或者停下來等你批准或回答時，後臺程序拿著的對話算開著，不進 Recently closed。上圖帶綠點的對話在 Ungrouped 裡，行末只有 <code>now</code>，點那一行就能在當前視窗開啟它。行上其他標記見<a href="/zh-tw/agent-tower-first-conversation/">在 VS Code 裡開第一個對話</a>。</p>
 <p>新對話一條訊息都沒發就關掉標籤頁，後臺程序會馬上停掉它，哪個列表裡都看不到它。</p>
 <h2 id="回来以后接着看、接着答"><a class="header-anchor" href="#回来以后接着看、接着答"></a>回來以後接著看、接著答</h2>
-<p>關著標籤頁的那一輪跑完後，側欄 Conversations 列表會標出沒讀的回覆。再看 Importer category assignment 那一行，時間前面多了一個鈴鐺。</p>
-<p><img src="/assets/agent-tower-background-and-alerts/closed-unread.png" alt="側欄 Conversations 列表，四個對話裡有一個帶著沒讀回覆的鈴鐺。"></p>
+<p>關著標籤頁的那一輪跑完後，如果沒事等你處理，對話還在原來的分組裡，那一行不會變淡；展開預設摺疊的 Recently closed，也能看到它。看下圖 Importer category assignment 的行末，<code>now</code> 左邊的鈴鐺表示回覆還沒讀，再往左的終端圖標表示對話只在後臺程序裡開著。滑鼠停在那一行上，詳情裡寫著 <code>Open in the Agent Tower background process, no tab open</code>。下一行說，對話沒在任何窗口裡顯示，又空閒滿 30 分鐘（Claude Code 是 5 分鐘），後臺程序就會停掉它。別的對話發來訊息或定時任務到點時，會再把它啟動起來。</p>
+<p><img src="/assets/agent-tower-background-and-alerts/closed-unread.png" alt="一輪跑完以後的側欄 Conversations 列表。"></p>
 <p>等你批准或回答的對話，側欄圖示上有紅點；除了正在看的那個對話，行末的時間都會換成 <code>Needs input</code>，比如第一張圖裡的 Expenses <code>top</code> command plan。重新開啟它，標籤頁關著時問的那個問題還在對話頁裡，接著回答就行。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/reopen-question.png" alt="對話頁裡還沒回答的問題卡片，下面是輸入框。"></p>
 <p>重開視窗時，VS Code 沒恢復的對話頁標籤由 Agent Tower 重新開啟，不搶焦點。</p>
@@ -148,14 +148,14 @@
 <p>開啟 <code>agentTower.systemNotifications</code>（預設關，只能在使用者設定裡改）。上一節的三個開關也管系統通知。留一個視窗開著對話標籤頁或 Agent Tower Chat 側欄，或者讓它顯示 Conversations 列表。</p>
 <p>連到這臺機器的 VS Code 視窗都沒有焦點時，通知就改由作業系統彈出，用 Remote-SSH 時也彈在眼前的電腦上。比如對話等你回答時會彈 <code>Claude needs your answer.</code>，已經開在標籤頁裡的對話也一樣。點系統通知就能開啟那個對話。回到任一 VS Code 視窗，或者對話不再等你、回覆讀過了，系統通知就撤掉。</p>
 <h2 id="开一个临时对话"><a class="header-anchor" href="#开一个临时对话"></a>開一個臨時對話</h2>
-<p>不打算留下記錄的活，可以用 Claude Code、Codex 或 OpenCode 開一個臨時對話，預設關掉 10 分鐘後刪除。點亮側欄 Conversations 列表頂部 New 欄右邊的沙漏，再開一個對話就行，開完沙漏就滅了。</p>
+<p>不打算留下記錄的活，可以用 Claude Code、Codex、OpenCode 或 Antigravity 開個臨時對話，關掉後預設保留 10 分鐘再刪。點亮側欄 Conversations 列表頂部 New 欄右邊的沙漏，再開一個對話就行，開完沙漏就滅了。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/temp-button.png" alt="New 欄選中了 OpenCode，最右邊的沙漏按鈕已經點亮。"></p>
 <p>沙漏點亮後，這個窗口裡的下一個新對話不論從哪裡開，都是臨時對話。也可以在命令面板裡執行 Agent Tower: New Temporary Conversation。</p>
 <p>在普通檔案或對話標籤頁的標題欄上，點 Agent Tower 按鈕右邊的沙漏也能開臨時對話，兩個按鈕用的是同一個編輯器組。這樣開不會動 New 欄的沙漏開關，預設用那一欄顯示的 agent，不支援臨時對話時會換一個能開的。滑鼠停在標題欄的沙漏上會顯示 Agent Tower: Open Temporary Conversation，命令面板裡也叫這個名字。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/title-hourglass.png" alt="看編輯器標題欄右側第二個按鈕，就是那個沙漏。"></p>
 <p>臨時對話的標籤頁標題以 ⏳ 開頭，見圖裡的 <code>Find out why test/sum.test.js fails</code> 標籤頁。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/temp-tab.png" alt="一個臨時 OpenCode 對話，這一輪停在一個許可權請求上。"></p>
-<p>臨時對話不出現在側欄 Conversations 列表的任何一塊裡。Claude Code 的臨時對話只開在標籤頁裡，從 Agent Tower Chat 側欄開也一樣；Codex 和 OpenCode 還可以選 New in sidebar。</p>
+<p>側欄 Conversations 列表裡看不到臨時對話。Claude Code 的臨時對話只開在標籤頁裡，從 Agent Tower Chat 側欄開也一樣；Codex、OpenCode 和 Antigravity 還可以選 New in sidebar。本機的 Antigravity CLI（<code>agy</code>）版本太低時，在 New 欄選中 Antigravity，沙漏是灰的。滑鼠停上去會看到 <code>Antigravity cannot start temporary conversations:</code>，後面寫著 CLI 至少要升到 1.5.19。這時 Antigravity 對話的行選單裡也沒有 Make Temporary...。</p>
 <p>已經開著的普通對話也能改：在側欄 Conversations 列表裡開啟那一行的選單，選 Make Temporary...，再點 Make Temporary 確認。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/make-temp.png" alt="把 Importer category assignment 改成臨時對話之前彈出的確認框。"></p>
 <p>對話馬上離開列表，對話頁還開著。</p>
@@ -198,7 +198,7 @@
 <p>把 <code>agentTower.chat.runInBackground</code> 設成 <code>false</code>，再在右下角的通知裡點 Reload Window，對話就改在窗口裡跑。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/reload-window.png" alt="關掉後臺執行後彈出的通知，按鈕是 Reload Window。"></p>
 <p>這時關掉對話的標籤頁會打斷當前這一輪，哪家 agent 都一樣。關掉或重新載入 VS Code 視窗時，Codex、Antigravity 和 OpenCode 也會停下來；Claude Code 會接著跑完，重新開啟對話就能看到回覆。關掉後臺執行，所有定時任務都會停跑。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/background.md">後臺對話</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/background.md#resume-stopped-turns">續上被打斷的一輪</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/notifications.md">通知與狀態列</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/temporary-conversations.md">臨時對話</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/background.md">後臺對話</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/background.md#resume-stopped-turns">續上被打斷的一輪</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/notifications.md">通知與狀態列</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/temporary-conversations.md">臨時對話</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/zh-tw/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>

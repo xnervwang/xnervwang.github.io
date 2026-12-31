@@ -99,7 +99,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 2 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 插件</a><span class="sep" aria-hidden="true">·</span>No. 174</p>
   <h1 class="post-title">【Agent Tower 系列 ②】在 VS Code 里开第一个对话</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:02:00-08:00">2026 年 12 月 21 日 10:02:00</time><span>约 9 分钟</span><span>2,167 字</span><span>264 词</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:02:00-08:00">2026 年 12 月 21 日 10:02:00</time><span>约 10 分钟</span><span>2,450 字</span><span>284 词</span></p>
     <ul class="post-info-tags" aria-label="标签">
       <li><a href="/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/tags/Claude-Code/">Claude Code</a></li>
@@ -163,6 +163,7 @@
 <p>时间前面的铃铛表示有未读回复，也可以右键选 Mark as Unread 或 Mark as Read 手动改。</p>
 <p>行右边的黄色数字表示这个对话的工作计划里有多少行在等你，<code>→n</code> 表示同一份计划里有多少行在等别的对话，<code>←n</code> 表示别的对话的计划里有多少行在等这个对话。回答计划里的问题，见<a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a>；要看谁在等谁，见<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a>。</p>
 <p>行末的时间是距最后一条消息过了多久。对话在等你时，这里会换成 <code>Needs input</code>，当前显示的对话除外。</p>
+<p>对话开在另一个 VS Code 窗口里，行末时间前是窗口图标；开在终端或别的程序里，就是终端图标。两种情况整行都会变淡。有时只有 Agent Tower 后台进程还留着对话。如果这时没有一轮在跑，也没在等你，行末也是终端图标，但整行不变淡，见本系列第 8 篇<a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a>。地方够时，窗口或终端图标、图钉和铃铛各占一列，没图钉或铃铛，对应位置就空着。时间始终显示完整。行窄了先缩标题，窄到约 260 像素以下才把 <code>Needs input</code> 缩成和时间等宽的问号小标记。</p>
 <p>鼠标停在一行上，弹出的详情里写着那个圆点是什么意思、对话开在哪里，行末也会换成 Pin、Rename、Archive 三个按钮。用方向键选中一行也会出现这三个按钮。</p>
 <p><img src="/assets/agent-tower-first-conversation/hover.png" alt="鼠标停在一行上时弹出的详情和行末的三个按钮。"></p>
 <h2 id="把对话归档，再移回列表"><a class="header-anchor" href="#把对话归档，再移回列表"></a>把对话归档，再移回列表</h2>
@@ -175,13 +176,13 @@
 <p>默认 14 天没有新消息，对话就会自动归档。天数在 <code>agentTower.sessions.archiveAfterDays</code> 里改，设为 0 就不自动归档。取消归档后，自动归档的天数从头算。</p>
 <p>已归档的对话默认 90 天后自动从存着记录的那台机器上删掉，从归档那天和最后一条消息里较晚的那个算起。要关掉自动删除，就关 <code>agentTower.sessions.deleteArchived</code>；天数在 <code>agentTower.sessions.deleteAfterDays</code> 里。</p>
 <p>开在任何窗口、终端或其他程序里的，正在跑的，或者有对话框等你批准或回答的，都不会被自动归档或自动删除。</p>
-<p>分组里的对话不会被自动归档。有未读回复或计划里有问题等着回答，也不会自动归档，不过已经归档的（比如手动归档的）到期照样删除。Agent Tower 能删除 Claude Code、Codex 和 OpenCode 对话，删不了 Antigravity 对话。</p>
+<p>分组里的对话不会被自动归档。有未读回复或计划里有问题等着回答，也不会自动归档，不过已经归档的（比如手动归档的）到期照样删除。Claude Code、Codex 和 OpenCode 的对话都能删。Antigravity 对话也能在行菜单里选 Delete... 后确认删除，前提是本机的 Antigravity CLI（<code>agy</code>）不低于 1.5.19。版本太低或读不出版本号时，菜单项还在，但选了不会删，弹窗里 <code>Couldn’t delete “&lt;title&gt;”:</code> 后面会提示至少要升到哪个版本。这时已归档的 Antigravity 对话到期也不会删，行上没有倒计时。鼠标停上去，详情里能看到 <code>Not deleted automatically:</code> 和原因。在终端里运行 <code>agy update</code> 就能升级。</p>
 <p>列表自动归档或删除对话后，有焦点的窗口会弹出通知，写明对话数量和标题。有归档时，点通知里的 Show Archived 就能打开 Archived sessions。关掉 <code>agentTower.notifications.enabled</code> 就不弹通知了，Output 面板里照样记一行。</p>
 <h2 id="删除之前"><a class="header-anchor" href="#删除之前"></a>删除之前</h2>
 <p>Archived sessions 的行末写着离删除还剩多久，比如 <code>23d left</code>。鼠标停在行上，详情里会给出删除日期和计算依据。</p>
 <p><img src="/assets/agent-tower-first-conversation/archived-hover.png" alt="已归档对话的详情框里写着删除日期。"></p>
 <p>Claude Code 默认会删掉 30 天没改过的对话记录。列表里还要留着的记录，Agent Tower 会帮忙保住，内容不动。前提是在 Claude Code 删除之前的 14 天里，存放记录的机器上开过装有 Agent Tower 的 VS Code 窗口。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/getting-started.md">开始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/install-agents.md">安装 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/conversations.md">对话列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/chat.md#settings">对话页设置</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/archive-and-delete.md">归档和删除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/getting-started.md">开始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/install-agents.md">安装 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/conversations.md">对话列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/chat.md#settings">对话页设置</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/archive-and-delete.md">归档和删除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>

@@ -98,7 +98,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower series · 8 / 11</span><span class="sep" aria-hidden="true">·</span><a href="/en/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code Plugins</a><span class="sep" aria-hidden="true">·</span>No. 180</p>
   <h1 class="post-title">[Agent Tower series #8] Which conversations keep running after you close the tab</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:08:00-08:00">Dec 21, 2026 10:08:00</time><span>13 min read</span><span>2,697 words</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:08:00-08:00">Dec 21, 2026 10:08:00</time><span>14 min read</span><span>2,882 words</span></p>
     <ul class="post-info-tags" aria-label="Tags">
       <li><a href="/en/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/en/tags/Claude-Code/">Claude Code</a></li>
@@ -121,10 +121,10 @@
 <p>With Remote-SSH, Agent Tower runs on the remote machine and starts the agent programs there. The same background process serves all VS Code windows connected to that machine.</p>
 <p>In the Conversations sidebar, Importer category assignment is an OpenCode conversation whose chat tab was closed during a turn. The green dot stays on during the turn and after it ends if any background commands or subagents it started are still running.</p>
 <p><img src="/assets/agent-tower-background-and-alerts/closed-working.png" alt="Importer category assignment has a green dot in the Conversations sidebar."></p>
-<p>A conversation the background process still holds counts as open, so it stays out of Recently closed. Click its row to reopen it in this window. If you close a new chat tab before sending the first message, the background process stops the conversation at once, and it doesn't appear in any list.</p>
+<p>While a turn is running or waiting for your approval or answer, the conversation in the background process counts as open and stays out of Recently closed. In the picture above, its row under Ungrouped shows only <code>now</code> at the end. Click the row to reopen the conversation in this window. If you close a chat tab before sending the first message, the background process stops the conversation at once, and it doesn't appear in any list.</p>
 <h2 id="Come-back-to-a-conversation"><a class="header-anchor" href="#Come-back-to-a-conversation"></a>Come back to a conversation</h2>
-<p>When a turn ends while its chat tab is closed, the Conversations sidebar marks the reply as unread. On the Importer category assignment row, a bell appears before the time.</p>
-<p><img src="/assets/agent-tower-background-and-alerts/closed-unread.png" alt="The Conversations sidebar a little later, with a bell on one row."></p>
+<p>When the turn ends with the tab closed and nothing waiting for you, the conversation's row stays in its group without dimming; expand Recently closed (collapsed by default) to see it there too. On the Importer category assignment row below, the bell before <code>now</code> marks the reply as unread, and the terminal icon to the left of the bell means only the background process has the conversation open. Hover over the row to see <code>Open in the Agent Tower background process, no tab open</code> in its details. The next line says the process stops the conversation after 30 idle minutes with no window showing it (5 minutes for Claude Code). A message from another conversation or a scheduled task that falls due starts it again.</p>
+<p><img src="/assets/agent-tower-background-and-alerts/closed-unread.png" alt="The Conversations sidebar a little later: the Importer category assignment row has a terminal icon and a bell before the time."></p>
 <p>In the first picture of the post, Expenses <code>top</code> command plan has a red dot on its icon and <code>Needs input</code> in place of the time, the marks you see when a conversation outside your current view needs approval or an answer. Reopen it to answer the question it asked.</p>
 <p><img src="/assets/agent-tower-background-and-alerts/reopen-question.png" alt="The reopened chat page with the unanswered question card."></p>
 <p><a href="/en/agent-tower-first-conversation/">Start your first conversation in VS Code</a> explains the other marks on a row. When you reopen a window, Agent Tower brings back any chat tabs VS Code didn't restore, without taking focus.</p>
@@ -155,7 +155,7 @@
 <p>Turn on <code>agentTower.systemNotifications</code>, which is off by default and available only in User settings. The three settings above also apply to them. Before you switch apps, leave a chat tab or the Agent Tower Chat sidebar open in a VS Code window, or keep the Conversations list in view.</p>
 <p>When no VS Code window connected to this machine has focus, your operating system shows notifications on your own computer, even with Remote-SSH. You might see <code>Claude needs your answer.</code> for a conversation waiting for you, including one open in a tab. Click the notification to open the conversation. It goes away when you return to any VS Code window, when the conversation no longer needs you, or when you read the reply.</p>
 <h2 id="Start-a-temporary-conversation"><a class="header-anchor" href="#Start-a-temporary-conversation"></a>Start a temporary conversation</h2>
-<p>Use a temporary conversation in Claude Code, Codex or OpenCode for work you don't need to keep. By default, Agent Tower deletes it 10 minutes after you close it.</p>
+<p>Use a temporary conversation in Claude Code, Codex, OpenCode or Antigravity for work you don't need to keep. By default, Agent Tower deletes it 10 minutes after you close it. For Antigravity, you need version 1.5.19 or later of its CLI (<code>agy</code>) on your machine.</p>
 <p>At the top of the Conversations sidebar, turn on the hourglass button on the right of the New bar, then start a conversation.</p>
 <p><img src="/assets/agent-tower-background-and-alerts/temp-button.png" alt="The New bar with OpenCode selected and the hourglass turned on."></p>
 <p>The hourglass applies wherever you start the next conversation in this window. That conversation is temporary, and the hourglass turns off. You can also run Agent Tower: New Temporary Conversation from the Command Palette.</p>
@@ -163,7 +163,7 @@
 <p><img src="/assets/agent-tower-background-and-alerts/title-hourglass.png" alt="Look for the hourglass, the second button at the right of the title bar."></p>
 <p>A temporary conversation's chat tab title starts with ⏳. Look for it at the start of Find out why test/sum.test.js fails in the next picture.</p>
 <p><img src="/assets/agent-tower-background-and-alerts/temp-tab.png" alt="The temporary OpenCode chat tab has an hourglass in its title while the conversation waits for permission to edit sum.js."></p>
-<p>A temporary conversation stays out of every section of the Conversations list. A Claude Code temporary conversation opens in a chat tab even if you start it from the Agent Tower Chat sidebar. With Codex and OpenCode, you can also choose New in sidebar.</p>
+<p>Temporary conversations don't appear in any section of the Conversations list. In Claude Code, a temporary conversation opens only in a chat tab, even if you start it from the Agent Tower Chat sidebar. With Codex, OpenCode and Antigravity, you can also choose New in sidebar. If your <code>agy</code> version is below the minimum, selecting Antigravity in the New bar greys out the hourglass. Hover over it to see <code>Antigravity cannot start temporary conversations:</code> followed by a prompt to update the CLI. Make Temporary... is also missing from the row menu for Antigravity conversations.</p>
 <p>To make an open ordinary conversation temporary, choose Make Temporary... from its row menu in the Conversations sidebar, then confirm with Make Temporary in the dialog.</p>
 <p><img src="/assets/agent-tower-background-and-alerts/make-temp.png" alt="The Make Temporary confirmation dialog for Importer category assignment."></p>
 <p>The conversation leaves the list at once and stays open.</p>
@@ -242,7 +242,7 @@
 <p>Set <code>agentTower.chat.runInBackground</code> to <code>false</code>, then choose Reload Window in the notification that says <code>Reload the window to change where conversations run.</code></p>
 <p><img src="/assets/agent-tower-background-and-alerts/reload-window.png" alt="The notification with its Reload Window button."></p>
 <p>With the setting off, closing a chat tab stops its turn for all four agents. Closing or reloading the VS Code window also stops turns in Codex, Antigravity and OpenCode. With Claude Code, the turn still finishes, and you see its reply when you reopen the conversation. Scheduled tasks don't run at all.</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/background.md">Background conversations</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/background.md#resume-stopped-turns">Resume stopped turns</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/notifications.md">Notifications and the status bar</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.28.0/docs/temporary-conversations.md">Temporary conversations</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/background.md">Background conversations</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/background.md#resume-stopped-turns">Resume stopped turns</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/notifications.md">Notifications and the status bar</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.29.0/docs/temporary-conversations.md">Temporary conversations</a></p>
 <p><strong>In this series</strong></p>
 <ol>
 <li><a href="/en/agent-tower-overview/">I built Agent Tower so I could stop watching each conversation myself</a></li>
