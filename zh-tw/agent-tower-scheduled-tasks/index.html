@@ -99,7 +99,7 @@
   <p class="post-kicker"><span class="series-note">Agent Tower 系列 · 第 9 / 共 11</span><span class="sep" aria-hidden="true">·</span><a href="/zh-tw/categories/VS-Code-%E6%8F%92%E4%BB%B6/">VS Code 外掛</a><span class="sep" aria-hidden="true">·</span>No. 181</p>
   <h1 class="post-title">【Agent Tower 系列 ⑨】把提示詞定在工作日早上發出去</h1>
   <div class="post-info">
-    <p class="post-info-line"><time datetime="2026-12-21T10:09:00-08:00">2026 年 12 月 21 日 10:09:00</time><span>約 20 分鐘</span><span>5,017 字</span><span>614 個單字</span></p>
+    <p class="post-info-line"><time datetime="2026-12-21T10:09:00-08:00">2026 年 12 月 21 日 10:09:00</time><span>約 20 分鐘</span><span>5,147 字</span><span>644 個單字</span></p>
     <ul class="post-info-tags" aria-label="標籤">
       <li><a href="/zh-tw/tags/Agent-Tower/">Agent Tower</a></li>
       <li><a href="/zh-tw/tags/Claude-Code/">Claude Code</a></li>
@@ -192,7 +192,10 @@
 <p>這臺機器上所有專案的任務共用一套編號，跟它共用家目錄的其他機器上建的任務也算在內。Agent Tower 的後臺程序給新任務分配當前空著的最小編號。編輯、暫停或執行任務都不改編號，刪掉任務才會騰出來。比如從 <code>#1</code>、<code>#2</code>、<code>#3</code> 裡刪掉 <code>#2</code>，下一個新任務就用 <code>#2</code>。只跑一次的任務會在跑完幾天後自動刪除，到時編號也會釋放。</p>
 <h2 id="任务行上的按钮"><a class="header-anchor" href="#任务行上的按钮"></a>任務行上的按鈕</h2>
 <p>上面那張圖裡，Morning triage 那一行右端是 Run now、Pause、Show All Runs、Edit、Delete。滑鼠停在那一行，或者把焦點移過去，這些按鈕才會出現。按鈕是灰的，滑鼠停上去能看原因。</p>
-<p>發給原對話的任務，點任務名下面的對話標題就能開啟它。點頂上的 Pause All 會直接暫停所有生效中的任務，不先問，停完會報數量。</p>
+<p>發給原對話的任務，點任務名下面的對話標題就能開啟原對話。</p>
+<p>頂上的 Pause All 後面緊跟著 Resume All，兩個按鈕都不用確認。Pause All 的懸停提示是 <code>Pause every active task. Resume All runs them again.</code>，點下去就暫停所有生效中的任務，停了多少個也會報出來。</p>
+<p>Resume All 只恢復上次用 Pause All 暫停的那批任務，已經恢復的就跳過。排程器自己暫停的任務會保持原樣，在任務行上單獨點了 Pause 的也一樣。</p>
+<p>過載視窗或後臺程序換版重啟後，Resume All 還記得要恢復哪些任務。想看還有幾個能恢復，把滑鼠移到按鈕上就行。一個都不剩時按鈕會變灰，提示換成 <code>No task the last Pause All paused is still paused</code>。</p>
 <p>點 Run now 會直接排隊，不等平時那幾秒；會重複的任務只是額外跑一次，下次預定時間不變，選了 Once 的任務手動跑過就不會到點再跑。</p>
 <h2 id="查全部运行记录"><a class="header-anchor" href="#查全部运行记录"></a>查全部執行記錄</h2>
 <p>點任務行裡時鐘形的 Show All Runs，在編輯器區開啟 <code>Runs of #&lt;编号&gt; &quot;&lt;task name&gt;&quot;</code>。每頁放 50 條，圖裡 Morning triage 的 105 條記錄佔了三頁。</p>
@@ -210,7 +213,7 @@
 <p>關掉最後一個視窗後，只要還有任務需要執行，後臺程序就會留下來。這裡只算已經批准並生效的任務（要批准的是模型申請的任務，見最後一節），還得勾著 Run while VS Code is closed；沒有這樣的任務，後臺程序空閒 10 分鐘就退出。第一次出現這種任務時，Agent Tower 會問可不可以加系統啟動條目，圖裡是 Linux 上的那條通知。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/ask.png" alt="Linux 上的 Agent Tower 通知詢問是否允許新增系統啟動條目。"></p>
 <p>Linux 在 crontab 里加兩行，開機後任務就能跑。其他兩個系統得等登入後才跑，用的是 macOS 的 LaunchAgent 或 Windows 的計劃任務。</p>
-<p>要加啟動條目就選 Allow，不加就選 Only While VS Code Is Open。任務照常儲存，Agent Tower 會記住回答，不再詢問。以後可以點 Run While Closed 改，前面 Scheduled tasks 截圖右上角的按鈕是按下的，表示已允許。</p>
+<p>要加啟動條目就選 Allow，不加就選 Only While VS Code Is Open。任務照常儲存，Agent Tower 會記住回答，不再詢問。以後可以點 Run While Closed 改，前面 Scheduled tasks 截圖右上角的按鈕前有對勾，表示已允許。</p>
 <p>沒有視窗時，後臺程序用最近一個視窗留下的設定副本；Linux 和 macOS 還會跑一遍登入 shell 讀環境變數。名字裡帶 <code>KEY</code>、<code>TOKEN</code>、<code>SECRET</code>、<code>PASSWORD</code>、<code>CREDENTIAL</code>、<code>AUTH</code> 的變數不存進副本。</p>
 <p>agent 要用的這類變數在後臺程序讀到的環境裡也沒有，這次就失敗，報錯會寫明缺哪一個。在 Linux 和 macOS 上可以寫進登入 shell 的啟動檔案，重啟後臺程序後生效，也可以留一個視窗開著。</p>
 <p>關著視窗時有哪次執行沒成功，或有哪個任務自動暫停了，再開視窗時都會收到通知。</p>
@@ -234,7 +237,7 @@
 <p>模型可以直接刪掉自己在當前對話裡建的任務。跟在 Scheduled tasks 視圖裡點 Delete 一樣，執行記錄也一起刪掉，不彈對話方塊，也不發通知。模型也可以要求刪別的任務，包括手動建的，但前提是任務執行時會把提示詞發到當前對話。收到刪除請求時，任務如果還在生效或等批准，就會先暫停，任務行裡顯示 <code>Paused: its conversation asked to stop it</code>。暫停時只在一個 VS Code 窗口裡彈出一條通知，上面寫著對話標題、任務編號和任務名。已經結束或因別的原因暫停的任務保持原樣。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/model-delete.png" alt="VS Code 右下角的通知，帶 Delete 和 Keep 兩個按鈕。"></p>
 <p>在通知上點 Delete，直接刪掉任務和執行記錄，不再確認，任務的對話保持原樣。點 Keep 後，原來生效的照計劃跑，原來等批准的接著等。不理通知，任務就一直暫停，以後可以在任務行上點 Resume 或 Delete。模型會收到處理結果。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks.md">定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-manage.md">管理定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-runs.md">定時任務怎麼執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-new-conversations.md">每次新開對話的任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-closed.md">關著 VS Code 時執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-models.md">模型申請的任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-commands.md">跑命令的任務</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks.md">定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-manage.md">管理定時任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-runs.md">定時任務怎麼執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-new-conversations.md">每次新開對話的任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-closed.md">關著 VS Code 時執行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-models.md">模型申請的任務</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-commands.md">跑命令的任務</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/zh-tw/agent-tower-overview/">我做 Agent Tower，是為了不再挨個盯對話</a></li>

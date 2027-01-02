@@ -4139,7 +4139,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p><code>agentTower.skillSearch</code> 默认是 <code>auto</code>，只在 agent 交给模型的列表漏掉 skill 或没给全描述时打开搜索。想让每个支持的对话都给模型搜索命令，就设成 <code>on</code>；都不需要就设成 <code>off</code>。这是用户设置，管 Claude Code、Codex 和 OpenCode 的对话，不能按工作区设。</p>
 <p>Codex 默认只把每个 skill 的名字和路径给模型，所以 <code>auto</code> 会打开搜索。OpenCode 会列出每个 skill 的完整描述，要用就得设成 <code>on</code>；OpenCode 1 不支持 skill search。</p>
 <p>Claude Code 和 Codex 的对话还要开着<a href="/agent-tower-work-plan/">工作计划</a>，Agent Tower 才会记下这个对话能搜的 skill。<a href="/agent-tower-token-modes/">token 模式</a>选 Interface features 时，不管 <code>agentTower.skillSearch</code> 怎么设，搜索都关着。Antigravity 对话里由 Antigravity 自己的 <code>agy</code> 程序载入 skill，Agent Tower 不为这类对话记列表，对话里也没有 skill search。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/claude.md#claude-codes-dialogs-cards-and-commands">Claude Code 的对话框和命令</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/chat.md#which-skills-a-turn-used">一轮用了哪些 skill</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/agent-files.md">Agent Files</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/claude.md#claude-codes-dialogs-cards-and-commands">Claude Code 的对话框和命令</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/chat.md#which-skills-a-turn-used">一轮用了哪些 skill</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4176,8 +4176,8 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>Agent Tower 的源码与安装页面：<a href="https://github.com/xnervwang/agent-tower">GitHub</a> · <a href="https://marketplace.visualstudio.com/items?itemName=xnervwang.agent-tower">VS Code 市场</a> · <a href="https://open-vsx.org/extension/xnervwang/agent-tower">Open VSX</a></p>
 </blockquote>
 <h2 id="从输入框下方打开-Agent-map"><a class="header-anchor" href="#从输入框下方打开-Agent-map"></a>从输入框下方打开 Agent map</h2>
-<p>Agent map 把一个对话和别的对话之间的关系、它启动的工作画在一张图里，在 Claude Code、Codex 或 OpenCode 的对话页点输入框下方的后台按钮就能看。</p>
-<p>按钮上能看到这个对话启动的子 agent 和后台工作各有多少还在跑，其中包括这一轮正在跑的命令。图里的 <code>2 agents · 1 task</code> 旁边是绿点，表示还有工作在跑；对话在等你时，点是红的。</p>
+<p>Agent map 把一个对话和别的对话之间的关系、它启动的工作画在一张图里，在 Claude Code、Codex、OpenCode 或 Antigravity 的对话页点输入框下方的后台按钮就能看。</p>
+<p>后台按钮上能看到这个对话启动的子 agent 和后台工作各有多少还在跑，这一轮正在跑的命令也算在内。这个对话里的 Claude Code 定时提示词、Codex 和 OpenCode 的定时唤醒，以及 Agent Tower 的定时任务合在一起算，有两项就显示 <code>2 scheduled</code>。图里的 <code>2 agents · 1 task</code> 旁边是绿点，表示还有工作在跑；对话在等你时，点是红的。如果只剩下还没到时间的唤醒或定时提示词，点是橙色的。</p>
 <p><img src="/assets/agent-tower-agent-map/pill.png" alt="Claude Code 对话的 Ask Claude 输入框下方，后台按钮带着绿点，显示 2 agents · 1 task。"></p>
 <p>打开后，Agent map 占了原来显示对话的位置，后台按钮看起来是按下去的。输入框还在下面，可以照常发消息。</p>
 <p><img src="/assets/agent-tower-agent-map/agent-map.png" alt="Agent map 左栏有主管和等待当前对话的 Codex 对话，中栏是当前对话和九行计划，右栏列出两个子 agent、一个后台任务和计划正在等的对象。"></p>
@@ -4187,14 +4187,14 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>顺着中栏当前对话的连线，可以找到跟它有关的对话和工作。</p>
 <p>左栏的 Supervised by 是<a href="/agent-tower-supervisor/">照看当前对话的主管</a>，Waiting on this 里的对话都至少有一行计划在等当前对话。在 Messages 里能找到过去 10 分钟内跟当前对话互发过消息的其他对话，替你给当前对话转过话的主管则会在这里保留一小时。和同一个对话来往的消息超过一条时，连线上会标出条数。</p>
 <p>中栏 This conversation 下面的 Under way 列着它<a href="/agent-tower-work-plan/">计划</a>里正在做的行和在等的行。点一行计划，对应的连线就会高亮。顺着线看右栏的 Waits on，可以分清这行是在等另一个对话，还是在等你；问号表示这行没写明等哪个对话。</p>
-<p>当前对话启动的子 agent、后台工作，以及定时提示词、唤醒、定时任务这类定时器，在右栏的 Started here 里，要看它照看哪些对话就看 Manages。已经结束的工作收在一张卡片里，点 Agent map 顶上的 Show ended 才会展开。在 macOS 和 Windows 上，图里看不到用 <code>nohup</code> 或 <code>setsid</code> 挂到后台的命令。</p>
+<p>当前对话启动的子 agent、后台工作、定时提示词、唤醒和定时任务，都在右栏的 Started here 里，要看它照看哪些对话就看 Manages。已经结束的工作收在一张卡片里，点 Agent map 顶上的 Show ended 才会展开。在 macOS 和 Windows 上，图里看不到用 <code>nohup</code> 或 <code>setsid</code> 挂到后台的命令。</p>
 <p>其他对话的卡片点开就进了那个对话，子 agent 和后台工作的卡片点开后还留在图里，详情显示在旁边。</p>
 <h2 id="换成表格看每一项工作"><a class="header-anchor" href="#换成表格看每一项工作"></a>换成表格看每一项工作</h2>
-<p>点 Table，每个有内容的分区就换成表格，Started here 按工作类型拆成 Subagents、Background tasks 和 Timers。Under way 这张表比别的表多一列 Waits on，写着每一行计划在等什么。</p>
+<p>点 Table，每个有内容的分区就换成表格，Started here 按工作类型拆成 Subagents、Background tasks 和 Scheduled。Under way 这张表比别的表多一列 Waits on，写着每一行计划在等什么。</p>
 <p><img src="/assets/agent-tower-agent-map/agent-map-table.png" alt="Table 中的 Under way 列出每行计划的状态和等待对象，Subagents 和 Background tasks 列出已经跑了多久，行尾有 Show in conversation 和停止按钮。"></p>
 <p>除了当前对话自己的卡片，图上的每张卡片、计划里的每一项，在表里各占一行。要是某行计划在等你回答，把鼠标放在这一行的任一格上，就能看到问的是什么、从什么时候开始等。</p>
 <p>子 agent 和后台任务都能看到已经跑了多久，Background tasks 还列出进程号（PID）和开始时间（Started）。</p>
-<p>点行尾的 Open 可以打开其他对话；要停下还在跑的工作，子 agent 用 Stop agent，后台工作用 Stop。Timers 表里，唤醒点 Remove 就删掉，定时任务则有 Pause 和 Resume。</p>
+<p>点行尾的 Open 可以打开其他对话；要停下还在跑的工作，子 agent 用 Stop agent，后台工作用 Stop。Scheduled 表里，唤醒点 Remove 就删掉，定时任务则有 Pause 和 Resume。</p>
 <p>表里任何一项，只要启动它的那次工具调用就在当前对话里，行尾还会有 Show in conversation。点它会关掉 Agent map，跳到那次调用。</p>
 <h2 id="在依赖图里看整个窗口"><a class="header-anchor" href="#在依赖图里看整个窗口"></a>在依赖图里看整个窗口</h2>
 <p>在 Agent map 右边缘点 Dependencies，会打开 Conversation dependencies 标签页，当前对话的卡片已经选中，放在中间。</p>
@@ -4226,7 +4226,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>图里的 Expenses <code>top</code> command plan 这个对话和当前对话在同一个工作树里，都改了 <code>expenses/report.py</code>。就算各改不同的子文件夹，改动也混在一起，哪一方提交都可能带上对方的改动。</p>
 <p><code>expenses/models.py</code> 的两份改动要等到合并分支时才会碰上：一份来自当前对话，另一份来自 Fix flaky date test，它在另一个工作树的 <code>fix-flaky-dates</code> 分支上。</p>
 <p>负责这几个对话的主管会收到通知，里面列着重叠的文件，但不会拦住或推迟任何改动。通知和 worktree 的用法放在第 7 篇：<a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a>。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/conversations.md#see-who-waits-on-whom">依赖图</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/conversations.md#see-every-conversation-on-this-machine">Global Conversations</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/chat.md#agent-map">Agent map</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/conversations.md#see-who-waits-on-whom">依赖图</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/conversations.md#see-every-conversation-on-this-machine">Global Conversations</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4270,7 +4270,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>这一轮还在跑，或者停下来等你批准或回答时，后台进程拿着的对话算开着，不进 Recently closed。上图带绿点的对话在 Ungrouped 里，行末只有 <code>now</code>，点那一行就能在当前窗口打开它。行上其他标记见<a href="/agent-tower-first-conversation/">在 VS Code 里开第一个对话</a>。</p>
 <p>新对话一条消息都没发就关掉标签页，后台进程会马上停掉它，哪个列表里都看不到它。</p>
 <h2 id="回来以后接着看、接着答"><a class="header-anchor" href="#回来以后接着看、接着答"></a>回来以后接着看、接着答</h2>
-<p>关着标签页的那一轮跑完后，如果没事等你处理，对话还在原来的分组里，那一行不会变淡；展开默认折叠的 Recently closed，也能看到它。看下图 Importer category assignment 的行末，<code>now</code> 左边的铃铛表示回复还没读，再往左的终端图标表示对话只在后台进程里开着。鼠标停在那一行上，详情里写着 <code>Open in the Agent Tower background process, no tab open</code>。下一行说，对话没在任何窗口里显示，又空闲满 30 分钟（Claude Code 是 5 分钟），后台进程就会停掉它。别的对话发来消息或定时任务到点时，会再把它启动起来。</p>
+<p>关着标签页的那一轮跑完后，如果没事等你处理，对话还在原来的分组里，那一行不会变淡；展开默认折叠的 Recently closed，也能看到它。看下图 Importer category assignment 的行末，<code>now</code> 左边的铃铛表示回复还没读，再往左那个带两个齿轮的窗口图标表示对话只在后台进程里开着。鼠标停在那一行上，详情里写着 <code>Open in the Agent Tower background process, no tab open</code>。下一行说，对话没在任何窗口里显示，又空闲满 30 分钟（Claude Code 是 5 分钟），后台进程就会停掉它。别的对话发来消息或定时任务到点时，会再把它启动起来。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/closed-unread.png" alt="一轮跑完以后的侧栏 Conversations 列表。"></p>
 <p>等你批准或回答的对话，侧栏图标上有红点；除了正在看的那个对话，行末的时间都会换成 <code>Needs input</code>，比如第一张图里的 Expenses <code>top</code> command plan。重新打开它，标签页关着时问的那个问题还在对话页里，接着回答就行。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/reopen-question.png" alt="对话页里还没回答的问题卡片，下面是输入框。"></p>
@@ -4344,7 +4344,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>把 <code>agentTower.chat.runInBackground</code> 设成 <code>false</code>，再在右下角的通知里点 Reload Window，对话就改在窗口里跑。</p>
 <p><img src="/assets/agent-tower-background-and-alerts/reload-window.png" alt="关掉后台运行后弹出的通知，按钮是 Reload Window。"></p>
 <p>这时关掉对话的标签页会打断当前这一轮，哪家 agent 都一样。关掉或重新加载 VS Code 窗口时，Codex、Antigravity 和 OpenCode 也会停下来；Claude Code 会接着跑完，重新打开对话就能看到回复。关掉后台运行，所有定时任务都会停跑。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/background.md">后台对话</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/background.md#resume-stopped-turns">续上被打断的一轮</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/notifications.md">通知与状态栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/temporary-conversations.md">临时对话</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/background.md">后台对话</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/background.md#resume-stopped-turns">续上被打断的一轮</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/notifications.md">通知与状态栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/temporary-conversations.md">临时对话</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4486,8 +4486,8 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>前面三张图里，Model 列表的最后一项都是 Set as default for new conversations。点一下就把当前对话的模型和推理强度写进这家 agent 的两项新对话设置；每一项都写到已有该项的工作区设置里，工作区没设的就写进用户设置，模型没有推理强度时清掉推理强度那项。点完看对话页最后一行灰字，里面写着这家 agent 的新对话从哪个模型、哪档推理强度开始，以及写进了哪两项设置。</p>
 <p><img src="/assets/agent-tower-editor-and-diffs/codex-model-default.png" alt="在 Codex 对话里点了 Set as default for new conversations 之后，计划栏上方多出的一行灰字。"></p>
 <p>这两项设置只要有一项填了值，Model 列表里的 Set as default for new conversations 上面就会多一行 <code>New conversations:</code>，列出填的值，右边写着 <code>Set in Settings</code>；两项都空着就没有这行。鼠标停在这行上能看到每个值来自哪项设置。点这行就能在 VS Code 的设置编辑器里打开这两项设置。</p>
-<p>命令面板里的 Choose Model for New Conversations 按 Claude Code、Codex、Antigravity、OpenCode 的顺序列出四家的模型。选好后，只会改那家 agent 在 Agent Tower 里的新对话模型设置，Claude Code 和 Codex 自己的配置文件都不会动。选的模型不属于 New 栏当前显示的那家 agent 时，New 栏也会换成所选模型的那家 agent。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/chat.md">对话页</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/antigravity.md">Antigravity</a></p>
+<p>命令面板里的 Choose Model for New Conversations 按 Claude Code、Codex、Antigravity、OpenCode 的顺序列出四家的模型。每家 agent 开对话时用哪个模型，先看它在 Agent Tower 里设的起始模型，没设就看上次用的模型，或 Claude Code 的 <code>settings.json</code>、Codex 的 <code>config.toml</code>；能确定时，列表会在对应条目的第二行标上 <code>New &lt;agent&gt; conversations start with this model</code>。选好后，只改那家 agent 在 Agent Tower 里的起始模型设置，Claude Code 和 Codex 自己的配置文件都不会动。选的模型不属于 New 栏当前显示的 agent 时，New 栏也会切到模型所属的那家。</p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/chat.md">对话页</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/claude.md">Claude Code</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/codex.md">Codex</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/opencode.md">OpenCode</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/antigravity.md">Antigravity</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4552,6 +4552,14 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>新对话页上的 Recent sessions 里列着当前文件夹最近的三个对话，点一行就换成那个对话。</p>
 <p>agent 标志和名字下面那一行是当天的小提示，每天介绍一个功能。点提示末尾的 Learn more，会在浏览器里打开装着的这一版 Agent Tower 英文说明书里讲这个功能的那一节；不想看小提示，可以关掉 <code>agentTower.chat.dailyTip</code>。</p>
 <p><img src="/assets/agent-tower-first-conversation/daily-tip.png" alt="当天的小提示和它末尾的 Learn more。"></p>
+<h2 id="一轮还在跑时再发消息"><a class="header-anchor" href="#一轮还在跑时再发消息"></a>一轮还在跑时再发消息</h2>
+<p>在 Claude Code 和 OpenCode 的对话页，一轮还没跑完时再发的消息会排在对话末尾。排队的消息都有虚线边框，只有最后一条标着 <code>Queued</code>。agent 开始处理哪条，哪条就留在原处变成普通消息。</p>
+<p>把鼠标移到排队的消息上，就能在 <code>Queued</code> 的位置看到按钮，见图中 OpenCode 对话页 <code>Working…</code> 计时下方的第二条消息。要把这条消息移出队列，点垃圾桶（Remove from queue）就行。自己输入的消息上还有个铅笔按钮 Edit。在 Claude Code 里点它，会先把这条消息移出队列，再把原文放到输入框开头。图里的 OpenCode 会把原文接在输入框已有的文字后面。改完要再发一次，agent 才会收到。</p>
+<p><img src="/assets/agent-tower-first-conversation/queue-hover.png" alt="OpenCode 对话页上一轮还在跑，下面排着两条虚线框的消息，鼠标停在第二条上，它右上角是 Remove from queue、Edit、Send now 和 Send all now 四个按钮。"></p>
+<p>OpenCode 里每条排队的消息都有 Send now。点这个上箭头会停下当前这轮，单独发这条消息。剩下的还按发送顺序一轮发一条。</p>
+<p>在 Claude Code 里，正好有一条消息排队时才看得到这个箭头。排了至少两条时，两边的队尾都有 Send all now，图标是两个朝上的三角，上下叠着。点它也会停下当前这轮，把排队的消息按顺序合在一轮发出。</p>
+<p>Codex 的队列在输入框上方，一条消息占一行，按钮在每行右边。要换顺序，可以在每行的 <code>...</code> 菜单里选 Move up 或 Move down，也可以拖住行首的标记上下移动。点最后一行的 Send all now 不会打断当前这轮，列表里的消息会按顺序一起加进去。</p>
+<p>Antigravity 没有队列。一轮还在跑时，空着的输入框里写着 <code>Add to the running turn…</code>，消息一发出去就进了当前这轮。</p>
 <h2 id="调整消息宽度"><a class="header-anchor" href="#调整消息宽度"></a>调整消息宽度</h2>
 <p><code>agentTower.chat.transcriptWidth</code> 决定对话页上消息和输入框的最大宽度，只能在用户设置里改，所有窗口共用。<code>narrow</code> 最宽 768 像素，<code>medium</code> 最宽 960 像素，默认的 <code>wide</code> 最宽 1280 像素。用 <code>wide</code> 或 <code>full</code> 时，地方够宽就会左右并排显示 diff。设成 <code>full</code> 后，消息铺满面板或标签页，输入框居中，最宽 680 像素。</p>
 <p><img src="/assets/agent-tower-first-conversation/transcript-full.png" alt="Codex 对话标签页顶上固定的那条用户消息横跨整个标签页，回复里的柱状图和两行文字靠左，底下的计划栏和输入框窄一些，居中显示。"></p>
@@ -4568,7 +4576,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>时间前面的铃铛表示有未读回复，也可以右键选 Mark as Unread 或 Mark as Read 手动改。</p>
 <p>行右边的黄色数字表示这个对话的工作计划里有多少行在等你，<code>→n</code> 表示同一份计划里有多少行在等别的对话，<code>←n</code> 表示别的对话的计划里有多少行在等这个对话。回答计划里的问题，见<a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a>；要看谁在等谁，见<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a>。</p>
 <p>行末的时间是距最后一条消息过了多久。对话在等你时，这里会换成 <code>Needs input</code>，当前显示的对话除外。</p>
-<p>对话开在另一个 VS Code 窗口里，行末时间前是窗口图标；开在终端或别的程序里，就是终端图标。两种情况整行都会变淡。有时只有 Agent Tower 后台进程还留着对话。如果这时没有一轮在跑，也没在等你，行末也是终端图标，但整行不变淡，见本系列第 8 篇<a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a>。地方够时，窗口或终端图标、图钉和铃铛各占一列，没图钉或铃铛，对应位置就空着。时间始终显示完整。行窄了先缩标题，窄到约 260 像素以下才把 <code>Needs input</code> 缩成和时间等宽的问号小标记。</p>
+<p>对话开在这个窗口的 Claude Code 或 Codex 官方面板里，行末时间前是四个方块。开在另一个 VS Code 窗口里是窗口图标，开在终端或别的程序里是终端图标，这两种情况整行都会变淡。带两个齿轮的窗口图标表示只剩 Agent Tower 的后台进程留着对话，没有一轮在跑，也没在等你。这样的行不变淡，见本系列第 8 篇<a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a>。地方够时，表示对话位置的图标、图钉和铃铛各占一列，没有的就留空。行窄了先缩标题，时间始终显示完整。行宽小于约 260 像素时，<code>Needs input</code> 才缩成和时间等宽的问号小标记。</p>
 <p>鼠标停在一行上，弹出的详情里写着那个圆点是什么意思、对话开在哪里，行末也会换成 Pin、Rename、Archive 三个按钮。用方向键选中一行也会出现这三个按钮。</p>
 <p><img src="/assets/agent-tower-first-conversation/hover.png" alt="鼠标停在一行上时弹出的详情和行末的三个按钮。"></p>
 <h2 id="把对话归档，再移回列表"><a class="header-anchor" href="#把对话归档，再移回列表"></a>把对话归档，再移回列表</h2>
@@ -4587,7 +4595,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>Archived sessions 的行末写着离删除还剩多久，比如 <code>23d left</code>。鼠标停在行上，详情里会给出删除日期和计算依据。</p>
 <p><img src="/assets/agent-tower-first-conversation/archived-hover.png" alt="已归档对话的详情框里写着删除日期。"></p>
 <p>Claude Code 默认会删掉 30 天没改过的对话记录。列表里还要留着的记录，Agent Tower 会帮忙保住，内容不动。前提是在 Claude Code 删除之前的 14 天里，存放记录的机器上开过装有 Agent Tower 的 VS Code 窗口。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/getting-started.md">开始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/install-agents.md">安装 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/conversations.md">对话列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/chat.md#settings">对话页设置</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/archive-and-delete.md">归档和删除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/getting-started.md">开始使用</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/install-agents.md">安装 agent</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/conversations.md">对话列表</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/chat.md#settings">对话页设置</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/archive-and-delete.md">归档和删除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4658,7 +4666,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>想看对话自己写的简报、知道它做到哪了，可以读<a href="/agent-tower-work-plan/">不打开每个对话，也能回答计划里的问题</a>。<a href="/agent-tower-supervisor/">让一个主管给不同的 agent 分工</a> 写的是主管怎么派活。<a href="/agent-tower-agent-map/">从一个对话出发，看清谁在等谁</a> 里有对话页上的 Agent map 和对话之间的依赖图：前者看一个对话连着谁、启动了什么，后者看谁在等谁。同一篇里还讲了 Global Conversations 标签页，可以按工作文件夹或按主管看这台机器上的对话现在都在做什么。</p>
 <p>删对话时怎么连同记在它名下的 worktree 和文件一起清掉，写在<a href="/agent-tower-worktrees/">给并行改代码的对话各开一个 worktree</a>里。<a href="/agent-tower-background-and-alerts/">关掉标签页以后，哪些对话继续跑</a> 还写了临时对话，也就是一关掉就停、过几分钟就删掉的对话。定时任务的用法在<a href="/agent-tower-scheduled-tasks/">把提示词定在工作日早上发出去</a>里：到了设好的时间，VS Code 关着也能把提示词发给对话。</p>
 <p><a href="/agent-tower-agent-files/">在 Agent Files 里看一份 skill 到底给谁用</a> 讲 Agent Files 侧栏，那里除了 skill 还列着规则、命令和提示词文件。<a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a> 里写了选不同的 token 模式时，工作计划插件的哪些功能会往上下文里加文字，各加多少。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/README.md">说明书</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/getting-started.md">入门</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/README.md">说明书</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/getting-started.md">入门</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li>我做 Agent Tower，是为了不再挨个盯对话</li>
@@ -4769,7 +4777,10 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>这台机器上所有项目的任务共用一套编号，跟它共用家目录的其他机器上建的任务也算在内。Agent Tower 的后台进程给新任务分配当前空着的最小编号。编辑、暂停或运行任务都不改编号，删掉任务才会腾出来。比如从 <code>#1</code>、<code>#2</code>、<code>#3</code> 里删掉 <code>#2</code>，下一个新任务就用 <code>#2</code>。只跑一次的任务会在跑完几天后自动删除，到时编号也会释放。</p>
 <h2 id="任务行上的按钮"><a class="header-anchor" href="#任务行上的按钮"></a>任务行上的按钮</h2>
 <p>上面那张图里，Morning triage 那一行右端是 Run now、Pause、Show All Runs、Edit、Delete。鼠标停在那一行，或者把焦点移过去，这些按钮才会出现。按钮是灰的，鼠标停上去能看原因。</p>
-<p>发给原对话的任务，点任务名下面的对话标题就能打开它。点顶上的 Pause All 会直接暂停所有生效中的任务，不先问，停完会报数量。</p>
+<p>发给原对话的任务，点任务名下面的对话标题就能打开原对话。</p>
+<p>顶上的 Pause All 后面紧跟着 Resume All，两个按钮都不用确认。Pause All 的悬停提示是 <code>Pause every active task. Resume All runs them again.</code>，点下去就暂停所有生效中的任务，停了多少个也会报出来。</p>
+<p>Resume All 只恢复上次用 Pause All 暂停的那批任务，已经恢复的就跳过。调度器自己暂停的任务会保持原样，在任务行上单独点了 Pause 的也一样。</p>
+<p>重载窗口或后台进程换版重启后，Resume All 还记得要恢复哪些任务。想看还有几个能恢复，把鼠标移到按钮上就行。一个都不剩时按钮会变灰，提示换成 <code>No task the last Pause All paused is still paused</code>。</p>
 <p>点 Run now 会直接排队，不等平时那几秒；会重复的任务只是额外跑一次，下次预定时间不变，选了 Once 的任务手动跑过就不会到点再跑。</p>
 <h2 id="查全部运行记录"><a class="header-anchor" href="#查全部运行记录"></a>查全部运行记录</h2>
 <p>点任务行里时钟形的 Show All Runs，在编辑器区打开 <code>Runs of #&lt;编号&gt; &quot;&lt;task name&gt;&quot;</code>。每页放 50 条，图里 Morning triage 的 105 条记录占了三页。</p>
@@ -4787,7 +4798,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>关掉最后一个窗口后，只要还有任务需要运行，后台进程就会留下来。这里只算已经批准并生效的任务（要批准的是模型申请的任务，见最后一节），还得勾着 Run while VS Code is closed；没有这样的任务，后台进程空闲 10 分钟就退出。第一次出现这种任务时，Agent Tower 会问可不可以加系统启动条目，图里是 Linux 上的那条通知。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/ask.png" alt="Linux 上的 Agent Tower 通知询问是否允许添加系统启动条目。"></p>
 <p>Linux 在 crontab 里加两行，开机后任务就能跑。其他两个系统得等登录后才跑，用的是 macOS 的 LaunchAgent 或 Windows 的计划任务。</p>
-<p>要加启动条目就选 Allow，不加就选 Only While VS Code Is Open。任务照常保存，Agent Tower 会记住回答，不再询问。以后可以点 Run While Closed 改，前面 Scheduled tasks 截图右上角的按钮是按下的，表示已允许。</p>
+<p>要加启动条目就选 Allow，不加就选 Only While VS Code Is Open。任务照常保存，Agent Tower 会记住回答，不再询问。以后可以点 Run While Closed 改，前面 Scheduled tasks 截图右上角的按钮前有对勾，表示已允许。</p>
 <p>没有窗口时，后台进程用最近一个窗口留下的设置副本；Linux 和 macOS 还会跑一遍登录 shell 读环境变量。名字里带 <code>KEY</code>、<code>TOKEN</code>、<code>SECRET</code>、<code>PASSWORD</code>、<code>CREDENTIAL</code>、<code>AUTH</code> 的变量不存进副本。</p>
 <p>agent 要用的这类变量在后台进程读到的环境里也没有，这次就失败，报错会写明缺哪一个。在 Linux 和 macOS 上可以写进登录 shell 的启动文件，重启后台进程后生效，也可以留一个窗口开着。</p>
 <p>关着窗口时有哪次运行没成功，或有哪个任务自动暂停了，再开窗口时都会收到通知。</p>
@@ -4811,7 +4822,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p>模型可以直接删掉自己在当前对话里建的任务。跟在 Scheduled tasks 视图里点 Delete 一样，运行记录也一起删掉，不弹对话框，也不发通知。模型也可以要求删别的任务，包括手动建的，但前提是任务运行时会把提示词发到当前对话。收到删除请求时，任务如果还在生效或等批准，就会先暂停，任务行里显示 <code>Paused: its conversation asked to stop it</code>。暂停时只在一个 VS Code 窗口里弹出一条通知，上面写着对话标题、任务编号和任务名。已经结束或因别的原因暂停的任务保持原样。</p>
 <p><img src="/assets/agent-tower-scheduled-tasks/model-delete.png" alt="VS Code 右下角的通知，带 Delete 和 Keep 两个按钮。"></p>
 <p>在通知上点 Delete，直接删掉任务和运行记录，不再确认，任务的对话保持原样。点 Keep 后，原来生效的照计划跑，原来等批准的接着等。不理通知，任务就一直暂停，以后可以在任务行上点 Resume 或 Delete。模型会收到处理结果。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-models.md">模型申请的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/scheduled-tasks-commands.md">跑命令的任务</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks.md">定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-manage.md">管理定时任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-runs.md">定时任务怎么运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-new-conversations.md">每次新开对话的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-closed.md">关着 VS Code 时运行</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-models.md">模型申请的任务</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/scheduled-tasks-commands.md">跑命令的任务</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -4928,7 +4939,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="关掉所有窗口之后"><a class="header-anchor" href="#关掉所有窗口之后"></a>关掉所有窗口之后</h2>
 <p><code>agentTower.chat.runInBackground</code> 默认开着。如果 Agent Tower 在这台机器上列出的对话都开在它自己的对话页里（而不是 Claude Code 自己的面板这类别的扩展里），后台进程就会接管主管的请求、通知和对话间消息。</p>
 <p>所有窗口都关着时，定时器还能叫醒主管，主管也能给它负责的对话发消息。不过，要关标签页、把拟好的答案放到计划行上或归档对话，还得开着一个 VS Code 窗口。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/messages.md">对话间消息</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/messages.md">对话间消息</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5045,7 +5056,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p><img src="/assets/agent-tower-token-modes/account-usage.png" alt="Account &amp; usage 里 Antigravity 的额度条。"></p>
 <p>各组的额度分开算。把鼠标停在进度条上，就能看到哪些模型共用这份额度。进度条变成琥珀色时，额度最多还剩 20%；变红就是用完了。</p>
 <p>读额度不跑模型，也不花 token。用 Gemini API key 登录时，Account &amp; usage 里不显示 Antigravity。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/token-costs.md">token 开销</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/conversations-panel.md">对话面板与简报</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/codex.md#what-depends-on-how-codex-is-signed-in">Codex 的账号与用量</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/antigravity.md#account-and-usage">Antigravity 的额度</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/token-costs.md">token 开销</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/skill-search.md">skill search</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/conversations-panel.md">对话面板与简报</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/codex.md#what-depends-on-how-codex-is-signed-in">Codex 的账号与用量</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/antigravity.md#account-and-usage">Antigravity 的额度</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5115,7 +5126,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <p><img src="/assets/agent-tower-work-plan/wp-archive-dialog.png" alt="点了归档按钮后弹出的确认框。"></p>
 <p>Claude Code、Codex、Antigravity、OpenCode 对话的计划都能这样归档，也可以在对话页的计划栏上点右键，选 Archive Closed Rows。</p>
 <p><img src="/assets/agent-tower-work-plan/plan-bar-menu.png" alt="Claude Code 对话页里，计划栏上方弹出了右键菜单，归档项排在第一项。"></p>
-<p>要一起处理多个对话，点 Supervisor 面板标题里 Select all、Clear 后面的 Archive closed rows。主管名单上勾着的对话都算，没开着的也算。对话框会把勾选的对话合在一起确认，例如 <code>Archive 6 closed rows of 2 conversations?</code>。</p>
+<p>要一起处理多个对话，点 Supervisor 面板标题里 Select all、Clear 后面的 Archive closed plan rows。主管名单上勾着的对话都算，没开着的也算。对话框会把勾选的对话合在一起确认，例如 <code>Archive 6 closed rows of 2 conversations?</code>。</p>
 <p><img src="/assets/agent-tower-work-plan/sup-archive.png" alt="Supervisor 面板顶部显示了主管和对话数，批量归档按钮在名单上方。"></p>
 <h2 id="等你的事要写成一个问题"><a class="header-anchor" href="#等你的事要写成一个问题"></a>等你的事要写成一个问题</h2>
 <p>一行改成 waiting 时，必须写明在等谁或等什么，例如你、构建或 CI、审阅人。除了 waiting，能等人的只有 discussing：事情还没说定时，可以留在这里等你拍板，不能用来等别人。</p>
@@ -5132,7 +5143,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="输入框上方的计划栏"><a class="header-anchor" href="#输入框上方的计划栏"></a>输入框上方的计划栏</h2>
 <p>四种 agent 的对话页都把计划栏放在输入框正上方。不用离开对话页，把鼠标停在 <code>N to decide</code> 上就能看 <code>N questions for you</code> 下面带行号的问题；点一下，在 Answer 里打开计划里的第一个问题。</p>
 <p><img src="/assets/agent-tower-work-plan/plan-bar.png" alt="计划栏和它上方弹出的 4 questions for you 列表。"></p>
-<p>等你回答的行只算在 <code>N to decide</code> 里。点 Plan、状态计数或最右边的箭头，会在 Work plan 视图里显示这份计划。</p>
+<p>等你回答的行只算在 <code>N to decide</code> 里。点 Work plan、状态计数或最右边的箭头，会在 Work plan 视图里显示这份计划。</p>
 <p>没有计划的对话不显示计划栏，关掉 <code>agentTower.chat.planBar</code> 也能把它藏起来。</p>
 <h2 id="在-Conversations-面板里看各个对话的问题"><a class="header-anchor" href="#在-Conversations-面板里看各个对话的问题"></a>在 Conversations 面板里看各个对话的问题</h2>
 <p>运行 Agent Tower: Show Conversations，或点 Work plan 视图标题栏上的列表图标（见第一节的图），就能在 VS Code 底部打开 Conversations 面板。展开左边的对话，点一个带黄色问号的问题，就在右边的 Answer 里打开它。</p>
@@ -5167,7 +5178,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="什么情况下有计划和简报"><a class="header-anchor" href="#什么情况下有计划和简报"></a>什么情况下有计划和简报</h2>
 <p>默认的 token 模式 All features 带计划和简报，Essential features 只带计划。选 Interface features 会卸掉工作计划插件，两样都没有。用 Custom 可以单独设置：<code>agentTower.chat.workPlan</code> 管计划，开着计划再打开 <code>agentTower.chat.conversationBrief</code> 才有简报。OpenCode 对话要用 OpenCode 2 才能带计划。各模式怎么选，见<a href="/agent-tower-token-modes/">怎么选 Agent Tower 里哪些功能可以用 token</a>。</p>
 <p>没关的行和插件说明要放进 agent 的上下文，对话写摘要和状态也要花 token。Agent Tower 在 VS Code 里显示计划、问题和简报不花 token，计划栏也不往模型发任何东西。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/plan-bar.md">计划栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/conversations-panel.md">Conversations 面板</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/antigravity-work-plan.md#review-the-work-plan-plugin">审 Antigravity 的工作计划插件</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/work-plan.md">工作计划</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/plan-bar.md">计划栏</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/conversations-panel.md">Conversations 面板</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/antigravity-work-plan.md#review-the-work-plan-plugin">审 Antigravity 的工作计划插件</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -5246,7 +5257,7 @@ SBIT（Sticky Bit）设置在目录上，该目录下的（一级）文件和目
 <h2 id="确认之后先删什么"><a class="header-anchor" href="#确认之后先删什么"></a>确认之后先删什么</h2>
 <p>Agent Tower 等这个对话所用的 agent 把它删掉，再清理勾选的项。删 worktree 时交给 git，不强制删；里面还有改动或没跟踪的文件，git 就会留下 worktree，Agent Tower 会显示原因。</p>
 <p>勾选的本地分支在 worktree 删掉之后才删；清单弹出后分支又指向了别的提交，分支也留着。远端分支和 <code>origin/&lt;branch&gt;</code> 这样的远端跟踪分支不动。</p>
-<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/resources.md">登记的文件与 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.31.0/docs/archive-and-delete.md">归档与删除</a></p>
+<p><a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/supervisor.md">主管</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/resources.md">登记的文件与 Resources</a> · <a href="https://github.com/xnervwang/agent-tower/blob/v2.32.0/docs/archive-and-delete.md">归档与删除</a></p>
 <p><strong>本系列文章</strong></p>
 <ol>
 <li><a href="/agent-tower-overview/">我做 Agent Tower，是为了不再挨个盯对话</a></li>
@@ -7444,72 +7455,6 @@ Zdzisław Beksiński (24 February 1929 – 21 February 2005) was a renowned Poli
       </tags>
   </entry>
   <entry>
-    <title>【绘画艺术】黑灯下人体的风景</title>
-    <url>/sina-blog-475b012a0102w9t7/</url>
-    <content><![CDATA[<p>真的很漂亮哦。未译每幅作品的标题，原文照录。</p>
-<p>Tree Tops<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Tree-Tops.jpg" alt=""></p>
-<p>Lanterns And A Castle<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Lanterns-And-A-Castle.jpg" alt=""></p>
-<p>Autumn Gardens<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Autumn-Gardens.jpg" alt=""></p>
-<p>Northern Lights on Mother &amp; Daughter<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Northern-Lights-on-Mother-Daughter.jpg" alt=""></p>
-<p>Sandra's Fiery Worlds<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Sandras-Fiery-Worlds.jpg" alt=""></p>
-<p>Lightning Rod<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Lightning-Rod.jpg" alt=""></p>
-<p>Rain Forest Waterfall<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Rain-Forest-Waterfall.jpg" alt=""></p>
-<p>Wild Grass<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Wild-Grass.jpg" alt=""></p>
-<p>Misty Mountains<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Misty-Mountains.jpg" alt=""></p>
-<p>Mountain Sky on husband &amp; wife<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Mountain-Sky-on-husband-wife.jpg" alt=""></p>
-<p>Chad's Mountain Lake<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Chads-Mountain-Lake.jpg" alt=""></p>
-<p>Lightning Struck<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Lightning-Struck.jpg" alt=""></p>
-<p>Savannah Sunset<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Savannah-Sunset.jpg" alt=""></p>
-<p>World Apart<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/World-Apart.jpg" alt=""></p>
-<p>Heather's Mountain Sunset<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Heathers-Mountain-Sunset.jpg" alt=""></p>
-<p>Zeus vs Vesuvius<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Zeus-vs-Vesuvius.jpg" alt=""></p>
-<p>Untitled<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Untitled1.jpg" alt=""></p>
-<p>Untitled<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Untitled2.jpg" alt=""></p>
-<p>Call of the Wild<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Call-of-the-Wild.jpg" alt=""></p>
-<p>Ice<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Ice.jpg" alt=""></p>
-<p>Mountain Milkyway<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Mountain-Milkyway.jpg" alt=""></p>
-<p>Sandra's Galaxy<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Sandras-Galaxy.jpg" alt=""></p>
-<p>Bamboo Mist<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Bamboo-Mist.jpg" alt=""></p>
-<p>Our Stars<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Our-Stars.jpg" alt=""></p>
-<p>Me<br>
-<img src="/assets/sina-blog-475b012a0102w9t7/Me.jpg" alt=""></p>
-<hr>
-<p class="source-note">本文地址：<a href="https://xnerv.wang/sina-blog-475b012a0102w9t7/">https://xnerv.wang/sina-blog-475b012a0102w9t7/</a></p>
-<p class="source-note">转载自：<a href="http://blog.sina.com.cn/s/blog_475b012a0102w9t7.html">黑灯下人体的风景</a></p>
-]]></content>
-      <categories>
-        <category>绘画艺术</category>
-      </categories>
-      <tags>
-        <tag>转载</tag>
-        <tag>绘画艺术</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>彻底研究Python的编码问题</title>
     <url>/all-truths-about-python-encoding-problem/</url>
     <content><![CDATA[<p>Python的初学者（以及很多熟练工）相信都遇到过下面的运行时错误信息：</p>
@@ -8280,6 +8225,72 @@ TTL与MSL是有关系的但不是简单的相等的关系，MSL要大于等于TT
         <tag>原创</tag>
         <tag>美国生活</tag>
         <tag>银行</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>【绘画艺术】黑灯下人体的风景</title>
+    <url>/sina-blog-475b012a0102w9t7/</url>
+    <content><![CDATA[<p>真的很漂亮哦。未译每幅作品的标题，原文照录。</p>
+<p>Tree Tops<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Tree-Tops.jpg" alt=""></p>
+<p>Lanterns And A Castle<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Lanterns-And-A-Castle.jpg" alt=""></p>
+<p>Autumn Gardens<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Autumn-Gardens.jpg" alt=""></p>
+<p>Northern Lights on Mother &amp; Daughter<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Northern-Lights-on-Mother-Daughter.jpg" alt=""></p>
+<p>Sandra's Fiery Worlds<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Sandras-Fiery-Worlds.jpg" alt=""></p>
+<p>Lightning Rod<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Lightning-Rod.jpg" alt=""></p>
+<p>Rain Forest Waterfall<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Rain-Forest-Waterfall.jpg" alt=""></p>
+<p>Wild Grass<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Wild-Grass.jpg" alt=""></p>
+<p>Misty Mountains<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Misty-Mountains.jpg" alt=""></p>
+<p>Mountain Sky on husband &amp; wife<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Mountain-Sky-on-husband-wife.jpg" alt=""></p>
+<p>Chad's Mountain Lake<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Chads-Mountain-Lake.jpg" alt=""></p>
+<p>Lightning Struck<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Lightning-Struck.jpg" alt=""></p>
+<p>Savannah Sunset<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Savannah-Sunset.jpg" alt=""></p>
+<p>World Apart<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/World-Apart.jpg" alt=""></p>
+<p>Heather's Mountain Sunset<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Heathers-Mountain-Sunset.jpg" alt=""></p>
+<p>Zeus vs Vesuvius<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Zeus-vs-Vesuvius.jpg" alt=""></p>
+<p>Untitled<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Untitled1.jpg" alt=""></p>
+<p>Untitled<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Untitled2.jpg" alt=""></p>
+<p>Call of the Wild<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Call-of-the-Wild.jpg" alt=""></p>
+<p>Ice<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Ice.jpg" alt=""></p>
+<p>Mountain Milkyway<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Mountain-Milkyway.jpg" alt=""></p>
+<p>Sandra's Galaxy<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Sandras-Galaxy.jpg" alt=""></p>
+<p>Bamboo Mist<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Bamboo-Mist.jpg" alt=""></p>
+<p>Our Stars<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Our-Stars.jpg" alt=""></p>
+<p>Me<br>
+<img src="/assets/sina-blog-475b012a0102w9t7/Me.jpg" alt=""></p>
+<hr>
+<p class="source-note">本文地址：<a href="https://xnerv.wang/sina-blog-475b012a0102w9t7/">https://xnerv.wang/sina-blog-475b012a0102w9t7/</a></p>
+<p class="source-note">转载自：<a href="http://blog.sina.com.cn/s/blog_475b012a0102w9t7.html">黑灯下人体的风景</a></p>
+]]></content>
+      <categories>
+        <category>绘画艺术</category>
+      </categories>
+      <tags>
+        <tag>转载</tag>
+        <tag>绘画艺术</tag>
       </tags>
   </entry>
 </search>
